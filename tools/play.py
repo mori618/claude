@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from core import GameError, d, load, rng, save, seal
+import casino
 import more
 
 
@@ -178,6 +179,7 @@ def duel_show(st: dict) -> None:
 def cmd_duel(args: list[str]) -> None:
     sub = args[0] if args else ""
     if sub == "new":
+        casino.on_new("duel")
         deck = list(range(1, DUEL_N + 1))
         rng.shuffle(deck)
         st = {
@@ -229,10 +231,14 @@ def cmd_duel(args: list[str]) -> None:
                 print("🤖 Claude の勝ち。")
             else:
                 print("🤝 引き分け。")
+            st["report"] = "win" if st["you"] > st["ai"] else "lose" if st["you"] < st["ai"] else "draw"
         else:
             duel_seal_next(st)
             duel_show(st)
+        result = st.pop("report", None)
         save("duel", st)
+        if result:
+            casino.report("duel", result)
     elif sub == "status":
         st = load("duel")
         if st.get("done"):
@@ -335,6 +341,7 @@ def c4_finish(st: dict) -> bool:
     if w or not c4_moves(st["board"]):
         st["done"] = True
         print({1: "🎉 あなたの勝ち！", 2: "🤖 Claude の勝ち。", 0: "🤝 引き分け。"}[w])
+        st["report"] = {1: "win", 2: "lose", 0: "draw"}[w]
         return True
     return False
 
@@ -352,6 +359,7 @@ def cmd_connect4(args: list[str]) -> None:
             else:
                 raise GameError("書式: connect4 new [easy|normal|hard] [you|ai]")
         st = {"board": [[0] * C4_H for _ in range(C4_W)], "level": level}
+        casino.on_new("connect4", level)
         print(f"四目並べ開始（強さ: {level}）。あなた 🔴 / Claude 🟡")
         if first == "ai":
             c = c4_ai_move(st["board"], C4_LEVELS[level])
@@ -378,7 +386,10 @@ def cmd_connect4(args: list[str]) -> None:
             print(f"Claude は {c + 1} 列に置きました。")
             c4_finish(st)
         print(c4_render(b))
+        result = st.pop("report", None)
         save("connect4", st)
+        if result:
+            casino.report("connect4", result)
     elif sub == "status":
         print(c4_render(load("connect4")["board"]))
     else:
@@ -495,6 +506,7 @@ def dg_enemy_turn(st: dict, guard: bool = False) -> None:
     if p["hp"] <= 0:
         p["hp"] = 0
         st["done"] = "dead"
+        st["report"] = "lose"
         print(f"💀 あなたは地下{st['floor']}階で力尽きた……  （Lv{p['lv']} / {p['gold']}G）")
 
 
@@ -517,6 +529,7 @@ def dg_check_kill(st: dict) -> bool:
     st["mon"] = None
     if m["boss"]:
         st["done"] = "win"
+        st["report"] = "win"
         print(f"🏆 {m['name']} を倒した！ 迷宮の最深部に灯火が戻る。クリアおめでとう！  （Lv{p['lv']} / {p['gold']}G）")
         return True
     gold = d(6) + st["floor"] * 2
@@ -579,6 +592,7 @@ def cmd_dungeon(args: list[str]) -> None:
                   "potion": 2, "gold": 0, "xp": 0},
             "map": dg_new_floor(1),
         }
+        casino.on_new("dungeon")
         print("🕯️ 灯火の迷宮へようこそ。地下5階の主を倒し、失われた灯火を取り戻せ。")
         dg_status(st)
         save("dungeon", st)
@@ -681,7 +695,10 @@ def cmd_dungeon(args: list[str]) -> None:
     else:
         raise GameError("書式: dungeon new | status | go <n|s|e|w> | attack | skill | guard | potion | flee | drink | buy <品> | descend")
     dg_status(st)
+    result = st.pop("report", None)
     save("dungeon", st)
+    if result:
+        casino.report("dungeon", result)
 
 
 # ---------------------------------------------------------------- main
@@ -694,6 +711,7 @@ COMMANDS = {
     "connect4": cmd_connect4,
     "dungeon": cmd_dungeon,
     **more.COMMANDS,
+    **casino.COMMANDS,
 }
 
 

@@ -142,45 +142,6 @@ class MoreTest(unittest.TestCase):
                 out = run(more.cmd_kaisen, "fire", more.cell_name(x, y))
         self.assertIn("あなたの勝ち", out)
 
-    # ---- casino
-    def test_blackjack_totals(self):
-        self.assertEqual(more.bj_total([[1, 0], [13, 0]]), 21)
-        self.assertEqual(more.bj_total([[1, 0], [1, 1], [9, 0]]), 21)
-        self.assertEqual(more.bj_total([[10, 0], [9, 0], [5, 0]]), 24)
-
-    def test_blackjack_bet_is_settled(self):
-        run(more.cmd_casino, "new")
-        run(more.cmd_casino, "bj", "10")
-        if core.load("casino").get("bj"):
-            with self.assertRaises(core.GameError):
-                run(more.cmd_casino, "hl", "10")
-            run(more.cmd_casino, "stand")
-        st = core.load("casino")
-        self.assertNotIn("bj", st)
-        self.assertIn(st["chips"], (90, 100, 110, 115))
-
-    def test_casino_rejects_overbet(self):
-        run(more.cmd_casino, "new")
-        with self.assertRaises(core.GameError):
-            run(more.cmd_casino, "chinchiro", "101")
-
-    def test_highlow_impossible_direction(self):
-        run(more.cmd_casino, "new")
-        core.save("casino", {"chips": 90, "best": 100, "hl": {"pot": 10, "card": 13}})
-        with self.assertRaises(core.GameError):
-            run(more.cmd_casino, "high")
-        run(more.cmd_casino, "take")
-        self.assertEqual(core.load("casino")["chips"], 100)
-
-    def test_chinchiro_hands(self):
-        self.assertEqual(more.cc_hand([1, 1, 1])[2], "ピンゾロ")
-        self.assertEqual(more.cc_hand([6, 5, 4])[2], "シゴロ")
-        self.assertEqual(more.cc_hand([3, 2, 1])[2], "ヒフミ")
-        self.assertEqual(more.cc_hand([2, 5, 2])[2], "5の目")
-        self.assertEqual(more.cc_hand([1, 3, 5])[2], "目なし")
-        self.assertGreater(more.cc_hand([4, 4, 4])[0], more.cc_hand([4, 5, 6])[0])
-        self.assertGreater(more.cc_hand([1, 3, 5])[0], more.cc_hand([1, 2, 3])[0])
-
 
 if __name__ == "__main__":
     unittest.main()

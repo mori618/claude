@@ -26,7 +26,8 @@
 ## 構成
 
 - `tools/play.py` — ゲームエンジンの入口（dice / commit / hitblow / duel / connect4 / dungeon）
-- `tools/more.py` — 追加ゲーム（nim / reversi / mines / kotoba / kaisen / casino）
+- `tools/more.py` — 追加ゲーム（nim / reversi / mines / kotoba / kaisen）
+- `tools/casino.py` — カジノ（共通チップ、ギャンブル種目、ほかのゲームへの賭け `on_new` / `report`）
 - `tools/core.py` — 共通部品（状態保存・封印・乱数）、`tools/words.py` — ことば当ての出題リスト
 - `games/*.md` — 各ゲームのルールと GM 手順
 - `tests/` — エンジンのテスト（`python3 -m unittest discover -s tests`）

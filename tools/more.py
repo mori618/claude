@@ -1,7 +1,8 @@
-"""追加ゲーム: nim / reversi / mines / kotoba / kaisen / casino。"""
+"""追加ゲーム: nim / reversi / mines / kotoba / kaisen。"""
 from __future__ import annotations
 
-from core import GameError, d, load, rng, save, seal
+import casino
+from core import GameError, load, rng, save, seal
 from words import WORDS
 
 ZEN_DIGIT = "０１２３４５６７８９"
@@ -66,6 +67,7 @@ def cmd_nim(args: list[str]) -> None:
             else:
                 raise GameError("書式: nim new [normal|hard] [you|ai]")
         st = {"piles": [rng.randint(3, 7) for _ in range(3)], "level": level}
+        casino.on_new("nim", level)
         print(f"🪨 石取りゲーム開始（強さ: {level}）。最後の石を取った方が勝ち。")
         if first == "ai":
             i, n = nim_ai(st["piles"], level)
@@ -88,6 +90,7 @@ def cmd_nim(args: list[str]) -> None:
         if not any(piles):
             st["done"] = True
             print("🎉 最後の石を取った！ あなたの勝ち！")
+            casino.report("nim", "win")
         else:
             j, m = nim_ai(piles, st["level"])
             piles[j] -= m
@@ -95,6 +98,7 @@ def cmd_nim(args: list[str]) -> None:
             if not any(piles):
                 st["done"] = True
                 print("🤖 Claude が最後の石を取りました。Claude の勝ち。")
+                casino.report("nim", "lose")
         nim_show(st)
         save("nim", st)
     elif sub == "status":
@@ -217,6 +221,7 @@ def rv_ai_turns(st: dict) -> None:
             st["done"] = True
             you, ai = b.count(1), b.count(2)
             print("🏁 終局！ " + ("🎉 あなたの勝ち！" if you > ai else "🤖 Claude の勝ち。" if ai > you else "🤝 引き分け。"))
+            casino.report("reversi", "win" if you > ai else "lose" if ai > you else "draw")
             return
         print("あなたは置けるマスがないのでパス。")
 
@@ -235,6 +240,7 @@ def cmd_reversi(args: list[str]) -> None:
         b = [0] * (RV * RV)
         b[27], b[36], b[28], b[35] = 2, 2, 1, 1
         st = {"board": b, "level": level}
+        casino.on_new("reversi", level)
         print(f"リバーシ開始（強さ: {level}）。あなた ⚫ / Claude ⚪")
         if first == "ai":
             rv_ai_turns(st)
@@ -383,6 +389,7 @@ def kt_judge(secret: str, guess: str) -> str:
 def cmd_kotoba(args: list[str]) -> None:
     sub = args[0] if args else ""
     if sub == "new":
+        casino.on_new("kotoba")
         secret = rng.choice(WORDS)
         salt, digest = seal(secret)
         save("kotoba", {"secret": secret, "salt": salt, "hash": digest, "history": []})
@@ -405,9 +412,11 @@ def cmd_kotoba(args: list[str]) -> None:
         if guess == st["secret"]:
             st["done"] = True
             print(f"🎉 正解！ {len(st['history'])}回目で当てました。")
+            casino.report("kotoba", "win")
         elif len(st["history"]) >= KT_TRIES:
             st["done"] = True
             print(f"😢 残念。答えは「{st['secret']}」でした。")
+            casino.report("kotoba", "lose")
         else:
             print(f"残り {KT_TRIES - len(st['history'])} 回")
         if st.get("done"):
@@ -533,6 +542,7 @@ def cmd_kaisen(args: list[str]) -> None:
             raise GameError("書式: kaisen new random | kaisen new a1-a3 c2-c3 e5-f5")
         you = ks_random_fleet() if args[1] == "random" else ks_parse_fleet(args[1:])
         ai = ks_random_fleet()
+        casino.on_new("kaisen")
         layout = " ".join(sorted(",".join(s) for s in ai))
         salt, digest = seal(layout)
         st = {"you_fleet": you, "ai_fleet": ai, "you_shots": [], "ai_shots": [], "targets": [],
@@ -559,11 +569,13 @@ def cmd_kaisen(args: list[str]) -> None:
         if ks_sunk(st["ai_fleet"], st["you_shots"]) == len(KS_SHIPS):
             st["done"] = True
             print("🎉 敵艦隊を全滅させた！ あなたの勝ち！")
+            casino.report("kaisen", "win")
         else:
             print(ks_ai_fire(st))
             if ks_sunk(st["you_fleet"], st["ai_shots"]) == len(KS_SHIPS):
                 st["done"] = True
                 print("🤖 あなたの艦隊は全滅……Claude の勝ち。")
+                casino.report("kaisen", "lose")
         ks_show(st)
         print(f"撃沈数  あなた {ks_sunk(st['ai_fleet'], st['you_shots'])} - "
               f"{ks_sunk(st['you_fleet'], st['ai_shots'])} Claude")
@@ -577,217 +589,10 @@ def cmd_kaisen(args: list[str]) -> None:
         raise GameError("書式: kaisen new random|<艦3隻> | fire <マス> | status")
 
 
-# ---------------------------------------------------------------- casino
-
-CS_START = 100
-SUITS = "♠♥♦♣"
-RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
-
-
-def cs_load() -> dict:
-    try:
-        return load("casino")
-    except GameError:
-        return {"chips": CS_START, "best": CS_START}
-
-
-def cs_save(st: dict) -> None:
-    st["best"] = max(st.get("best", 0), st["chips"])
-    save("casino", st)
-
-
-def cs_bet(st: dict, args: list[str], usage: str) -> int:
-    if st.get("bj") or st.get("hl"):
-        raise GameError("進行中の勝負があります。先にそちらを終わらせてください（casino status）。")
-    try:
-        bet = int(args[1])
-    except (IndexError, ValueError):
-        raise GameError(f"書式: {usage}")
-    if st["chips"] <= 0:
-        raise GameError("チップがありません。`casino new` で出直しましょう。")
-    if not 1 <= bet <= st["chips"]:
-        raise GameError(f"賭け金は 1〜{st['chips']} 枚で指定してください。")
-    return bet
-
-
-def card_str(c: list) -> str:
-    return f"{SUITS[c[1]]}{RANKS[c[0] - 1]}"
-
-
-def bj_total(cards: list) -> int:
-    total = sum(min(c[0], 10) for c in cards)
-    if any(c[0] == 1 for c in cards) and total + 10 <= 21:
-        total += 10
-    return total
-
-
-def bj_show(bj: dict, reveal: bool) -> None:
-    dealer = bj["dealer"] if reveal else bj["dealer"][:1]
-    hidden = "" if reveal else " 🂠"
-    print(f"ディーラー: {' '.join(map(card_str, dealer))}{hidden}" + (f"  （{bj_total(bj['dealer'])}）" if reveal else ""))
-    print(f"あなた　　: {' '.join(map(card_str, bj['player']))}  （{bj_total(bj['player'])}）")
-
-
-def bj_settle(st: dict) -> None:
-    bj = st.pop("bj")
-    p = bj_total(bj["player"])
-    if p <= 21:
-        while bj_total(bj["dealer"]) < 17:
-            bj["dealer"].append(bj["deck"].pop())
-    bj_show(bj, True)
-    dl, bet = bj_total(bj["dealer"]), bj["bet"]
-    natural = p == 21 and len(bj["player"]) == 2
-    d_natural = dl == 21 and len(bj["dealer"]) == 2
-    if p > 21:
-        print(f"💥 バースト。{bet} 枚を失った。")
-    elif natural and not d_natural:
-        win = bet + bet * 3 // 2
-        st["chips"] += win
-        print(f"🃏 ブラックジャック！ +{win - bet} 枚。")
-    elif dl > 21 or p > dl:
-        st["chips"] += bet * 2
-        print(f"🎉 勝ち！ +{bet} 枚。")
-    elif p == dl and natural == d_natural:
-        st["chips"] += bet
-        print("🤝 引き分け。賭け金は戻った。")
-    else:
-        print(f"😢 負け。{bet} 枚を失った。")
-
-
-def cc_hand(dice: list[int]) -> tuple[int, int, str]:
-    """チンチロの役。(強さ, 倍率, 名前)"""
-    s = sorted(dice)
-    if s == [1, 1, 1]:
-        return 100, 5, "ピンゾロ"
-    if s[0] == s[2]:
-        return 90 + s[0], 3, f"{s[0]}のゾロ目"
-    if s == [4, 5, 6]:
-        return 80, 2, "シゴロ"
-    if s == [1, 2, 3]:
-        return 0, 1, "ヒフミ"
-    if s[0] == s[1]:
-        return 10 + s[2], 1, f"{s[2]}の目"
-    if s[1] == s[2]:
-        return 10 + s[0], 1, f"{s[0]}の目"
-    return 5, 1, "目なし"
-
-
-def cc_roll(who: str) -> tuple[int, int, str]:
-    for i in range(3):
-        dice = [d(6) for _ in range(3)]
-        hand = cc_hand(dice)
-        print(f"{who} {i + 1}投目 🎲{dice} → {hand[2]}")
-        if hand[2] != "目なし":
-            break
-    return hand
-
-
-def cs_status(st: dict, detail: bool = True) -> None:
-    print(f"💰 所持チップ: {st['chips']} 枚（最高記録 {max(st.get('best', 0), st['chips'])} 枚）")
-    if st.get("bj") and detail:
-        print("進行中: ブラックジャック → hit / stand / double")
-        bj_show(st["bj"], False)
-    if st.get("hl") and detail:
-        hl = st["hl"]
-        print(f"進行中: ハイ＆ロー（ポット {hl['pot']} 枚、今のカード {RANKS[hl['card'] - 1]}）→ high / low / take")
-    if st["chips"] <= 0 and not st.get("bj") and not st.get("hl"):
-        print("破産しました……`casino new` で 100 枚から出直せます。")
-
-
-def cmd_casino(args: list[str]) -> None:
-    sub = args[0] if args else ""
-    if sub == "new":
-        st = {"chips": CS_START, "best": CS_START}
-        print(f"🎰 カジノへようこそ。チップ {CS_START} 枚からスタート。")
-        print("遊べる種目: bj（ブラックジャック） / hl（ハイ＆ロー） / chinchiro（チンチロ）")
-        cs_save(st)
-        return
-    st = cs_load()
-    if sub == "status":
-        pass
-    elif sub == "bj":
-        bet = cs_bet(st, args, "casino bj <賭け金>")
-        deck = [[r, s] for r in range(1, 14) for s in range(4)]
-        rng.shuffle(deck)
-        st["chips"] -= bet
-        st["bj"] = {"bet": bet, "deck": deck, "player": [deck.pop(), deck.pop()], "dealer": [deck.pop(), deck.pop()]}
-        print(f"🃏 ブラックジャック（賭け金 {bet} 枚）")
-        if bj_total(st["bj"]["player"]) == 21:
-            bj_settle(st)
-        else:
-            bj_show(st["bj"], False)
-            print("どうする？ hit（もう1枚） / stand（勝負） / double（賭け金2倍で1枚だけ引く）")
-    elif sub in ("hit", "stand", "double"):
-        bj = st.get("bj")
-        if not bj:
-            raise GameError("ブラックジャックは始まっていません（casino bj <賭け金>）。")
-        if sub == "double":
-            if len(bj["player"]) != 2:
-                raise GameError("ダブルは最初の2枚のときだけです。")
-            if st["chips"] < bj["bet"]:
-                raise GameError("ダブルに必要なチップが足りません。")
-            st["chips"] -= bj["bet"]
-            bj["bet"] *= 2
-        if sub in ("hit", "double"):
-            bj["player"].append(bj["deck"].pop())
-            print(f"引いたカード: {card_str(bj['player'][-1])}")
-        if sub == "hit" and bj_total(bj["player"]) < 21:
-            bj_show(bj, False)
-        else:
-            bj_settle(st)
-    elif sub == "hl":
-        bet = cs_bet(st, args, "casino hl <賭け金>")
-        st["chips"] -= bet
-        st["hl"] = {"pot": bet, "card": rng.randint(1, 13)}
-        print(f"🔼🔽 ハイ＆ロー（賭け金 {bet} 枚）。最初のカードは {RANKS[st['hl']['card'] - 1]}（A=1 … K=13）")
-        print("次のカードは high（大きい）？ low（小さい）？ 同じ数字なら負け。")
-    elif sub in ("high", "low", "take"):
-        hl = st.get("hl")
-        if not hl:
-            raise GameError("ハイ＆ローは始まっていません（casino hl <賭け金>）。")
-        if sub == "take":
-            st["chips"] += hl["pot"]
-            print(f"💰 {hl['pot']} 枚を受け取った。")
-            del st["hl"]
-        else:
-            cur = hl["card"]
-            ways = 13 - cur if sub == "high" else cur - 1
-            if ways == 0:
-                raise GameError(f"{RANKS[cur - 1]} より{'大きい' if sub == 'high' else '小さい'}カードはありません。")
-            nxt = rng.randint(1, 13)
-            print(f"{RANKS[cur - 1]} → {RANKS[nxt - 1]}")
-            if (nxt > cur) if sub == "high" else (nxt < cur):
-                hl["pot"] = max(hl["pot"], int(hl["pot"] * 0.95 * 13 / ways))
-                hl["card"] = nxt
-                print(f"🎉 当たり！ ポットは {hl['pot']} 枚。続ける（high / low）か、受け取る（take）か。")
-            else:
-                print(f"😢 ハズレ。ポット {hl['pot']} 枚は没収。")
-                del st["hl"]
-    elif sub == "chinchiro":
-        bet = cs_bet(st, args, "casino chinchiro <賭け金>")
-        print(f"🎲 チンチロ（賭け金 {bet} 枚）")
-        you, ai = cc_roll("あなた"), cc_roll("Claude")
-        if you[0] == ai[0]:
-            print("🤝 引き分け。")
-        else:
-            win = you[0] > ai[0]
-            winner, loser = (you, ai) if win else (ai, you)
-            mult = max(winner[1], 2 if loser[2] == "ヒフミ" else 1)
-            delta = bet * mult if win else -min(st["chips"], bet * mult)
-            st["chips"] += delta
-            print(f"{'🎉 勝ち' if win else '😢 負け'}！ {winner[2]}（{mult}倍）→ {delta:+d} 枚")
-    else:
-        raise GameError("書式: casino new | status | bj <賭け金> | hit | stand | double | "
-                        "hl <賭け金> | high | low | take | chinchiro <賭け金>")
-    cs_status(st, detail=sub == "status")
-    cs_save(st)
-
-
 COMMANDS = {
     "nim": cmd_nim,
     "reversi": cmd_reversi,
     "mines": cmd_mines,
     "kotoba": cmd_kotoba,
     "kaisen": cmd_kaisen,
-    "casino": cmd_casino,
 }
