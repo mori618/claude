@@ -16,7 +16,7 @@
 
 - `.game_state/` の中身を読まない（cat / Read / grep すべて禁止）。隠し情報を知らないまま進行する。
 - 乱数が必要なときは必ず `tools/play.py dice` を使う。頭の中でダイスを振らない。
-- Claude が答えを決めるゲーム（20の質問・水平思考クイズ）は、最初に `commit new <答え>` で封印し、
+- Claude が答えや設定を決めるゲーム（20の質問・水平思考クイズ・尋問ミステリー・脱出ゲームなど）は、最初に `commit new <答え>` で封印し、
   ハッシュをユーザーに見せてから始める。終了時に `commit reveal` を見せる。
   封印コマンドの引数（答え）は、ユーザーに見せる文章に書かない。
 - ユーザーの入力が不正でエンジンが `⚠️` を返したら、責めずに正しい入力例を示す。
@@ -25,9 +25,11 @@
 
 ## 構成
 
-- `tools/play.py` — ゲームエンジン（dice / commit / hitblow / duel / connect4 / dungeon）
+- `tools/play.py` — ゲームエンジンの入口（dice / commit / hitblow / duel / connect4 / dungeon）
+- `tools/more.py` — 追加ゲーム（nim / reversi / mines / kotoba / kaisen / casino）
+- `tools/core.py` — 共通部品（状態保存・封印・乱数）、`tools/words.py` — ことば当ての出題リスト
 - `games/*.md` — 各ゲームのルールと GM 手順
 - `tests/` — エンジンのテスト（`python3 -m unittest discover -s tests`）
 
 新しいゲームを足すときは `games/<name>.md` を追加し、README の一覧に載せる。
-乱数・隠し情報・複雑な判定があるなら `tools/play.py` にサブコマンドを足してテストを書く。
+乱数・隠し情報・複雑な判定があるなら `tools/more.py` にサブコマンドを足してテストを書く。

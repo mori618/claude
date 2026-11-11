@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import core  # noqa: E402
 import play  # noqa: E402
 
 
@@ -21,9 +22,9 @@ class PlayTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self._orig = play.STATE_DIR
-        play.STATE_DIR = Path(self.tmp.name)
-        self.addCleanup(setattr, play, "STATE_DIR", self._orig)
+        self._orig = core.STATE_DIR
+        core.STATE_DIR = Path(self.tmp.name)
+        self.addCleanup(setattr, core, "STATE_DIR", self._orig)
 
     def test_hitblow_judge(self):
         self.assertEqual(play.hb_judge("1234", "1243"), (2, 2))
