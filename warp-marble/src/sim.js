@@ -50,7 +50,7 @@ function buildSim(CANNON, nBalls, course) {
   const line = (a, b, n) => { const out = []; for (let i = 0; i <= n; i++) out.push(a.vadd(b.vsub(a).scale(i / n))); return out; };
   // banked spiral (decreasing angle)
   function helix(cx, cz, HR, th0, turns, y0, drop, poleTop, sgn, cap, bankMax, acc) {
-    sgn = sgn || -1; cap = cap || 5.5; bankMax = bankMax || 0.65;
+    sgn = sgn || -1; cap = cap || 5.0; bankMax = bankMax || 0.65;
     const N = Math.round(26 * turns * Math.max(1, HR / 1.2)), dth = (turns * 2 * Math.PI) / N;
     const pt = (i, r, dy) => { const th = th0 + sgn * i * dth; return V(cx + r * Math.cos(th), y0 - drop * i / N + dy - RH, cz + r * Math.sin(th)); };
     const bank = (j) => Math.min(bankMax * Math.min(1, j / 4, 0.5 + (N - j) / 8), 0.35 + (bankMax - 0.35) * j / N);
@@ -161,7 +161,7 @@ function buildSim(CANNON, nBalls, course) {
     tower(0, 0, 10.4, 1.9, 'cake');
     P0 = portalOut(V(-1.2, 11.2, 3.0), V(3.5, 0, 0), 6.5);
     rail(line(V(-1.05, 10.95, 3.0), V(0, 10.9, 3.0), 2));
-    helix(0, 0, 3.0, Math.PI / 2, 1.5, 10.9, 4.0, undefined, -1, 7.2, 0.8);     // exits (0, 6.9, -3) heading -x
+    helix(0, 0, 3.0, Math.PI / 2, 1.5, 10.9, 4.0, undefined, -1, 6.6, 0.8);     // exits (0, 6.9, -3) heading -x
     keyRail(V(0, 6.9, -3.0), V(-6.2, 5.6, -3.0), 8, 0);
     const C1 = catcherAt(V(-6.55, 5.55, -3.0), [], 'alt');
     const G1 = V(-9.0, 3.0, 1.5), G2 = V(-4.5, 4.2, 6.5), G3 = V(1.5, 3.4, 8.0), X = V(6.5, 6.6, 5.0);
@@ -211,7 +211,7 @@ function buildSim(CANNON, nBalls, course) {
     tower(7.0, -6.0, 12.6, 1.0, 'coral'); tower(-8.0, -7.0, 11.6, 0.8, 'coral');
     P0 = portalOut(V(5.8, 12.3, -3.8), V(3.5, 0, 0), 6.5);
     rail(line(V(5.95, 12.05, -3.8), V(7.0, 12.0, -3.8), 2));
-    helix(7.0, -6.0, 2.2, Math.PI / 2, 2, 12.0, 6.0, undefined, -1, 7.0, 0.8);    // exits (7, 6, -3.8) heading +x
+    helix(7.0, -6.0, 2.2, Math.PI / 2, 2, 12.0, 6.0, undefined, -1, 6.0, 0.8);    // exits (7, 6, -3.8) heading +x
     rail(line(V(7.0, 6.0, -3.8), V(11.2, 5.3, -3.8), 4), true, 2);
     const J0 = catcherAt(V(11.6, 5.25, -3.8), [], 'alt');
     const J1 = V(10.5, 3.4, 3.0), J2 = V(5.0, 4.6, 8.4), X = V(-1.0, 6.4, 9.6);
@@ -238,7 +238,7 @@ function buildSim(CANNON, nBalls, course) {
     const P1 = portalOut(V(-9.1, 11.3, -4.8), V(3.5, 0, 0));
     portalIn(R1, P1, V(-1, 1, -1));
     rail(line(V(-8.95, 11.05, -4.8), V(-8.0, 11.0, -4.8), 2));
-    const hb = helix(-8.0, -7.0, 2.2, Math.PI / 2, 1.25, 11.0, 4.2, undefined, -1, 6.5, 0.8);  // exits (-5.8, 6.8, -7) heading -z
+    const hb = helix(-8.0, -7.0, 2.2, Math.PI / 2, 1.25, 11.0, 4.2, undefined, -1, 5.8, 0.8);  // exits (-5.8, 6.8, -7) heading -z
     rail(line(hb.exit, hb.exit.vadd(hb.dir.scale(2.2)).vadd(V(0, -0.3, 0)), 2), true);
     const J6 = catcherAt(hb.exit.vadd(hb.dir.scale(2.6)).vadd(V(0, -0.35, 0)), [wIn, top(J1)], 'rnd');
     launcher('crystal', X, [V(B1.x, 1.1, B1.z), top(J3), R1], [0.9, 1.0, 0.9], 'rnd');
@@ -285,7 +285,7 @@ function buildSim(CANNON, nBalls, course) {
     const P1 = portalOut(V(-9.2, 12.4, 8.2), V(3.5, 0, 0));
     portalIn(R1, P1, V(-1, 0.5, 0));
     rail(line(V(-9.05, 12.15, 8.2), V(-8.0, 12.1, 8.2), 2));
-    const hb = helix(-8.0, 6.0, 2.2, Math.PI / 2, 2, 12.1, 5.6, undefined, -1, 7.0, 0.8);
+    const hb = helix(-8.0, 6.0, 2.2, Math.PI / 2, 2, 12.1, 5.6, undefined, -1, 6.0, 0.8);
     rail(line(hb.exit, V(-4.0, 6.2, 8.2), 3), true);
     const C3 = catcherAt(V(-3.6, 6.15, 8.2), [], 'rnd');
     // b) railgun → far home ring
@@ -374,7 +374,7 @@ function buildSim(CANNON, nBalls, course) {
   tower(0, 0, 13.6, 0.9, 'star');
   P0 = portalOut(V(-1.1, 12.7, 2.6), V(3.5, 0, 0), 6.5);
   rail(line(V(-0.95, 12.45, 2.6), V(0, 12.4, 2.6), 2));
-  const h1 = helix(0, 0, 2.6, Math.PI / 2, 2, 12.4, 5.0, undefined, -1, 7.6, 0.8);           // exits at (0, 7.4, 2.6) heading +x
+  const h1 = helix(0, 0, 2.6, Math.PI / 2, 2, 12.4, 5.0, undefined, -1, 7.0, 0.8);           // exits at (0, 7.4, 2.6) heading +x
 
   // 1) glockenspiel rail: 8 glowing keys, each rings as the ball passes
   const XS = 0.0, XE = 6.0, YS = 7.4, YE = 6.3, KZ = 2.6;
@@ -421,7 +421,7 @@ function buildSim(CANNON, nBalls, course) {
       (p) => { const c = V(p.x, y0 + RL, p.z); const d = p.vsub(c); d.normalize(); return d; }, 4.5);
     posts.push({ x: 12.35, z: 3.4, y: y0 - 0.3 }); }
   rail(line(V(12.7, 9.55, 4.0), V(12.7, 9.45, 5.0), 2), true);
-  helix(10.7, 5.0, 2.0, 0, 0.25, 9.45, 0.5, undefined, 1, 7.0, 0.8);              // turn → heading -x at z=7
+  helix(10.7, 5.0, 2.0, 0, 0.25, 9.45, 0.5, undefined, 1, 6.2, 0.8);              // turn → heading -x at z=7
   // 6) second glockenspiel (descending scale)
   rail(line(V(10.7, 8.95, 7.0), V(2.0, 7.6, 7.0), 10), true, 2);
   for (let i = 0; i < 8; i++) { const x1 = 10.2 - i * 0.85, x0 = x1 - 0.75; keys.push({ x0, x1, y: 8.95 + (7.6 - 8.95) * (10.7 - (x0 + x1) / 2) / 8.7, z: 7.0, i: 8 + i, note: 7 - i - 8, rot: Math.atan2(1.35, 8.7) }); }
@@ -450,7 +450,7 @@ function buildSim(CANNON, nBalls, course) {
   
   // 8b) bubble 2 → turn → corkscrew → home
   rail(line(V(B2.x, 10.35, -8.4), V(B2.x, 10.15, -9.6), 2), true);
-  helix(-8.1, -9.6, 1.5, Math.PI, 0.25, 10.15, 0.4, undefined, 1, 6.5, 0.8);        // → heading +x at z=-11.1
+  helix(-8.1, -9.6, 1.5, Math.PI, 0.25, 10.15, 0.4, undefined, 1, 5.8, 0.8);        // → heading +x at z=-11.1
   { const x0 = -7.9, yc = 10.17 - 0.9, zc = -11.1, L = 5.4, n = 2, rc = 0.9, dr = 0.8;
     const P = (u) => V(x0 + L * u, yc - dr * u + rc * Math.cos(2 * Math.PI * n * u), zc + rc * Math.sin(2 * Math.PI * n * u));
     guide(P, 1.6, (p) => { const u = (p.x - x0) / L, a = V(p.x, yc - dr * u, zc); const d = a.vsub(p); d.normalize(); return d; }, 4.5, V(1, 0, 0));
@@ -758,12 +758,19 @@ function buildSim(CANNON, nBalls, course) {
         if (b._air !== undefined && b._air !== null) { b._air += H; if (b._air > 0.45 && b.collisionFilterMask === 0) b.collisionFilterMask = 1; if (onRod.has(b) || b._air > 2.5) { b.collisionFilterMask = -1; b._air = null; b._tgt = null; } }
         // --- magic rails: never crawl, never run away ---
         const sp = b.velocity.length();
-        if (onRod.has(b) && sp > 0.05) {
-          const cap = onCurve.has(b) ? b._cap : 14;            // straight & steep: let it fly; spirals: keep it on
-          if (sp < vmin) { if (b.velocity.y <= 0.02 * sp) b.velocity.scale(Math.min(vmin, sp + 9 * H) / sp, b.velocity); }
-          else if (sp > cap) b.velocity.scale(cap / sp, b.velocity);
-          else if (onCurve.has(b)) b.velocity.scale(Math.min(cap, sp + (b._acc || 1.6) * H) / sp, b.velocity);   // spirals: gently speed up
+        b._railT = onRod.has(b) ? (b._railT || 0) + H : 0;
+        if (onRod.has(b) && b._railT > 0.15 && (b._air === null || b._air === undefined) && sp > 0.05 && b._psp && b.velocity.y <= 0.15 * sp && sp < b._psp - 0.01 && sp > b._psp * 0.8) {
+          // smooth ride: rail joints must not knock speed off (keeps the ball from rattling)
+          const keep = b._psp - 1.0 * H; b.velocity.scale(keep / sp, b.velocity);
         }
+        const sp2 = b.velocity.length();
+        if (onRod.has(b) && sp2 > 0.05) {
+          const cap = onCurve.has(b) ? b._cap : 14;            // straight & steep: let it fly; spirals: keep it on
+          if (sp2 < vmin) { if (b.velocity.y <= 0.02 * sp2) b.velocity.scale(Math.min(vmin, sp2 + 9 * H) / sp2, b.velocity); }
+          else if (sp2 > cap) b.velocity.scale(cap / sp2, b.velocity);
+          else if (onCurve.has(b)) b.velocity.scale(Math.min(cap, sp2 + (b._acc || 1.6) * H) / sp2, b.velocity);   // spirals: gently speed up
+        }
+        b._psp = onRod.has(b) ? b.velocity.length() : 0;
         // --- warp in ---
         let warped = false;
         for (const p of ins) if (q.distanceTo(p.p) < p.r) {

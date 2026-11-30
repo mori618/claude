@@ -608,7 +608,7 @@ sndBtn.addEventListener('click', () => { try { actx = actx || new (window.AudioC
 
 build(); resize(); homeCam(); setRot(course !== 'wall');
 let last = performance.now(), clock = 0;
-const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v1 = new THREE.Vector3();
 const d0 = (p) => p.distanceTo(controls.target);
 let slowT = 0, frames = 0;
 function frame(now) {
@@ -707,11 +707,17 @@ function frame(now) {
       return;
     }
     m.visible = !(b._hold && b._hold.kind === 'cannon'); m.scale.setScalar(sim.R);
-    if (b._pp && b._pp.distanceTo(b.position) < 0.5) {
-      m.position.set(b._pp.x + (b.position.x - b._pp.x) * a, b._pp.y + (b.position.y - b._pp.y) * a, b._pp.z + (b.position.z - b._pp.z) * a);
-      _q1.set(b._pq.x, b._pq.y, b._pq.z, b._pq.w); _q2.set(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w);
-      m.quaternion.slerpQuaternions(_q1, _q2, a);
-    } else { m.position.copy(b.position); m.quaternion.copy(b.quaternion); }
+    // smooth rendering: interpolate, gently low-pass tiny contact jitter, and spin the ball from how far it rolled
+    if (b._pp && b._pp.distanceTo(b.position) < 0.5) _v1.set(b._pp.x + (b.position.x - b._pp.x) * a, b._pp.y + (b.position.y - b._pp.y) * a, b._pp.z + (b.position.z - b._pp.z) * a);
+    else _v1.set(b.position.x, b.position.y, b.position.z);
+    const u = m.userData, jump = !u.rp || u.rp.distanceTo(_v1) > 0.6;
+    if (jump) { u.rp = _v1.clone(); m.position.copy(_v1); }
+    else {
+      const d = _v1.clone().sub(u.rp), lat = d.clone(); const sp = d.length();
+      m.position.lerp(_v1, 1 - Math.exp(-dt * 45));
+      if (sp > 1e-5) { const axis = new THREE.Vector3(d.z, 0, -d.x); if (axis.lengthSq() > 1e-10) { axis.normalize(); _q1.setFromAxisAngle(axis, sp / sim.R); m.quaternion.premultiply(_q1); } }
+      u.rp.copy(_v1);
+    }
   });
   for (const p of portalFx) { p.disc.rotation.z += dt * 2.2 * p.dir; p.halo.scale.setScalar(1 + 0.08 * Math.sin(clock * 3)); p.ring.scale.setScalar(1 + 0.03 * Math.sin(clock * 5)); }
   if (follow >= 0 && ballMeshes[follow]) {
