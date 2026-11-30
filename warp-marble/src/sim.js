@@ -105,7 +105,7 @@ function buildSim(CANNON, nBalls, course) {
     funnels.push({ verts, idx, cx, cy, cz, R0 });
   }
 
-  let P0, TOWER = 12, ringInfo = null;
+  let P0, TOWER = 12, ringInfo = null; const starIsl = {};
   const towers = [];
   const top = (m) => m.vadd(V(0, 0.55, 0));
   // ---- helpers shared by the new courses ----
@@ -137,12 +137,12 @@ function buildSim(CANNON, nBalls, course) {
     wb.position.set(x, y, 0); wb.angularVelocity.set(0, 0, w); world.addBody(wb); wheels.push(wb);
   }
   // keys rail along x: n coloured keys that ring as the ball passes
-  function keyRail(p, q, n, base) {
+  function keyRail(p, q, n, base, notes) {
     rail(line(p, q, Math.max(2, Math.round(Math.abs(q.x - p.x) / 0.9))), true, 3);
     const rot = Math.atan2(q.y - p.y, q.x - p.x), L = q.x - p.x;
     for (let i = 0; i < n; i++) {
       const a = p.x + L * (i + 0.12) / n, b = p.x + L * (i + 0.88) / n, x0 = Math.min(a, b), x1 = Math.max(a, b);
-      keys.push({ x0, x1, y: p.y + (q.y - p.y) * (((x0 + x1) / 2) - p.x) / L, z: p.z, i: keys.length, note: base + i, rot });
+      keys.push({ x0, x1, y: p.y + (q.y - p.y) * (((x0 + x1) / 2) - p.x) / L, z: p.z, i: keys.length, note: notes ? notes[i] : base + i, rot });
     }
   }
   // a catcher sitting at the end of a rail (ball rolls straight into it)
@@ -481,7 +481,7 @@ function buildSim(CANNON, nBalls, course) {
   if (EXT) {
     const [cx, cz, rideA, rideB] = EXT, O = (x, y, z) => V(cx + x, y, cz + z);
     for (const p of ins) { if (p.to === P0) p.to = -1; else if (Array.isArray(p.to)) p.to = p.to.map(x => x === P0 ? -1 : x); }
-    const PE = portalOut(O(-4.7, 14.2, -3.0), V(3.5, 0, 0), 7);
+    const PE = portalOut(O(-4.7, 14.2, -3.0), V(3.5, 0, 0), 7); starIsl.PE = PE;
     for (const p of ins) { if (p.to === -1) p.to = PE; else if (Array.isArray(p.to)) p.to = p.to.map(x => x === -1 ? PE : x); }
     // 1) bell rail down to the first fork
     keyRail(O(-4.5, 13.95, -3.0), O(2.4, 13.0, -3.0), 8, 4);
@@ -520,12 +520,114 @@ function buildSim(CANNON, nBalls, course) {
     RB.C.targets.push(fIn, fIn2); RB.C.mode = 'alt';
     ringInfo = { ext: { cx, cz } };
   }
+  const insBefore = ins.slice();
+  // ================= STAR ISLAND: three new floating islands =================
+  if (course === 'star') {
+    const tourOuts = [];
+    const ON = (c) => (x, y, z) => V(c[0] + x, y, c[1] + z);
+    const holdL = (kind, p, targets, hold, mode) => { const L = launcher(kind, p, targets, [], mode || 'alt'); L.hold = hold; L.r = 0.8; return L; };
+    const TW = [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0];   // twinkle twinkle little star
+
+    // ---------- 月の浜 (front, z=+24) ----------
+    { const O = ON([0, 24]);
+      const PS = portalOut(O(-6.3, 12.6, 0), V(3.5, 0, 0)); tourOuts.push(PS);
+      keyRail(O(-6.1, 12.35, 0), O(4.2, 10.4, 0), 14, 0, TW);                              // [10] music-box hill
+      const RL = holdL('roulette', O(6.6, 8.2, 2.2), [], 1.6, 'rnd');                       // [6] shooting-star roulette
+      catcherAt(O(4.6, 10.35, 0), [RL.p], 'alt', [0.7]);
+      // [3] moon elevator → [11] bubble drift
+      const MOON = ride(u => O(3.0, 1.6 + 10.0 * u, 6.2), V(-1, 0, 0), { type: 'moon', x: 3.0, z: 30.2, y0: 1.3, y1: 11.6 }, [], 'alt', 4.0);
+      const DR = ride(u => O(1.6 - 8.4 * u + 0.6 * Math.sin(u * 9), 11.9 - 4.0 * u + 0.4 * Math.sin(u * 13), 6.2 - 2.2 * Math.sin(u * Math.PI)), V(-1, 0, 0),
+        { type: 'drift' }, [], 'alt', 2.4);
+      MOON.C.targets.push(DR.start); MOON.C.T.push(0.6);
+      // [4] milky way slider
+      const MW = ride(u => O(-1.0 - 6.0 * u + 0.9 * Math.sin(u * Math.PI * 3), 9.6 - 5.2 * u, 3.6 - 3.0 * u + 1.2 * Math.sin(u * Math.PI * 2)), V(-0.6, 0, -0.8).unit(),
+        { type: 'milky' }, [], 'alt', 6.0);
+      // [16] race: waits for two balls, then both run side by side
+      const LA = ride(u => O(-6.6 + 11.0 * u, 6.0 - 2.6 * u + 0.35 * Math.sin(u * Math.PI * 4), -4.2), V(1, 0, 0), { type: 'lane', hue: 330 }, [], 'alt', 5.5);
+      const LB = ride(u => O(-6.6 + 11.0 * u, 6.0 - 2.6 * u + 0.35 * Math.sin(u * Math.PI * 4 + 1.5), -3.0), V(1, 0, 0), { type: 'lane', hue: 190 }, [], 'alt', 5.5);
+      LA.g.randV = LB.g.randV = [4.2, 7.0];
+      const RACE = holdL('race', O(-7.4, 6.6, -3.6), [], 3.0); RACE.lanes = [LA.g, LB.g];
+      // [7] weight gate: two balls together open the secret way, one ball takes the plain way
+      const HOME_S = O(7.0, 4.2, -5.0);
+      portalIn(HOME_S, P0, V(1, 0, 0), 0.7);
+      const SCALE = holdL('scale', O(1.6, 4.0, -7.2), [], 5.0);
+      // [9] dawn switch ring
+      const DAWN = holdL('dawn', O(-2.0, 9.6, -2.2), [SCALE.p], 0.01); DAWN.r = 0.7;
+      // [1] shooting-star slider to the planet garden
+      const MA = O(7.6, 12.4, -2.5), MB = V(19.0, 8.0, 5.5);
+      const MET = ride(u => { const p = MA.vadd(MB.vsub(MA).scale(u)); p.y += 2.2 * Math.sin(u * Math.PI); return p; }, MB.vsub(MA).unit(), { type: 'meteor' }, [], 'alt', 8.0);
+      RL.targets.push(MOON.start, MW.start, RACE.p, MET.start, DAWN.p);
+      DR.C.targets.push(SCALE.p); MW.C.targets.push(RACE.p);
+      LA.C.targets.push(SCALE.p); LB.C.targets.push(SCALE.p);
+      starIsl.scale = SCALE; starIsl.metC = MET.C; starIsl.homeS = HOME_S; }
+
+    // ---------- 惑星の庭 (right, x=+24) ----------
+    { const O = ON([24, 0]);
+      const PEo = portalOut(O(-2.5, 9.6, -1.4), V(0, 0, 3.5)); tourOuts.push(PEo);
+      // [5] planet swing-by: three-quarter orbit, leaves much faster
+      const R5 = 2.5, SB = ride(u => { const a = Math.PI - u * 1.5 * Math.PI; return O(R5 * Math.cos(a), 9.3 - 0.8 * u, R5 * Math.sin(a)); }, V(-1, 0, 0),
+        { type: 'planet', c: O(0, 9.0, 0), R: R5 }, [], 'alt', 3.5);
+      SB.g.vEnd = 9.0;
+      starIsl.metC.targets.push(SB.start); starIsl.metC.T.push(1.0);
+      // [8] warp maze: five floating rings, each throws the ball to another ring (or out)
+      const N = [O(-3.0, 7.0, -4.5), O(0.5, 9.5, -5.5), O(3.5, 7.5, -3.5), O(4.5, 10.0, 0.5), O(1.5, 7.0, 3.5)];
+      const M = N.map(p => { const L = launcher('maze', p, [], [], 'rnd'); L.r = 0.7; return L; });
+      SB.C.targets.push(M[0].p);
+      // [15] black hole: spiral inward, then pops out of the star tower (white hole)
+      const BC = O(-1.0, 4.0, 2.5);
+      const BH = ride(u => { const a = u * 3 * Math.PI * 2, r = 3.0 * (1 - u) + 0.25; return V(BC.x + r * Math.cos(a), BC.y + 1.6 * (1 - u), BC.z + r * Math.sin(a)); }, V(0, -1, 0),
+        { type: 'blackhole', c: BC }, [], 'alt', 4.0);
+      BH.g.vEnd = 10;
+      BH.C.r = 0.01; BH.C.hidden = true; BH.C.targets.push(BC.vadd(V(0, -0.9, 0)));
+      portalIn(BC.vadd(V(0, -0.9, 0)), P0, V(0, 1, 0), 0.8);
+      const E = BH.start;
+      M[0].targets.push(M[1].p, M[2].p); M[1].targets.push(M[3].p, M[2].p, E); M[2].targets.push(M[4].p, M[0].p);
+      M[3].targets.push(E, M[4].p); M[4].targets.push(E, M[1].p); }
+
+    // ---------- 星座の丘 (back, z=-24) ----------
+    { const O = ON([0, -24]);
+      const PN = portalOut(O(-6.2, 13.6, 0), V(3.5, 0, 0)); tourOuts.push(PN);
+      // [2] constellation: hop from star to star, drawing the lines
+      const SP = [O(-4.6, 12.9, 0), O(-1.6, 14.2, 2.2), O(1.6, 12.8, 3.4), O(4.6, 13.8, 1.0), O(5.4, 11.8, -2.2), O(2.8, 10.6, -4.2)];
+      const SL = SP.map((p, i) => { const L = launcher('star', p, [], [0.75], 'alt'); L.r = 0.85; L.idx = i; return L; });
+      for (let i = 0; i < 5; i++) SL[i].targets.push(SP[i + 1]);
+      // [12] stardust falls: little dishes tip the ball down one by one
+      const DP = [O(0.6, 8.8, -5.6), O(-1.0, 7.6, -6.2), O(0.6, 6.4, -6.8), O(-1.0, 5.2, -7.4), O(0.6, 4.0, -8.0)];
+      const DL = DP.map(p => holdL('dish', p, [], 0.45));
+      SL[5].targets.push(DP[0]);
+      for (let i = 0; i < 4; i++) { DL[i].targets.push(DP[i + 1]); DL[i].T = [0.5]; }
+      // [13] domino tower → [14] cannon → trapeze
+      const DOM = holdL('domino', O(-3.2, 3.2, -6.4), [], 2.2); DOM.dom = { a: O(-2.4, 0, -6.4), b: O(5.6, 0, -6.4) };
+      DL[4].targets.push(DOM.p); DL[4].T = [0.7];
+      const CAN2 = O(-5.4, 3.6, -2.0);
+      DOM.targets.push(CAN2); DOM.T = [0.9];
+      const pv = O(3.2, 14.6, 4.6), RT = 3.6;
+      const TRA = ride(u => { const a = -Math.PI / 2 - u * 2.2; return V(pv.x + RT * Math.cos(a), pv.y + RT * Math.sin(a), pv.z); }, V(-0.6, 0.8, 0).unit(),
+        { type: 'arm', pivot: pv, R: RT, trapeze: true }, [], 'alt', 4.4);
+      launcher('cannon', CAN2, [TRA.start], [1.4]);
+      // [9] secret: at dawn the rainbow bridge carries the ball home over the sky; otherwise the plain ring
+      const HN = O(-6.0, 9.5, 5.0);
+      portalIn(HN, P0, V(-1, 0, 0), 0.7);
+      const RB0 = O(-2.4, 13.8, 5.0), RB1 = V(-2.0, 15.0, -8.0);
+      const RBW = ride(u => { const p = RB0.vadd(RB1.vsub(RB0).scale(u)); p.y += 4.0 * Math.sin(u * Math.PI); return p; }, V(0, 0, 1), { type: 'rainbow' }, [], 'alt', 6.5);
+      const WH = V(0, 17.6, 0); portalIn(WH, P0, V(0, -1, 0), 0.7); RBW.C.targets.push(WH);
+      TRA.C.targets.push(RBW.start, HN); TRA.C.mode = 'secret';
+      starIsl.scale.targets.push(TRA.start, starIsl.homeS); }      // weight gate: 2 balls → trapeze island, 1 ball → home
+    starIsl.outs = tourOuts;
+  }
+  if (course === 'star' && starIsl.outs) {
+    const PEi = outs.length; // placeholder
+    for (const p of insBefore) {
+      if (p.to === starIsl.PE) p.to = [starIsl.PE, ...starIsl.outs];
+      else if (Array.isArray(p.to) && p.to.includes(starIsl.PE)) p.to = p.to.flatMap(x => x === starIsl.PE ? [starIsl.PE, ...starIsl.outs] : [x]);
+    }
+  }
   finalizeStatics();
   // ================= BALLS =================
   const balls = [], events = [];
   function startWarp(b, from, to, delay) {
     b._w = { t: -(delay || 0), from: from.clone(), to, sp: b.velocity.length() };
-    b._hold = null; b._bub = false; b._g = null; b._lastG = null;
+    b._hold = null; b._bub = false; b._g = null; b._lastG = null; b._tgt = null;
     b.collisionFilterGroup = 0; b.collisionFilterMask = 0;
   }
   for (let i = 0; i < nBalls; i++) {
@@ -543,17 +645,17 @@ function buildSim(CANNON, nBalls, course) {
     c[j]++; b._hist.set(key, c); return j;
   }
   function toss(b, L) {
-    const n = L.targets.length, j = choose(b, L, n, L.mode === 'rnd'); L.k++;
+    const n = L.targets.length, j = L.mode === 'secret' ? (dawn > 0 ? 0 : 1) : choose(b, L, n, L.mode === 'rnd'); L.k++;
     const tgt = L.targets[j], q = b.position;
     const T = L.T[j] || Math.min(1.9, Math.max(0.85, 0.55 + q.distanceTo(tgt) / 11));
-    L.last = j;
+    L.last = j; b._tgt = tgt;
     b.velocity.set((tgt.x - q.x) / T, (tgt.y - q.y) / T + 0.5 * G * T, (tgt.z - q.z) / T);
     b.angularVelocity.set(0, 0, 0);
     b.collisionFilterGroup = 2; b.collisionFilterMask = 1; b._air = 0;   // fly through other balls while airborne
     L.hit = 0; b._lastL = L; b._lastT = 0; b._lastG = null; events.push({ type: L.kind, i: launchers.indexOf(L), b: balls.indexOf(b) });
   }
 
-  let vmin = 3.5, laps = 0, resets = 0;
+  let vmin = 3.5, laps = 0, resets = 0, dawn = 0;
   const VMAX = 5.5, H = 1 / 120; let acc = 0;
   const onRod = new Set(), onCurve = new Set();
   function step(dt) {
@@ -578,6 +680,7 @@ function buildSim(CANNON, nBalls, course) {
       world.step(H); acc -= H;
       for (const L of launchers) L.hit += H;
       for (const g of guides) g.act += H;
+      dawn = Math.max(0, dawn - H);
       onRod.clear(); onCurve.clear(); for (const b of balls) { b._cap = 99; b._acc = 0; }
       for (const c of world.contacts) {
         const [bb, o] = c.bi._ball ? [c.bi, c.sj] : [c.bj, c.si];
@@ -597,8 +700,22 @@ function buildSim(CANNON, nBalls, course) {
         }
         // --- held in the cannon ---
         if (b._hold) {
-          const L = b._hold; q.copy(L.p); b.velocity.set(0, 0, 0); b._pp.copy(L.p);
-          if ((b._holdT += H) > 0.5) { b._hold = null; toss(b, L); }
+          const L = b._hold; b.velocity.set(0, 0, 0); b._holdT += H;
+          if (L.kind === 'roulette') { const a = b._holdT * 9 + (L.spin || 0); q.set(L.p.x + 0.75 * Math.cos(a), L.p.y + 0.12, L.p.z + 0.75 * Math.sin(a)); }
+          else if (L.kind === 'scale' || L.kind === 'race') { const k = L.queue.indexOf(b); q.set(L.p.x + (k ? 0.7 : -0.7), L.p.y, L.p.z); }
+          else q.copy(L.p);
+          b._pp.copy(q);
+          if (L.kind === 'scale' || L.kind === 'race') {
+            if (L.queue.length >= 2 || (L.queue[0] === b && b._holdT > L.hold)) {
+              const pair = L.queue.splice(0, 2), two = pair.length === 2;
+              pair.forEach((bb, k) => {
+                bb._hold = null;
+                if (L.kind === 'race') { const g = L.lanes[two ? k : Math.floor(Math.random() * 2)]; bb.position.copy(g.start); bb.velocity.copy(g.t0.scale(4)); bb._lastG = null; }
+                else { const t = L.targets[two ? 0 : 1]; L.k = 0; const keep = L.targets; L.targets = [t]; toss(bb, L); L.targets = keep; }
+              });
+              events.push({ type: L.kind, n: pair.length, i: launchers.indexOf(L) }); L.hit = 0; L.load = 0;
+            }
+          } else if (b._holdT > (L.hold || 0.5)) { b._hold = null; toss(b, L); }
           continue;
         }
         // --- guided tracks ---
@@ -606,7 +723,7 @@ function buildSim(CANNON, nBalls, course) {
           const G2 = b._g, g = G2.g;
           // energy-like speed: slows climbing, speeds up falling (never stalls)
           const yy = guideAt(g, G2.s).p.y;
-          const v = g.constV ? g.constV : Math.min(10, Math.sqrt(Math.max(9, G2.v0 * G2.v0 - 2 * 16 * (yy - g.start.y))) + 0.35 * G2.s);
+          const v = G2.rv ? G2.rv : g.vEnd ? (g.constV + (g.vEnd - g.constV) * Math.min(1, G2.s / g.len)) : g.constV ? g.constV : Math.min(10, Math.sqrt(Math.max(9, G2.v0 * G2.v0 - 2 * 16 * (yy - g.start.y))) + 0.35 * G2.s);
           G2.s += v * H;
           const at = guideAt(g, Math.min(G2.s, g.len)), blend = Math.max(0, 1 - G2.s / 1.2);
           q.copy(at.p.vadd(G2.off.scale(blend))); g.act = 0; g.ballPos = q; g.prog = G2.s / g.len;
@@ -615,16 +732,16 @@ function buildSim(CANNON, nBalls, course) {
           continue;
         }
         let guided = false;
-        for (const g of guides) if (g.any ? q.distanceTo(g.start) < 0.85 && b._lastG !== g : q.distanceTo(g.start) < 0.6 && b.velocity.dot(g.t0) > 0.5) {
-          b._lastG = g;
-          b._g = { g, s: 0, v0: Math.max(3.5, b.velocity.length()), off: q.vsub(g.start) };
+        for (const g of guides) if (g.any ? q.distanceTo(g.start) < 0.85 && b._lastG !== g && !(b._tgt && b._lastT < 3 && g.start.distanceTo(b._tgt) > 1.2) : q.distanceTo(g.start) < 0.6 && b.velocity.dot(g.t0) > 0.5) {
+          b._lastG = g; b._tgt = null;
+          b._g = { g, s: 0, v0: Math.max(3.5, b.velocity.length()), off: q.vsub(g.start), rv: g.randV ? g.randV[0] + Math.random() * (g.randV[1] - g.randV[0]) : 0 };
           b.collisionFilterGroup = 0; b.collisionFilterMask = 0; events.push({ type: 'guide' }); guided = true; break;
         }
         if (guided) continue;
         b._lastT = (b._lastT || 0) + H;
         for (const c of world.contacts) { const o = c.bi === b ? c.bj : c.bj === b ? c.bi : null; if (o && o._bumper && (b._bumpT || 9) > 0.2) { const d = b.position.vsub(o.position); d.z = 0; d.normalize(); b.velocity.vadd(d.scale(5), b.velocity); b._bumpT = 0; o._hit = 0; events.push({ type: 'bump' }); } }
         b._bumpT = (b._bumpT || 0) + H;
-        if (b._air !== undefined && b._air !== null) { b._air += H; if (onRod.has(b) || b._air > 2.5) { b.collisionFilterMask = -1; b._air = null; } }
+        if (b._air !== undefined && b._air !== null) { b._air += H; if (onRod.has(b) || b._air > 2.5) { b.collisionFilterMask = -1; b._air = null; b._tgt = null; } }
         // --- magic rails: never crawl, never run away ---
         const sp = b.velocity.length();
         if (onRod.has(b) && sp > 0.05) {
@@ -643,11 +760,17 @@ function buildSim(CANNON, nBalls, course) {
         // --- launchers ---
         for (const L of launchers) {
           if (b._lastL === L && b._lastT < 0.3) continue;
+          if (b._tgt && b._lastT < 3 && L.p.distanceTo(b._tgt) > 1.2) continue;   // a thrown ball only lands where it was aimed
           if (L.kind === 'mush') {
             const dx = q.x - L.p.x, dz = q.z - L.p.z, dy = q.y - L.p.y;
             if (dx * dx + dz * dz < 1.25 * 1.25 && dy > -0.3 && dy < 0.9 && b.velocity.y < 0.5) { q.y = L.p.y + 0.6; toss(b, L); }
           } else if (q.distanceTo(L.p) < (L.r || 0.6)) {
-            if (L.kind === 'cannon') { b._hold = L; b._holdT = 0; events.push({ type: 'load' }); }
+            if (L.kind === 'cannon' || L.hold) {
+              b._hold = L; b._holdT = 0; L.spin = Math.random() * 6;
+              if (L.kind === 'scale' || L.kind === 'race') { L.queue = L.queue || []; if (!L.queue.includes(b)) L.queue.push(b); L.load = L.queue.length; }
+              events.push({ type: L.kind === 'cannon' ? 'load' : 'hold', kind: L.kind, i: launchers.indexOf(L) });
+              if (L.kind === 'dawn') dawn = 9;
+            }
             else { q.copy(L.p); toss(b, L); }
           }
         }
@@ -676,12 +799,12 @@ function buildSim(CANNON, nBalls, course) {
           if (!on && b._keys.has(k.i) && (q.x < k.x0 - 0.3 || q.x > k.x1 + 0.3 || q.y < k.y - 1)) b._keys.delete(k.i);
         }
         // --- lost? warp home ---
-        if (q.y < -1.4 || Math.hypot(q.x, q.z) > 30) { startWarp(b, q, P0); resets++; }
+        if (q.y < -1.4 || Math.hypot(q.x, q.z) > 42) { startWarp(b, q, P0); resets++; }
       }
       for (const k of keys) k.hit = (k.hit ?? 9) + H;
     }
   }
-  return { alpha: () => acc / H, world, statics, posts, portals, launchers, funnels, keys, bubbles, guides, balls, events, step, R, TOWER, towers, get ring() { return ringInfo; }, rockers, wheels, get wallBoard() { return wallBoard; }, course: course || 'star',
+  return { alpha: () => acc / H, world, statics, posts, portals, launchers, funnels, keys, bubbles, guides, balls, events, step, R, TOWER, towers, get ring() { return ringInfo; }, get dawn() { return dawn; }, starIsl, rockers, wheels, get wallBoard() { return wallBoard; }, course: course || 'star',
     setSpeed: v => { vmin = v; }, get laps() { return laps; }, get resets() { return resets; } };
 }
 if (typeof module !== 'undefined') module.exports = buildSim;
