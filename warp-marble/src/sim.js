@@ -10,7 +10,22 @@ function buildSim(CANNON, nBalls, course) {
   const R = 0.3, RAIL_Z = 0.19, RH = 0.035;
   const guides = [], hoops = [];
   const statics = [], posts = [], portals = [], outs = [], ins = [], launchers = [], funnels = [], keys = [], bubbles = [];
-  function add(body, rec) { world.addBody(body); statics.push(Object.assign({ body }, rec)); return body; }
+  // static parts are collected and merged into a few chunk bodies (fast physics); bumpers stay separate
+  const pending = [];
+  function add(body, rec) { if (body.type === CANNON.Body.STATIC) pending.push(body); else world.addBody(body); statics.push(Object.assign({ body }, rec)); return body; }
+  function finalizeStatics() {
+    const groups = new Map();
+    for (const b of pending) {
+      if (b._bumper) { world.addBody(b); continue; }
+      const k = Math.floor(b.position.x / 4) + ',' + Math.floor(b.position.y / 4) + ',' + Math.floor(b.position.z / 4);
+      if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b);
+    }
+    for (const list of groups.values()) {
+      const chunk = new CANNON.Body({ mass: 0, material: mat });
+      for (const b of list) { const sh = b.shapes[0]; sh.material = b.material; sh._rod = !!b._rod; sh._curve = b._curve || 0; chunk.addShape(sh, b.position.clone(), b.quaternion.clone()); }
+      world.addBody(chunk);
+    }
+  }
   let curveMode = false;
   function rod(a, b, kind, ext) {
     const d = b.vsub(a), L = d.length() + (ext || 0); d.normalize();
@@ -450,6 +465,7 @@ function buildSim(CANNON, nBalls, course) {
 
   }
 
+  finalizeStatics();
   // ================= BALLS =================
   const balls = [], events = [];
   function startWarp(b, from, to, delay) {
@@ -459,7 +475,7 @@ function buildSim(CANNON, nBalls, course) {
   }
   for (let i = 0; i < nBalls; i++) {
     const b = new CANNON.Body({ mass: 1, material: mat, shape: new CANNON.Sphere(R), linearDamping: 0.01, angularDamping: 0.01 });
-    b._ball = true; b._hist = new Map(); b.collisionFilterGroup = 2; b.position.copy(outs[P0].p); b._keys = new Set();
+    b.shapes[0].material = mat; b._ball = true; b._hist = new Map(); b.collisionFilterGroup = 2; b.position.copy(outs[P0].p); b._keys = new Set();
     world.addBody(b); balls.push(b);
     startWarp(b, outs[P0].p, P0, i * 1.3);
   }
@@ -509,7 +525,7 @@ function buildSim(CANNON, nBalls, course) {
       for (const g of guides) g.act += H;
       onRod.clear(); onCurve.clear(); for (const b of balls) b._cap = 99;
       for (const c of world.contacts) {
-        const [bb, o] = c.bi._ball ? [c.bi, c.bj] : [c.bj, c.bi];
+        const [bb, o] = c.bi._ball ? [c.bi, c.sj] : [c.bj, c.si];
         if (bb._ball && o._rod) { onRod.add(bb); if (o._curve) { onCurve.add(bb); bb._cap = Math.min(bb._cap || 99, o._curve); } }
       }
       for (const b of balls) {
