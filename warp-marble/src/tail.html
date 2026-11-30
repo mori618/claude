@@ -9,7 +9,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.autoRotateSpeed = 0.5;
-controls.maxPolarAngle = Math.PI * 0.62; controls.minDistance = 4; controls.maxDistance = 100;
+controls.maxPolarAngle = Math.PI * 0.62; controls.minDistance = 4; controls.maxDistance = 140;
 controls.zoomSpeed = 1.2; controls.screenSpacePanning = true;
 const rotBtn = document.getElementById('rot');
 function setRot(on) { controls.autoRotate = on; rotBtn.textContent = on ? '自動回転 ON' : '自動回転 OFF'; rotBtn.className = on ? '' : 'alt'; }
@@ -45,8 +45,9 @@ function homeCam() {
     camera.position.set(portrait ? 6 : 4, 13, portrait ? 64 : 40); controls.target.set(0, 12.8, 0);
     controls.minAzimuthAngle = -1.2; controls.maxAzimuthAngle = 1.2;
   } else {
-    camera.position.set(portrait ? 58 : 35, portrait ? 30 : 22, portrait ? 58 : 35);
-    controls.target.set(0, portrait ? 7.5 : 8, 0);
+    const ex = sim && sim.ring && sim.ring.ext ? sim.ring.ext : { cx: 0, cz: 0 };
+    camera.position.set(ex.cx * 0.35 + (portrait ? 62 : 40), portrait ? 34 : 24, ex.cz * 0.35 + (portrait ? 62 : 40));
+    controls.target.set(ex.cx * 0.35, portrait ? 6 : 6.5, ex.cz * 0.35);
   }
   controls.update();
 }
@@ -150,6 +151,13 @@ function ambient() {
   p.userData.amb = course === 'sea' ? 1.2 : course === 'candy' ? -0.6 : 0.25; world3.add(p); meshes.push(p); ambientPts = p;
 }
 let ambientPts = null;
+function buildExtIsland() {
+  const ex = sim.ring && sim.ring.ext; if (!ex) return;
+  const top = { star: 0x4d7f6a, candy: 0xfff4f8, sea: 0xc9b48a, neon: 0x0a0814 }[course], side = { star: 0x3b2d5c, candy: 0xf4a6c6, sea: 0x8a7a5a, neon: 0x1a1430 }[course];
+  const rock = add(new THREE.ConeGeometry(7.2, 5, 32, 1), std(side, 0, 0, { roughness: 0.95, flatShading: true }), new THREE.Vector3(ex.cx, GROUND - 2.6, ex.cz), null, false); rock.rotation.x = Math.PI;
+  add(new THREE.CylinderGeometry(7.2, 7.2, 0.3, 40), std(top, 0, 0, { roughness: 0.9 }), new THREE.Vector3(ex.cx, GROUND - 0.1, ex.cz));
+  if (course === 'neon') { const g = new THREE.GridHelper(13, 13, 0xff2ed1, 0x2ee6ff); g.position.set(ex.cx, GROUND + 0.06, ex.cz); g.material.transparent = true; g.material.opacity = 0.5; world3.add(g); meshes.push(g); }
+}
 function buildTowers(th) {
   for (const t of sim.towers) {
     const h = t.y1 - GROUND;
@@ -324,7 +332,7 @@ function build() {
   }
   for (const p of sim.posts) { const h = p.y - GROUND, w = p.pole ? 0.16 : 0.07; addS(new THREE.CylinderGeometry(w * 0.6, w, h, 8), postMat, new THREE.Vector3(p.x, GROUND + h / 2, p.z)); }
   flushBatch();
-  buildTowers(th); ambientPts = null; ambient();
+  buildTowers(th); buildExtIsland(); ambientPts = null; ambient();
   for (const f of sim.funnels) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(f.verts, 3)); g.setIndex(f.idx); g.computeVertexNormals();
     add(g, std(th.funnel[0], th.funnel[1], 0.5, { side: THREE.DoubleSide, transparent: course !== 'candy', opacity: 0.88, roughness: 0.3 }));

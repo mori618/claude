@@ -476,21 +476,49 @@ function buildSim(CANNON, nBalls, course) {
 
   }
 
-  // ======== sky ring: every finished run warps up to a big ring high above the island, then home ========
-  const RING = { star: [11, 21.0, 4.0, 0.92, 6.0], candy: [10.5, 16.5, 3.4, 0.92, 6.6], sea: [10.5, 17.0, 1.2, 0.3, 5.5], neon: [12, 20.5, 4.5, 1.2, 7.2] }[course];
-  if (RING) {
-    // the ring is a magic track: smooth, steady and fast, sweeping around the whole island
-    const [RR, y0, drop, turns, v] = RING, th0 = Math.PI / 2;
+  // ======== extension stage: a floating side island with its own mechanisms and forks ========
+  const EXT = { star: [-20, 0, 'zip', 'arm'], candy: [20, 2, 'lift', 'tube'], sea: [0, 20, 'wheel', 'disc'], neon: [20, 2, 'arm', 'wheel'] }[course];
+  if (EXT) {
+    const [cx, cz, rideA, rideB] = EXT, O = (x, y, z) => V(cx + x, y, cz + z);
     for (const p of ins) { if (p.to === P0) p.to = -1; else if (Array.isArray(p.to)) p.to = p.to.map(x => x === P0 ? -1 : x); }
-    const fn = (u) => { const th = th0 - u * turns * 2 * Math.PI; return V(RR * Math.cos(th), y0 - drop * u + 0.35 * Math.sin(u * turns * 12 * Math.PI) * Math.sin(u * Math.PI), RR * Math.sin(th)); };
-    const t0 = V(Math.sin(th0), 0, -Math.cos(th0)), s0 = fn(0);
-    const PR = portalOut(s0.vsub(t0.scale(0.3)), t0.scale(3.5), 7);
-    for (const p of ins) { if (p.to === -1) p.to = PR; else if (Array.isArray(p.to)) p.to = p.to.map(x => x === -1 ? PR : x); }
-    const g = guide(fn, 1, () => V(0, -1, 0), v, null, { constV: v, any: true });
-    const e = fn(1), e2 = fn(0.999), d = e.vsub(e2); d.y = 0; d.normalize();
-    rail(line(e.vadd(V(0, -0.22, 0)), e.vadd(d.scale(1.6)).vadd(V(0, -0.3, 0)), 2), true);
-    portalIn(e.vadd(d.scale(2.0)).vadd(V(0, -0.05, 0)), P0, d);
-    ringInfo = { R: RR, y0, drop };
+    const PE = portalOut(O(-4.7, 14.2, -3.0), V(3.5, 0, 0), 7);
+    for (const p of ins) { if (p.to === -1) p.to = PE; else if (Array.isArray(p.to)) p.to = p.to.map(x => x === -1 ? PE : x); }
+    // 1) bell rail down to the first fork
+    keyRail(O(-4.5, 13.95, -3.0), O(2.4, 13.0, -3.0), 8, 4);
+    const K1 = catcherAt(O(2.8, 12.95, -3.0), [], 'alt');
+    // merge: vortex funnel → home
+    const FX = cx - 3.6, FZ = cz + 0.6, FY = 3.6;
+    funnel(FX, FY, FZ, 1.6, 0.62);
+    const fIn = V(FX + 0.2, FY + 0.4, FZ + 1.2), fIn2 = V(FX + 1.2, FY + 0.4, FZ - 0.2);
+    portalIn(V(FX, 2.2, FZ), P0, V(0, 1, 0), 0.85);
+    posts.push({ x: FX + 1.9, z: FZ, y: FY + 0.5 }, { x: FX - 1.9, z: FZ, y: FY + 0.5 }, { x: FX, z: FZ - 1.9, y: FY + 0.5 });
+    // a library of rides placed in the stage
+    function makeRide(kind, slot) {
+      const sx = slot === 0 ? 0 : 0, base = slot === 0 ? O(4.2, 0, -0.5) : O(3.0, 0, 3.6);
+      if (kind === 'zip') { const a = base.vadd(V(0.4, 11.0, -1.5)), b = base.vadd(V(-6.0, 7.2, 2.0)); const d = b.vsub(a); d.y = 0; d.normalize();
+        return ride(u => a.vadd(b.vsub(a).scale(u)), d, { type: 'zip', a, b, down: () => V(0, 1, 0) }, [], 'alt', 6.0); }
+      if (kind === 'arm') { const pv = base.vadd(V(-1.0, 11.0, 0)), R = 3.4;
+        return ride(u => { const a = -Math.PI / 2 - u * 2.1; return V(pv.x + R * Math.cos(a), pv.y + R * Math.sin(a), pv.z); }, V(-0.6, 0.8, 0).unit(), { type: 'arm', pivot: pv, R }, [], 'alt', 4.2); }
+      if (kind === 'lift') { const x = base.x, z = base.z;
+        return ride(u => V(x, 1.6 + 9.4 * u, z), V(-1, 0, 0), { type: 'lift', x, z, y0: 1.3, y1: 11.0 }, [], 'alt', 4.6); }
+      if (kind === 'tube') { const a = base.vadd(V(0.5, 9.5, 0));
+        return ride(u => V(a.x - 6.5 * u, a.y - 4.0 * u + 0.5 * Math.sin(u * Math.PI * 4), a.z + 1.6 * Math.sin(u * Math.PI * 2)), V(-1, 0, 0), { type: 'tube' }, [], 'alt', 5.5); }
+      if (kind === 'wheel') { const c = base.vadd(V(0, 6.0, 0)), R = 2.4;
+        return ride(u => { const a = -Math.PI / 2 - u * Math.PI; return V(c.x + R * Math.cos(a), c.y + R * Math.sin(a), c.z); }, V(1, 0, 0), { type: 'wheel', c, R, axis: 'z' }, [], 'alt', 3.2); }
+      if (kind === 'disc') { const c = base.vadd(V(0, 6.0, 0)), R = 1.5;
+        return ride(u => { const a = Math.PI + u * Math.PI * 2.5; return V(c.x + R * Math.cos(a), c.y + 0.3, c.z + R * Math.sin(a)); }, V(0, 0, -1), { type: 'disc', c, R }, [], 'alt', 6.0); }
+    }
+    // 2a) route A: a ride, then a fork (funnel directly, or a bonus hop)
+    const RA = makeRide(rideA, 0);
+    // 2b) route B: hop pads → a second ride
+    const B1 = O(4.6, 4.6, 4.2), B2 = O(-0.8, 6.2, 5.2);
+    const RB = makeRide(rideB, 1);
+    const LB1 = launcher('mush', B1, [top(B2)], [0.9]);
+    const LB2 = launcher('mush', B2, [RB.start, fIn], [1.0, 1.0], 'alt');
+    K1.targets.push(RA.start, top(B1)); K1.T.push(1.0, 1.0);
+    RA.C.targets.push(fIn2, top(B2)); RA.C.mode = 'rnd';
+    RB.C.targets.push(fIn, fIn2); RB.C.mode = 'alt';
+    ringInfo = { ext: { cx, cz } };
   }
   finalizeStatics();
   // ================= BALLS =================
@@ -648,7 +676,7 @@ function buildSim(CANNON, nBalls, course) {
           if (!on && b._keys.has(k.i) && (q.x < k.x0 - 0.3 || q.x > k.x1 + 0.3 || q.y < k.y - 1)) b._keys.delete(k.i);
         }
         // --- lost? warp home ---
-        if (q.y < -1.4 || Math.hypot(q.x, q.z) > 17) { startWarp(b, q, P0); resets++; }
+        if (q.y < -1.4 || Math.hypot(q.x, q.z) > 30) { startWarp(b, q, P0); resets++; }
       }
       for (const k of keys) k.hit = (k.hit ?? 9) + H;
     }
