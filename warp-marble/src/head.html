@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ワープ玉ころがし</title>
+<style>
+/* VOICE: 遊び心のあるおもちゃ工房
+   IDEA: 机の上の木製マーブルコースター
+   PICTURE: 画面いっぱいの3D装置そのもの
+   COLOUR and TYPE: 夜の工房の藍色、木の色、玉は原色 / M PLUS Rounded 1c
+   LAYOUT: 全画面キャンバス、上に小さなタイトルと数字、下に操作ボタン */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#120a2e;color:#f4efe6;font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:fixed;left:0;right:0;top:0;padding:14px max(4vw,16px);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+h1{margin:0;font-size:clamp(20px,4vw,30px);line-height:1.1;font-weight:800}
+.sub{font-size:13px;opacity:.75;margin-top:4px}
+.stat{text-align:right;font-weight:800;font-size:clamp(26px,5vw,40px);line-height:1;font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:linear-gradient(transparent,rgba(14,8,36,.85))}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:#f4efe6;color:#120a2e;cursor:pointer}
+button.alt{background:rgba(244,239,230,.14);color:#f4efe6}
+button:focus-visible,input:focus-visible{outline:3px solid #ffcf3f;outline-offset:2px}
+.seg{display:flex;align-items:center;gap:4px}.seg span{font-size:14px;padding:0 6px}.seg button{min-width:44px;padding:0}
+.zoom{display:flex;gap:4px}.zoom button{min-width:44px;padding:0;font-size:20px}
+#ui{position:fixed;right:max(4vw,12px);top:84px;min-height:36px;padding:0 12px;font-size:13px;z-index:5}
+body.hideui .top,body.hideui .bar{display:none}body.hideui #ui{opacity:.55;top:12px}
+.courses{display:flex;gap:6px;margin-top:8px;overflow-x:auto;pointer-events:auto;max-width:calc(100vw - 110px);padding-bottom:2px}.courses button{flex:none;min-height:38px;padding:0 12px;font-size:14px}
+body.light{color:#2a1f3d}body.light button{background:#2a1f3d;color:#fff}body.light button.alt{background:rgba(255,255,255,.75);color:#2a1f3d}body.light .bar{background:linear-gradient(transparent,rgba(255,255,255,.8))}body.light .top{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+label{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;padding:0 8px}
+input[type=range]{width:120px;accent-color:#ffcf3f}
+#err{position:fixed;inset:auto 16px 90px;color:#ffb4a8;font-size:14px;text-align:center}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<button id="ui" class="alt">表示を隠す</button>
+<div class="top"><div><h1>ワープ玉ころがし</h1><div id="courses" class="courses" role="group" aria-label="コース"></div><div class="sub">金＝運まかせ、紫＝交互。玉をタップで追いかけ</div></div>
+<div class="stat"><span id="laps">0</span><small>周</small></div></div>
+<div class="bar">
+<div class="seg" role="group" aria-label="玉の数"><span>玉</span><button data-n="1" class="alt">1</button><button data-n="3" class="alt">3</button><button data-n="5">5</button><button data-n="8" class="alt">8</button></div>
+<button id="reset" class="alt">リセット</button>
+<label>スピード <input id="spd" type="range" min="2" max="6" step="0.25" value="3.5"></label>
+<button id="snd" class="alt">音 OFF</button>
+<button id="rot">自動回転 ON</button>
+<span class="zoom"><button id="zin" class="alt" aria-label="拡大">＋</button><button id="zout" class="alt" aria-label="縮小">－</button></span>
+<button id="follow" class="alt">玉を追う</button>
+<button id="cam" class="alt">視点を戻す</button>
+</div>
+<div id="err"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as CANNON from 'cannon-es';

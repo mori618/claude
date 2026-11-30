@@ -1,0 +1,6 @@
+{
+  "name": "warp-marble",
+  "private": true,
+  "scripts": { "build": "python3 tools/build.py", "test": "node tools/simtest.js" },
+  "devDependencies": { "cannon-es": "0.20.0" }
+}

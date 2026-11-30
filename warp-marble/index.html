@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ワープ玉ころがし</title>
+<style>
+/* VOICE: 遊び心のあるおもちゃ工房
+   IDEA: 机の上の木製マーブルコースター
+   PICTURE: 画面いっぱいの3D装置そのもの
+   COLOUR and TYPE: 夜の工房の藍色、木の色、玉は原色 / M PLUS Rounded 1c
+   LAYOUT: 全画面キャンバス、上に小さなタイトルと数字、下に操作ボタン */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#120a2e;color:#f4efe6;font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:fixed;left:0;right:0;top:0;padding:14px max(4vw,16px);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+h1{margin:0;font-size:clamp(20px,4vw,30px);line-height:1.1;font-weight:800}
+.sub{font-size:13px;opacity:.75;margin-top:4px}
+.stat{text-align:right;font-weight:800;font-size:clamp(26px,5vw,40px);line-height:1;font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:linear-gradient(transparent,rgba(14,8,36,.85))}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:#f4efe6;color:#120a2e;cursor:pointer}
+button.alt{background:rgba(244,239,230,.14);color:#f4efe6}
+button:focus-visible,input:focus-visible{outline:3px solid #ffcf3f;outline-offset:2px}
+.seg{display:flex;align-items:center;gap:4px}.seg span{font-size:14px;padding:0 6px}.seg button{min-width:44px;padding:0}
+.zoom{display:flex;gap:4px}.zoom button{min-width:44px;padding:0;font-size:20px}
+#ui{position:fixed;right:max(4vw,12px);top:84px;min-height:36px;padding:0 12px;font-size:13px;z-index:5}
+body.hideui .top,body.hideui .bar{display:none}body.hideui #ui{opacity:.55;top:12px}
+.courses{display:flex;gap:6px;margin-top:8px;overflow-x:auto;pointer-events:auto;max-width:calc(100vw - 110px);padding-bottom:2px}.courses button{flex:none;min-height:38px;padding:0 12px;font-size:14px}
+body.light{color:#2a1f3d}body.light button{background:#2a1f3d;color:#fff}body.light button.alt{background:rgba(255,255,255,.75);color:#2a1f3d}body.light .bar{background:linear-gradient(transparent,rgba(255,255,255,.8))}body.light .top{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+label{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;padding:0 8px}
+input[type=range]{width:120px;accent-color:#ffcf3f}
+#err{position:fixed;inset:auto 16px 90px;color:#ffb4a8;font-size:14px;text-align:center}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<button id="ui" class="alt">表示を隠す</button>
+<div class="top"><div><h1>ワープ玉ころがし</h1><div id="courses" class="courses" role="group" aria-label="コース"></div><div class="sub">金＝運まかせ、紫＝交互。玉をタップで追いかけ</div></div>
+<div class="stat"><span id="laps">0</span><small>周</small></div></div>
+<div class="bar">
+<div class="seg" role="group" aria-label="玉の数"><span>玉</span><button data-n="1" class="alt">1</button><button data-n="3" class="alt">3</button><button data-n="5">5</button><button data-n="8" class="alt">8</button></div>
+<button id="reset" class="alt">リセット</button>
+<label>スピード <input id="spd" type="range" min="2" max="6" step="0.25" value="3.5"></label>
+<button id="snd" class="alt">音 OFF</button>
+<button id="rot">自動回転 ON</button>
+<span class="zoom"><button id="zin" class="alt" aria-label="拡大">＋</button><button id="zout" class="alt" aria-label="縮小">－</button></span>
+<button id="follow" class="alt">玉を追う</button>
+<button id="cam" class="alt">視点を戻す</button>
+</div>
+<div id="err"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as CANNON from 'cannon-es';
+function buildSim(CANNON, nBalls, course) {
+  const V = (x, y, z) => new CANNON.Vec3(x, y, z);
+  const G = 26;
+  const world = new CANNON.World({ gravity: V(0, -G, 0) });
+  world.allowSleep = false;
+  world.solver.iterations = 14;
+  const mat = new CANNON.Material('m');
+  world.addContactMaterial(new CANNON.ContactMaterial(mat, mat, { friction: 0.2, restitution: 0.1 }));
+
+  const R = 0.3, RAIL_Z = 0.19, RH = 0.035;
+  const guides = [], hoops = [];
+  const statics = [], posts = [], portals = [], outs = [], ins = [], launchers = [], funnels = [], keys = [], bubbles = [];
+  function add(body, rec) { world.addBody(body); statics.push(Object.assign({ body }, rec)); return body; }
+  let curveMode = false;
+  function rod(a, b, kind, ext) {
+    const d = b.vsub(a), L = d.length() + (ext || 0); d.normalize();
+    const body = new CANNON.Body({ mass: 0, material: mat, shape: new CANNON.Box(V(L / 2, RH, RH)) });
+    body.position.copy(a.vadd(b).scale(0.5));
+    body.quaternion.setFromVectors(V(1, 0, 0), d);
+    body._rod = true; body._curve = curveMode;
+    return add(body, { kind: kind || 'rod', len: L });
+  }
+  // two-rod rail along a polyline (points = rail-top centre line)
+  function rail(pts, guard, post) {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p = pts[i], q = pts[i + 1], d = q.vsub(p), side = V(-d.z, 0, d.x); side.normalize();
+      for (const s of [-1, 1]) {
+        const o = side.scale(s * RAIL_Z).vadd(V(0, -RH, 0));
+        rod(p.vadd(o), q.vadd(o), 'rod', 0.03);
+        if (guard) { const g = side.scale(s * 0.44).vadd(V(0, 0.3, 0)); rod(p.vadd(g), q.vadd(g), 'guard', 0.03); }
+      }
+    }
+    if (post) for (let i = 1; i < pts.length - 1; i += post) posts.push({ x: pts[i].x, z: pts[i].z, y: pts[i].y - 0.08 });
+  }
+  const line = (a, b, n) => { const out = []; for (let i = 0; i <= n; i++) out.push(a.vadd(b.vsub(a).scale(i / n))); return out; };
+  // banked spiral (decreasing angle)
+  function helix(cx, cz, HR, th0, turns, y0, drop, poleTop, sgn, cap, bankMax) {
+    sgn = sgn || -1; cap = cap || 5.5; bankMax = bankMax || 0.65;
+    const N = Math.round(26 * turns * Math.max(1, HR / 1.2)), dth = (turns * 2 * Math.PI) / N;
+    const pt = (i, r, dy) => { const th = th0 + sgn * i * dth; return V(cx + r * Math.cos(th), y0 - drop * i / N + dy - RH, cz + r * Math.sin(th)); };
+    const bank = (j) => Math.min(bankMax * Math.min(1, j / 4, 0.5 + (N - j) / 8), 0.35 + (bankMax - 0.35) * j / N);
+    const P = (j, w) => {
+      const bk = bank(j);
+      if (w === 0) return pt(j, HR - RAIL_Z * Math.cos(bk), -RAIL_Z * Math.sin(bk));
+      if (w === 1) return pt(j, HR + RAIL_Z * Math.cos(bk), RAIL_Z * Math.sin(bk));
+      if (w === 2) return pt(j, HR + 0.42, 0.46);
+      return pt(j, HR - 0.42, 0.3);
+    };
+    curveMode = cap;
+    for (let i = 0; i < N; i++) for (let w = 0; w < 4; w++) rod(P(i, w), P(i + 1, w), w >= 2 ? 'guard' : 'rod', 0.03);
+    curveMode = false;
+    if (poleTop !== undefined) posts.push({ x: cx, z: cz, y: poleTop, pole: true });
+    const th1 = th0 + sgn * turns * 2 * Math.PI;
+    return { exit: V(cx + HR * Math.cos(th1), y0 - drop, cz + HR * Math.sin(th1)), dir: V(-sgn * Math.sin(th1), 0, sgn * Math.cos(th1)) };
+  }
+  // warp holes
+  function portalOut(p, v, vmax) { portals.push({ kind: 'out', x: p.x, y: p.y, z: p.z, n: v.unit() }); outs.push({ p, v, vmax: vmax || 9 }); return outs.length - 1; }
+  function portalIn(p, to, n, r) { portals.push({ kind: 'in', x: p.x, y: p.y, z: p.z, n: n.unit(), rnd: Array.isArray(to) }); ins.push({ p, to, r: r || 0.5 }); }
+  // magic launchers: mushrooms (land on top), crystals & cannons (enter a sphere); they toss the ball to the next target
+  function launcher(kind, p, targets, T, mode) { const L = { kind, p, targets, T: T || [], k: 0, hit: 9, mode: mode || 'alt' }; launchers.push(L); return L; }
+  // magic guided track: the ball is carried along fn(u) (loops, corkscrews), then released along the tangent
+  function guide(fn, dur, down, speed, exitDir) {
+    const N = 600, pts = [], S = [0];
+    for (let i = 0; i <= N; i++) pts.push(fn(i / N));
+    for (let i = 1; i <= N; i++) S.push(S[i - 1] + pts[i].distanceTo(pts[i - 1]));
+    const t0 = pts[3].vsub(pts[0]); t0.normalize();
+    guides.push({ fn, dur, down, speed, start: fn(0), pts, S, len: S[N], t0, exitDir });
+  }
+  function guideAt(g, s) {   // position + unit tangent at arc length s
+    let lo = 0, hi = g.S.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (g.S[m] < s) lo = m; else hi = m; }
+    const f = (s - g.S[lo]) / Math.max(1e-6, g.S[hi] - g.S[lo]), a = g.pts[lo], b = g.pts[hi];
+    const t = b.vsub(a); t.normalize();
+    return { p: a.vadd(b.vsub(a).scale(f)), t };
+  }
+  // vortex funnel
+  function funnel(cx, cy, cz, R0, hole) {
+    const prof = (r) => r <= R0 ? cy - 0.2 * (R0 / r - 1) : cy + 0.55 * ((r - R0) / 0.35) ** 2;
+    const radii = []; for (let i = 0; i <= 14; i++) radii.push(hole + (R0 - hole) * Math.pow(i / 14, 0.8));
+    radii.push(R0 + 0.12, R0 + 0.24, R0 + 0.35);
+    const SEG = 48, verts = [], idx = [];
+    for (const r of radii) for (let k = 0; k < SEG; k++) { const a = k / SEG * 2 * Math.PI; verts.push(cx + r * Math.cos(a), prof(r), cz + r * Math.sin(a)); }
+    for (let i = 0; i < radii.length - 1; i++) for (let k = 0; k < SEG; k++) {
+      const a = i * SEG + k, b = i * SEG + (k + 1) % SEG, c = (i + 1) * SEG + k, d = (i + 1) * SEG + (k + 1) % SEG;
+      idx.push(a, c, b, b, c, d);
+    }
+    world.addBody(new CANNON.Body({ mass: 0, material: mat, shape: new CANNON.Trimesh(verts, idx) }));
+    funnels.push({ verts, idx, cx, cy, cz, R0 });
+  }
+
+  let P0, TOWER = 12;
+  const towers = [];
+  const top = (m) => m.vadd(V(0, 0.55, 0));
+  // ---- helpers shared by the new courses ----
+  let planeZ = null, wallBoard = false;
+  const rockers = [], wheels = [];
+  function box(hx, hy, hz, x, y, z, kind, rotZ) {
+    const b = new CANNON.Body({ mass: 0, material: mat, shape: new CANNON.Box(V(hx, hy, hz)) });
+    b.position.set(x, y, z); if (rotZ) b.quaternion.setFromAxisAngle(V(0, 0, 1), rotZ);
+    add(b, { kind, h: [hx, hy, hz] }); return b;
+  }
+  const pegMat = new CANNON.Material('peg');
+  world.addContactMaterial(new CANNON.ContactMaterial(mat, pegMat, { friction: 0.05, restitution: 0.5 }));
+  // see-saw switch on the wall: tips toward one side for each ball, alternating per ball's history
+  function flipflop2D(x, y) {
+    const rk = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, collisionResponse: false });
+    rk.addShape(new CANNON.Box(V(0.85, 0.04, 0.3)));
+    rk.addShape(new CANNON.Box(V(0.03, 0.22, 0.3)), V(0, 0.26, 0));
+    rk.position.set(x, y, 0); rk.quaternion.setFromAxisAngle(V(0, 0, 1), 0.3);
+    rk.collisionFilterGroup = 4; rk.collisionFilterMask = 0; world.addBody(rk);
+    rk._px = x; rk._py = y; rk._ang = 0.3; rk._target = 0.3;
+    rockers.push(rk);
+  }
+  // turning water wheel with paddles (driven by magic)
+  function wheel(x, y, R, n, w) {
+    const wb = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, material: mat });
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, q = new CANNON.Quaternion(); q.setFromAxisAngle(V(0, 0, 1), a);
+      wb.addShape(new CANNON.Box(V(R * 0.42, 0.05, 0.3)), V(Math.cos(a) * R * 0.58, Math.sin(a) * R * 0.58, 0), q); }
+    wb.addShape(new CANNON.Cylinder(0.35, 0.35, 0.6, 12), V(0, 0, 0), (() => { const q = new CANNON.Quaternion(); q.setFromAxisAngle(V(1, 0, 0), Math.PI / 2); return q; })());
+    wb.position.set(x, y, 0); wb.angularVelocity.set(0, 0, w); world.addBody(wb); wheels.push(wb);
+  }
+  // keys rail along x: n coloured keys that ring as the ball passes
+  function keyRail(p, q, n, base) {
+    rail(line(p, q, Math.max(2, Math.round(Math.abs(q.x - p.x) / 0.9))), true, 3);
+    const rot = Math.atan2(q.y - p.y, q.x - p.x), L = q.x - p.x;
+    for (let i = 0; i < n; i++) {
+      const a = p.x + L * (i + 0.12) / n, b = p.x + L * (i + 0.88) / n, x0 = Math.min(a, b), x1 = Math.max(a, b);
+      keys.push({ x0, x1, y: p.y + (q.y - p.y) * (((x0 + x1) / 2) - p.x) / L, z: p.z, i: keys.length, note: base + i, rot });
+    }
+  }
+  // a catcher sitting at the end of a rail (ball rolls straight into it)
+  const catcherAt = (p, targets, mode, T) => { const L = launcher('catch', V(p.x, p.y + 0.25, p.z), targets, T, mode); L.r = 0.95; return L; };
+  const tower = (x, z, y1, r, kind) => towers.push({ x, z, y1, r, kind });
+
+  if (course === 'candy') {
+    // ========== お菓子の国 ==========
+    tower(0, 0, 10.4, 1.9, 'cake');
+    P0 = portalOut(V(-1.2, 11.2, 3.0), V(3.5, 0, 0), 6.5);
+    rail(line(V(-1.05, 10.95, 3.0), V(0, 10.9, 3.0), 2));
+    helix(0, 0, 3.0, Math.PI / 2, 1.5, 10.9, 4.0, undefined, -1, 7.2, 0.8);     // exits (0, 6.9, -3) heading -x
+    keyRail(V(0, 6.9, -3.0), V(-6.2, 5.6, -3.0), 8, 0);
+    const C1 = catcherAt(V(-6.55, 5.55, -3.0), [], 'alt');
+    const G1 = V(-9.0, 3.0, 1.5), G2 = V(-4.5, 4.2, 6.5), G3 = V(1.5, 3.4, 8.0), X = V(6.5, 6.6, 5.0);
+    C1.targets.push(top(G1));
+    const LG1 = launcher('mush', G1, [top(G2)], [0.9]);
+    const LG2 = launcher('mush', G2, [top(G3)], [0.9], 'rnd');
+    launcher('mush', G3, [X], [0.9]);
+    // a) soda bubble → loop → home
+    const B1 = { x: 10.0, z: 0.5, y0: 0.4, y1: 10.0, out: V(0, 2, -3) }; bubbles.push(B1);
+    rail(line(V(10.0, 9.85, -0.3), V(10.0, 9.65, -2.3), 2), true);
+    { const z0 = -2.5, y0 = 9.87, RL = 1.4;
+      guide(u => { const f = 2 * Math.PI * u, sm = u * u * (3 - 2 * u); return V(10.0 - 0.7 * sm, y0 + RL * (1 - Math.cos(f)), z0 - RL * Math.sin(f) - 0.9 * u); }, 1.5,
+        (p) => { const c = V(p.x, y0 + RL, p.z); const d = p.vsub(c); d.normalize(); return d; }, 4.5); }
+    rail(line(V(9.3, 9.65, -3.4), V(9.3, 9.2, -6.4), 3), true);
+    const C2 = catcherAt(V(9.3, 9.15, -6.8), [], 'alt');
+    // b) gummy hops along the back → donut funnel
+    const G4 = V(5.5, 3.2, -8.5), G5 = V(0.0, 4.2, -9.5);
+    const DF = { x: -7.0, y: 3.2, z: -7.0 };
+    funnel(DF.x, DF.y, DF.z, 1.7, 0.62);
+    const dIn = V(DF.x + 0.2, DF.y + 0.4, DF.z + 1.2);
+    launcher('mush', G4, [top(G5)], [0.9]);
+    const LG5 = launcher('mush', G5, [dIn], [1.0], 'rnd');
+    // c) cotton-candy cannon → donut
+    const CAN = V(-3.0, 3.6, 10.2);
+    launcher('cannon', CAN, [dIn], [1.9]);
+    launcher('crystal', X, [V(B1.x, 1.1, B1.z), top(G4), CAN], [0.9, 1.0, 1.1]);
+    const HOME = V(8.0, 11.5, -10.5);
+    C2.targets.push(HOME, top(G5));
+    LG5.targets.push(HOME); LG5.T.push(1.2);
+    LG2.targets.push(X); LG2.T.push(1.0);
+    portalIn(HOME, P0, V(1, 0.5, -1));
+    portalIn(V(DF.x, 2.0, DF.z), P0, V(0, 1, 0), 0.85);
+    posts.push({ x: DF.x + 2.0, z: DF.z, y: DF.y + 0.5 }, { x: DF.x - 2.0, z: DF.z, y: DF.y + 0.5 }, { x: DF.x, z: DF.z + 2.0, y: DF.y + 0.5 });
+    TOWER = 10.4;
+  } else if (course === 'sea') {
+    // ========== 深海 ==========
+    tower(7.0, -6.0, 12.6, 1.0, 'coral'); tower(-8.0, -7.0, 11.6, 0.8, 'coral');
+    P0 = portalOut(V(5.8, 12.3, -3.8), V(3.5, 0, 0), 6.5);
+    rail(line(V(5.95, 12.05, -3.8), V(7.0, 12.0, -3.8), 2));
+    helix(7.0, -6.0, 2.2, Math.PI / 2, 2, 12.0, 6.0, undefined, -1, 7.0, 0.8);    // exits (7, 6, -3.8) heading +x
+    rail(line(V(7.0, 6.0, -3.8), V(11.2, 5.3, -3.8), 4), true, 2);
+    const J0 = catcherAt(V(11.6, 5.25, -3.8), [], 'alt');
+    const J1 = V(10.5, 3.4, 3.0), J2 = V(5.0, 4.6, 8.4), X = V(-1.0, 6.4, 9.6);
+    J0.targets.push(top(J1));
+    launcher('mush', J1, [top(J2)], [0.9]);
+    launcher('mush', J2, [X], [0.9]);
+    const WP = { x: 0, y: 3.2, z: 0 };
+    funnel(WP.x, WP.y, WP.z, 2.4, 0.62);
+    const wIn = V(WP.x + 0.2, WP.y + 0.35, WP.z + 1.9), wIn2 = V(WP.x - 1.9, WP.y + 0.35, WP.z + 0.2);
+    // a) bubble → corkscrew → whirlpool
+    const B1 = { x: -6.5, z: 6.5, y0: 0.4, y1: 12.5, out: V(0, 2, -3) }; bubbles.push(B1);
+    rail(line(V(-6.5, 12.35, 5.7), V(-6.5, 12.1, 3.6), 2), true);
+    { const z0 = 3.4, yc = 12.12 - 0.9, L = 5.6, n = 2, rc = 0.9, dr = 1.0;
+      const P = (u) => V(-6.5 + rc * Math.sin(2 * Math.PI * n * u), yc - dr * u + rc * Math.cos(2 * Math.PI * n * u), z0 - L * u);
+      guide(P, 1.6, (p) => { const u = (z0 - p.z) / L, a = V(-6.5, yc - dr * u, p.z); const d = a.vsub(p); d.normalize(); return d; }, 4.5, V(0, 0, -1)); }
+    rail(line(V(-6.5, 10.9, -2.3), V(-6.5, 10.6, -3.6), 2), true);
+    const J5 = catcherAt(V(-6.5, 10.55, -4.0), [wIn2], 'alt', [1.2]);
+    // b) jelly hops on the left → whirlpool
+    const J3 = V(-9.5, 3.0, 1.0), J4 = V(-10.5, 4.2, -4.5);
+    launcher('mush', J3, [top(J4)], [0.95]);
+    const LJ4 = launcher('mush', J4, [wIn2], [1.1], 'rnd');
+    // c) floating ring → coral B spiral → whirlpool
+    const R1 = V(-3.0, 11.5, 4.0);
+    const P1 = portalOut(V(-9.1, 11.3, -4.8), V(3.5, 0, 0));
+    portalIn(R1, P1, V(-1, 1, -1));
+    rail(line(V(-8.95, 11.05, -4.8), V(-8.0, 11.0, -4.8), 2));
+    const hb = helix(-8.0, -7.0, 2.2, Math.PI / 2, 1.25, 11.0, 4.2, undefined, -1, 6.5, 0.8);  // exits (-5.8, 6.8, -7) heading -z
+    rail(line(hb.exit, hb.exit.vadd(hb.dir.scale(2.2)).vadd(V(0, -0.3, 0)), 2), true);
+    const J6 = catcherAt(hb.exit.vadd(hb.dir.scale(2.6)).vadd(V(0, -0.35, 0)), [wIn, top(J1)], 'rnd');
+    launcher('crystal', X, [V(B1.x, 1.1, B1.z), top(J3), R1], [0.9, 1.0, 0.9], 'rnd');
+    LJ4.targets.push(wIn); LJ4.T.push(1.2);
+    const P2 = portalOut(V(12.5, 7.5, 5.5), V(0, 0, 0.01));
+    portalIn(V(WP.x, 2.0, WP.z), [P0, P2], V(0, 1, 0), 0.85);
+    launcher('catch', V(12.5, 5.6, 5.5), [top(J2), X], [1.0, 1.1], 'rnd');
+    posts.push({ x: 2.7, z: 0, y: WP.y + 0.5 }, { x: -2.7, z: 0, y: WP.y + 0.5 }, { x: 0, z: 2.7, y: WP.y + 0.5 }, { x: 0, z: -2.7, y: WP.y + 0.5 });
+    TOWER = 12.6;
+  } else if (course === 'neon') {
+    // ========== ネオン都市 ==========
+    tower(-11.5, -7.0, 15.4, 1.2, 'sky'); tower(-8.0, 6.0, 12.5, 1.1, 'sky');
+    P0 = portalOut(V(-11.4, 15.6, -7.0), V(3.5, 0, 0), 6.5);
+    { const pts = [V(-11.2, 15.35, -7.0), V(-10.2, 15.2, -7.0)];
+      for (let i = 1; i <= 10; i++) { const u = i / 10; pts.push(V(-10.2 + 8.0 * u, 15.2 - 6.4 * (u * u * (3 - 2 * u)), -7.0)); }
+      pts.push(V(-1.2, 8.75, -7.0), V(-0.4, 8.7, -7.0));
+      rail(pts, true);
+      posts.push({ x: -9.0, z: -7, y: 14.9 }, { x: -5.5, z: -7, y: 11.9 }, { x: -1.5, z: -7, y: 8.65 }); }
+    { const x0 = -0.2, y0 = 8.92, RL = 1.6;
+      guide(u => { const f = 2 * Math.PI * u, sm = u * u * (3 - 2 * u); return V(x0 + RL * Math.sin(f) + 1.0 * u, y0 + RL * (1 - Math.cos(f)), -7.0 + 0.7 * sm); }, 1.5,
+        (p) => { const c = V(p.x, y0 + RL, p.z); const d = p.vsub(c); d.normalize(); return d; }, 4.5); }
+    rail(line(V(0.8, 8.7, -6.3), V(2.8, 8.5, -6.3), 2), true);
+    { const x0 = 3.0, yc = 8.72 - 0.9, zc = -6.3, L = 5.4, n = 2, rc = 0.9, dr = 0.8;
+      const P = (u) => V(x0 + L * u, yc - dr * u + rc * Math.cos(2 * Math.PI * n * u), zc + rc * Math.sin(2 * Math.PI * n * u));
+      guide(P, 1.6, (p) => { const u = (p.x - x0) / L, a = V(p.x, yc - dr * u, zc); const d = a.vsub(p); d.normalize(); return d; }, 4.5, V(1, 0, 0)); }
+    keyRail(V(8.6, 7.7, -6.3), V(11.6, 7.3, -6.3), 6, 2);
+    const C1 = catcherAt(V(12.0, 7.25, -6.3), [], 'alt');
+    const N1 = V(11.0, 3.6, 1.0), N2 = V(7.0, 4.8, 7.5), X = V(0.0, 7.0, 9.6);
+    C1.targets.push(top(N1));
+    launcher('mush', N1, [top(N2)], [0.9]);
+    const LN2 = launcher('mush', N2, [X], [0.9]);
+    // a) hologram ring → tower B spiral → home
+    const R1 = V(-3.5, 12.0, 8.5);
+    const P1 = portalOut(V(-9.2, 12.4, 8.2), V(3.5, 0, 0));
+    portalIn(R1, P1, V(-1, 0.5, 0));
+    rail(line(V(-9.05, 12.15, 8.2), V(-8.0, 12.1, 8.2), 2));
+    const hb = helix(-8.0, 6.0, 2.2, Math.PI / 2, 2, 12.1, 5.6, undefined, -1, 7.0, 0.8);
+    rail(line(hb.exit, V(-4.0, 6.2, 8.2), 3), true);
+    const C3 = catcherAt(V(-3.6, 6.15, 8.2), [], 'rnd');
+    // b) railgun → far home ring
+    const RG = V(-5.0, 3.6, 11.0), HOME = V(9.0, 12.5, -11.0);
+    launcher('cannon', RG, [HOME], [1.9]);
+    // c) neon pads on the left → home
+    const N3 = V(-4.0, 3.4, 2.5), N4 = V(-10.0, 4.6, -1.5);
+    launcher('mush', N3, [top(N4)], [0.95]);
+    const LN4 = launcher('mush', N4, [HOME], [1.4], 'rnd');
+    launcher('crystal', X, [R1, RG, top(N3)], [0.9, 0.9, 0.95]);
+    C3.targets.push(HOME, top(N1), RG);
+    LN4.targets.push(top(N2)); LN4.T.push(1.3);
+    LN2.targets.push(top(N3)); LN2.T.push(1.1);
+    portalIn(HOME, P0, V(1, 0, -1));
+    TOWER = 15.4;
+  } else if (course === 'wall') {
+    // ========== 壁のからくり（玉は壁に沿って2Dで動く） ==========
+    planeZ = 0;
+    const plank = (a, b, kind) => {
+      const d = b.vsub(a), L = d.length(), ang = Math.atan2(d.y, d.x);
+      const c = a.vadd(b).scale(0.5), nx = -Math.sin(ang), ny = Math.cos(ang);
+      const bd = box(L / 2 + 0.05, 0.06, 0.3, c.x - nx * 0.06, c.y - ny * 0.06, 0, kind || 'plank', ang);
+      bd._rod = true; bd._curve = false;
+    };
+    const stop = (x, y) => box(0.05, 0.45, 0.3, x, y, 0, 'wood');
+    P0 = portalOut(V(-8.7, 16.85, 0), V(3.5, 0, 0), 6.5);
+    plank(V(-8.5, 16.6, 0), V(6.6, 15.4, 0));
+    stop(7.85, 15.55);
+    flipflop2D(7.5, 14.25);
+    // left: xylophone plank → peg field
+    plank(V(6.8, 13.6, 0), V(-6.0, 12.2, 0));
+    { const rot = Math.atan2(-1.4, -12.8);
+      for (let i = 0; i < 8; i++) { const a = 6.2 - i * 1.5, x1 = a, x0 = a - 1.3, yy = 13.6 + (12.2 - 13.6) * (6.8 - (x0 + x1) / 2) / 12.8;
+        keys.push({ x0, x1, y: yy, z: 0, i: keys.length, note: i, rot }); } }
+    stop(-6.95, 12.5);
+    box(0.06, 3.2, 0.3, -8.95, 9.4, 0, 'wood');           // left side board
+    box(0.06, 2.0, 0.3, -0.85, 9.0, 0, 'wood');           // divider
+    for (const [y, xs] of [[11.0, [-7.9, -6.1, -4.3, -2.5]], [10.2, [-7.0, -5.2, -3.4, -1.6]], [9.4, [-7.9, -6.1, -4.3, -2.5]], [8.6, [-7.0, -5.2, -3.4, -1.6]], [7.8, [-7.9, -6.1, -4.3, -2.5]]])
+      for (const x of xs) { const b = new CANNON.Body({ mass: 0, material: pegMat, shape: new CANNON.Cylinder(0.12, 0.12, 0.6, 12) });
+        b.position.set(x, y, 0); b.quaternion.setFromAxisAngle(V(1, 0, 0), Math.PI / 2); add(b, { kind: 'peg', len: 0.6, r: 0.12 }); }
+    // right: plank → water wheel
+    plank(V(8.9, 12.0, 0), V(6.6, 11.6, 0));
+    box(0.06, 1.7, 0.3, 9.1, 13.4, 0, 'wood');
+    wheel(5.3, 9.4, 1.8, 6, -1.1);
+    // V-shaped funnel to the centre
+    plank(V(-8.9, 6.6, 0), V(-0.6, 5.0, 0));
+    plank(V(8.9, 6.6, 0), V(0.6, 5.0, 0));
+    box(0.06, 0.8, 0.3, 9.0, 7.2, 0, 'wood');
+    // bottom: plank → loop-the-loop → home
+    plank(V(-1.2, 4.0, 0), V(5.3, 3.0, 0));
+    stop(-1.35, 4.3);
+    { const x0 = 5.5, y0 = 3.22, RL = 1.2;
+      guide(u => { const f = 2 * Math.PI * u; return V(x0 + RL * Math.sin(f) + 1.2 * u, y0 + RL * (1 - Math.cos(f)), 0); }, 1.4,
+        (p) => { const c = V(p.x, y0 + RL, 0); const d = p.vsub(c); d.normalize(); return d; }, 4.5, V(1, 0, 0)); }
+    plank(V(6.75, 3.0, 0), V(8.3, 2.8, 0));
+    portalIn(V(8.75, 3.05, 0), P0, V(1, 0, 0), 0.6);
+    wallBoard = true;
+    TOWER = 17;
+  } else {
+  // ================= COURSE =================
+  // 0) crown of the star tower: start portal → big spiral around the tower
+  TOWER = 13.6;
+  tower(0, 0, 13.6, 0.9, 'star');
+  P0 = portalOut(V(-1.1, 12.7, 2.6), V(3.5, 0, 0), 6.5);
+  rail(line(V(-0.95, 12.45, 2.6), V(0, 12.4, 2.6), 2));
+  const h1 = helix(0, 0, 2.6, Math.PI / 2, 2, 12.4, 5.0, undefined, -1, 7.6, 0.8);           // exits at (0, 7.4, 2.6) heading +x
+
+  // 1) glockenspiel rail: 8 glowing keys, each rings as the ball passes
+  const XS = 0.0, XE = 6.0, YS = 7.4, YE = 6.3, KZ = 2.6;
+  rail(line(V(XS, YS, KZ), V(XE, YE, KZ), 8), true, 2);
+  for (let i = 0; i < 8; i++) { const x0 = 0.4 + i * 0.7; keys.push({ x0, x1: x0 + 0.62, y: YS + (YE - YS) * (x0 + 0.31 - XS) / (XE - XS), z: KZ, i, note: i, rot: Math.atan2(-1.1, 6) }); }
+
+  // 2) mushroom hops around the island → twin-path crystal
+  const M1 = V(7.85, 3.6, 2.6), M2 = V(4.9, 4.6, -4.9), X = V(-1.6, 6.6, -6.2), M3 = V(-6.6, 3.1, -2.6);
+  const BUB = { x: -6.6, z: 1.6, y0: 0.4, y1: 9.0, out: V(0, 2, 3) };
+  bubbles.push(BUB);
+  const WR = V(-4.6, 10.2, -7.4);                                      // floating warp ring (sky path)
+  const P1 = portalOut(V(9.8, 9.3, -3.3), V(0, 0, -3.5));
+  portalIn(WR, P1, V(-3, 1, -1.2));
+  const top = (m) => m.vadd(V(0, 0.55, 0));
+  const L_M1 = launcher('mush', M1, [top(M2)], [0.9], 'rnd');
+  launcher('mush', M2, [X], [0.95]);
+  launcher('crystal', X, [top(M3), WR], [0.9, 0.85]);                  // alternates: left hop ↔ sky warp
+  const L_M3 = launcher('mush', M3, [V(BUB.x, 1.1, BUB.z)], [0.8], 'rnd');
+
+  // 3a) bubble column → rail → cannon over the tower
+  rail(line(V(BUB.x, 8.85, BUB.z + 0.8), V(BUB.x, 8.3, 4.6), 4), true);
+  posts.push({ x: BUB.x, z: 3.6, y: 8.5 });
+  const CAN = V(BUB.x, 8.5, 5.2);
+  const F = { x: 6.4, y: 3.9, z: -1.2 };
+  const L_CAN = launcher('cannon', CAN, [V(F.x - 0.2, F.y + 0.35, F.z + 1.15)], [2.1]);
+
+  // 3b) sky path: P1 → small spiral → rail into the funnel side
+  rail(line(V(9.8, 9.05, -3.5), V(9.8, 9.0, -5.2), 2));
+  const h3 = helix(8.2, -5.2, 1.6, 0, 1.5, 9.0, 4.2, 9.6);           // exits at (6.6, 4.8, -5.2) heading +z
+  rail(line(h3.exit, V(7.0, 4.75, -2.45), 4), true);
+
+  // 4) vortex funnel (both paths meet) → home warp under the hole
+  funnel(F.x, F.y, F.z, 1.6, 0.62);
+  posts.push({ x: F.x + 1.9, z: F.z, y: F.y + 0.5 }, { x: F.x - 1.9, z: F.z, y: F.y + 0.5 }, { x: F.x, z: F.z + 1.9, y: F.y + 0.5 });
+  const P2 = portalOut(V(12.0, 10.0, 0.4), V(0, 0, 3.5));
+  portalIn(V(F.x, 2.75, F.z), [P2, P0], V(0, 1, 0), 0.85);
+
+  // ================= OUTER RING =================
+  // 5) loop-the-loop
+  rail(line(V(12.0, 9.75, 0.6), V(12.0, 9.55, 2.8), 2));
+  posts.push({ x: 12.0, z: 1.7, y: 9.6 });
+  { const x0 = 12.0, y0 = 9.77, z0 = 3.0, RL = 1.5;
+    guide(u => { const f = 2 * Math.PI * u, sm = u * u * (3 - 2 * u); return V(x0 + 0.7 * sm, y0 + RL * (1 - Math.cos(f)), z0 + RL * Math.sin(f) + 0.9 * u); }, 1.5,
+      (p) => { const c = V(p.x, y0 + RL, p.z); const d = p.vsub(c); d.normalize(); return d; }, 4.5);
+    posts.push({ x: 12.35, z: 3.4, y: y0 - 0.3 }); }
+  rail(line(V(12.7, 9.55, 4.0), V(12.7, 9.45, 5.0), 2), true);
+  helix(10.7, 5.0, 2.0, 0, 0.25, 9.45, 0.5, undefined, 1, 7.0, 0.8);              // turn → heading -x at z=7
+  // 6) second glockenspiel (descending scale)
+  rail(line(V(10.7, 8.95, 7.0), V(2.0, 7.6, 7.0), 10), true, 2);
+  for (let i = 0; i < 8; i++) { const x1 = 10.2 - i * 0.85, x0 = x1 - 0.75; keys.push({ x0, x1, y: 8.95 + (7.6 - 8.95) * (10.7 - (x0 + x1) / 2) / 8.7, z: 7.0, i: 8 + i, note: 7 - i - 8, rot: Math.atan2(1.35, 8.7) }); }
+  // 7) mushroom parade around the front and left
+  const M4 = V(0.0, 4.6, 7.0), M5 = V(-4.6, 5.4, 8.4), M6 = V(-9.4, 4.2, 6.2), M7 = V(-11.4, 5.6, 1.2), X2 = V(-11.0, 8.0, -3.8);
+  launcher('mush', M4, [top(M5)], [0.9]);
+  launcher('mush', M5, [top(M6)], [0.9]);
+  const L_M6 = launcher('mush', M6, [top(M7)], [0.85], 'rnd');
+  launcher('mush', M7, [X2], [0.8]);
+  // 8) three-way crystal
+  const W3 = V(-8.2, 12.6, -1.0), B2 = { x: -9.6, z: -7.6, y0: 0.4, y1: 10.5, out: V(0, 2, -3) };
+  bubbles.push(B2);
+  const P4 = portalOut(V(12.6, 8.4, -3.2), V(0, 0, 0.01));
+  const M8 = V(-4.6, 3.4, -10.6), M9 = V(0.2, 4.4, -12.4), M10 = V(4.6, 3.6, -12.4);
+  launcher('crystal', X2, [W3, V(B2.x, 1.1, B2.z), top(M8)], [0.9, 0.85, 0.95]);
+  // 8a) sky ring → moon tower spiral
+  // 8a) sky ring → the big steep slider (feel the speed!)
+  const P3 = portalOut(V(12.5, 14.8, -11.0), V(-3.5, 0, 0));
+  portalIn(W3, P3, V(1, 1, -1));
+  { const pts = [V(12.3, 14.55, -11.0), V(11.2, 14.4, -11.0)];
+    for (let i = 1; i <= 10; i++) { const u = i / 10; pts.push(V(11.2 - 6.4 * u, 14.4 - 5.2 * (u * u * (3 - 2 * u)), -11.0)); }
+    pts.push(V(3.8, 9.12, -11.0), V(2.6, 9.05, -11.0));
+    rail(pts, true);
+    posts.push({ x: 11.6, z: -11, y: 14.35 }, { x: 8.0, z: -11, y: 11.6 }, { x: 4.5, z: -11, y: 9.1 }); }
+  portalIn(V(2.15, 9.27, -11.0), [P0, P4], V(-1, 0, 0));
+  
+  // 8b) bubble 2 → turn → corkscrew → home
+  rail(line(V(B2.x, 10.35, -8.4), V(B2.x, 10.15, -9.6), 2), true);
+  helix(-8.1, -9.6, 1.5, Math.PI, 0.25, 10.15, 0.4, undefined, 1, 6.5, 0.8);        // → heading +x at z=-11.1
+  { const x0 = -7.9, yc = 10.17 - 0.9, zc = -11.1, L = 5.4, n = 2, rc = 0.9, dr = 0.8;
+    const P = (u) => V(x0 + L * u, yc - dr * u + rc * Math.cos(2 * Math.PI * n * u), zc + rc * Math.sin(2 * Math.PI * n * u));
+    guide(P, 1.6, (p) => { const u = (p.x - x0) / L, a = V(p.x, yc - dr * u, zc); const d = a.vsub(p); d.normalize(); return d; }, 4.5, V(1, 0, 0));
+    posts.push({ x: x0 + L / 2, z: zc, y: yc - 0.4 - rc - 0.2 }); }
+  rail(line(V(-2.45, 9.15, -11.1), V(-0.9, 8.95, -11.1), 2), true);
+  portalIn(V(-0.45, 9.2, -11.1), P0, V(1, 0, 0));
+  // 8c) mushroom hops along the back → fly into the home ring
+  const L_M8 = launcher('mush', M8, [top(M9)], [0.9]);
+  launcher('mush', M9, [top(M10)], [0.85]);
+  const HC = V(8.2, 7.6, -13.0);
+  launcher('mush', M10, [HC], [0.9]);
+  portalIn(HC, P0, V(1, 0, -0.2));
+
+  // ================= CROSS-LINKS (the course becomes a web) =================
+  L_M1.targets.push(top(M5));                 // inner keys → jump straight to the outer mushroom parade
+  L_M3.targets.push(top(M6));                 // inner left mushroom → outer left
+  L_CAN.targets.push(top(M4)); L_CAN.T.push(1.5);   // cannon: funnel ↔ outer front mushroom (alternating)
+  L_M6.targets.push(V(B2.x, 1.1, B2.z));      // outer left → bubble 2 shortcut
+  L_M8.targets.push(X);                       // back mushroom → back into the inner crystal (loop!)
+  // golden dice crystal on the right: random 3-way, fed from the moon spiral
+  const X3 = V(12.6, 6.2, -3.2);
+  const L_X3 = launcher('crystal', X3, [top(M1), top(M2), V(F.x + 0.2, F.y + 0.4, F.z - 1.1)], [], 'rnd');
+
+  }
+
+  // ================= BALLS =================
+  const balls = [], events = [];
+  function startWarp(b, from, to, delay) {
+    b._w = { t: -(delay || 0), from: from.clone(), to, sp: b.velocity.length() };
+    b._hold = null; b._bub = false; b._g = null;
+    b.collisionFilterGroup = 0; b.collisionFilterMask = 0;
+  }
+  for (let i = 0; i < nBalls; i++) {
+    const b = new CANNON.Body({ mass: 1, material: mat, shape: new CANNON.Sphere(R), linearDamping: 0.01, angularDamping: 0.01 });
+    b._ball = true; b._hist = new Map(); b.collisionFilterGroup = 2; b.position.copy(outs[P0].p); b._keys = new Set();
+    world.addBody(b); balls.push(b);
+    startWarp(b, outs[P0].p, P0, i * 1.3);
+  }
+  // each ball remembers which way it went at every fork, and prefers the ways it has used least
+  function choose(b, key, n, rnd) {
+    if (n === 1) return 0;
+    const c = b._hist.get(key) || new Array(n).fill(0);
+    const m = Math.min(...c), opts = []; for (let i = 0; i < n; i++) if (c[i] === m) opts.push(i);
+    const j = rnd ? opts[Math.floor(Math.random() * opts.length)] : opts[0];
+    c[j]++; b._hist.set(key, c); return j;
+  }
+  function toss(b, L) {
+    const n = L.targets.length, j = choose(b, L, n, L.mode === 'rnd'); L.k++;
+    const tgt = L.targets[j], q = b.position;
+    const T = L.T[j] || Math.min(1.9, Math.max(0.85, 0.55 + q.distanceTo(tgt) / 11));
+    L.last = j;
+    b.velocity.set((tgt.x - q.x) / T, (tgt.y - q.y) / T + 0.5 * G * T, (tgt.z - q.z) / T);
+    b.angularVelocity.set(0, 0, 0);
+    b.collisionFilterGroup = 2; b.collisionFilterMask = 1; b._air = 0;   // fly through other balls while airborne
+    L.hit = 0; b._lastL = L; b._lastT = 0; events.push({ type: L.kind, i: launchers.indexOf(L), b: balls.indexOf(b) });
+  }
+
+  let vmin = 3.5, laps = 0, resets = 0;
+  const VMAX = 5.5, H = 1 / 120; let acc = 0;
+  const onRod = new Set(), onCurve = new Set();
+  function step(dt) {
+    acc += Math.min(dt, 0.1);
+    while (acc >= H) {
+      for (const b of balls) { b._pp = b._pp || new CANNON.Vec3(); b._pq = b._pq || new CANNON.Quaternion(); b._pp.copy(b.position); b._pq.copy(b.quaternion); }
+      for (const rk of rockers) {
+        rk._ang += (rk._target - rk._ang) * Math.min(1, H * 14); rk.quaternion.setFromAxisAngle(V(0, 0, 1), rk._ang);
+        for (const b of balls) {
+          const dx = b.position.x - rk._px, dy = b.position.y - rk._py;
+          if (!b._w && Math.abs(dx) < 0.5 && dy > 0.2 && dy < 1.1 && b._rkT !== rk) {
+            const side = choose(b, rk, 2, false) === 0 ? -1 : 1;
+            b._rkT = rk; rk._target = -0.3 * side;
+            b.position.set(rk._px, rk._py + 0.6, b.position.z);
+            b.velocity.set(side * 2.6, 0.4, 0); b.angularVelocity.set(0, 0, 0);
+            events.push({ type: 'flip', side });
+          }
+          if (b._rkT === rk && Math.hypot(dx, dy) > 2.0) b._rkT = null;
+        }
+      }
+      if (planeZ !== null) for (const b of balls) if (!b._w && !b._g) { b.velocity.z += (-(b.position.z - planeZ) * 80 - b.velocity.z * 12) * H; }
+      world.step(H); acc -= H;
+      for (const L of launchers) L.hit += H;
+      onRod.clear(); onCurve.clear(); for (const b of balls) b._cap = 99;
+      for (const c of world.contacts) {
+        const [bb, o] = c.bi._ball ? [c.bi, c.bj] : [c.bj, c.bi];
+        if (bb._ball && o._rod) { onRod.add(bb); if (o._curve) { onCurve.add(bb); bb._cap = Math.min(bb._cap || 99, o._curve); } }
+      }
+      for (const b of balls) {
+        const q = b.position;
+        // --- warping ---
+        if (b._w) {
+          const w = b._w, o = outs[w.to];
+          w.t += H;
+          q.copy(o.p); b.velocity.set(0, 0, 0); b.angularVelocity.set(0, 0, 0); b._pp.copy(o.p);
+          const clear = balls.every(c => c === b || c._w || c.position.distanceTo(o.p) > 1.0);
+          if (w.t > 0.6 && clear) { b._w = null; b.collisionFilterGroup = 2; b.collisionFilterMask = -1;
+            const ov = o.v.length(); b.velocity.copy(ov < 0.5 ? o.v : o.v.scale(Math.min(o.vmax, Math.max(ov, w.sp || 0)) / ov)); }
+          continue;
+        }
+        // --- held in the cannon ---
+        if (b._hold) {
+          const L = b._hold; q.copy(L.p); b.velocity.set(0, 0, 0); b._pp.copy(L.p);
+          if ((b._holdT += H) > 0.5) { b._hold = null; toss(b, L); }
+          continue;
+        }
+        // --- guided tracks ---
+        if (b._g) {
+          const G2 = b._g, g = G2.g;
+          // energy-like speed: slows climbing, speeds up falling (never stalls)
+          const yy = guideAt(g, G2.s).p.y;
+          const v = Math.min(10, Math.sqrt(Math.max(9, G2.v0 * G2.v0 - 2 * 16 * (yy - g.start.y))) + 0.35 * G2.s);
+          G2.s += v * H;
+          const at = guideAt(g, Math.min(G2.s, g.len)), blend = Math.max(0, 1 - G2.s / 1.2);
+          q.copy(at.p.vadd(G2.off.scale(blend)));
+          b.velocity.copy(at.t.scale(v));
+          if (G2.s >= g.len) { if (g.exitDir) b.velocity.copy(g.exitDir.scale(v)); b._g = null; b.collisionFilterGroup = 2; b.collisionFilterMask = -1; }
+          continue;
+        }
+        let guided = false;
+        for (const g of guides) if (q.distanceTo(g.start) < 0.6 && b.velocity.dot(g.t0) > 0.5) {
+          b._g = { g, s: 0, v0: Math.max(3.5, b.velocity.length()), off: q.vsub(g.start) };
+          b.collisionFilterGroup = 0; b.collisionFilterMask = 0; events.push({ type: 'guide' }); guided = true; break;
+        }
+        if (guided) continue;
+        b._lastT = (b._lastT || 0) + H;
+        if (b._air !== undefined && b._air !== null) { b._air += H; if (onRod.has(b) || b._air > 2.5) { b.collisionFilterMask = -1; b._air = null; } }
+        // --- magic rails: never crawl, never run away ---
+        const sp = b.velocity.length();
+        if (onRod.has(b) && sp > 0.05) {
+          const cap = onCurve.has(b) ? b._cap : 14;            // straight & steep: let it fly; spirals: keep it on
+          if (sp < vmin) { if (b.velocity.y <= 0.02 * sp) b.velocity.scale(Math.min(vmin, sp + 9 * H) / sp, b.velocity); }
+          else if (sp > cap) b.velocity.scale(cap / sp, b.velocity);
+          else if (onCurve.has(b)) b.velocity.scale(Math.min(cap, sp + 1.6 * H) / sp, b.velocity);   // spirals: gently speed up
+        }
+        // --- warp in ---
+        let warped = false;
+        for (const p of ins) if (q.distanceTo(p.p) < p.r) {
+          const to = Array.isArray(p.to) ? p.to[choose(b, p, p.to.length, true)] : p.to;
+          startWarp(b, q, to); events.push({ type: 'warp', to }); if (to === P0) laps++; warped = true; break;
+        }
+        if (warped) continue;
+        // --- launchers ---
+        for (const L of launchers) {
+          if (b._lastL === L && b._lastT < 0.3) continue;
+          if (L.kind === 'mush') {
+            const dx = q.x - L.p.x, dz = q.z - L.p.z, dy = q.y - L.p.y;
+            if (dx * dx + dz * dz < 1.25 * 1.25 && dy > -0.3 && dy < 0.9 && b.velocity.y < 0.5) { q.y = L.p.y + 0.6; toss(b, L); }
+          } else if (q.distanceTo(L.p) < (L.r || 0.6)) {
+            if (L.kind === 'cannon') { b._hold = L; b._holdT = 0; events.push({ type: 'load' }); }
+            else { q.copy(L.p); toss(b, L); }
+          }
+        }
+        if (b._hold) continue;
+        // --- bubble column ---
+        let inBub = false;
+        for (const bc of bubbles) {
+          if (Math.hypot(q.x - bc.x, q.z - bc.z) < 0.7 && q.y > bc.y0 && q.y < bc.y1) {
+            inBub = true; if (!b._bub) { b._bub = bc; events.push({ type: 'bubble' }); }
+            b.velocity.set((bc.x - q.x) * 3, 2.8, (bc.z - q.z) * 3); b.angularVelocity.scale(0.95, b.angularVelocity);
+          }
+        }
+        if (!inBub && b._bub) { if (q.y >= b._bub.y1 - 0.05) b.velocity.copy(b._bub.out); b._bub = false; }
+        // --- funnel: soften landings so balls always swirl down ---
+        for (const f of funnels) {
+          const r = Math.hypot(q.x - f.cx, q.z - f.cz);
+          if (r < f.R0 + 0.4 && q.y < f.cy + 1.0 && q.y > f.cy - 0.8) {
+            const hs = Math.hypot(b.velocity.x, b.velocity.z);
+            if (hs > 4.2) { b.velocity.x *= 4.2 / hs; b.velocity.z *= 4.2 / hs; }
+          }
+        }
+        // --- glockenspiel keys ---
+        for (const k of keys) {
+          const on = q.x > k.x0 && q.x < k.x1 && Math.abs(q.z - k.z) < 0.4 && Math.abs(q.y - k.y - 0.25) < 0.4;
+          if (on && !b._keys.has(k.i)) { b._keys.add(k.i); k.hit = 0; events.push({ type: 'key', i: k.i }); }
+          if (!on && b._keys.has(k.i) && (q.x < k.x0 - 0.3 || q.x > k.x1 + 0.3 || q.y < k.y - 1)) b._keys.delete(k.i);
+        }
+        // --- lost? warp home ---
+        if (q.y < -1.4 || Math.hypot(q.x, q.z) > 17) { startWarp(b, q, P0); resets++; }
+      }
+      for (const k of keys) k.hit = (k.hit ?? 9) + H;
+    }
+  }
+  return { alpha: () => acc / H, world, statics, posts, portals, launchers, funnels, keys, bubbles, guides, balls, events, step, R, TOWER, towers, rockers, wheels, get wallBoard() { return wallBoard; }, course: course || 'star',
+    setSpeed: v => { vmin = v; }, get laps() { return laps; }, get resets() { return resets; } };
+}
+
+{
+const canvas = document.getElementById('c');
+const spd = document.getElementById('spd');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.autoRotateSpeed = 0.5;
+controls.maxPolarAngle = Math.PI * 0.62; controls.minDistance = 4; controls.maxDistance = 100;
+controls.zoomSpeed = 1.2; controls.screenSpacePanning = true;
+const rotBtn = document.getElementById('rot');
+function setRot(on) { controls.autoRotate = on; rotBtn.textContent = on ? '自動回転 ON' : '自動回転 OFF'; rotBtn.className = on ? '' : 'alt'; }
+canvas.addEventListener('pointerdown', () => setRot(false));
+rotBtn.addEventListener('click', () => setRot(!controls.autoRotate));
+
+// ================= THEMES =================
+const T = {
+  star: { name: '星の島', bg: 0x120a2e, fog: [50, 110], hemi: [0xb9a8ff, 0x2a1840, 1.0], sun: [0xdfe4ff, 2.0], stars: true,
+    rod: [0xcfe9ff, 0x3a7bd5], guard: [0xffd36b, 0x8a5a00], post: 0x7c5cc4, funnel: [0x7fd6ff, 0x1d5f9a], guideCol: [0xffb3f0, 0xc03aa0], bubble: 0x9ff3ff, hoop: 0xffc84a,
+    balls: [0xff5a5a, 0x5ab0ff, 0x6dff9a, 0xffd23f, 0xff7ae0, 0x9b7bff, 0x4ff0e0, 0xffffff] },
+  candy: { name: 'お菓子の国', bg: 0xbfe6ff, fog: [60, 140], hemi: [0xffffff, 0xffc6e0, 1.6], sun: [0xfff3dc, 2.6], stars: false,
+    rod: [0xff4d6d, 0x000000], stripe: true, guard: [0xffffff, 0x222222], post: 0xffe2a8, funnel: [0xd9a066, 0x40200a], guideCol: [0x7ad7ff, 0x1d7fbf], bubble: 0xc9fff0, hoop: 0xff8fc8,
+    balls: [0xff4d8d, 0x38c7ff, 0x8be04e, 0xffb321, 0xb57bff, 0xff7a45, 0x2fd6b4, 0xfff06a] },
+  sea: { name: '深海', bg: 0x021a33, fog: [18, 60], hemi: [0x4fb3ff, 0x01101f, 0.9], sun: [0x8fd8ff, 1.3], stars: false, plankton: true,
+    rod: [0xffb38a, 0xff5e3a], guard: [0x7affd2, 0x1aa37a], post: 0x2a5560, funnel: [0x5fd0ff, 0x0b5c8f], guideCol: [0xa98bff, 0x6a3cff], bubble: 0xbff4ff, hoop: 0x6affe0,
+    balls: [0xfff3a0, 0xff9ad5, 0x9dfffb, 0xffc46b, 0xc5a8ff, 0xffffff, 0x8bff9b, 0xff8b8b] },
+  neon: { name: 'ネオン都市', bg: 0x05030c, fog: [40, 110], hemi: [0x6a5aff, 0x050010, 0.5], sun: [0xbfc8ff, 0.8], stars: true,
+    rod: [0x9ffcff, 0x00e5ff], guard: [0xff4fd8, 0xff00c8], post: 0x22223a, funnel: [0x2affc6, 0x00a37a], guideCol: [0xfff36b, 0xffc400], bubble: 0x6bfff5, hoop: 0xff4fd8,
+    balls: [0xff2e6a, 0x2ee6ff, 0xfff23a, 0x7dff4f, 0xff8a2e, 0xc45cff, 0xffffff, 0x4f7dff] },
+  wall: { name: '壁のからくり', bg: 0xcfeeff, fog: [70, 160], hemi: [0xffffff, 0xb8e6a0, 1.6], sun: [0xfff6e0, 2.4], stars: false,
+    rod: [0xd9a35f, 0x000000], guard: [0xffffff, 0x000000], post: 0xa0703f, funnel: [0x9fd8ff, 0x2a6f9a], guideCol: [0xff6f61, 0xc0392b], bubble: 0xbff4ff, hoop: 0xffb400,
+    balls: [0xe63946, 0x1d8cf8, 0x2bb673, 0xffb400, 0x9b5de5, 0xff6f91, 0x00b4d8, 0x333333] }
+};
+const ORDER = ['star', 'candy', 'sea', 'neon', 'wall'];
+let course = 'star';
+try { const c = location.hash.slice(1); if (T[c]) course = c; } catch (e) {}
+
+function homeCam() {
+  const portrait = innerHeight > innerWidth;
+  controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
+  if (course === 'wall') {
+    camera.position.set(portrait ? 6 : 4, 9, portrait ? 44 : 27); controls.target.set(0, 8.2, 0);
+    controls.minAzimuthAngle = -1.2; controls.maxAzimuthAngle = 1.2;
+  } else {
+    camera.position.set(portrait ? 54 : 32, portrait ? 26 : 18, portrait ? 54 : 32);
+    controls.target.set(0, portrait ? 5.5 : 6, 0);
+  }
+  controls.update();
+}
+
+// ================= SCENE =================
+let world3 = new THREE.Group(); scene.add(world3);
+let sim, meshes = [], ballMeshes = [], portalFx = [], launchFx = [], keyMeshes = [], bubbleMeshes = [], puffs = [], rockerMeshes = [], wheelMeshes = [], floaters = [];
+const GROUND = -1.6;
+const ballGeo = new THREE.SphereGeometry(1, 32, 16);
+const V3 = (p) => new THREE.Vector3(p.x, p.y, p.z);
+const std = (c, e, ei, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, emissive: e || 0, emissiveIntensity: ei || 0, roughness: 0.4 }, o || {}));
+function add(geo, mat, pos, quat, shadow = true) {
+  const m = new THREE.Mesh(geo, mat);
+  if (pos) m.position.copy(pos); if (quat) m.quaternion.copy(quat);
+  m.castShadow = shadow; m.receiveShadow = true; world3.add(m); meshes.push(m); return m;
+}
+function rnd0(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function swirlTexture(hue) {
+  return canvasTex(256, 256, (g) => {
+    const cx = 128, grd = g.createRadialGradient(cx, cx, 4, cx, cx, 128);
+    grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.25, `hsl(${hue},100%,70%)`); grd.addColorStop(0.7, `hsl(${hue + 40},90%,35%)`); grd.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
+    g.globalCompositeOperation = 'lighter'; g.strokeStyle = `hsla(${hue - 20},100%,85%,0.55)`; g.lineWidth = 5;
+    for (let k = 0; k < 5; k++) { g.beginPath(); for (let t = 0; t < 1; t += 0.01) { const a = k * 1.2566 + t * 7, r = t * 118; g.lineTo(cx + r * Math.cos(a), cx + r * Math.sin(a)); } g.stroke(); }
+  });
+}
+const stripeTex = canvasTex(64, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#ff3d6b'; for (let i = -64; i < 128; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 16, 0); g.lineTo(i + 80, 64); g.lineTo(i + 64, 64); g.fill(); } });
+stripeTex.wrapS = stripeTex.wrapT = THREE.RepeatWrapping;
+const windowTex = canvasTex(64, 128, (g) => { g.fillStyle = '#0b0b1a'; g.fillRect(0, 0, 64, 128); for (let y = 4; y < 128; y += 10) for (let x = 4; x < 64; x += 10) { if (Math.random() < 0.55) { g.fillStyle = ['#2ee6ff', '#ff4fd8', '#fff36b', '#7a8cff'][Math.floor(Math.random() * 4)]; g.fillRect(x, y, 6, 6); } } });
+windowTex.wrapS = windowTex.wrapT = THREE.RepeatWrapping;
+
+let hemi = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight();
+sun.position.set(10, 22, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 21, bottom: -19, near: 1, far: 80 });
+sun.shadow.bias = -0.0005; scene.add(hemi, sun);
+
+function buildEnvironment(th, rnd) {
+  scene.background = new THREE.Color(th.bg); scene.fog = new THREE.Fog(th.bg, th.fog[0], th.fog[1]);
+  hemi.color.set(th.hemi[0]); hemi.groundColor.set(th.hemi[1]); hemi.intensity = th.hemi[2];
+  sun.color.set(th.sun[0]); sun.intensity = th.sun[1]; sun.shadow.camera.updateProjectionMatrix();
+  if (th.stars) {
+    const n = 1200, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const r = 80 + rnd() * 40, t = rnd() * Math.PI * 2, p = Math.acos(rnd() * 1.7 - 0.7); pos.set([r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t)], i * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.4, fog: false })); world3.add(p); meshes.push(p);
+  }
+  if (course === 'star') {
+    const rock = add(new THREE.ConeGeometry(14.5, 9, 48, 1), std(0x3b2d5c, 0, 0, { roughness: 0.95, flatShading: true }), new THREE.Vector3(0, GROUND - 4.5, 0), null, false); rock.rotation.x = Math.PI;
+    add(new THREE.CylinderGeometry(14.5, 14.5, 0.3, 64), std(0x4d7f6a, 0, 0, { roughness: 0.95 }), new THREE.Vector3(0, GROUND - 0.1, 0));
+    const leaf = std(0x5fd3a0, 0x1f6b4a, 0.5, { flatShading: true }), trunk = std(0x6b4a3a);
+    for (let i = 0; i < 22; i++) { const a = rnd() * Math.PI * 2, r = 12.6 + rnd() * 1.4, x = r * Math.cos(a), z = r * Math.sin(a), s = 0.6 + rnd() * 0.7;
+      add(new THREE.CylinderGeometry(0.08 * s, 0.12 * s, 0.8 * s, 6), trunk, new THREE.Vector3(x, GROUND + 0.4 * s, z));
+      add(new THREE.ConeGeometry(0.55 * s, 1.6 * s, 7), leaf, new THREE.Vector3(x, GROUND + 1.5 * s, z)); }
+    for (let i = 0; i < 14; i++) { const a = rnd() * Math.PI * 2, r = 4 + rnd() * 9, x = r * Math.cos(a), z = r * Math.sin(a), col = new THREE.Color(`hsl(${180 + rnd() * 120},90%,65%)`), m = std(col, col, 0.7, { transparent: true, opacity: 0.85, flatShading: true });
+      for (let k = 0; k < 3; k++) { const c = add(new THREE.ConeGeometry(0.12, 0.6 + rnd() * 0.5, 5), m, new THREE.Vector3(x + (rnd() - 0.5) * 0.4, GROUND + 0.3, z + (rnd() - 0.5) * 0.4)); c.rotation.set((rnd() - 0.5) * 0.6, 0, (rnd() - 0.5) * 0.6); } }
+  } else if (course === 'candy') {
+    add(new THREE.CylinderGeometry(15, 15.4, 1.0, 64), std(0xf4a6c6), new THREE.Vector3(0, GROUND - 0.5, 0));
+    add(new THREE.CylinderGeometry(15.1, 15.1, 0.2, 64), std(0xfff4f8), new THREE.Vector3(0, GROUND + 0.02, 0));
+    for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2, d = add(new THREE.SphereGeometry(0.7, 12, 8), std(0xfff4f8), new THREE.Vector3(15.1 * Math.cos(a), GROUND - 0.2, 15.1 * Math.sin(a))); d.scale.y = 0.8 + rnd() * 0.8; }
+    for (let i = 0; i < 18; i++) { const a = rnd() * Math.PI * 2, r = 11.5 + rnd() * 3, x = r * Math.cos(a), z = r * Math.sin(a), h = 1.5 + rnd() * 2.5, col = new THREE.Color(`hsl(${rnd() * 360},85%,65%)`);
+      add(new THREE.CylinderGeometry(0.06, 0.06, h, 6), std(0xffffff), new THREE.Vector3(x, GROUND + h / 2, z));
+      const pop = add(new THREE.CylinderGeometry(0.55, 0.55, 0.16, 24), std(col, col, 0.15), new THREE.Vector3(x, GROUND + h + 0.4, z)); pop.rotation.x = Math.PI / 2; pop.rotation.z = rnd() * 3; }
+    for (let i = 0; i < 10; i++) { const a = rnd() * Math.PI * 2, r = 6 + rnd() * 7, x = r * Math.cos(a), z = r * Math.sin(a), col = new THREE.Color(`hsl(${rnd() * 360},80%,72%)`);
+      const d = add(new THREE.TorusGeometry(0.45, 0.22, 12, 24), std(col), new THREE.Vector3(x, GROUND + 0.25, z)); d.rotation.x = Math.PI / 2; }
+    for (let i = 0; i < 6; i++) { const c = add(new THREE.SphereGeometry(2 + rnd() * 2, 16, 12), std(0xffffff, 0xffffff, 0.2, { transparent: true, opacity: 0.9 }), new THREE.Vector3((rnd() - 0.5) * 70, 22 + rnd() * 8, (rnd() - 0.5) * 70), null, false); c.scale.set(2, 0.6, 1); floaters.push(c); c.userData.float = { y: c.position.y, ph: rnd() * 6 }; }
+  } else if (course === 'sea') {
+    add(new THREE.CylinderGeometry(40, 40, 0.3, 64), std(0xc9b48a, 0, 0, { roughness: 1 }), new THREE.Vector3(0, GROUND - 0.15, 0));
+    const kelp = std(0x2f9e5c, 0x0c3a1e, 0.4);
+    for (let i = 0; i < 30; i++) { const a = rnd() * Math.PI * 2, r = 12 + rnd() * 8, x = r * Math.cos(a), z = r * Math.sin(a), h = 4 + rnd() * 8;
+      const pts = []; for (let k = 0; k <= 8; k++) pts.push(new THREE.Vector3(x + Math.sin(k + i) * 0.4, GROUND + h * k / 8, z + Math.cos(k * 1.3 + i) * 0.4));
+      const m = add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.12, 6), kelp); m.userData.sway = rnd() * 6; floaters.push(m); m.userData.float = { y: 0, ph: rnd() * 6, sway: true }; }
+    for (let i = 0; i < 20; i++) { const a = rnd() * Math.PI * 2, r = 3 + rnd() * 11, col = new THREE.Color(`hsl(${rnd() * 40 + 330},70%,65%)`);
+      add(new THREE.DodecahedronGeometry(0.3 + rnd() * 0.7, 0), std(rnd() < 0.5 ? 0x6b7b8c : col, 0, 0, { flatShading: true }), new THREE.Vector3(r * Math.cos(a), GROUND + 0.1, r * Math.sin(a))); }
+    const rayMat = new THREE.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    for (let i = 0; i < 7; i++) { const r = add(new THREE.ConeGeometry(3 + rnd() * 3, 40, 24, 1, true), rayMat, new THREE.Vector3((rnd() - 0.5) * 30, 18, (rnd() - 0.5) * 30), null, false); r.rotation.z = (rnd() - 0.5) * 0.3; }
+    const n = 600, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) pos.set([(rnd() - 0.5) * 40, rnd() * 20, (rnd() - 0.5) * 40], i * 3);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xbff4ff, size: 0.08, transparent: true, opacity: 0.7 })); world3.add(p); meshes.push(p); p.userData.drift = true; floaters.push(p); p.userData.float = { y: 0, ph: 0, drift: true };
+  } else if (course === 'neon') {
+    add(new THREE.CylinderGeometry(16, 16, 0.3, 64), std(0x0a0814, 0, 0, { roughness: 0.6, metalness: 0.4 }), new THREE.Vector3(0, GROUND - 0.15, 0));
+    const grid = new THREE.GridHelper(32, 32, 0xff2ed1, 0x2ee6ff); grid.position.y = GROUND + 0.02; grid.material.transparent = true; grid.material.opacity = 0.5; world3.add(grid); meshes.push(grid);
+    for (let i = 0; i < 30; i++) { const a = rnd() * Math.PI * 2, r = 15 + rnd() * 6, x = r * Math.cos(a), z = r * Math.sin(a), w = 1.0 + rnd() * 1.5, h = 1.5 + rnd() * 3.5;
+      const tx = windowTex.clone(); tx.needsUpdate = true; tx.repeat.set(w / 2, h / 4);
+      add(new THREE.BoxGeometry(w, h, w), std(0xffffff, 0xffffff, 0.9, { map: tx, emissiveMap: tx }), new THREE.Vector3(x, GROUND + h / 2, z), null, false); }
+  } else if (course === 'wall') {
+    add(new THREE.BoxGeometry(60, 0.3, 40), std(0x8fd06b, 0, 0, { roughness: 1 }), new THREE.Vector3(0, GROUND - 0.15, 0));
+    const board = canvasTex(256, 256, (g) => { g.fillStyle = '#f1d9b5'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#d6b88f'; for (let y = 8; y < 256; y += 16) for (let x = 8; x < 256; x += 16) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); } });
+    board.wrapS = board.wrapT = THREE.RepeatWrapping; board.repeat.set(5, 5);
+    add(new THREE.BoxGeometry(19.6, 19.4, 0.3), std(0xffffff, 0, 0, { map: board, roughness: 0.8 }), new THREE.Vector3(0, GROUND + 9.7, -0.65));
+    add(new THREE.BoxGeometry(20.2, 0.4, 0.6), std(0xa0703f), new THREE.Vector3(0, GROUND + 19.4, -0.5));
+    for (const x of [-9.9, 9.9]) add(new THREE.BoxGeometry(0.4, 19.4, 0.6), std(0xa0703f), new THREE.Vector3(x, GROUND + 9.7, -0.5));
+    for (let i = 0; i < 6; i++) { const c = add(new THREE.SphereGeometry(2 + rnd() * 2, 16, 12), std(0xffffff, 0xffffff, 0.25), new THREE.Vector3((rnd() - 0.5) * 80, 24 + rnd() * 10, -20 - rnd() * 30), null, false); c.scale.set(2.2, 0.7, 1); floaters.push(c); c.userData.float = { y: c.position.y, ph: rnd() * 6 }; }
+    const sunM = add(new THREE.SphereGeometry(3, 24, 16), new THREE.MeshBasicMaterial({ color: 0xfff2a8, fog: false }), new THREE.Vector3(26, 32, -50), null, false);
+    for (let i = 0; i < 16; i++) { const sd = rnd() < 0.5 ? -1 : 1, x = sd * (12 + rnd() * 14), z = -14 + rnd() * 16, s = 0.8 + rnd();
+      add(new THREE.SphereGeometry(0.9 * s, 10, 8), std(0x4caf50, 0, 0, { flatShading: true }), new THREE.Vector3(x, GROUND + 1.6 * s, z));
+      add(new THREE.CylinderGeometry(0.1 * s, 0.15 * s, 1.2 * s, 6), std(0x7a5230), new THREE.Vector3(x, GROUND + 0.6 * s, z)); }
+  }
+}
+
+function buildTowers(th) {
+  for (const t of sim.towers) {
+    const h = t.y1 - GROUND;
+    if (t.kind === 'star') {
+      add(new THREE.CylinderGeometry(0.35, 0.9, h, 6), std(0x9b7bff, 0x3a1e8a, 0.5, { flatShading: true }), new THREE.Vector3(t.x, GROUND + h / 2, t.z));
+      const s = add(new THREE.OctahedronGeometry(0.9, 0), std(0xfff1a8, 0xffc84a, 1.5), new THREE.Vector3(t.x, t.y1 + 0.9, t.z)); launchFx.push({ star: s });
+      const l = new THREE.PointLight(0xffd27a, 14, 14, 2); l.position.set(t.x, t.y1 + 1, t.z); world3.add(l);
+    } else if (t.kind === 'cake') {
+      const tiers = [[2.3, 3.2, 0xfff0f5], [1.8, 3.2, 0xffd1e3], [1.3, 3.0, 0xfff0f5], [0.9, h - 9.4, 0xffb3cf]]; let y = GROUND;
+      for (const [r, hh, c] of tiers) { add(new THREE.CylinderGeometry(r, r, hh, 32), std(c), new THREE.Vector3(t.x, y + hh / 2, t.z)); add(new THREE.TorusGeometry(r, 0.12, 8, 32), std(0xffffff), new THREE.Vector3(t.x, y + hh, t.z)).rotation.x = Math.PI / 2; y += hh; }
+      const cherry = add(new THREE.SphereGeometry(0.5, 16, 12), std(0xe8102e, 0x500000, 0.3, { roughness: 0.2 }), new THREE.Vector3(t.x, t.y1 + 0.5, t.z)); launchFx.push({ star: cherry });
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(new THREE.CylinderGeometry(0.07, 0.07, 0.6, 8), std(['#ff6f91', '#6fd3ff', '#ffd166', '#8be04e', '#c39bff'][i]), new THREE.Vector3(t.x + 0.6 * Math.cos(a), t.y1 + 0.3, t.z + 0.6 * Math.sin(a))); }
+    } else if (t.kind === 'coral') {
+      const pts = []; for (let k = 0; k <= 12; k++) pts.push(new THREE.Vector3(t.x + Math.sin(k * 0.9) * 0.3, GROUND + h * k / 12, t.z + Math.cos(k * 0.7) * 0.3));
+      add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, t.r, 10), std(0xff7a6b, 0x7a1a10, 0.4, { roughness: 0.8 }));
+      for (let k = 0; k < 6; k++) { const y = GROUND + 2 + k * (h - 3) / 6, a = k * 2.1; const b = add(new THREE.CylinderGeometry(0.12, 0.25, 1.6, 8), std(0xff9a6b, 0x7a2a10, 0.4), new THREE.Vector3(t.x + Math.cos(a) * (t.r + 0.4), y, t.z + Math.sin(a) * (t.r + 0.4))); b.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9); }
+      const glow = add(new THREE.SphereGeometry(0.45, 16, 12), std(0xffffff, 0x9dfffb, 2), new THREE.Vector3(t.x, t.y1 + 0.4, t.z)); launchFx.push({ star: glow });
+      const l = new THREE.PointLight(0x9dfffb, 10, 12, 2); l.position.set(t.x, t.y1 + 0.6, t.z); world3.add(l);
+    } else if (t.kind === 'sky') {
+      const tx = windowTex.clone(); tx.needsUpdate = true; tx.repeat.set(1, h / 3);
+      add(new THREE.BoxGeometry(t.r * 1.6, h, t.r * 1.6), std(0xffffff, 0xffffff, 1.0, { map: tx, emissiveMap: tx }), new THREE.Vector3(t.x, GROUND + h / 2, t.z));
+      const top = add(new THREE.ConeGeometry(0.3, 2, 4), std(0xff4fd8, 0xff00c8, 2), new THREE.Vector3(t.x, t.y1 + 1, t.z)); launchFx.push({ star: top });
+    }
+  }
+}
+
+function buildLauncher(L, th) {
+  const p = V3(L.p), many = L.targets.length > 1, rndm = L.mode === 'rnd';
+  if (L.kind === 'mush') {
+    const h = p.y - GROUND - 0.1, cap = new THREE.Group(); cap.position.set(p.x, p.y - 0.15, p.z);
+    if (course === 'candy') {      // gummy jelly on a candy stick
+      const col = new THREE.Color(rndm ? 0xffc23a : many ? 0xb06bff : 0xff4d6d);
+      add(new THREE.CylinderGeometry(0.12, 0.12, h, 10), std(0xffffff, 0, 0, { map: (() => { const t = stripeTex.clone(); t.needsUpdate = true; t.repeat.set(1, h); return t; })() }), new THREE.Vector3(p.x, GROUND + h / 2, p.z));
+      cap.add(new THREE.Mesh(new THREE.SphereGeometry(0.8, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), std(col, col, 0.25, { transparent: true, opacity: 0.85, roughness: 0.15 })));
+    } else if (course === 'sea') {   // jellyfish
+      const col = new THREE.Color(rndm ? 0xffd34a : many ? 0xc78bff : 0xff9ad5);
+      cap.position.y += 0.6;
+      cap.add(new THREE.Mesh(new THREE.SphereGeometry(0.85, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), std(col, col, 0.8, { transparent: true, opacity: 0.6, side: THREE.DoubleSide })));
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, pts = []; for (let i = 0; i <= 6; i++) pts.push(new THREE.Vector3(Math.cos(a) * 0.55 + Math.sin(i + k) * 0.08, -i * 0.35, Math.sin(a) * 0.55)); cap.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.025, 4), std(col, col, 0.8, { transparent: true, opacity: 0.6 }))); }
+      launchFx.push({ L, obj: cap, kind: 'jelly', base: cap.position.y });
+    } else if (course === 'neon') {  // neon jump pad on a pole
+      const col = new THREE.Color(rndm ? 0xfff23a : many ? 0xff4fd8 : 0x2ee6ff);
+      add(new THREE.CylinderGeometry(0.08, 0.08, h, 8), std(0x22223a), new THREE.Vector3(p.x, GROUND + h / 2, p.z));
+      cap.add(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.85, 0.15, 32), std(0x111122, 0, 0, { metalness: 0.6 })));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.05, 8, 32), std(col, col, 2.5)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.09; cap.add(ring);
+      const glow = new THREE.Mesh(new THREE.CircleGeometry(0.65, 32), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending })); glow.rotation.x = -Math.PI / 2; glow.position.y = 0.09; cap.add(glow);
+    } else {
+      const capMat = std(rndm ? 0xffc23a : many ? 0xb06bff : 0xff4d6d, rndm ? 0x7a4a00 : many ? 0x3a1080 : 0x5a0018, 0.45);
+      add(new THREE.CylinderGeometry(0.2, 0.34, h, 16), std(0xf3e6c8, 0, 0, { roughness: 0.8 }), new THREE.Vector3(p.x, GROUND + h / 2, p.z));
+      cap.add(new THREE.Mesh(new THREE.SphereGeometry(0.78, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), capMat));
+      const dotMat = std(0xfff6e0, 0x887755, 0.3);
+      for (let k = 0; k < 7; k++) { const thh = k / 7 * Math.PI * 2, ph = 0.6 + (k % 2) * 0.35, d = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), dotMat); d.position.set(0.77 * Math.sin(ph) * Math.cos(thh), 0.77 * Math.cos(ph), 0.77 * Math.sin(ph) * Math.sin(thh)); d.scale.y = 0.4; d.lookAt(0, 0, 0); cap.add(d); }
+    }
+    cap.traverse(o => { o.castShadow = true; });
+    world3.add(cap); meshes.push(cap); if (course !== 'sea') launchFx.push({ L, obj: cap, kind: 'mush' });
+  } else if (L.kind === 'crystal' || L.kind === 'catch') {
+    let obj;
+    const col = new THREE.Color(rndm ? 0xffd34a : course === 'sea' ? 0xf4f0ff : course === 'neon' ? 0x2ee6ff : course === 'candy' ? 0xff6fb5 : 0x8ffcff);
+    if (course === 'sea' && L.kind === 'catch') {          // giant clam
+      obj = new THREE.Group(); obj.position.copy(p);
+      const sh = std(0xf2d6e8, 0x5a2a4a, 0.2, { side: THREE.DoubleSide });
+      const lo = new THREE.Mesh(new THREE.SphereGeometry(0.75, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), sh), hi = new THREE.Mesh(new THREE.SphereGeometry(0.75, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), sh);
+      hi.rotation.x = -0.9; hi.position.set(0, 0, -0.5); obj.add(lo, hi); obj.add(new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 8), std(0xffffff, 0xffffff, 1.2)));
+      world3.add(obj); meshes.push(obj);
+    } else if (L.kind === 'catch') {
+      obj = add(course === 'candy' ? new THREE.CylinderGeometry(0.7, 0.45, 0.7, 20, 1, true) : new THREE.TorusGeometry(0.55, 0.12, 10, 28), std(col, col, course === 'neon' ? 1.5 : 0.4, { side: THREE.DoubleSide }), p);
+      if (course !== 'candy') obj.lookAt(p.clone().add(new THREE.Vector3(1, 0, 0)));
+    } else if (course === 'candy') {                       // wrapped sweet
+      obj = new THREE.Group(); obj.position.copy(p);
+      obj.add(new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 14), std(col, col, 0.3, { roughness: 0.2 })));
+      for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.6, 12), std(0xfff3a0)); w.rotation.z = s * Math.PI / 2; w.position.x = -s * 0.8; obj.add(w); }
+      world3.add(obj); meshes.push(obj);
+    } else if (course === 'sea') {                         // pearl
+      obj = add(new THREE.SphereGeometry(0.55, 24, 16), std(col, 0x8f7fff, 0.6, { roughness: 0.05, metalness: 0.3 }), p);
+    } else {
+      obj = add(new THREE.OctahedronGeometry(0.55, 0), std(col, col, 0.8, { roughness: 0.1, transparent: true, opacity: 0.85 }), p); obj.scale.y = 1.5;
+    }
+    if (L.kind === 'crystal') { const l = new THREE.PointLight(col, 5, 4, 2); l.position.copy(p); world3.add(l); }
+    if (course !== 'wall') add(new THREE.CylinderGeometry(0.04, 0.08, Math.max(0.1, p.y - 0.8 - GROUND), 6), std(th.post), new THREE.Vector3(p.x, (p.y - 0.8 + GROUND) / 2, p.z));
+    launchFx.push({ L, obj, kind: 'crystal' });
+  } else if (L.kind === 'cannon') {
+    const t = L.targets[0], TT = L.T[0], v = new THREE.Vector3((t.x - p.x) / TT, (t.y - p.y) / TT + 13 * TT, (t.z - p.z) / TT).normalize();
+    const grp = new THREE.Group(); grp.position.copy(p);
+    const bmat = course === 'candy' ? std(0xffffff, 0, 0, { map: (() => { const x = stripeTex.clone(); x.needsUpdate = true; x.repeat.set(2, 2); return x; })(), side: THREE.DoubleSide })
+      : course === 'neon' ? std(0x1a1a2e, 0x2ee6ff, 0.6, { metalness: 0.8, side: THREE.DoubleSide }) : std(0x40356e, 0, 0, { metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide });
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 1.6, 20, 1, true), bmat); barrel.position.y = -0.35; barrel.castShadow = true; grp.add(barrel);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.06, 8, 24), std(th.guard[0], th.guard[1], 0.6)); band.rotation.x = Math.PI / 2; band.position.y = 0.4; grp.add(band);
+    grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v); world3.add(grp); meshes.push(grp);
+    add(new THREE.CylinderGeometry(0.1, 0.18, p.y - 1.1 - GROUND, 8), std(th.post), new THREE.Vector3(p.x, (p.y - 1.1 + GROUND) / 2, p.z));
+    launchFx.push({ L, obj: grp, kind: 'cannon', dir: v });
+  }
+}
+
+let nBalls = 5;
+function build() {
+  for (const m of [...meshes, ...ballMeshes]) { world3.remove(m); }
+  scene.remove(world3); world3 = new THREE.Group(); scene.add(world3);
+  meshes = []; ballMeshes = []; portalFx = []; launchFx = []; keyMeshes = []; bubbleMeshes = []; puffs = []; rockerMeshes = []; wheelMeshes = []; floaters = [];
+  const th = T[course], rnd = rnd0(7);
+  sim = buildSim(CANNON, nBalls, course);
+  sim.setSpeed(+spd.value);
+  buildEnvironment(th, rnd);
+  const rodMat = std(th.rod[0], th.rod[1], 0.35, { roughness: 0.2, metalness: course === 'candy' || course === 'wall' ? 0.05 : 0.8 });
+  const guardMat = std(th.guard[0], th.guard[1], 0.4, { roughness: 0.35 });
+  const plankCols = [0xe63946, 0x1d8cf8, 0x2bb673, 0xffb400, 0x9b5de5];
+  let pi = 0;
+  for (const s of sim.statics) {
+    if (s.h) {
+      const kind = s.kind, mat = kind === 'plank' ? std(course === 'wall' ? plankCols[pi++ % 5] : th.rod[0], 0, 0, { roughness: 0.5 }) : kind === 'glass' ? std(0xbfe6ff, 0, 0, { transparent: true, opacity: 0.2 }) : std(course === 'wall' ? 0xa0703f : th.post, 0, 0, { roughness: 0.6 });
+      add(new THREE.BoxGeometry(s.h[0] * 2, s.h[1] * 2, s.h[2] * 2), mat, s.body.position, s.body.quaternion);
+    } else if (s.kind === 'peg') {
+      const r = s.r || 0.06; add(new THREE.CylinderGeometry(r, r, s.len, 16), std(0xffd36b, 0x6a4a00, 0.35, { metalness: 0.7, roughness: 0.25 }), s.body.position, s.body.quaternion);
+    } else {
+      const r = s.kind === 'rod' ? 0.045 : 0.03, g = new THREE.CylinderGeometry(r, r, s.len, 8); g.rotateZ(Math.PI / 2);
+      let mat = s.kind === 'rod' ? rodMat : guardMat;
+      if (th.stripe && s.kind === 'rod') { const t = stripeTex.clone(); t.needsUpdate = true; t.repeat.set(1, Math.max(1, s.len * 3)); mat = std(0xffffff, 0, 0, { map: t, roughness: 0.3 }); g.rotateZ(0); }
+      add(g, mat, s.body.position, s.body.quaternion);
+    }
+  }
+  for (const p of sim.posts) { const h = p.y - GROUND, w = p.pole ? 0.16 : 0.07; add(new THREE.CylinderGeometry(w * 0.6, w, h, 8), std(th.post, 0, 0, { roughness: 0.6 }), new THREE.Vector3(p.x, GROUND + h / 2, p.z)); }
+  buildTowers(th);
+  for (const f of sim.funnels) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(f.verts, 3)); g.setIndex(f.idx); g.computeVertexNormals();
+    add(g, std(th.funnel[0], th.funnel[1], 0.5, { side: THREE.DoubleSide, transparent: course !== 'candy', opacity: 0.88, roughness: 0.3 }));
+    if (course === 'candy') { for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, r = f.R0 + 0.1; const sp = add(new THREE.CapsuleGeometry(0.04, 0.16, 2, 6), std(new THREE.Color(`hsl(${i * 47 % 360},90%,65%)`)), new THREE.Vector3(f.cx + r * Math.cos(a), f.cy + 0.02, f.cz + r * Math.sin(a)), null, false); sp.rotation.set(Math.PI / 2, 0, a * 3); } }
+  }
+  for (const k of sim.keys) {
+    const col = new THREE.Color(`hsl(${(k.note * 42 + 720) % 360},90%,62%)`), cx = (k.x0 + k.x1) / 2;
+    const m = add(new THREE.BoxGeometry(k.x1 - k.x0, 0.07, course === 'wall' ? 0.5 : 0.7), std(col, col, 0.25, { roughness: 0.3 }), new THREE.Vector3(cx, k.y - (course === 'wall' ? 0.15 : 0.13), k.z));
+    m.rotation.z = Math.atan(Math.tan(k.rot)); keyMeshes.push(m);
+  }
+  for (const g of sim.guides) {
+    const A = [], B = [];
+    for (let i = 0; i <= 160; i++) {
+      const u = i / 160, p = g.fn(u), p2 = g.fn(Math.min(1, u + 0.004)), p1 = g.fn(Math.max(0, u - 0.004));
+      const tg = new THREE.Vector3(p2.x - p1.x, p2.y - p1.y, p2.z - p1.z).normalize(), dd = g.down(p), d = new THREE.Vector3(dd.x, dd.y, dd.z);
+      const side = new THREE.Vector3().crossVectors(tg, d).normalize(), c = new THREE.Vector3(p.x, p.y, p.z).addScaledVector(d, 0.25);
+      A.push(c.clone().addScaledVector(side, 0.19)); B.push(c.clone().addScaledVector(side, -0.19));
+    }
+    const gm = std(th.guideCol[0], th.guideCol[1], 0.6, { roughness: 0.25, metalness: 0.5 });
+    for (const pts of [A, B]) add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 320, 0.05, 8), gm);
+  }
+  const hoopMat = std(th.hoop, th.hoop, 0.9);
+  if (course !== 'wall') for (const L of sim.launchers) {
+    L.targets.forEach((tg, j) => {
+      if (L.kind !== 'mush') return;
+      const p0 = { x: L.p.x, y: L.p.y + 0.6, z: L.p.z }, dist = Math.hypot(tg.x - p0.x, tg.y - p0.y, tg.z - p0.z), TT = L.T[j] || Math.min(1.9, Math.max(0.85, 0.55 + dist / 11));
+      const v = { x: (tg.x - p0.x) / TT, y: (tg.y - p0.y) / TT + 13 * TT, z: (tg.z - p0.z) / TT }, h = TT / 2;
+      const ring = add(new THREE.TorusGeometry(0.75, 0.05, 8, 36), hoopMat, new THREE.Vector3(p0.x + v.x * h, p0.y + v.y * h - 13 * h * h, p0.z + v.z * h), null, false);
+      ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(v.x, 0, v.z).normalize());
+    });
+  }
+  for (const L of sim.launchers) buildLauncher(L, th);
+  for (const rk of sim.rockers) {
+    const grp = new THREE.Group();
+    rk.shapes.forEach((sh, i) => { const he = sh.halfExtents, m = new THREE.Mesh(new THREE.BoxGeometry(he.x * 2, he.y * 2, he.z * 2), std(0xff6f91, 0x5a1030, 0.3)); m.position.copy(rk.shapeOffsets[i]); m.castShadow = true; grp.add(m); });
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.8, 12), std(0x555555, 0, 0, { metalness: 0.8 })); pin.rotation.x = Math.PI / 2; grp.add(pin);
+    world3.add(grp); meshes.push(grp); rockerMeshes.push(grp);
+  }
+  for (const wb of sim.wheels) {
+    const grp = new THREE.Group();
+    wb.shapes.forEach((sh, i) => {
+      let m;
+      if (sh.halfExtents) m = new THREE.Mesh(new THREE.BoxGeometry(sh.halfExtents.x * 2, sh.halfExtents.y * 2, sh.halfExtents.z * 2), std(0x1d8cf8, 0x0a2a5a, 0.2));
+      else { m = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.6, 16), std(0xffb400)); }
+      m.position.copy(wb.shapeOffsets[i]); m.quaternion.copy(wb.shapeOrientations[i]); m.castShadow = true; grp.add(m);
+    });
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.06, 8, 40), std(0xffb400)); rim.position.z = -0.3; grp.add(rim);
+    world3.add(grp); meshes.push(grp); wheelMeshes.push(grp);
+  }
+  for (const b of sim.bubbles) {
+    const h = b.y1 - GROUND;
+    add(new THREE.CylinderGeometry(0.75, 0.75, h, 32, 1, true), new THREE.MeshPhysicalMaterial({ color: th.bubble, emissive: th.bubble, emissiveIntensity: 0.12, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }), new THREE.Vector3(b.x, GROUND + h / 2, b.z), null, false);
+    add(new THREE.TorusGeometry(0.77, 0.05, 8, 32), guardMat, new THREE.Vector3(b.x, b.y1, b.z)).rotation.x = Math.PI / 2;
+    for (let k = 0; k < 16; k++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.05 + Math.random() * 0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xeaffff, transparent: true, opacity: 0.6 }));
+      m.userData = { ph: Math.random() * 10, r: Math.random() * 0.55, sp: 0.15 + Math.random() * 0.2, b }; world3.add(m); meshes.push(m); bubbleMeshes.push(m); }
+  }
+  for (const p of sim.portals) {
+    const hue = p.kind === 'in' ? (p.rnd ? 40 : 280) : 175, col = new THREE.Color(`hsl(${hue},100%,65%)`);
+    const grp = new THREE.Group(); grp.position.set(p.x, p.y, p.z);
+    grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(p.n.x, p.n.y, p.n.z));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.07, 12, 48), std(col, col, 1.6));
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.58, 48), new THREE.MeshBasicMaterial({ map: swirlTexture(hue), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(1.2, 48), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    grp.add(ring, disc, halo, new THREE.PointLight(col, 6, 4.5, 2));
+    world3.add(grp); meshes.push(grp); portalFx.push({ disc, halo, ring, dir: p.kind === 'in' ? 1 : -1 });
+  }
+  sim.balls.forEach((b, i) => {
+    const c = new THREE.Color(th.balls[i % 8]);
+    const m = new THREE.Mesh(ballGeo, std(c, c, course === 'wall' || course === 'candy' ? 0.08 : 0.35, { roughness: 0.15, metalness: 0.2 }));
+    m.scale.setScalar(sim.R); m.castShadow = true; world3.add(m); ballMeshes.push(m);
+    const bub = new THREE.Mesh(new THREE.SphereGeometry(1.55, 24, 16), new THREE.MeshPhysicalMaterial({ color: 0xe0ffff, transparent: true, opacity: 0.25, roughness: 0, iridescence: 1, depthWrite: false }));
+    bub.visible = false; m.add(bub); m.userData.bub = bub;
+  });
+  document.body.classList.toggle('light', course === 'candy' || course === 'wall');
+  document.querySelectorAll('.seg button').forEach(b => b.className = +b.dataset.n === nBalls ? '' : 'alt');
+  document.querySelectorAll('#courses button').forEach(b => b.className = b.dataset.c === course ? '' : 'alt');
+}
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+
+const lapsEl = document.getElementById('laps');
+const uiBtn = document.getElementById('ui');
+uiBtn.addEventListener('click', () => { const hid = document.body.classList.toggle('hideui'); uiBtn.textContent = hid ? '表示' : '表示を隠す'; });
+document.getElementById('courses').innerHTML = ORDER.map(c => `<button data-c="${c}" class="alt">${T[c].name}</button>`).join('');
+document.querySelectorAll('#courses button').forEach(b => b.addEventListener('click', () => {
+  course = b.dataset.c; try { history.replaceState(null, '', '#' + course); } catch (e) {}
+  setFollow(-1); build(); homeCam(); setRot(course !== 'wall');
+}));
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { nBalls = +b.dataset.n; build(); setFollow(-1); }));
+document.getElementById('reset').addEventListener('click', () => { build(); if (follow >= 0) setFollow(Math.min(follow, nBalls - 1)); });
+spd.addEventListener('input', () => sim.setSpeed(+spd.value));
+document.getElementById('cam').addEventListener('click', () => { setFollow(-1); homeCam(); setRot(course !== 'wall'); });
+
+let follow = -1;
+const followBtn = document.getElementById('follow');
+function setFollow(i) {
+  follow = i;
+  if (i < 0) { followBtn.textContent = '玉を追う'; followBtn.className = 'alt'; followBtn.style.boxShadow = ''; return; }
+  setRot(false);
+  const c = '#' + new THREE.Color(T[course].balls[i % 8]).getHexString();
+  followBtn.textContent = `追跡中 ${i + 1}/${nBalls}`; followBtn.className = ''; followBtn.style.boxShadow = `inset 0 0 0 4px ${c}`;
+  const off = camera.position.clone().sub(controls.target); off.setLength(Math.min(off.length(), 11));
+  controls.target.copy(ballMeshes[i].position); camera.position.copy(controls.target).add(off);
+}
+followBtn.addEventListener('click', () => setFollow(follow + 1 < nBalls ? follow + 1 : -1));
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let downAt = null;
+canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  let best = -1, bd = 1e9;
+  ballMeshes.forEach((m, i) => { if (!m.visible) return; const d = ray.ray.distanceToPoint(m.position), dc = m.position.distanceTo(camera.position); if (d < Math.max(0.6, dc * 0.03) && dc < bd) { bd = dc; best = i; } });
+  if (best >= 0) setFollow(best);
+});
+function zoom(k) { const off = camera.position.clone().sub(controls.target), d = THREE.MathUtils.clamp(off.length() * k, controls.minDistance, controls.maxDistance); camera.position.copy(controls.target).add(off.setLength(d)); controls.update(); }
+document.getElementById('zin').addEventListener('click', () => zoom(0.75));
+document.getElementById('zout').addEventListener('click', () => zoom(1.33));
+
+// 音
+let actx = null, soundOn = false;
+const RATIO = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8];
+const noteF = (n) => 523.25 * Math.pow(2, Math.floor(n / 7)) * RATIO[((n % 7) + 7) % 7];
+function chime(f, len, sweep, type) {
+  if (!soundOn || !actx) return;
+  const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (sweep) o.frequency.exponentialRampToValueAtTime(f * sweep, t + len);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.1, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + len + 0.05);
+}
+const sndBtn = document.getElementById('snd');
+sndBtn.addEventListener('click', () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); soundOn = !soundOn; sndBtn.textContent = soundOn ? '音 ON' : '音 OFF'; sndBtn.className = soundOn ? '' : 'alt'; } catch (e) {} });
+
+build(); resize(); homeCam(); setRot(course !== 'wall');
+let last = performance.now(), clock = 0;
+const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+const d0 = (p) => p.distanceTo(controls.target);
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
+  sim.step(dt);
+  for (const e of sim.events.splice(0)) {
+    if (e.type === 'key') { const k = sim.keys[e.i]; if (keyMeshes[e.i]) keyMeshes[e.i].userData.hit = 0; chime(noteF(k ? k.note : 0), 0.5, 0, 'triangle'); }
+    else if (e.type === 'mush') chime(330, 0.3, 2);
+    else if (e.type === 'crystal' || e.type === 'catch') chime(1320, 0.5, 1.5);
+    else if (e.type === 'flip') chime(440, 0.15, 1.2, 'square');
+    else if (e.type === 'cannon') {
+      chime(110, 0.5, 0.5, 'sawtooth');
+      const fx = launchFx.find(f => f.kind === 'cannon' && f.L === sim.launchers[e.i]);
+      if (fx) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), new THREE.MeshBasicMaterial({ color: course === 'neon' ? 0x2ee6ff : 0xffffff, transparent: true, opacity: 0.6 })); m.position.copy(fx.obj.position).addScaledVector(fx.dir, 0.6); world3.add(m); puffs.push({ m, t: 0 }); }
+    }
+    else if (e.type === 'warp') chime(660, 0.4, 2);
+    else if (e.type === 'bubble') chime(990, 0.25, 1.3);
+    else if (e.type === 'guide') chime(440, 0.9, 2.5);
+  }
+  for (const p of puffs) { p.t += dt; p.m.scale.setScalar(1 + p.t * 4); p.m.material.opacity = Math.max(0, 0.6 - p.t); }
+  puffs = puffs.filter(p => { if (p.t > 0.7) { world3.remove(p.m); return false; } return true; });
+  for (const f of launchFx) {
+    if (f.star) { f.star.rotation.y += dt * 0.8; continue; }
+    const h = f.L.hit;
+    if (f.kind === 'mush') { const k = h < 0.35 ? Math.sin(h / 0.35 * Math.PI) * 0.35 * (1 - h / 0.35) : 0; f.obj.scale.set(1 + k, 1 - k, 1 + k); }
+    else if (f.kind === 'jelly') { const k = h < 0.4 ? Math.sin(h / 0.4 * Math.PI) * 0.3 : 0; f.obj.scale.set(1 + k, 1 - k + 0.06 * Math.sin(clock * 2), 1 + k); f.obj.position.y = f.base + 0.15 * Math.sin(clock * 1.3); }
+    else if (f.kind === 'crystal') { f.obj.rotation.y += dt * (1 + 8 * Math.max(0, 1 - h)); }
+    else if (f.kind === 'cannon') { const k = h < 0.3 ? 1 - Math.sin(h / 0.3 * Math.PI) * 0.15 : 1; f.obj.scale.set(1, k, 1); }
+  }
+  for (const k of keyMeshes) { const h = (k.userData.hit ?? 9) + dt; k.userData.hit = h; k.material.emissiveIntensity = 0.25 + 1.6 * Math.max(0, 1 - h * 2); }
+  bubbleMeshes.forEach(m => { const u = m.userData, b = u.b, y = ((clock * u.sp + u.ph) % 1) * (b.y1 - GROUND) + GROUND; m.position.set(b.x + u.r * Math.cos(u.ph + clock), y, b.z + u.r * Math.sin(u.ph + clock)); });
+  for (const f of floaters) { const u = f.userData.float; if (u.drift) { f.rotation.y += dt * 0.02; f.position.y = Math.sin(clock * 0.2) * 0.5; } else if (u.sway) { f.rotation.z = Math.sin(clock * 0.8 + u.ph) * 0.03; } else { f.position.y = u.y + Math.sin(clock * 0.5 + u.ph) * 0.5; f.position.x += dt * 0.15; } }
+  sim.rockers.forEach((rk, i) => { rockerMeshes[i].position.copy(rk.position); rockerMeshes[i].quaternion.copy(rk.quaternion); });
+  sim.wheels.forEach((wb, i) => { wheelMeshes[i].position.copy(wb.position); wheelMeshes[i].quaternion.copy(wb.quaternion); });
+  const a = sim.alpha();
+  sim.balls.forEach((b, i) => {
+    const m = ballMeshes[i], w = b._w;
+    m.userData.bub.visible = !!b._bub && !w;
+    if (w) {
+      if (w.t < 0) { m.visible = false; return; }
+      m.visible = true;
+      if (w.t < 0.3) { m.position.copy(w.from); m.scale.setScalar(sim.R * Math.max(0.01, 1 - w.t / 0.3)); }
+      else { m.position.copy(b.position); m.scale.setScalar(sim.R * Math.max(0.01, Math.min(1, (w.t - 0.3) / 0.3))); }
+      return;
+    }
+    m.visible = !b._hold; m.scale.setScalar(sim.R);
+    if (b._pp && b._pp.distanceTo(b.position) < 0.5) {
+      m.position.set(b._pp.x + (b.position.x - b._pp.x) * a, b._pp.y + (b.position.y - b._pp.y) * a, b._pp.z + (b.position.z - b._pp.z) * a);
+      _q1.set(b._pq.x, b._pq.y, b._pq.z, b._pq.w); _q2.set(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w);
+      m.quaternion.slerpQuaternions(_q1, _q2, a);
+    } else { m.position.copy(b.position); m.quaternion.copy(b.quaternion); }
+  });
+  for (const p of portalFx) { p.disc.rotation.z += dt * 2.2 * p.dir; p.halo.scale.setScalar(1 + 0.08 * Math.sin(clock * 3)); p.ring.scale.setScalar(1 + 0.03 * Math.sin(clock * 5)); }
+  if (follow >= 0 && ballMeshes[follow]) {
+    const want = ballMeshes[follow].position;
+    const d = want.clone().sub(controls.target).multiplyScalar(d0(want) > 6 ? 1 - Math.exp(-dt * 3) : 1 - Math.exp(-dt * 5));
+    controls.target.add(d); camera.position.add(d);
+  }
+  lapsEl.textContent = sim.laps;
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script></body></html>

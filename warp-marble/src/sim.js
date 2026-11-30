@@ -1,0 +1,571 @@
+function buildSim(CANNON, nBalls, course) {
+  const V = (x, y, z) => new CANNON.Vec3(x, y, z);
+  const G = 26;
+  const world = new CANNON.World({ gravity: V(0, -G, 0) });
+  world.allowSleep = false;
+  world.solver.iterations = 14;
+  const mat = new CANNON.Material('m');
+  world.addContactMaterial(new CANNON.ContactMaterial(mat, mat, { friction: 0.2, restitution: 0.1 }));
+
+  const R = 0.3, RAIL_Z = 0.19, RH = 0.035;
+  const guides = [], hoops = [];
+  const statics = [], posts = [], portals = [], outs = [], ins = [], launchers = [], funnels = [], keys = [], bubbles = [];
+  function add(body, rec) { world.addBody(body); statics.push(Object.assign({ body }, rec)); return body; }
+  let curveMode = false;
+  function rod(a, b, kind, ext) {
+    const d = b.vsub(a), L = d.length() + (ext || 0); d.normalize();
+    const body = new CANNON.Body({ mass: 0, material: mat, shape: new CANNON.Box(V(L / 2, RH, RH)) });
+    body.position.copy(a.vadd(b).scale(0.5));
+    body.quaternion.setFromVectors(V(1, 0, 0), d);
+    body._rod = true; body._curve = curveMode;
+    return add(body, { kind: kind || 'rod', len: L });
+  }
+  // two-rod rail along a polyline (points = rail-top centre line)
+  function rail(pts, guard, post) {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p = pts[i], q = pts[i + 1], d = q.vsub(p), side = V(-d.z, 0, d.x); side.normalize();
+      for (const s of [-1, 1]) {
+        const o = side.scale(s * RAIL_Z).vadd(V(0, -RH, 0));
+        rod(p.vadd(o), q.vadd(o), 'rod', 0.03);
+        if (guard) { const g = side.scale(s * 0.44).vadd(V(0, 0.3, 0)); rod(p.vadd(g), q.vadd(g), 'guard', 0.03); }
+      }
+    }
+    if (post) for (let i = 1; i < pts.length - 1; i += post) posts.push({ x: pts[i].x, z: pts[i].z, y: pts[i].y - 0.08 });
+  }
+  const line = (a, b, n) => { const out = []; for (let i = 0; i <= n; i++) out.push(a.vadd(b.vsub(a).scale(i / n))); return out; };
+  // banked spiral (decreasing angle)
+  function helix(cx, cz, HR, th0, turns, y0, drop, poleTop, sgn, cap, bankMax) {
+    sgn = sgn || -1; cap = cap || 5.5; bankMax = bankMax || 0.65;
+    const N = Math.round(26 * turns * Math.max(1, HR / 1.2)), dth = (turns * 2 * Math.PI) / N;
+    const pt = (i, r, dy) => { const th = th0 + sgn * i * dth; return V(cx + r * Math.cos(th), y0 - drop * i / N + dy - RH, cz + r * Math.sin(th)); };
+    const bank = (j) => Math.min(bankMax * Math.min(1, j / 4, 0.5 + (N - j) / 8), 0.35 + (bankMax - 0.35) * j / N);
+    const P = (j, w) => {
+      const bk = bank(j);
+      if (w === 0) return pt(j, HR - RAIL_Z * Math.cos(bk), -RAIL_Z * Math.sin(bk));
+      if (w === 1) return pt(j, HR + RAIL_Z * Math.cos(bk), RAIL_Z * Math.sin(bk));
+      if (w === 2) return pt(j, HR + 0.42, 0.46);
+      return pt(j, HR - 0.42, 0.3);
+    };
+    curveMode = cap;
+    for (let i = 0; i < N; i++) for (let w = 0; w < 4; w++) rod(P(i, w), P(i + 1, w), w >= 2 ? 'guard' : 'rod', 0.03);
+    curveMode = false;
+    if (poleTop !== undefined) posts.push({ x: cx, z: cz, y: poleTop, pole: true });
+    const th1 = th0 + sgn * turns * 2 * Math.PI;
+    return { exit: V(cx + HR * Math.cos(th1), y0 - drop, cz + HR * Math.sin(th1)), dir: V(-sgn * Math.sin(th1), 0, sgn * Math.cos(th1)) };
+  }
+  // warp holes
+  function portalOut(p, v, vmax) { portals.push({ kind: 'out', x: p.x, y: p.y, z: p.z, n: v.unit() }); outs.push({ p, v, vmax: vmax || 9 }); return outs.length - 1; }
+  function portalIn(p, to, n, r) { portals.push({ kind: 'in', x: p.x, y: p.y, z: p.z, n: n.unit(), rnd: Array.isArray(to) }); ins.push({ p, to, r: r || 0.5 }); }
+  // magic launchers: mushrooms (land on top), crystals & cannons (enter a sphere); they toss the ball to the next target
+  function launcher(kind, p, targets, T, mode) { const L = { kind, p, targets, T: T || [], k: 0, hit: 9, mode: mode || 'alt' }; launchers.push(L); return L; }
+  // magic guided track: the ball is carried along fn(u) (loops, corkscrews), then released along the tangent
+  function guide(fn, dur, down, speed, exitDir) {
+    const N = 600, pts = [], S = [0];
+    for (let i = 0; i <= N; i++) pts.push(fn(i / N));
+    for (let i = 1; i <= N; i++) S.push(S[i - 1] + pts[i].distanceTo(pts[i - 1]));
+    const t0 = pts[3].vsub(pts[0]); t0.normalize();
+    guides.push({ fn, dur, down, speed, start: fn(0), pts, S, len: S[N], t0, exitDir });
+  }
+  function guideAt(g, s) {   // position + unit tangent at arc length s
+    let lo = 0, hi = g.S.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (g.S[m] < s) lo = m; else hi = m; }
+    const f = (s - g.S[lo]) / Math.max(1e-6, g.S[hi] - g.S[lo]), a = g.pts[lo], b = g.pts[hi];
+    const t = b.vsub(a); t.normalize();
+    return { p: a.vadd(b.vsub(a).scale(f)), t };
+  }
+  // vortex funnel
+  function funnel(cx, cy, cz, R0, hole) {
+    const prof = (r) => r <= R0 ? cy - 0.2 * (R0 / r - 1) : cy + 0.55 * ((r - R0) / 0.35) ** 2;
+    const radii = []; for (let i = 0; i <= 14; i++) radii.push(hole + (R0 - hole) * Math.pow(i / 14, 0.8));
+    radii.push(R0 + 0.12, R0 + 0.24, R0 + 0.35);
+    const SEG = 48, verts = [], idx = [];
+    for (const r of radii) for (let k = 0; k < SEG; k++) { const a = k / SEG * 2 * Math.PI; verts.push(cx + r * Math.cos(a), prof(r), cz + r * Math.sin(a)); }
+    for (let i = 0; i < radii.length - 1; i++) for (let k = 0; k < SEG; k++) {
+      const a = i * SEG + k, b = i * SEG + (k + 1) % SEG, c = (i + 1) * SEG + k, d = (i + 1) * SEG + (k + 1) % SEG;
+      idx.push(a, c, b, b, c, d);
+    }
+    world.addBody(new CANNON.Body({ mass: 0, material: mat, shape: new CANNON.Trimesh(verts, idx) }));
+    funnels.push({ verts, idx, cx, cy, cz, R0 });
+  }
+
+  let P0, TOWER = 12;
+  const towers = [];
+  const top = (m) => m.vadd(V(0, 0.55, 0));
+  // ---- helpers shared by the new courses ----
+  let planeZ = null, wallBoard = false;
+  const rockers = [], wheels = [];
+  function box(hx, hy, hz, x, y, z, kind, rotZ) {
+    const b = new CANNON.Body({ mass: 0, material: mat, shape: new CANNON.Box(V(hx, hy, hz)) });
+    b.position.set(x, y, z); if (rotZ) b.quaternion.setFromAxisAngle(V(0, 0, 1), rotZ);
+    add(b, { kind, h: [hx, hy, hz] }); return b;
+  }
+  const pegMat = new CANNON.Material('peg');
+  world.addContactMaterial(new CANNON.ContactMaterial(mat, pegMat, { friction: 0.05, restitution: 0.5 }));
+  // see-saw switch on the wall: tips toward one side for each ball, alternating per ball's history
+  function flipflop2D(x, y) {
+    const rk = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, collisionResponse: false });
+    rk.addShape(new CANNON.Box(V(0.85, 0.04, 0.3)));
+    rk.addShape(new CANNON.Box(V(0.03, 0.22, 0.3)), V(0, 0.26, 0));
+    rk.position.set(x, y, 0); rk.quaternion.setFromAxisAngle(V(0, 0, 1), 0.3);
+    rk.collisionFilterGroup = 4; rk.collisionFilterMask = 0; world.addBody(rk);
+    rk._px = x; rk._py = y; rk._ang = 0.3; rk._target = 0.3;
+    rockers.push(rk);
+  }
+  // turning water wheel with paddles (driven by magic)
+  function wheel(x, y, R, n, w) {
+    const wb = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, material: mat });
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, q = new CANNON.Quaternion(); q.setFromAxisAngle(V(0, 0, 1), a);
+      wb.addShape(new CANNON.Box(V(R * 0.42, 0.05, 0.3)), V(Math.cos(a) * R * 0.58, Math.sin(a) * R * 0.58, 0), q); }
+    wb.addShape(new CANNON.Cylinder(0.35, 0.35, 0.6, 12), V(0, 0, 0), (() => { const q = new CANNON.Quaternion(); q.setFromAxisAngle(V(1, 0, 0), Math.PI / 2); return q; })());
+    wb.position.set(x, y, 0); wb.angularVelocity.set(0, 0, w); world.addBody(wb); wheels.push(wb);
+  }
+  // keys rail along x: n coloured keys that ring as the ball passes
+  function keyRail(p, q, n, base) {
+    rail(line(p, q, Math.max(2, Math.round(Math.abs(q.x - p.x) / 0.9))), true, 3);
+    const rot = Math.atan2(q.y - p.y, q.x - p.x), L = q.x - p.x;
+    for (let i = 0; i < n; i++) {
+      const a = p.x + L * (i + 0.12) / n, b = p.x + L * (i + 0.88) / n, x0 = Math.min(a, b), x1 = Math.max(a, b);
+      keys.push({ x0, x1, y: p.y + (q.y - p.y) * (((x0 + x1) / 2) - p.x) / L, z: p.z, i: keys.length, note: base + i, rot });
+    }
+  }
+  // a catcher sitting at the end of a rail (ball rolls straight into it)
+  const catcherAt = (p, targets, mode, T) => { const L = launcher('catch', V(p.x, p.y + 0.25, p.z), targets, T, mode); L.r = 0.95; return L; };
+  const tower = (x, z, y1, r, kind) => towers.push({ x, z, y1, r, kind });
+
+  if (course === 'candy') {
+    // ========== お菓子の国 ==========
+    tower(0, 0, 10.4, 1.9, 'cake');
+    P0 = portalOut(V(-1.2, 11.2, 3.0), V(3.5, 0, 0), 6.5);
+    rail(line(V(-1.05, 10.95, 3.0), V(0, 10.9, 3.0), 2));
+    helix(0, 0, 3.0, Math.PI / 2, 1.5, 10.9, 4.0, undefined, -1, 7.2, 0.8);     // exits (0, 6.9, -3) heading -x
+    keyRail(V(0, 6.9, -3.0), V(-6.2, 5.6, -3.0), 8, 0);
+    const C1 = catcherAt(V(-6.55, 5.55, -3.0), [], 'alt');
+    const G1 = V(-9.0, 3.0, 1.5), G2 = V(-4.5, 4.2, 6.5), G3 = V(1.5, 3.4, 8.0), X = V(6.5, 6.6, 5.0);
+    C1.targets.push(top(G1));
+    const LG1 = launcher('mush', G1, [top(G2)], [0.9]);
+    const LG2 = launcher('mush', G2, [top(G3)], [0.9], 'rnd');
+    launcher('mush', G3, [X], [0.9]);
+    // a) soda bubble → loop → home
+    const B1 = { x: 10.0, z: 0.5, y0: 0.4, y1: 10.0, out: V(0, 2, -3) }; bubbles.push(B1);
+    rail(line(V(10.0, 9.85, -0.3), V(10.0, 9.65, -2.3), 2), true);
+    { const z0 = -2.5, y0 = 9.87, RL = 1.4;
+      guide(u => { const f = 2 * Math.PI * u, sm = u * u * (3 - 2 * u); return V(10.0 - 0.7 * sm, y0 + RL * (1 - Math.cos(f)), z0 - RL * Math.sin(f) - 0.9 * u); }, 1.5,
+        (p) => { const c = V(p.x, y0 + RL, p.z); const d = p.vsub(c); d.normalize(); return d; }, 4.5); }
+    rail(line(V(9.3, 9.65, -3.4), V(9.3, 9.2, -6.4), 3), true);
+    const C2 = catcherAt(V(9.3, 9.15, -6.8), [], 'alt');
+    // b) gummy hops along the back → donut funnel
+    const G4 = V(5.5, 3.2, -8.5), G5 = V(0.0, 4.2, -9.5);
+    const DF = { x: -7.0, y: 3.2, z: -7.0 };
+    funnel(DF.x, DF.y, DF.z, 1.7, 0.62);
+    const dIn = V(DF.x + 0.2, DF.y + 0.4, DF.z + 1.2);
+    launcher('mush', G4, [top(G5)], [0.9]);
+    const LG5 = launcher('mush', G5, [dIn], [1.0], 'rnd');
+    // c) cotton-candy cannon → donut
+    const CAN = V(-3.0, 3.6, 10.2);
+    launcher('cannon', CAN, [dIn], [1.9]);
+    launcher('crystal', X, [V(B1.x, 1.1, B1.z), top(G4), CAN], [0.9, 1.0, 1.1]);
+    const HOME = V(8.0, 11.5, -10.5);
+    C2.targets.push(HOME, top(G5));
+    LG5.targets.push(HOME); LG5.T.push(1.2);
+    LG2.targets.push(X); LG2.T.push(1.0);
+    portalIn(HOME, P0, V(1, 0.5, -1));
+    portalIn(V(DF.x, 2.0, DF.z), P0, V(0, 1, 0), 0.85);
+    posts.push({ x: DF.x + 2.0, z: DF.z, y: DF.y + 0.5 }, { x: DF.x - 2.0, z: DF.z, y: DF.y + 0.5 }, { x: DF.x, z: DF.z + 2.0, y: DF.y + 0.5 });
+    TOWER = 10.4;
+  } else if (course === 'sea') {
+    // ========== 深海 ==========
+    tower(7.0, -6.0, 12.6, 1.0, 'coral'); tower(-8.0, -7.0, 11.6, 0.8, 'coral');
+    P0 = portalOut(V(5.8, 12.3, -3.8), V(3.5, 0, 0), 6.5);
+    rail(line(V(5.95, 12.05, -3.8), V(7.0, 12.0, -3.8), 2));
+    helix(7.0, -6.0, 2.2, Math.PI / 2, 2, 12.0, 6.0, undefined, -1, 7.0, 0.8);    // exits (7, 6, -3.8) heading +x
+    rail(line(V(7.0, 6.0, -3.8), V(11.2, 5.3, -3.8), 4), true, 2);
+    const J0 = catcherAt(V(11.6, 5.25, -3.8), [], 'alt');
+    const J1 = V(10.5, 3.4, 3.0), J2 = V(5.0, 4.6, 8.4), X = V(-1.0, 6.4, 9.6);
+    J0.targets.push(top(J1));
+    launcher('mush', J1, [top(J2)], [0.9]);
+    launcher('mush', J2, [X], [0.9]);
+    const WP = { x: 0, y: 3.2, z: 0 };
+    funnel(WP.x, WP.y, WP.z, 2.4, 0.62);
+    const wIn = V(WP.x + 0.2, WP.y + 0.35, WP.z + 1.9), wIn2 = V(WP.x - 1.9, WP.y + 0.35, WP.z + 0.2);
+    // a) bubble → corkscrew → whirlpool
+    const B1 = { x: -6.5, z: 6.5, y0: 0.4, y1: 12.5, out: V(0, 2, -3) }; bubbles.push(B1);
+    rail(line(V(-6.5, 12.35, 5.7), V(-6.5, 12.1, 3.6), 2), true);
+    { const z0 = 3.4, yc = 12.12 - 0.9, L = 5.6, n = 2, rc = 0.9, dr = 1.0;
+      const P = (u) => V(-6.5 + rc * Math.sin(2 * Math.PI * n * u), yc - dr * u + rc * Math.cos(2 * Math.PI * n * u), z0 - L * u);
+      guide(P, 1.6, (p) => { const u = (z0 - p.z) / L, a = V(-6.5, yc - dr * u, p.z); const d = a.vsub(p); d.normalize(); return d; }, 4.5, V(0, 0, -1)); }
+    rail(line(V(-6.5, 10.9, -2.3), V(-6.5, 10.6, -3.6), 2), true);
+    const J5 = catcherAt(V(-6.5, 10.55, -4.0), [wIn2], 'alt', [1.2]);
+    // b) jelly hops on the left → whirlpool
+    const J3 = V(-9.5, 3.0, 1.0), J4 = V(-10.5, 4.2, -4.5);
+    launcher('mush', J3, [top(J4)], [0.95]);
+    const LJ4 = launcher('mush', J4, [wIn2], [1.1], 'rnd');
+    // c) floating ring → coral B spiral → whirlpool
+    const R1 = V(-3.0, 11.5, 4.0);
+    const P1 = portalOut(V(-9.1, 11.3, -4.8), V(3.5, 0, 0));
+    portalIn(R1, P1, V(-1, 1, -1));
+    rail(line(V(-8.95, 11.05, -4.8), V(-8.0, 11.0, -4.8), 2));
+    const hb = helix(-8.0, -7.0, 2.2, Math.PI / 2, 1.25, 11.0, 4.2, undefined, -1, 6.5, 0.8);  // exits (-5.8, 6.8, -7) heading -z
+    rail(line(hb.exit, hb.exit.vadd(hb.dir.scale(2.2)).vadd(V(0, -0.3, 0)), 2), true);
+    const J6 = catcherAt(hb.exit.vadd(hb.dir.scale(2.6)).vadd(V(0, -0.35, 0)), [wIn, top(J1)], 'rnd');
+    launcher('crystal', X, [V(B1.x, 1.1, B1.z), top(J3), R1], [0.9, 1.0, 0.9], 'rnd');
+    LJ4.targets.push(wIn); LJ4.T.push(1.2);
+    const P2 = portalOut(V(12.5, 7.5, 5.5), V(0, 0, 0.01));
+    portalIn(V(WP.x, 2.0, WP.z), [P0, P2], V(0, 1, 0), 0.85);
+    launcher('catch', V(12.5, 5.6, 5.5), [top(J2), X], [1.0, 1.1], 'rnd');
+    posts.push({ x: 2.7, z: 0, y: WP.y + 0.5 }, { x: -2.7, z: 0, y: WP.y + 0.5 }, { x: 0, z: 2.7, y: WP.y + 0.5 }, { x: 0, z: -2.7, y: WP.y + 0.5 });
+    TOWER = 12.6;
+  } else if (course === 'neon') {
+    // ========== ネオン都市 ==========
+    tower(-11.5, -7.0, 15.4, 1.2, 'sky'); tower(-8.0, 6.0, 12.5, 1.1, 'sky');
+    P0 = portalOut(V(-11.4, 15.6, -7.0), V(3.5, 0, 0), 6.5);
+    { const pts = [V(-11.2, 15.35, -7.0), V(-10.2, 15.2, -7.0)];
+      for (let i = 1; i <= 10; i++) { const u = i / 10; pts.push(V(-10.2 + 8.0 * u, 15.2 - 6.4 * (u * u * (3 - 2 * u)), -7.0)); }
+      pts.push(V(-1.2, 8.75, -7.0), V(-0.4, 8.7, -7.0));
+      rail(pts, true);
+      posts.push({ x: -9.0, z: -7, y: 14.9 }, { x: -5.5, z: -7, y: 11.9 }, { x: -1.5, z: -7, y: 8.65 }); }
+    { const x0 = -0.2, y0 = 8.92, RL = 1.6;
+      guide(u => { const f = 2 * Math.PI * u, sm = u * u * (3 - 2 * u); return V(x0 + RL * Math.sin(f) + 1.0 * u, y0 + RL * (1 - Math.cos(f)), -7.0 + 0.7 * sm); }, 1.5,
+        (p) => { const c = V(p.x, y0 + RL, p.z); const d = p.vsub(c); d.normalize(); return d; }, 4.5); }
+    rail(line(V(0.8, 8.7, -6.3), V(2.8, 8.5, -6.3), 2), true);
+    { const x0 = 3.0, yc = 8.72 - 0.9, zc = -6.3, L = 5.4, n = 2, rc = 0.9, dr = 0.8;
+      const P = (u) => V(x0 + L * u, yc - dr * u + rc * Math.cos(2 * Math.PI * n * u), zc + rc * Math.sin(2 * Math.PI * n * u));
+      guide(P, 1.6, (p) => { const u = (p.x - x0) / L, a = V(p.x, yc - dr * u, zc); const d = a.vsub(p); d.normalize(); return d; }, 4.5, V(1, 0, 0)); }
+    keyRail(V(8.6, 7.7, -6.3), V(11.6, 7.3, -6.3), 6, 2);
+    const C1 = catcherAt(V(12.0, 7.25, -6.3), [], 'alt');
+    const N1 = V(11.0, 3.6, 1.0), N2 = V(7.0, 4.8, 7.5), X = V(0.0, 7.0, 9.6);
+    C1.targets.push(top(N1));
+    launcher('mush', N1, [top(N2)], [0.9]);
+    const LN2 = launcher('mush', N2, [X], [0.9]);
+    // a) hologram ring → tower B spiral → home
+    const R1 = V(-3.5, 12.0, 8.5);
+    const P1 = portalOut(V(-9.2, 12.4, 8.2), V(3.5, 0, 0));
+    portalIn(R1, P1, V(-1, 0.5, 0));
+    rail(line(V(-9.05, 12.15, 8.2), V(-8.0, 12.1, 8.2), 2));
+    const hb = helix(-8.0, 6.0, 2.2, Math.PI / 2, 2, 12.1, 5.6, undefined, -1, 7.0, 0.8);
+    rail(line(hb.exit, V(-4.0, 6.2, 8.2), 3), true);
+    const C3 = catcherAt(V(-3.6, 6.15, 8.2), [], 'rnd');
+    // b) railgun → far home ring
+    const RG = V(-5.0, 3.6, 11.0), HOME = V(9.0, 12.5, -11.0);
+    launcher('cannon', RG, [HOME], [1.9]);
+    // c) neon pads on the left → home
+    const N3 = V(-4.0, 3.4, 2.5), N4 = V(-10.0, 4.6, -1.5);
+    launcher('mush', N3, [top(N4)], [0.95]);
+    const LN4 = launcher('mush', N4, [HOME], [1.4], 'rnd');
+    launcher('crystal', X, [R1, RG, top(N3)], [0.9, 0.9, 0.95]);
+    C3.targets.push(HOME, top(N1), RG);
+    LN4.targets.push(top(N2)); LN4.T.push(1.3);
+    LN2.targets.push(top(N3)); LN2.T.push(1.1);
+    portalIn(HOME, P0, V(1, 0, -1));
+    TOWER = 15.4;
+  } else if (course === 'wall') {
+    // ========== 壁のからくり（玉は壁に沿って2Dで動く） ==========
+    planeZ = 0;
+    const plank = (a, b, kind) => {
+      const d = b.vsub(a), L = d.length(), ang = Math.atan2(d.y, d.x);
+      const c = a.vadd(b).scale(0.5), nx = -Math.sin(ang), ny = Math.cos(ang);
+      const bd = box(L / 2 + 0.05, 0.06, 0.3, c.x - nx * 0.06, c.y - ny * 0.06, 0, kind || 'plank', ang);
+      bd._rod = true; bd._curve = false;
+    };
+    const stop = (x, y) => box(0.05, 0.45, 0.3, x, y, 0, 'wood');
+    P0 = portalOut(V(-8.7, 16.85, 0), V(3.5, 0, 0), 6.5);
+    plank(V(-8.5, 16.6, 0), V(6.6, 15.4, 0));
+    stop(7.85, 15.55);
+    flipflop2D(7.5, 14.25);
+    // left: xylophone plank → peg field
+    plank(V(6.8, 13.6, 0), V(-6.0, 12.2, 0));
+    { const rot = Math.atan2(-1.4, -12.8);
+      for (let i = 0; i < 8; i++) { const a = 6.2 - i * 1.5, x1 = a, x0 = a - 1.3, yy = 13.6 + (12.2 - 13.6) * (6.8 - (x0 + x1) / 2) / 12.8;
+        keys.push({ x0, x1, y: yy, z: 0, i: keys.length, note: i, rot }); } }
+    stop(-6.95, 12.5);
+    box(0.06, 3.2, 0.3, -8.95, 9.4, 0, 'wood');           // left side board
+    box(0.06, 2.0, 0.3, -0.85, 9.0, 0, 'wood');           // divider
+    for (const [y, xs] of [[11.0, [-7.9, -6.1, -4.3, -2.5]], [10.2, [-7.0, -5.2, -3.4, -1.6]], [9.4, [-7.9, -6.1, -4.3, -2.5]], [8.6, [-7.0, -5.2, -3.4, -1.6]], [7.8, [-7.9, -6.1, -4.3, -2.5]]])
+      for (const x of xs) { const b = new CANNON.Body({ mass: 0, material: pegMat, shape: new CANNON.Cylinder(0.12, 0.12, 0.6, 12) });
+        b.position.set(x, y, 0); b.quaternion.setFromAxisAngle(V(1, 0, 0), Math.PI / 2); add(b, { kind: 'peg', len: 0.6, r: 0.12 }); }
+    // right: plank → water wheel
+    plank(V(8.9, 12.0, 0), V(6.6, 11.6, 0));
+    box(0.06, 1.7, 0.3, 9.1, 13.4, 0, 'wood');
+    wheel(5.3, 9.4, 1.8, 6, -1.1);
+    // V-shaped funnel to the centre
+    plank(V(-8.9, 6.6, 0), V(-0.6, 5.0, 0));
+    plank(V(8.9, 6.6, 0), V(0.6, 5.0, 0));
+    box(0.06, 0.8, 0.3, 9.0, 7.2, 0, 'wood');
+    // bottom: plank → loop-the-loop → home
+    plank(V(-1.2, 4.0, 0), V(5.3, 3.0, 0));
+    stop(-1.35, 4.3);
+    { const x0 = 5.5, y0 = 3.22, RL = 1.2;
+      guide(u => { const f = 2 * Math.PI * u; return V(x0 + RL * Math.sin(f) + 1.2 * u, y0 + RL * (1 - Math.cos(f)), 0); }, 1.4,
+        (p) => { const c = V(p.x, y0 + RL, 0); const d = p.vsub(c); d.normalize(); return d; }, 4.5, V(1, 0, 0)); }
+    plank(V(6.75, 3.0, 0), V(8.3, 2.8, 0));
+    portalIn(V(8.75, 3.05, 0), P0, V(1, 0, 0), 0.6);
+    wallBoard = true;
+    TOWER = 17;
+  } else {
+  // ================= COURSE =================
+  // 0) crown of the star tower: start portal → big spiral around the tower
+  TOWER = 13.6;
+  tower(0, 0, 13.6, 0.9, 'star');
+  P0 = portalOut(V(-1.1, 12.7, 2.6), V(3.5, 0, 0), 6.5);
+  rail(line(V(-0.95, 12.45, 2.6), V(0, 12.4, 2.6), 2));
+  const h1 = helix(0, 0, 2.6, Math.PI / 2, 2, 12.4, 5.0, undefined, -1, 7.6, 0.8);           // exits at (0, 7.4, 2.6) heading +x
+
+  // 1) glockenspiel rail: 8 glowing keys, each rings as the ball passes
+  const XS = 0.0, XE = 6.0, YS = 7.4, YE = 6.3, KZ = 2.6;
+  rail(line(V(XS, YS, KZ), V(XE, YE, KZ), 8), true, 2);
+  for (let i = 0; i < 8; i++) { const x0 = 0.4 + i * 0.7; keys.push({ x0, x1: x0 + 0.62, y: YS + (YE - YS) * (x0 + 0.31 - XS) / (XE - XS), z: KZ, i, note: i, rot: Math.atan2(-1.1, 6) }); }
+
+  // 2) mushroom hops around the island → twin-path crystal
+  const M1 = V(7.85, 3.6, 2.6), M2 = V(4.9, 4.6, -4.9), X = V(-1.6, 6.6, -6.2), M3 = V(-6.6, 3.1, -2.6);
+  const BUB = { x: -6.6, z: 1.6, y0: 0.4, y1: 9.0, out: V(0, 2, 3) };
+  bubbles.push(BUB);
+  const WR = V(-4.6, 10.2, -7.4);                                      // floating warp ring (sky path)
+  const P1 = portalOut(V(9.8, 9.3, -3.3), V(0, 0, -3.5));
+  portalIn(WR, P1, V(-3, 1, -1.2));
+  const top = (m) => m.vadd(V(0, 0.55, 0));
+  const L_M1 = launcher('mush', M1, [top(M2)], [0.9], 'rnd');
+  launcher('mush', M2, [X], [0.95]);
+  launcher('crystal', X, [top(M3), WR], [0.9, 0.85]);                  // alternates: left hop ↔ sky warp
+  const L_M3 = launcher('mush', M3, [V(BUB.x, 1.1, BUB.z)], [0.8], 'rnd');
+
+  // 3a) bubble column → rail → cannon over the tower
+  rail(line(V(BUB.x, 8.85, BUB.z + 0.8), V(BUB.x, 8.3, 4.6), 4), true);
+  posts.push({ x: BUB.x, z: 3.6, y: 8.5 });
+  const CAN = V(BUB.x, 8.5, 5.2);
+  const F = { x: 6.4, y: 3.9, z: -1.2 };
+  const L_CAN = launcher('cannon', CAN, [V(F.x - 0.2, F.y + 0.35, F.z + 1.15)], [2.1]);
+
+  // 3b) sky path: P1 → small spiral → rail into the funnel side
+  rail(line(V(9.8, 9.05, -3.5), V(9.8, 9.0, -5.2), 2));
+  const h3 = helix(8.2, -5.2, 1.6, 0, 1.5, 9.0, 4.2, 9.6);           // exits at (6.6, 4.8, -5.2) heading +z
+  rail(line(h3.exit, V(7.0, 4.75, -2.45), 4), true);
+
+  // 4) vortex funnel (both paths meet) → home warp under the hole
+  funnel(F.x, F.y, F.z, 1.6, 0.62);
+  posts.push({ x: F.x + 1.9, z: F.z, y: F.y + 0.5 }, { x: F.x - 1.9, z: F.z, y: F.y + 0.5 }, { x: F.x, z: F.z + 1.9, y: F.y + 0.5 });
+  const P2 = portalOut(V(12.0, 10.0, 0.4), V(0, 0, 3.5));
+  portalIn(V(F.x, 2.75, F.z), [P2, P0], V(0, 1, 0), 0.85);
+
+  // ================= OUTER RING =================
+  // 5) loop-the-loop
+  rail(line(V(12.0, 9.75, 0.6), V(12.0, 9.55, 2.8), 2));
+  posts.push({ x: 12.0, z: 1.7, y: 9.6 });
+  { const x0 = 12.0, y0 = 9.77, z0 = 3.0, RL = 1.5;
+    guide(u => { const f = 2 * Math.PI * u, sm = u * u * (3 - 2 * u); return V(x0 + 0.7 * sm, y0 + RL * (1 - Math.cos(f)), z0 + RL * Math.sin(f) + 0.9 * u); }, 1.5,
+      (p) => { const c = V(p.x, y0 + RL, p.z); const d = p.vsub(c); d.normalize(); return d; }, 4.5);
+    posts.push({ x: 12.35, z: 3.4, y: y0 - 0.3 }); }
+  rail(line(V(12.7, 9.55, 4.0), V(12.7, 9.45, 5.0), 2), true);
+  helix(10.7, 5.0, 2.0, 0, 0.25, 9.45, 0.5, undefined, 1, 7.0, 0.8);              // turn → heading -x at z=7
+  // 6) second glockenspiel (descending scale)
+  rail(line(V(10.7, 8.95, 7.0), V(2.0, 7.6, 7.0), 10), true, 2);
+  for (let i = 0; i < 8; i++) { const x1 = 10.2 - i * 0.85, x0 = x1 - 0.75; keys.push({ x0, x1, y: 8.95 + (7.6 - 8.95) * (10.7 - (x0 + x1) / 2) / 8.7, z: 7.0, i: 8 + i, note: 7 - i - 8, rot: Math.atan2(1.35, 8.7) }); }
+  // 7) mushroom parade around the front and left
+  const M4 = V(0.0, 4.6, 7.0), M5 = V(-4.6, 5.4, 8.4), M6 = V(-9.4, 4.2, 6.2), M7 = V(-11.4, 5.6, 1.2), X2 = V(-11.0, 8.0, -3.8);
+  launcher('mush', M4, [top(M5)], [0.9]);
+  launcher('mush', M5, [top(M6)], [0.9]);
+  const L_M6 = launcher('mush', M6, [top(M7)], [0.85], 'rnd');
+  launcher('mush', M7, [X2], [0.8]);
+  // 8) three-way crystal
+  const W3 = V(-8.2, 12.6, -1.0), B2 = { x: -9.6, z: -7.6, y0: 0.4, y1: 10.5, out: V(0, 2, -3) };
+  bubbles.push(B2);
+  const P4 = portalOut(V(12.6, 8.4, -3.2), V(0, 0, 0.01));
+  const M8 = V(-4.6, 3.4, -10.6), M9 = V(0.2, 4.4, -12.4), M10 = V(4.6, 3.6, -12.4);
+  launcher('crystal', X2, [W3, V(B2.x, 1.1, B2.z), top(M8)], [0.9, 0.85, 0.95]);
+  // 8a) sky ring → moon tower spiral
+  // 8a) sky ring → the big steep slider (feel the speed!)
+  const P3 = portalOut(V(12.5, 14.8, -11.0), V(-3.5, 0, 0));
+  portalIn(W3, P3, V(1, 1, -1));
+  { const pts = [V(12.3, 14.55, -11.0), V(11.2, 14.4, -11.0)];
+    for (let i = 1; i <= 10; i++) { const u = i / 10; pts.push(V(11.2 - 6.4 * u, 14.4 - 5.2 * (u * u * (3 - 2 * u)), -11.0)); }
+    pts.push(V(3.8, 9.12, -11.0), V(2.6, 9.05, -11.0));
+    rail(pts, true);
+    posts.push({ x: 11.6, z: -11, y: 14.35 }, { x: 8.0, z: -11, y: 11.6 }, { x: 4.5, z: -11, y: 9.1 }); }
+  portalIn(V(2.15, 9.27, -11.0), [P0, P4], V(-1, 0, 0));
+  
+  // 8b) bubble 2 → turn → corkscrew → home
+  rail(line(V(B2.x, 10.35, -8.4), V(B2.x, 10.15, -9.6), 2), true);
+  helix(-8.1, -9.6, 1.5, Math.PI, 0.25, 10.15, 0.4, undefined, 1, 6.5, 0.8);        // → heading +x at z=-11.1
+  { const x0 = -7.9, yc = 10.17 - 0.9, zc = -11.1, L = 5.4, n = 2, rc = 0.9, dr = 0.8;
+    const P = (u) => V(x0 + L * u, yc - dr * u + rc * Math.cos(2 * Math.PI * n * u), zc + rc * Math.sin(2 * Math.PI * n * u));
+    guide(P, 1.6, (p) => { const u = (p.x - x0) / L, a = V(p.x, yc - dr * u, zc); const d = a.vsub(p); d.normalize(); return d; }, 4.5, V(1, 0, 0));
+    posts.push({ x: x0 + L / 2, z: zc, y: yc - 0.4 - rc - 0.2 }); }
+  rail(line(V(-2.45, 9.15, -11.1), V(-0.9, 8.95, -11.1), 2), true);
+  portalIn(V(-0.45, 9.2, -11.1), P0, V(1, 0, 0));
+  // 8c) mushroom hops along the back → fly into the home ring
+  const L_M8 = launcher('mush', M8, [top(M9)], [0.9]);
+  launcher('mush', M9, [top(M10)], [0.85]);
+  const HC = V(8.2, 7.6, -13.0);
+  launcher('mush', M10, [HC], [0.9]);
+  portalIn(HC, P0, V(1, 0, -0.2));
+
+  // ================= CROSS-LINKS (the course becomes a web) =================
+  L_M1.targets.push(top(M5));                 // inner keys → jump straight to the outer mushroom parade
+  L_M3.targets.push(top(M6));                 // inner left mushroom → outer left
+  L_CAN.targets.push(top(M4)); L_CAN.T.push(1.5);   // cannon: funnel ↔ outer front mushroom (alternating)
+  L_M6.targets.push(V(B2.x, 1.1, B2.z));      // outer left → bubble 2 shortcut
+  L_M8.targets.push(X);                       // back mushroom → back into the inner crystal (loop!)
+  // golden dice crystal on the right: random 3-way, fed from the moon spiral
+  const X3 = V(12.6, 6.2, -3.2);
+  const L_X3 = launcher('crystal', X3, [top(M1), top(M2), V(F.x + 0.2, F.y + 0.4, F.z - 1.1)], [], 'rnd');
+
+  }
+
+  // ================= BALLS =================
+  const balls = [], events = [];
+  function startWarp(b, from, to, delay) {
+    b._w = { t: -(delay || 0), from: from.clone(), to, sp: b.velocity.length() };
+    b._hold = null; b._bub = false; b._g = null;
+    b.collisionFilterGroup = 0; b.collisionFilterMask = 0;
+  }
+  for (let i = 0; i < nBalls; i++) {
+    const b = new CANNON.Body({ mass: 1, material: mat, shape: new CANNON.Sphere(R), linearDamping: 0.01, angularDamping: 0.01 });
+    b._ball = true; b._hist = new Map(); b.collisionFilterGroup = 2; b.position.copy(outs[P0].p); b._keys = new Set();
+    world.addBody(b); balls.push(b);
+    startWarp(b, outs[P0].p, P0, i * 1.3);
+  }
+  // each ball remembers which way it went at every fork, and prefers the ways it has used least
+  function choose(b, key, n, rnd) {
+    if (n === 1) return 0;
+    const c = b._hist.get(key) || new Array(n).fill(0);
+    const m = Math.min(...c), opts = []; for (let i = 0; i < n; i++) if (c[i] === m) opts.push(i);
+    const j = rnd ? opts[Math.floor(Math.random() * opts.length)] : opts[0];
+    c[j]++; b._hist.set(key, c); return j;
+  }
+  function toss(b, L) {
+    const n = L.targets.length, j = choose(b, L, n, L.mode === 'rnd'); L.k++;
+    const tgt = L.targets[j], q = b.position;
+    const T = L.T[j] || Math.min(1.9, Math.max(0.85, 0.55 + q.distanceTo(tgt) / 11));
+    L.last = j;
+    b.velocity.set((tgt.x - q.x) / T, (tgt.y - q.y) / T + 0.5 * G * T, (tgt.z - q.z) / T);
+    b.angularVelocity.set(0, 0, 0);
+    b.collisionFilterGroup = 2; b.collisionFilterMask = 1; b._air = 0;   // fly through other balls while airborne
+    L.hit = 0; b._lastL = L; b._lastT = 0; events.push({ type: L.kind, i: launchers.indexOf(L), b: balls.indexOf(b) });
+  }
+
+  let vmin = 3.5, laps = 0, resets = 0;
+  const VMAX = 5.5, H = 1 / 120; let acc = 0;
+  const onRod = new Set(), onCurve = new Set();
+  function step(dt) {
+    acc += Math.min(dt, 0.1);
+    while (acc >= H) {
+      for (const b of balls) { b._pp = b._pp || new CANNON.Vec3(); b._pq = b._pq || new CANNON.Quaternion(); b._pp.copy(b.position); b._pq.copy(b.quaternion); }
+      for (const rk of rockers) {
+        rk._ang += (rk._target - rk._ang) * Math.min(1, H * 14); rk.quaternion.setFromAxisAngle(V(0, 0, 1), rk._ang);
+        for (const b of balls) {
+          const dx = b.position.x - rk._px, dy = b.position.y - rk._py;
+          if (!b._w && Math.abs(dx) < 0.5 && dy > 0.2 && dy < 1.1 && b._rkT !== rk) {
+            const side = choose(b, rk, 2, false) === 0 ? -1 : 1;
+            b._rkT = rk; rk._target = -0.3 * side;
+            b.position.set(rk._px, rk._py + 0.6, b.position.z);
+            b.velocity.set(side * 2.6, 0.4, 0); b.angularVelocity.set(0, 0, 0);
+            events.push({ type: 'flip', side });
+          }
+          if (b._rkT === rk && Math.hypot(dx, dy) > 2.0) b._rkT = null;
+        }
+      }
+      if (planeZ !== null) for (const b of balls) if (!b._w && !b._g) { b.velocity.z += (-(b.position.z - planeZ) * 80 - b.velocity.z * 12) * H; }
+      world.step(H); acc -= H;
+      for (const L of launchers) L.hit += H;
+      onRod.clear(); onCurve.clear(); for (const b of balls) b._cap = 99;
+      for (const c of world.contacts) {
+        const [bb, o] = c.bi._ball ? [c.bi, c.bj] : [c.bj, c.bi];
+        if (bb._ball && o._rod) { onRod.add(bb); if (o._curve) { onCurve.add(bb); bb._cap = Math.min(bb._cap || 99, o._curve); } }
+      }
+      for (const b of balls) {
+        const q = b.position;
+        // --- warping ---
+        if (b._w) {
+          const w = b._w, o = outs[w.to];
+          w.t += H;
+          q.copy(o.p); b.velocity.set(0, 0, 0); b.angularVelocity.set(0, 0, 0); b._pp.copy(o.p);
+          const clear = balls.every(c => c === b || c._w || c.position.distanceTo(o.p) > 1.0);
+          if (w.t > 0.6 && clear) { b._w = null; b.collisionFilterGroup = 2; b.collisionFilterMask = -1;
+            const ov = o.v.length(); b.velocity.copy(ov < 0.5 ? o.v : o.v.scale(Math.min(o.vmax, Math.max(ov, w.sp || 0)) / ov)); }
+          continue;
+        }
+        // --- held in the cannon ---
+        if (b._hold) {
+          const L = b._hold; q.copy(L.p); b.velocity.set(0, 0, 0); b._pp.copy(L.p);
+          if ((b._holdT += H) > 0.5) { b._hold = null; toss(b, L); }
+          continue;
+        }
+        // --- guided tracks ---
+        if (b._g) {
+          const G2 = b._g, g = G2.g;
+          // energy-like speed: slows climbing, speeds up falling (never stalls)
+          const yy = guideAt(g, G2.s).p.y;
+          const v = Math.min(10, Math.sqrt(Math.max(9, G2.v0 * G2.v0 - 2 * 16 * (yy - g.start.y))) + 0.35 * G2.s);
+          G2.s += v * H;
+          const at = guideAt(g, Math.min(G2.s, g.len)), blend = Math.max(0, 1 - G2.s / 1.2);
+          q.copy(at.p.vadd(G2.off.scale(blend)));
+          b.velocity.copy(at.t.scale(v));
+          if (G2.s >= g.len) { if (g.exitDir) b.velocity.copy(g.exitDir.scale(v)); b._g = null; b.collisionFilterGroup = 2; b.collisionFilterMask = -1; }
+          continue;
+        }
+        let guided = false;
+        for (const g of guides) if (q.distanceTo(g.start) < 0.6 && b.velocity.dot(g.t0) > 0.5) {
+          b._g = { g, s: 0, v0: Math.max(3.5, b.velocity.length()), off: q.vsub(g.start) };
+          b.collisionFilterGroup = 0; b.collisionFilterMask = 0; events.push({ type: 'guide' }); guided = true; break;
+        }
+        if (guided) continue;
+        b._lastT = (b._lastT || 0) + H;
+        if (b._air !== undefined && b._air !== null) { b._air += H; if (onRod.has(b) || b._air > 2.5) { b.collisionFilterMask = -1; b._air = null; } }
+        // --- magic rails: never crawl, never run away ---
+        const sp = b.velocity.length();
+        if (onRod.has(b) && sp > 0.05) {
+          const cap = onCurve.has(b) ? b._cap : 14;            // straight & steep: let it fly; spirals: keep it on
+          if (sp < vmin) { if (b.velocity.y <= 0.02 * sp) b.velocity.scale(Math.min(vmin, sp + 9 * H) / sp, b.velocity); }
+          else if (sp > cap) b.velocity.scale(cap / sp, b.velocity);
+          else if (onCurve.has(b)) b.velocity.scale(Math.min(cap, sp + 1.6 * H) / sp, b.velocity);   // spirals: gently speed up
+        }
+        // --- warp in ---
+        let warped = false;
+        for (const p of ins) if (q.distanceTo(p.p) < p.r) {
+          const to = Array.isArray(p.to) ? p.to[choose(b, p, p.to.length, true)] : p.to;
+          startWarp(b, q, to); events.push({ type: 'warp', to }); if (to === P0) laps++; warped = true; break;
+        }
+        if (warped) continue;
+        // --- launchers ---
+        for (const L of launchers) {
+          if (b._lastL === L && b._lastT < 0.3) continue;
+          if (L.kind === 'mush') {
+            const dx = q.x - L.p.x, dz = q.z - L.p.z, dy = q.y - L.p.y;
+            if (dx * dx + dz * dz < 1.25 * 1.25 && dy > -0.3 && dy < 0.9 && b.velocity.y < 0.5) { q.y = L.p.y + 0.6; toss(b, L); }
+          } else if (q.distanceTo(L.p) < (L.r || 0.6)) {
+            if (L.kind === 'cannon') { b._hold = L; b._holdT = 0; events.push({ type: 'load' }); }
+            else { q.copy(L.p); toss(b, L); }
+          }
+        }
+        if (b._hold) continue;
+        // --- bubble column ---
+        let inBub = false;
+        for (const bc of bubbles) {
+          if (Math.hypot(q.x - bc.x, q.z - bc.z) < 0.7 && q.y > bc.y0 && q.y < bc.y1) {
+            inBub = true; if (!b._bub) { b._bub = bc; events.push({ type: 'bubble' }); }
+            b.velocity.set((bc.x - q.x) * 3, 2.8, (bc.z - q.z) * 3); b.angularVelocity.scale(0.95, b.angularVelocity);
+          }
+        }
+        if (!inBub && b._bub) { if (q.y >= b._bub.y1 - 0.05) b.velocity.copy(b._bub.out); b._bub = false; }
+        // --- funnel: soften landings so balls always swirl down ---
+        for (const f of funnels) {
+          const r = Math.hypot(q.x - f.cx, q.z - f.cz);
+          if (r < f.R0 + 0.4 && q.y < f.cy + 1.0 && q.y > f.cy - 0.8) {
+            const hs = Math.hypot(b.velocity.x, b.velocity.z);
+            if (hs > 4.2) { b.velocity.x *= 4.2 / hs; b.velocity.z *= 4.2 / hs; }
+          }
+        }
+        // --- glockenspiel keys ---
+        for (const k of keys) {
+          const on = q.x > k.x0 && q.x < k.x1 && Math.abs(q.z - k.z) < 0.4 && Math.abs(q.y - k.y - 0.25) < 0.4;
+          if (on && !b._keys.has(k.i)) { b._keys.add(k.i); k.hit = 0; events.push({ type: 'key', i: k.i }); }
+          if (!on && b._keys.has(k.i) && (q.x < k.x0 - 0.3 || q.x > k.x1 + 0.3 || q.y < k.y - 1)) b._keys.delete(k.i);
+        }
+        // --- lost? warp home ---
+        if (q.y < -1.4 || Math.hypot(q.x, q.z) > 17) { startWarp(b, q, P0); resets++; }
+      }
+      for (const k of keys) k.hit = (k.hit ?? 9) + H;
+    }
+  }
+  return { alpha: () => acc / H, world, statics, posts, portals, launchers, funnels, keys, bubbles, guides, balls, events, step, R, TOWER, towers, rockers, wheels, get wallBoard() { return wallBoard; }, course: course || 'star',
+    setSpeed: v => { vmin = v; }, get laps() { return laps; }, get resets() { return resets; } };
+}
+if (typeof module !== 'undefined') module.exports = buildSim;
