@@ -579,7 +579,7 @@ function buildSim(CANNON, nBalls, course) {
         { type: 'blackhole', c: BC }, [], 'alt', 4.0);
       BH.g.vEnd = 10;
       BH.C.r = 0.01; BH.C.hidden = true; BH.C.targets.push(BC.vadd(V(0, -0.9, 0)));
-      portalIn(BC.vadd(V(0, -0.9, 0)), P0, V(0, 1, 0), 0.8);
+      portalIn(BC.vadd(V(0, -0.9, 0)), P0, V(0, 1, 0), 0.8); ins[ins.length - 1].keep = true; portals[portals.length - 1].keep = true;
       const E = BH.start;
       M[0].targets.push(M[1].p, M[2].p); M[1].targets.push(M[3].p, M[2].p, E); M[2].targets.push(M[4].p, M[0].p);
       M[3].targets.push(E, M[4].p); M[4].targets.push(E, M[1].p); }
@@ -622,6 +622,19 @@ function buildSim(CANNON, nBalls, course) {
       else if (Array.isArray(p.to) && p.to.includes(starIsl.PE)) p.to = p.to.flatMap(x => x === starIsl.PE ? [starIsl.PE, ...starIsl.outs] : [x]);
     }
   }
+  // ======== star: replace warps with throws (pon pads) and landing cups ========
+  let cupOf = null;
+  if (course === 'star') {
+    cupOf = outs.map((o, i) => { const L = launcher('cup', o.p, [], [], 'alt'); L.out = o; L.r = 0.9; L.outIdx = i; return L; });
+    const kept = [];
+    for (const p of ins) {
+      if (p.keep) { kept.push(p); continue; }
+      const to = Array.isArray(p.to) ? p.to : [p.to];
+      const L = launcher('pon', p.p, to.map(i => cupOf[i].p), [], 'rnd'); L.r = (p.r || 0.5) + 0.15; L.ponTo = to; L.n = p.n || V(0, 1, 0);
+    }
+    ins.length = 0; ins.push(...kept);
+    const keepPortals = portals.filter(p => p.keep); portals.length = 0; portals.push(...keepPortals);
+  }
   finalizeStatics();
   // ================= BALLS =================
   const balls = [], events = [];
@@ -648,10 +661,10 @@ function buildSim(CANNON, nBalls, course) {
     const n = L.targets.length, j = L.mode === 'secret' ? (dawn > 0 ? 0 : 1) : choose(b, L, n, L.mode === 'rnd'); L.k++;
     const tgt = L.targets[j], q = b.position;
     const T = L.T[j] || Math.min(1.9, Math.max(0.85, 0.55 + q.distanceTo(tgt) / 11));
-    L.last = j; b._tgt = tgt;
+    L.last = j; b._tgt = tgt; b._aim = tgt; b._aimT = 0; b._fromL = L;
     b.velocity.set((tgt.x - q.x) / T, (tgt.y - q.y) / T + 0.5 * G * T, (tgt.z - q.z) / T);
     b.angularVelocity.set(0, 0, 0);
-    b.collisionFilterGroup = 2; b.collisionFilterMask = 1; b._air = 0;   // fly through other balls while airborne
+    b.collisionFilterGroup = 2; b.collisionFilterMask = L.kind === 'pon' ? 0 : 1; b._air = 0;   // fly through other balls while airborne (pon: through everything at first)
     L.hit = 0; b._lastL = L; b._lastT = 0; b._lastG = null; events.push({ type: L.kind, i: launchers.indexOf(L), b: balls.indexOf(b) });
   }
 
@@ -684,6 +697,7 @@ function buildSim(CANNON, nBalls, course) {
       onRod.clear(); onCurve.clear(); for (const b of balls) { b._cap = 99; b._acc = 0; }
       for (const c of world.contacts) {
         const [bb, o] = c.bi._ball ? [c.bi, c.sj] : [c.bj, c.si];
+        if (bb._ball && !(c.bi._ball && c.bj._ball)) { bb._tgt = null; }
         if (bb._ball && o._rod) { onRod.add(bb); if (o._curve) { onCurve.add(bb); bb._cap = Math.min(bb._cap || 99, o._curve); bb._acc = Math.max(bb._acc || 0, o._acc || 1.6); } }
       }
       for (const b of balls) {
@@ -738,10 +752,10 @@ function buildSim(CANNON, nBalls, course) {
           b.collisionFilterGroup = 0; b.collisionFilterMask = 0; events.push({ type: 'guide' }); guided = true; break;
         }
         if (guided) continue;
-        b._lastT = (b._lastT || 0) + H;
+        b._lastT = (b._lastT || 0) + H; b._aimT = (b._aimT || 0) + H;
         for (const c of world.contacts) { const o = c.bi === b ? c.bj : c.bj === b ? c.bi : null; if (o && o._bumper && (b._bumpT || 9) > 0.2) { const d = b.position.vsub(o.position); d.z = 0; d.normalize(); b.velocity.vadd(d.scale(5), b.velocity); b._bumpT = 0; o._hit = 0; events.push({ type: 'bump' }); } }
         b._bumpT = (b._bumpT || 0) + H;
-        if (b._air !== undefined && b._air !== null) { b._air += H; if (onRod.has(b) || b._air > 2.5) { b.collisionFilterMask = -1; b._air = null; b._tgt = null; } }
+        if (b._air !== undefined && b._air !== null) { b._air += H; if (b._air > 0.45 && b.collisionFilterMask === 0) b.collisionFilterMask = 1; if (onRod.has(b) || b._air > 2.5) { b.collisionFilterMask = -1; b._air = null; b._tgt = null; } }
         // --- magic rails: never crawl, never run away ---
         const sp = b.velocity.length();
         if (onRod.has(b) && sp > 0.05) {
@@ -765,6 +779,14 @@ function buildSim(CANNON, nBalls, course) {
             const dx = q.x - L.p.x, dz = q.z - L.p.z, dy = q.y - L.p.y;
             if (dx * dx + dz * dz < 1.25 * 1.25 && dy > -0.3 && dy < 0.9 && b.velocity.y < 0.5) { q.y = L.p.y + 0.6; toss(b, L); }
           } else if (q.distanceTo(L.p) < (L.r || 0.6)) {
+            if (L.kind === 'cup' && !(b._aim && b._aimT < 4 && b._aim.distanceTo(L.p) < 1.2)) continue;
+            if (L.kind === 'cup') {      // land softly, then roll out onto the next track
+              const o = L.out, ov = o.v.length(), sp = b.velocity.length();
+              q.copy(o.p); b.velocity.copy(ov < 0.5 ? o.v : o.v.scale(Math.min(o.vmax, Math.max(ov, sp * 0.45)) / ov)); b.angularVelocity.set(0, 0, 0);
+              b._tgt = null; b._air = null; b.collisionFilterMask = -1; b._lastL = L; b._lastT = 0; L.hit = 0;
+              if (L.outIdx === P0) laps++;
+              events.push({ type: 'cup', i: launchers.indexOf(L) }); break;
+            }
             if (L.kind === 'cannon' || L.hold) {
               b._hold = L; b._holdT = 0; L.spin = Math.random() * 6;
               if (L.kind === 'scale' || L.kind === 'race') { L.queue = L.queue || []; if (!L.queue.includes(b)) L.queue.push(b); L.load = L.queue.length; }
@@ -787,7 +809,7 @@ function buildSim(CANNON, nBalls, course) {
         // --- funnel: soften landings so balls always swirl down ---
         for (const f of funnels) {
           const r = Math.hypot(q.x - f.cx, q.z - f.cz);
-          if (r < f.R0 + 0.4 && q.y < f.cy + 1.0 && q.y > f.cy - 0.8) {
+          if (r < f.R0 + 0.4 && q.y < f.cy + 1.0 && q.y > f.cy - 0.8 && !(b._air !== null && b._air !== undefined && b._air < 0.6 && b.velocity.y > 0)) {
             const hs = Math.hypot(b.velocity.x, b.velocity.z);
             if (hs > 4.2) { b.velocity.x *= 4.2 / hs; b.velocity.z *= 4.2 / hs; }
           }
@@ -799,7 +821,7 @@ function buildSim(CANNON, nBalls, course) {
           if (!on && b._keys.has(k.i) && (q.x < k.x0 - 0.3 || q.x > k.x1 + 0.3 || q.y < k.y - 1)) b._keys.delete(k.i);
         }
         // --- lost? warp home ---
-        if (q.y < -1.4 || Math.hypot(q.x, q.z) > 42) { startWarp(b, q, P0); resets++; }
+        if (q.y < -1.4 || Math.hypot(q.x, q.z) > 42) { if (globalThis.__dbg) console.log('LOST from', b._fromL && b._fromL.kind, b._fromL && b._fromL.p.toString(), 'tgt', b._tgt && b._tgt.toString()); startWarp(b, q, P0); resets++; }
       }
       for (const k of keys) k.hit = (k.hit ?? 9) + H;
     }

@@ -157,6 +157,23 @@ function starShape(r) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++
 let starLines = [], domFx = [], scaleFx = [], dishFx = [], roulFx = [], raceFx = [];
 function buildStarThing(L, th) {
   const p = V3(L.p), post = (y) => add(new THREE.CylinderGeometry(0.05, 0.09, Math.max(0.1, y - GROUND), 6), std(th.post), new THREE.Vector3(p.x, (y + GROUND) / 2, p.z));
+  if (L.kind === 'pon') {           // spring pad that throws the ball (replaces warp holes)
+    const many = L.targets.length > 1, col = new THREE.Color(many ? 0xffd34a : 0x7fe8ff);
+    const g = new THREE.Group(); g.position.copy(p);
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(L.n.x, L.n.y, L.n.z).normalize());
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.08, 10, 36), std(col, col, 1.2)));
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(0.54, 32), std(0x2a1f5c, col, 0.5, { side: THREE.DoubleSide })); g.add(pad);
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.035, 6, 24), std(0xdddddd, 0, 0, { metalness: 0.8 }));
+    for (let k = 0; k < 3; k++) { const c = coil.clone(); c.position.z = -0.15 - k * 0.14; g.add(c); }
+    world3.add(g); meshes.push(g); launchFx.push({ L, obj: g, kind: 'pon' }); return true;
+  }
+  if (L.kind === 'cup') {           // landing cup: catches a thrown ball and rolls it out onto the next track
+    const o = L.out, d = new THREE.Vector3(o.v.x, o.v.y, o.v.z); if (d.lengthSq() < 0.01) d.set(0, -1, 0); d.normalize();
+    const g = new THREE.Group(); g.position.copy(p);
+    const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 10, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), std(0x8f7bff, 0x4a2fbf, 0.5, { side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+    g.add(bowl); const rim = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.05, 8, 32), gold()); rim.rotation.x = Math.PI / 2; rim.position.y = 0.06; g.add(rim);
+    world3.add(g); meshes.push(g); launchFx.push({ L, obj: g, kind: 'cup' }); return true;
+  }
   if (L.kind === 'star') {          // constellation star
     const m = add(starShape(0.55), std(0xfff6c8, 0xffd84a, 0.7), p); m.position.z -= 0.09; launchFx.push({ L, obj: m, kind: 'cstar' }); return true;
   }
@@ -617,6 +634,8 @@ function frame(now) {
     else if (e.type === 'guide') chime(440, 0.9, 2.5);
     else if (e.type === 'star') { const L = sim.launchers[e.i]; for (const sl of starLines) if (sl.from === L) sl.glow = 1; chime(noteF(7 + (L.idx || 0)), 0.7, 0, 'sine'); }
     else if (e.type === 'maze') chime(700 + Math.random() * 600, 0.25, 1.6);
+    else if (e.type === 'pon') chime(220, 0.35, 3, 'triangle');
+    else if (e.type === 'cup') chime(660, 0.15, 1.2, 'sine');
     else if (e.type === 'dish') chime(1500, 0.12, 0.8, 'triangle');
     else if (e.type === 'hold') {
       const L = sim.launchers[e.i];
@@ -651,6 +670,7 @@ function frame(now) {
     else if (f.type === 'arm') { const p = g.vis.pivot, tgt = active ? Math.atan2(g.ballPos.x - p.x, -(g.ballPos.y - p.y)) : 0; f.obj.rotation.z += (tgt - f.obj.rotation.z) * Math.min(1, active ? 1 : dt * 2); }
     else if (f.type === 'tube') f.rings.forEach((r, k) => { const u = ((clock * 0.15 + k / 10) % 1); const p = f.curve.getPoint(u), tg = f.curve.getTangent(u); r.position.copy(p); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg); });
   }
+  for (const f of launchFx) { if (f.kind === 'pon') { const h = f.L.hit, k = h < 0.3 ? 1 + Math.sin(h / 0.3 * Math.PI) * 0.35 : 1; f.obj.scale.set(k, k, 2 - k); } else if (f.kind === 'cup') { const h = f.L.hit; f.obj.scale.setScalar(h < 0.25 ? 1 + Math.sin(h / 0.25 * Math.PI) * 0.2 : 1); } }
   for (const f of launchFx) { if (f.kind === 'cstar') { f.obj.rotation.z += dt * 0.6; f.obj.material.emissiveIntensity = 0.7 + 2 * Math.max(0, 1 - f.L.hit * 1.5); } else if (f.kind === 'mazering') { f.obj.children[1].rotation.z += dt * 3; f.obj.rotation.y += dt * 0.4; } }
   for (const sl of starLines) { sl.glow = Math.max(0, sl.glow - dt * 0.18); sl.m.material.opacity = 0.12 + 0.85 * sl.glow; }
   for (const d of dishFx) { const h = d.L.hit; d.obj.rotation.z = h < 0.45 ? Math.sin(h / 0.45 * Math.PI) * 0.7 : 0; }
