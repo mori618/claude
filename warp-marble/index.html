@@ -77,17 +77,17 @@ function buildSim(CANNON, nBalls, course) {
     }
     for (const list of groups.values()) {
       const chunk = new CANNON.Body({ mass: 0, material: mat });
-      for (const b of list) { const sh = b.shapes[0]; sh.material = b.material; sh._rod = !!b._rod; sh._curve = b._curve || 0; chunk.addShape(sh, b.position.clone(), b.quaternion.clone()); }
+      for (const b of list) { const sh = b.shapes[0]; sh.material = b.material; sh._rod = !!b._rod; sh._curve = b._curve || 0; sh._acc = b._acc || 1.6; chunk.addShape(sh, b.position.clone(), b.quaternion.clone()); }
       world.addBody(chunk);
     }
   }
-  let curveMode = false;
+  let curveMode = false, accMode = 1.6;
   function rod(a, b, kind, ext) {
     const d = b.vsub(a), L = d.length() + (ext || 0); d.normalize();
     const body = new CANNON.Body({ mass: 0, material: mat, shape: new CANNON.Box(V(L / 2, RH, RH)) });
     body.position.copy(a.vadd(b).scale(0.5));
     body.quaternion.setFromVectors(V(1, 0, 0), d);
-    body._rod = true; body._curve = curveMode;
+    body._rod = true; body._curve = curveMode; body._acc = accMode;
     return add(body, { kind: kind || 'rod', len: L });
   }
   // two-rod rail along a polyline (points = rail-top centre line)
@@ -104,7 +104,7 @@ function buildSim(CANNON, nBalls, course) {
   }
   const line = (a, b, n) => { const out = []; for (let i = 0; i <= n; i++) out.push(a.vadd(b.vsub(a).scale(i / n))); return out; };
   // banked spiral (decreasing angle)
-  function helix(cx, cz, HR, th0, turns, y0, drop, poleTop, sgn, cap, bankMax) {
+  function helix(cx, cz, HR, th0, turns, y0, drop, poleTop, sgn, cap, bankMax, acc) {
     sgn = sgn || -1; cap = cap || 5.5; bankMax = bankMax || 0.65;
     const N = Math.round(26 * turns * Math.max(1, HR / 1.2)), dth = (turns * 2 * Math.PI) / N;
     const pt = (i, r, dy) => { const th = th0 + sgn * i * dth; return V(cx + r * Math.cos(th), y0 - drop * i / N + dy - RH, cz + r * Math.sin(th)); };
@@ -116,7 +116,7 @@ function buildSim(CANNON, nBalls, course) {
       if (w === 2) return pt(j, HR + 0.42, 0.46);
       return pt(j, HR - 0.42, 0.3);
     };
-    curveMode = cap;
+    curveMode = cap; accMode = acc || 1.6;
     for (let i = 0; i < N; i++) for (let w = 0; w < 4; w++) rod(P(i, w), P(i + 1, w), w >= 2 ? 'guard' : 'rod', 0.03);
     curveMode = false;
     if (poleTop !== undefined) posts.push({ x: cx, z: cz, y: poleTop, pole: true });
@@ -160,7 +160,7 @@ function buildSim(CANNON, nBalls, course) {
     funnels.push({ verts, idx, cx, cy, cz, R0 });
   }
 
-  let P0, TOWER = 12;
+  let P0, TOWER = 12, ringInfo = null;
   const towers = [];
   const top = (m) => m.vadd(V(0, 0.55, 0));
   // ---- helpers shared by the new courses ----
@@ -305,7 +305,7 @@ function buildSim(CANNON, nBalls, course) {
     { const pv = V(2.5, 9.6, -10.6), R = 3.6;
       const SW = ride(u => { const a = -Math.PI / 2 + u * 2.0; return V(pv.x + R * Math.cos(a), pv.y + R * Math.sin(a), pv.z); }, V(0, 0.55, 0.85).unit(),
         { type: 'arm', pivot: pv, R }, [], 'alt', 4.2);
-      LJ4.targets.push(SW.start); LJ4.T.push(1.3); LJ4.mode = 'alt';
+      J5.targets.push(SW.start); J5.T.push(1.2);
       // current tube: a glass tube that snakes along the back to the whirlpool
       const TA = V(3.2, 9.8, -7.6);
       const TUBE = ride(u => V(3.2 - 7.2 * u + 0.8 * Math.sin(u * Math.PI * 2), 9.8 - 3.8 * u + 0.5 * Math.sin(u * Math.PI * 3), -7.6 - 3.9 * u), V(0.15, 0, 1).unit(),
@@ -375,7 +375,18 @@ function buildSim(CANNON, nBalls, course) {
       bd._rod = true; bd._curve = false;
     };
     const stop = (x, y) => box(0.05, 0.45, 0.3, x, y, 0, 'wood');
-    P0 = portalOut(V(-8.7, 16.85, 0), V(3.5, 0, 0), 6.5);
+    // upper zigzag: three long planks (with a bell row and bumpers) before the original start
+    P0 = portalOut(V(-8.7, 26.85, 0), V(3.5, 0, 0), 6.5);
+    plank(V(-8.5, 26.6, 0), V(8.0, 25.4, 0)); box(0.06, 0.6, 0.3, 9.05, 25.9, 0, 'wood');
+    plank(V(8.9, 24.4, 0), V(-8.0, 23.2, 0)); box(0.06, 0.6, 0.3, -9.05, 23.7, 0, 'wood');
+    { const rot = Math.atan2(-1.2, 16.9);
+      for (let i = 0; i < 8; i++) { const x0 = -7.6 + i * 2.05, x1 = x0 + 1.8, yy = 22.2 + (21.0 - 22.2) * ((x0 + x1) / 2 + 8.5) / 16.9;
+        keys.push({ x0, x1, y: yy, z: 0, i: keys.length, note: 7 + i, rot }); } }
+    plank(V(-8.9, 22.2, 0), V(8.0, 21.0, 0)); box(0.06, 0.6, 0.3, 9.05, 21.5, 0, 'wood');
+    for (const [x, y] of [[-4.0, 20.3], [1.5, 19.9], [6.0, 20.3]]) { const b = new CANNON.Body({ mass: 0, material: pegMat, shape: new CANNON.Cylinder(0.38, 0.38, 0.6, 20) });
+      b.position.set(x, y, 0); b.quaternion.setFromAxisAngle(V(1, 0, 0), Math.PI / 2); b._bumper = true; add(b, { kind: 'bumper', len: 0.6, r: 0.38 }); }
+    plank(V(8.9, 18.6, 0), V(-7.9, 17.65, 0)); box(0.06, 0.6, 0.3, -9.05, 17.6, 0, 'wood');
+    box(0.06, 4.6, 0.3, 9.05, 21.0, 0, 'wood');
     plank(V(-8.5, 16.6, 0), V(6.6, 15.4, 0));
     stop(7.85, 15.55);
     flipflop2D(7.5, 14.25);
@@ -520,6 +531,22 @@ function buildSim(CANNON, nBalls, course) {
 
   }
 
+  // ======== sky ring: every finished run warps up to a big ring high above the island, then home ========
+  const RING = { star: [11, 21.0, 4.0, 0.92, 6.0], candy: [10.5, 16.5, 3.4, 0.92, 6.6], sea: [10.5, 17.0, 1.2, 0.3, 5.5], neon: [12, 20.5, 4.5, 1.2, 7.2] }[course];
+  if (RING) {
+    // the ring is a magic track: smooth, steady and fast, sweeping around the whole island
+    const [RR, y0, drop, turns, v] = RING, th0 = Math.PI / 2;
+    for (const p of ins) { if (p.to === P0) p.to = -1; else if (Array.isArray(p.to)) p.to = p.to.map(x => x === P0 ? -1 : x); }
+    const fn = (u) => { const th = th0 - u * turns * 2 * Math.PI; return V(RR * Math.cos(th), y0 - drop * u + 0.35 * Math.sin(u * turns * 12 * Math.PI) * Math.sin(u * Math.PI), RR * Math.sin(th)); };
+    const t0 = V(Math.sin(th0), 0, -Math.cos(th0)), s0 = fn(0);
+    const PR = portalOut(s0.vsub(t0.scale(0.3)), t0.scale(3.5), 7);
+    for (const p of ins) { if (p.to === -1) p.to = PR; else if (Array.isArray(p.to)) p.to = p.to.map(x => x === -1 ? PR : x); }
+    const g = guide(fn, 1, () => V(0, -1, 0), v, null, { constV: v, any: true });
+    const e = fn(1), e2 = fn(0.999), d = e.vsub(e2); d.y = 0; d.normalize();
+    rail(line(e.vadd(V(0, -0.22, 0)), e.vadd(d.scale(1.6)).vadd(V(0, -0.3, 0)), 2), true);
+    portalIn(e.vadd(d.scale(2.0)).vadd(V(0, -0.05, 0)), P0, d);
+    ringInfo = { R: RR, y0, drop };
+  }
   finalizeStatics();
   // ================= BALLS =================
   const balls = [], events = [];
@@ -578,10 +605,10 @@ function buildSim(CANNON, nBalls, course) {
       world.step(H); acc -= H;
       for (const L of launchers) L.hit += H;
       for (const g of guides) g.act += H;
-      onRod.clear(); onCurve.clear(); for (const b of balls) b._cap = 99;
+      onRod.clear(); onCurve.clear(); for (const b of balls) { b._cap = 99; b._acc = 0; }
       for (const c of world.contacts) {
         const [bb, o] = c.bi._ball ? [c.bi, c.sj] : [c.bj, c.si];
-        if (bb._ball && o._rod) { onRod.add(bb); if (o._curve) { onCurve.add(bb); bb._cap = Math.min(bb._cap || 99, o._curve); } }
+        if (bb._ball && o._rod) { onRod.add(bb); if (o._curve) { onCurve.add(bb); bb._cap = Math.min(bb._cap || 99, o._curve); bb._acc = Math.max(bb._acc || 0, o._acc || 1.6); } }
       }
       for (const b of balls) {
         const q = b.position;
@@ -631,7 +658,7 @@ function buildSim(CANNON, nBalls, course) {
           const cap = onCurve.has(b) ? b._cap : 14;            // straight & steep: let it fly; spirals: keep it on
           if (sp < vmin) { if (b.velocity.y <= 0.02 * sp) b.velocity.scale(Math.min(vmin, sp + 9 * H) / sp, b.velocity); }
           else if (sp > cap) b.velocity.scale(cap / sp, b.velocity);
-          else if (onCurve.has(b)) b.velocity.scale(Math.min(cap, sp + 1.6 * H) / sp, b.velocity);   // spirals: gently speed up
+          else if (onCurve.has(b)) b.velocity.scale(Math.min(cap, sp + (b._acc || 1.6) * H) / sp, b.velocity);   // spirals: gently speed up
         }
         // --- warp in ---
         let warped = false;
@@ -681,7 +708,7 @@ function buildSim(CANNON, nBalls, course) {
       for (const k of keys) k.hit = (k.hit ?? 9) + H;
     }
   }
-  return { alpha: () => acc / H, world, statics, posts, portals, launchers, funnels, keys, bubbles, guides, balls, events, step, R, TOWER, towers, rockers, wheels, get wallBoard() { return wallBoard; }, course: course || 'star',
+  return { alpha: () => acc / H, world, statics, posts, portals, launchers, funnels, keys, bubbles, guides, balls, events, step, R, TOWER, towers, get ring() { return ringInfo; }, rockers, wheels, get wallBoard() { return wallBoard; }, course: course || 'star',
     setSpeed: v => { vmin = v; }, get laps() { return laps; }, get resets() { return resets; } };
 }
 
@@ -729,11 +756,11 @@ function homeCam() {
   const portrait = innerHeight > innerWidth;
   controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
   if (course === 'wall') {
-    camera.position.set(portrait ? 6 : 4, 9, portrait ? 44 : 27); controls.target.set(0, 8.2, 0);
+    camera.position.set(portrait ? 6 : 4, 13, portrait ? 64 : 40); controls.target.set(0, 12.8, 0);
     controls.minAzimuthAngle = -1.2; controls.maxAzimuthAngle = 1.2;
   } else {
-    camera.position.set(portrait ? 54 : 32, portrait ? 26 : 18, portrait ? 54 : 32);
-    controls.target.set(0, portrait ? 5.5 : 6, 0);
+    camera.position.set(portrait ? 58 : 35, portrait ? 30 : 22, portrait ? 58 : 35);
+    controls.target.set(0, portrait ? 7.5 : 8, 0);
   }
   controls.update();
 }
@@ -817,9 +844,10 @@ function buildEnvironment(th, rnd) {
     add(new THREE.BoxGeometry(60, 0.3, 40), std(0x8fd06b, 0, 0, { roughness: 1 }), new THREE.Vector3(0, GROUND - 0.15, 0));
     const board = canvasTex(256, 256, (g) => { g.fillStyle = '#f1d9b5'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#d6b88f'; for (let y = 8; y < 256; y += 16) for (let x = 8; x < 256; x += 16) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); } });
     board.wrapS = board.wrapT = THREE.RepeatWrapping; board.repeat.set(5, 5);
-    add(new THREE.BoxGeometry(19.6, 19.4, 0.3), std(0xffffff, 0, 0, { map: board, roughness: 0.8 }), new THREE.Vector3(0, GROUND + 9.7, -0.65));
-    add(new THREE.BoxGeometry(20.2, 0.4, 0.6), std(0xa0703f), new THREE.Vector3(0, GROUND + 19.4, -0.5));
-    for (const x of [-9.9, 9.9]) add(new THREE.BoxGeometry(0.4, 19.4, 0.6), std(0xa0703f), new THREE.Vector3(x, GROUND + 9.7, -0.5));
+board.repeat.set(5, 7.5);
+    add(new THREE.BoxGeometry(19.6, 29.6, 0.3), std(0xffffff, 0, 0, { map: board, roughness: 0.8 }), new THREE.Vector3(0, GROUND + 14.8, -0.65));
+    add(new THREE.BoxGeometry(20.2, 0.4, 0.6), std(0xa0703f), new THREE.Vector3(0, GROUND + 29.6, -0.5));
+    for (const x of [-9.9, 9.9]) add(new THREE.BoxGeometry(0.4, 29.6, 0.6), std(0xa0703f), new THREE.Vector3(x, GROUND + 14.8, -0.5));
     for (let i = 0; i < 6; i++) { const c = add(new THREE.SphereGeometry(2 + rnd() * 2, 16, 12), std(0xffffff, 0xffffff, 0.25), new THREE.Vector3((rnd() - 0.5) * 80, 24 + rnd() * 10, -20 - rnd() * 30), null, false); c.scale.set(2.2, 0.7, 1); floaters.push(c); c.userData.float = { y: c.position.y, ph: rnd() * 6 }; }
     const sunM = add(new THREE.SphereGeometry(3, 24, 16), new THREE.MeshBasicMaterial({ color: 0xfff2a8, fog: false }), new THREE.Vector3(26, 32, -50), null, false);
   }

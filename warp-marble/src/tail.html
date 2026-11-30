@@ -42,11 +42,11 @@ function homeCam() {
   const portrait = innerHeight > innerWidth;
   controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
   if (course === 'wall') {
-    camera.position.set(portrait ? 6 : 4, 9, portrait ? 44 : 27); controls.target.set(0, 8.2, 0);
+    camera.position.set(portrait ? 6 : 4, 13, portrait ? 64 : 40); controls.target.set(0, 12.8, 0);
     controls.minAzimuthAngle = -1.2; controls.maxAzimuthAngle = 1.2;
   } else {
-    camera.position.set(portrait ? 54 : 32, portrait ? 26 : 18, portrait ? 54 : 32);
-    controls.target.set(0, portrait ? 5.5 : 6, 0);
+    camera.position.set(portrait ? 58 : 35, portrait ? 30 : 22, portrait ? 58 : 35);
+    controls.target.set(0, portrait ? 7.5 : 8, 0);
   }
   controls.update();
 }
@@ -130,9 +130,10 @@ function buildEnvironment(th, rnd) {
     add(new THREE.BoxGeometry(60, 0.3, 40), std(0x8fd06b, 0, 0, { roughness: 1 }), new THREE.Vector3(0, GROUND - 0.15, 0));
     const board = canvasTex(256, 256, (g) => { g.fillStyle = '#f1d9b5'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#d6b88f'; for (let y = 8; y < 256; y += 16) for (let x = 8; x < 256; x += 16) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); } });
     board.wrapS = board.wrapT = THREE.RepeatWrapping; board.repeat.set(5, 5);
-    add(new THREE.BoxGeometry(19.6, 19.4, 0.3), std(0xffffff, 0, 0, { map: board, roughness: 0.8 }), new THREE.Vector3(0, GROUND + 9.7, -0.65));
-    add(new THREE.BoxGeometry(20.2, 0.4, 0.6), std(0xa0703f), new THREE.Vector3(0, GROUND + 19.4, -0.5));
-    for (const x of [-9.9, 9.9]) add(new THREE.BoxGeometry(0.4, 19.4, 0.6), std(0xa0703f), new THREE.Vector3(x, GROUND + 9.7, -0.5));
+board.repeat.set(5, 7.5);
+    add(new THREE.BoxGeometry(19.6, 29.6, 0.3), std(0xffffff, 0, 0, { map: board, roughness: 0.8 }), new THREE.Vector3(0, GROUND + 14.8, -0.65));
+    add(new THREE.BoxGeometry(20.2, 0.4, 0.6), std(0xa0703f), new THREE.Vector3(0, GROUND + 29.6, -0.5));
+    for (const x of [-9.9, 9.9]) add(new THREE.BoxGeometry(0.4, 29.6, 0.6), std(0xa0703f), new THREE.Vector3(x, GROUND + 14.8, -0.5));
     for (let i = 0; i < 6; i++) { const c = add(new THREE.SphereGeometry(2 + rnd() * 2, 16, 12), std(0xffffff, 0xffffff, 0.25), new THREE.Vector3((rnd() - 0.5) * 80, 24 + rnd() * 10, -20 - rnd() * 30), null, false); c.scale.set(2.2, 0.7, 1); floaters.push(c); c.userData.float = { y: c.position.y, ph: rnd() * 6 }; }
     const sunM = add(new THREE.SphereGeometry(3, 24, 16), new THREE.MeshBasicMaterial({ color: 0xfff2a8, fog: false }), new THREE.Vector3(26, 32, -50), null, false);
   }
