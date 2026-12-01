@@ -691,7 +691,7 @@ function buildSim(CANNON, nBalls, course) {
   const balls = [], events = [];
   function startWarp(b, from, to, delay) {
     b._w = { t: -(delay || 0), from: from.clone(), to, sp: b.velocity.length() };
-    b._hold = null; b._bub = false; b._g = null; b._lastG = null; b._tgt = null; b._trk = null; b._fun = null; b._wh = null; b._aim = null;
+    b._hold = null; b._bub = false; b._g = null; b._lastG = null; b._tgt = null; b._trk = null; b._fun = null; b._wh = null; b._aim = null; b._spin = null;
     b.collisionFilterGroup = 0; b.collisionFilterMask = 0;
   }
   for (let i = 0; i < nBalls; i++) {
@@ -708,8 +708,29 @@ function buildSim(CANNON, nBalls, course) {
     const j = rnd ? opts[Math.floor(Math.random() * opts.length)] : opts[0];
     c[j]++; b._hist.set(key, c); return j;
   }
-  function toss(b, L) {
-    const n = L.targets.length, j = L.mode === 'secret' ? (dawn > 0 ? 0 : 1) : choose(b, L, n, L.mode === 'rnd'); L.k++;
+  function pick(b, L) { const n = L.targets.length; return L.mode === 'secret' ? (dawn > 0 ? 0 : 1) : choose(b, L, n, L.mode === 'rnd'); }
+  // catch the ball smoothly, swing it round the launcher (speeding up), and let go exactly along the throw
+  function windUp(b, L) {
+    const j = pick(b, L), tgt = L.targets[j], q = b.position, c = L.p;
+    const T = L.T[j] || Math.min(1.9, Math.max(0.85, 0.55 + c.distanceTo(tgt) / 11));
+    const vt = V((tgt.x - c.x) / T, (tgt.y - c.y) / T + 0.5 * G * T, (tgt.z - c.z) / T), vs = vt.length();
+    let u1 = V(tgt.x - c.x, 0, tgt.z - c.z); if (u1.length() < 0.05) u1 = V(1, 0, 0); u1.normalize(); const u2 = V(0, 1, 0);
+    const vh = vt.dot(u1), vy = vt.y, rr = L.kind === 'star' ? 0.62 : L.kind === 'pon' ? 0 : 0.42;
+    const rel = q.vsub(c), phi0 = Math.atan2(rel.dot(u2), rel.dot(u1)), phiR = Math.atan2(-vh, vy);
+    let dphi = phiR - phi0; while (dphi <= 0.6) dphi += 2 * Math.PI;
+    const D = L.kind === 'star' ? 0.75 : L.kind === 'pon' ? 0.14 : L.hidden ? 0.22 : 0.42;
+    if (L.kind === 'star') dphi += 2 * Math.PI;
+    const k = Math.max(1e-6, rr * dphi / D), a = rr ? Math.min(3, b.velocity.length() / k) : 0, e = rr ? Math.min(3, vs / k) : 0;
+    b._spin = { L, j, T, c: c.clone(), u1, u2, rr, phi0, dphi, D, a, e, t: 0, off: null };
+    b._spin.off = q.vsub(spinAt(b._spin, 0)); b._trk = null; b._aim = null; b._tgt = null; b._fun = null;
+    L.wind = D; L.windT = 0; events.push({ type: 'grab', kind: L.kind, i: launchers.indexOf(L) });
+  }
+  function spinAt(S, s) {
+    const f = (s ** 3 - 2 * s * s + s) * S.a + (-2 * s ** 3 + 3 * s * s) + (s ** 3 - s * s) * S.e, ph = S.phi0 + S.dphi * f;
+    return S.c.vadd(S.u1.scale(S.rr * Math.cos(ph))).vadd(S.u2.scale(S.rr * Math.sin(ph)));
+  }
+  function toss(b, L, jf) {
+    const j = jf !== undefined ? jf : pick(b, L); L.k++;
     const tgt = L.targets[j], q = b.position;
     const T = L.T[j] || Math.min(1.9, Math.max(0.85, 0.55 + q.distanceTo(tgt) / 11));
     L.last = j; b._tgt = tgt; b._aim = tgt; b._aimT = 0; b._fromL = L; b._trk = null; b._lastTrk = null;
@@ -744,7 +765,7 @@ function buildSim(CANNON, nBalls, course) {
       world.step(H); acc -= H;
       // ===== our own motion for every ball (no physics engine): flight, bounces, funnels, wheels =====
       for (const b of balls) {
-        if (b._w || b._hold || b._g || b._trk) continue;
+        if (b._w || b._hold || b._g || b._trk || b._spin) continue;
         const q = b.position, v = b.velocity;
         if (b._fun) {                                   // swirl down a funnel: tighter circle, faster spin
           const F = b._fun, f = F.f;
@@ -813,7 +834,7 @@ function buildSim(CANNON, nBalls, course) {
           }
         }
       }
-      for (const L of launchers) L.hit += H;
+      for (const L of launchers) { L.hit += H; if (L.windT !== undefined) L.windT += H; }
       for (const g of guides) g.act += H;
       dawn = Math.max(0, dawn - H);
       onRod.clear(); onCurve.clear(); for (const b of balls) { b._cap = 99; b._acc = 0; }
@@ -832,6 +853,14 @@ function buildSim(CANNON, nBalls, course) {
           const clear = balls.every(c => c === b || c._w || c.position.distanceTo(o.p) > 1.0);
           if (w.t > 0.6 && clear) { b._w = null; b.collisionFilterGroup = 2; b.collisionFilterMask = -1;
             const ov = o.v.length(); b.velocity.copy(ov < 0.5 ? o.v : o.v.scale(Math.min(o.vmax, Math.max(ov, w.sp || 0)) / ov)); }
+          continue;
+        }
+        // --- swung round a launcher before the throw ---
+        if (b._spin) {
+          const S = b._spin; S.t += H; const s = Math.min(1, S.t / S.D);
+          let p = spinAt(S, s); if (S.off) { const w = Math.max(0, 1 - s / 0.35), sm = w * w * (3 - 2 * w); p = p.vadd(S.off.scale(sm)); }
+          b.velocity.copy(p.vsub(q).scale(1 / H)); q.copy(p);
+          if (s >= 1) { b._spin = null; toss(b, S.L, S.j); }
           continue;
         }
         // --- held in the cannon ---
@@ -941,7 +970,7 @@ function buildSim(CANNON, nBalls, course) {
               events.push({ type: L.kind === 'cannon' ? 'load' : 'hold', kind: L.kind, i: launchers.indexOf(L) });
               if (L.kind === 'dawn') dawn = 9;
             }
-            else { q.copy(L.p); toss(b, L); }
+            else windUp(b, L);
           }
         }
         if (b._hold) continue;
