@@ -739,7 +739,8 @@ function buildSim(CANNON, nBalls, course) {
     if (L.kind === 'star') dphi += 2 * Math.PI;
     const k = Math.max(1e-6, rr * dphi / D), a = rr ? Math.min(3, b.velocity.length() / k) : 0, e = rr ? Math.min(3, vs / k) : 0;
     b._spin = { L, j, T, c: c.clone(), u1, u2, rr, phi0, dphi, D, a, e, t: 0, off: null };
-    b._spin.off = q.vsub(spinAt(b._spin, 0)); b._trk = null; b._aim = null; b._tgt = null; b._fun = null;
+    b._spin.off = q.vsub(spinAt(b._spin, 0));
+    if (L.kind === 'pon') { const n = V(L.n.x, L.n.y, L.n.z); n.normalize(); b._spin.n = n; b._spin.TR = Math.max(0.035, Math.min(0.12, 2 * 0.5 / vs)); b._spin.off0 = q.vsub(L.p.vadd(n.scale(R * 0.9))); } b._trk = null; b._aim = null; b._tgt = null; b._fun = null;
     L.wind = D; L.windT = 0; events.push({ type: 'grab', kind: L.kind, i: launchers.indexOf(L) });
   }
   function spinAt(S, s) {
@@ -896,6 +897,17 @@ function buildSim(CANNON, nBalls, course) {
           continue;
         }
         // --- swung round a launcher before the throw ---
+        if (b._spin && b._spin.L.kind === 'pon') {       // trampoline: sink deep with the ball, then spring it up
+          const S = b._spin, L = S.L, n = S.n, DS = 0.26, DEEP = 0.5; S.t += H;
+          let d, base = L.p.vadd(n.scale(R * 0.9));
+          if (S.t < DS) { const s = S.t / DS; d = DEEP * Math.sin(s * Math.PI / 2); const w = 1 - s, sm = w * w * (3 - 2 * w); base = base.vadd(S.off0.scale(sm)); }
+          else if (!S.go) { d = DEEP; if (!(S.t < DS + 4 && busyAt(L.targets[S.j], b))) { S.go = S.t; } }
+          if (S.go) { const s = Math.min(1, (S.t - S.go) / S.TR); d = DEEP * (1 - s * s); }
+          L.depth = d;
+          const p = base.vsub(n.scale(d)); b.velocity.copy(p.vsub(q).scale(1 / H)); q.copy(p);
+          if (S.go && S.t - S.go >= S.TR) { b._spin = null; L.depth = 0; toss(b, L, S.j); }
+          continue;
+        }
         if (b._spin) {
           const S = b._spin; S.t += H; const s = Math.min(1, S.t / S.D);
           let p = spinAt(S, s); if (S.off) { const w = Math.max(0, 1 - s / 0.35), sm = w * w * (3 - 2 * w); p = p.vadd(S.off.scale(sm)); }

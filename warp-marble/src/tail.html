@@ -164,8 +164,8 @@ function buildStarThing(L, th) {
     g.add(new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.08, 10, 36), std(col, col, 1.2)));
     const pad = new THREE.Mesh(new THREE.CircleGeometry(0.54, 32), std(0x2a1f5c, col, 0.5, { side: THREE.DoubleSide })); g.add(pad);
     const coil = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.035, 6, 24), std(0xdddddd, 0, 0, { metalness: 0.8 }));
-    for (let k = 0; k < 3; k++) { const c = coil.clone(); c.position.z = -0.15 - k * 0.14; g.add(c); }
-    world3.add(g); meshes.push(g); launchFx.push({ L, obj: g, kind: 'pon' }); return true;
+    const coils = []; for (let k = 0; k < 3; k++) { const c = coil.clone(); c.position.z = -0.15 - k * 0.14; g.add(c); coils.push(c); }
+    world3.add(g); meshes.push(g); launchFx.push({ L, obj: g, kind: 'pon', pad, coils }); return true;
   }
   if (L.kind === 'cup') {           // landing cup: catches a thrown ball and rolls it out onto the next track
     const o = L.out, d = new THREE.Vector3(o.v.x, o.v.y, o.v.z); if (d.lengthSq() < 0.01) d.set(0, -1, 0); d.normalize();
@@ -671,7 +671,10 @@ function frame(now) {
     else if (f.type === 'arm') { const p = g.vis.pivot, tgt = active ? Math.atan2(g.ballPos.x - p.x, -(g.ballPos.y - p.y)) : 0; f.obj.rotation.z += (tgt - f.obj.rotation.z) * Math.min(1, active ? 1 : dt * 2); }
     else if (f.type === 'tube') f.rings.forEach((r, k) => { const u = ((clock * 0.15 + k / 10) % 1); const p = f.curve.getPoint(u), tg = f.curve.getTangent(u); r.position.copy(p); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg); });
   }
-  for (const f of launchFx) { if (f.kind === 'pon') { const h = f.L.hit, k = h < 0.3 ? 1 + Math.sin(h / 0.3 * Math.PI) * 0.35 : 1; f.obj.scale.set(k, k, 2 - k); } else if (f.kind === 'cup') { const h = f.L.hit; f.obj.scale.setScalar(h < 0.25 ? 1 + Math.sin(h / 0.25 * Math.PI) * 0.2 : 1); } }
+  for (const f of launchFx) { if (f.kind === 'pon') {
+      const h = f.L.hit, dep = f.L.depth || 0, wob = h < 0.8 ? 0.16 * Math.sin(h * 22) * Math.exp(-h * 6) : 0;   // sinks with the ball, then wobbles after the throw
+      f.pad.position.z = -dep + wob; f.pad.scale.setScalar(1 - dep * 0.12);
+      f.coils.forEach((c, k) => { c.position.z = -0.15 - k * 0.14 * (1 - dep * 1.2) - dep + wob * (1 - k * 0.3); }); } else if (f.kind === 'cup') { const h = f.L.hit; f.obj.scale.setScalar(h < 0.25 ? 1 + Math.sin(h / 0.25 * Math.PI) * 0.2 : 1); } }
   for (const f of launchFx) { if (f.kind === 'cstar') {
       const L = f.L, w = L.wind || 0, wt = L.windT === undefined ? 99 : L.windT;
       const boost = wt < w ? 16 * (wt / w) ** 2 : 16 * Math.exp(-(wt - w) * 2.5);
