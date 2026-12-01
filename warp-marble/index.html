@@ -91,7 +91,41 @@ function buildSim(CANNON, nBalls, course) {
     return add(body, { kind: kind || 'rod', len: L });
   }
   // two-rod rail along a polyline (points = rail-top centre line)
-  function rail(pts, guard, post) {
+  // ---- tracks: the ball rides the centre line of every rail smoothly (no contact rattling) ----
+  const tracks = [], tgrid = new Map(), TC = 1.0;
+  function addTrack(pts, cap, acc) {
+    const S = [0]; for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + pts[i].distanceTo(pts[i - 1]));
+    const tr = { pts, S, len: S[S.length - 1], cap: cap || 14, acc: acc || 0, id: tracks.length };
+    tracks.push(tr);
+    for (let i = 0; i < pts.length - 1; i++) {       // index segments into a coarse grid
+      const a = pts[i], b = pts[i + 1], n = Math.max(1, Math.ceil(a.distanceTo(b) / 0.5));
+      for (let k = 0; k <= n; k++) { const p = a.vadd(b.vsub(a).scale(k / n)), key = Math.floor(p.x / TC) + ',' + Math.floor(p.y / TC) + ',' + Math.floor(p.z / TC);
+        if (!tgrid.has(key)) tgrid.set(key, []); const arr = tgrid.get(key); if (!arr.some(e => e.tr === tr && e.i === i)) arr.push({ tr, i }); }
+    }
+    return tr;
+  }
+  function trackAt(tr, s) {
+    s = Math.max(0, Math.min(tr.len, s));
+    let lo = 0, hi = tr.S.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tr.S[m] < s) lo = m; else hi = m; }
+    const a = tr.pts[lo], b = tr.pts[hi], L = Math.max(1e-6, tr.S[hi] - tr.S[lo]), f = (s - tr.S[lo]) / L, t = b.vsub(a); t.normalize();
+    return { p: a.vadd(b.vsub(a).scale(f)), t };
+  }
+  function findTrack(q, vel, excl) {
+    let best = null;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      const arr = tgrid.get((Math.floor(q.x / TC) + dx) + ',' + (Math.floor(q.y / TC) + dy) + ',' + (Math.floor(q.z / TC) + dz)); if (!arr) continue;
+      for (const { tr, i } of arr) {
+        if (tr === excl) continue;
+        const a = tr.pts[i], b = tr.pts[i + 1], ab = b.vsub(a), L2 = ab.lengthSquared(); if (L2 < 1e-9) continue;
+        let f = q.vsub(a).dot(ab) / L2; if (f < -0.02 || f > 1.02) continue; f = Math.max(0, Math.min(1, f));
+        const c = a.vadd(ab.scale(f)), d = q.distanceTo(c);
+        if (d < 0.28 && (!best || d < best.d)) best = { tr, s: tr.S[i] + Math.sqrt(L2) * f, d, t: ab.unit() };
+      }
+    }
+    return best;
+  }
+  function rail(pts, guard, post, cap) {
+    addTrack(pts.map(p => p.vadd(V(0, 0.22, 0))), cap);
     for (let i = 0; i < pts.length - 1; i++) {
       const p = pts[i], q = pts[i + 1], d = q.vsub(p), side = V(-d.z, 0, d.x); side.normalize();
       for (const s of [-1, 1]) {
@@ -118,6 +152,9 @@ function buildSim(CANNON, nBalls, course) {
     };
     curveMode = cap; accMode = acc || 1.6;
     for (let i = 0; i < N; i++) for (let w = 0; w < 4; w++) rod(P(i, w), P(i + 1, w), w >= 2 ? 'guard' : 'rod', 0.03);
+    { const cps = []; for (let j = 0; j <= N; j++) { const a = P(j, 0), b = P(j, 1), m = a.vadd(b).scale(0.5).vadd(V(0, RH, 0)), bk = bank(j), th = th0 + sgn * j * dth;
+        const rad = V(Math.cos(th), 0, Math.sin(th)); cps.push(m.vadd(V(0, 0.22 * Math.cos(bk), 0)).vsub(rad.scale(0.22 * Math.sin(bk)))); }
+      addTrack(cps, cap, acc || 1.6); }
     curveMode = false;
     if (poleTop !== undefined) posts.push({ x: cx, z: cz, y: poleTop, pole: true });
     const th1 = th0 + sgn * turns * 2 * Math.PI;
@@ -373,6 +410,7 @@ function buildSim(CANNON, nBalls, course) {
       const c = a.vadd(b).scale(0.5), nx = -Math.sin(ang), ny = Math.cos(ang);
       const bd = box(L / 2 + 0.05, 0.06, 0.3, c.x - nx * 0.06, c.y - ny * 0.06, 0, kind || 'plank', ang);
       bd._rod = true; bd._curve = false;
+      addTrack([a.vadd(V(nx * 0.3, ny * 0.3, 0)), b.vadd(V(nx * 0.3, ny * 0.3, 0))]);
     };
     const stop = (x, y) => box(0.05, 0.45, 0.3, x, y, 0, 'wood');
     // upper zigzag: three long planks (with a bell row and bumpers) before the original start
@@ -433,7 +471,7 @@ function buildSim(CANNON, nBalls, course) {
 
   // 1) glockenspiel rail: 8 glowing keys, each rings as the ball passes
   const XS = 0.0, XE = 6.0, YS = 7.4, YE = 6.3, KZ = 2.6;
-  rail(line(V(XS, YS, KZ), V(XE, YE, KZ), 8), true, 2);
+  rail(line(V(XS, YS, KZ), V(XE, YE, KZ), 8), true, 2, 6.2);
   for (let i = 0; i < 8; i++) { const x0 = 0.4 + i * 0.7; keys.push({ x0, x1: x0 + 0.62, y: YS + (YE - YS) * (x0 + 0.31 - XS) / (XE - XS), z: KZ, i, note: i, rot: Math.atan2(-1.1, 6) }); }
 
   // 2) mushroom hops around the island → twin-path crystal
@@ -478,7 +516,7 @@ function buildSim(CANNON, nBalls, course) {
   rail(line(V(12.7, 9.55, 4.0), V(12.7, 9.45, 5.0), 2), true);
   helix(10.7, 5.0, 2.0, 0, 0.25, 9.45, 0.5, undefined, 1, 6.2, 0.8);              // turn → heading -x at z=7
   // 6) second glockenspiel (descending scale)
-  rail(line(V(10.7, 8.95, 7.0), V(2.0, 7.6, 7.0), 10), true, 2);
+  rail(line(V(10.7, 8.95, 7.0), V(2.0, 7.6, 7.0), 10), true, 2, 6.2);
   for (let i = 0; i < 8; i++) { const x1 = 10.2 - i * 0.85, x0 = x1 - 0.75; keys.push({ x0, x1, y: 8.95 + (7.6 - 8.95) * (10.7 - (x0 + x1) / 2) / 8.7, z: 7.0, i: 8 + i, note: 7 - i - 8, rot: Math.atan2(1.35, 8.7) }); }
   // 7) mushroom parade around the front and left
   const M4 = V(0.0, 4.6, 7.0), M5 = V(-4.6, 5.4, 8.4), M6 = V(-9.4, 4.2, 6.2), M7 = V(-11.4, 5.6, 1.2), X2 = V(-11.0, 8.0, -3.8);
@@ -695,7 +733,7 @@ function buildSim(CANNON, nBalls, course) {
   const balls = [], events = [];
   function startWarp(b, from, to, delay) {
     b._w = { t: -(delay || 0), from: from.clone(), to, sp: b.velocity.length() };
-    b._hold = null; b._bub = false; b._g = null; b._lastG = null; b._tgt = null;
+    b._hold = null; b._bub = false; b._g = null; b._lastG = null; b._tgt = null; b._trk = null;
     b.collisionFilterGroup = 0; b.collisionFilterMask = 0;
   }
   for (let i = 0; i < nBalls; i++) {
@@ -716,7 +754,7 @@ function buildSim(CANNON, nBalls, course) {
     const n = L.targets.length, j = L.mode === 'secret' ? (dawn > 0 ? 0 : 1) : choose(b, L, n, L.mode === 'rnd'); L.k++;
     const tgt = L.targets[j], q = b.position;
     const T = L.T[j] || Math.min(1.9, Math.max(0.85, 0.55 + q.distanceTo(tgt) / 11));
-    L.last = j; b._tgt = tgt; b._aim = tgt; b._aimT = 0; b._fromL = L;
+    L.last = j; b._tgt = tgt; b._aim = tgt; b._aimT = 0; b._fromL = L; b._trk = null; b._lastTrk = null;
     b.velocity.set((tgt.x - q.x) / T, (tgt.y - q.y) / T + 0.5 * G * T, (tgt.z - q.z) / T);
     b.angularVelocity.set(0, 0, 0);
     b.collisionFilterGroup = 2; b.collisionFilterMask = L.kind === 'pon' ? 0 : 1; b._air = 0;   // fly through other balls while airborne (pon: through everything at first)
@@ -802,7 +840,7 @@ function buildSim(CANNON, nBalls, course) {
         }
         let guided = false;
         for (const g of guides) if (g.any ? q.distanceTo(g.start) < 0.85 && b._lastG !== g && !(b._tgt && b._lastT < 3 && g.start.distanceTo(b._tgt) > 1.2) : q.distanceTo(g.start) < 0.6 && b.velocity.dot(g.t0) > 0.5) {
-          b._lastG = g; b._tgt = null;
+          b._lastG = g; b._tgt = null; b._trk = null;
           b._g = { g, s: 0, v0: Math.max(3.5, b.velocity.length()), off: q.vsub(g.start), rv: g.randV ? g.randV[0] + Math.random() * (g.randV[1] - g.randV[0]) : 0 };
           b.collisionFilterGroup = 0; b.collisionFilterMask = 0; events.push({ type: 'guide' }); guided = true; break;
         }
@@ -810,7 +848,25 @@ function buildSim(CANNON, nBalls, course) {
         b._lastT = (b._lastT || 0) + H; b._aimT = (b._aimT || 0) + H;
         for (const c of world.contacts) { const o = c.bi === b ? c.bj : c.bj === b ? c.bi : null; if (o && o._bumper && (b._bumpT || 9) > 0.2) { const d = b.position.vsub(o.position); d.z = 0; d.normalize(); b.velocity.vadd(d.scale(5), b.velocity); b._bumpT = 0; o._hit = 0; events.push({ type: 'bump' }); } }
         b._bumpT = (b._bumpT || 0) + H;
-        if (b._air !== undefined && b._air !== null) { b._air += H; if (b._air > 0.45 && b.collisionFilterMask === 0) b.collisionFilterMask = 1; if (onRod.has(b) || b._air > 2.5) { b.collisionFilterMask = -1; b._air = null; b._tgt = null; } }
+        if (b._air !== undefined && b._air !== null) { b._air += H; if (b._air > 0.45 && b.collisionFilterMask === 0 && !(b._fromL && b._fromL.kind === 'pon')) b.collisionFilterMask = 1; if (onRod.has(b) || b._air > 2.5) { b.collisionFilterMask = -1; b._air = null; b._tgt = null; } }
+        // --- ride the track ---
+        if (!b._trk && !(b._air !== null && b._air !== undefined && b._air < 0.12)) {
+          const vl = b.velocity.length(), hit = findTrack(q, b.velocity, b._lastTrk);
+          if (hit && b.velocity.y < 3 && (vl < 0.5 || b.velocity.dot(hit.t) > -0.3 * vl) ) {
+            b._trk = { tr: hit.tr, s: hit.s, v: Math.max(vmin * 0.6, Math.abs(b.velocity.dot(hit.t)), vl * 0.8) }; b._lastTrk = null;
+            b.collisionFilterMask = 0; b._air = null; b._tgt = null;
+          }
+        }
+        if (b._trk) {
+          const T = b._trk, tr = T.tr, at = trackAt(tr, T.s);
+          T.v += -18.6 * at.t.y * H + (tr.acc || 0) * H;                         // gravity along the slope (rolling ball)
+          if (T.v < vmin && at.t.y <= 0.02) T.v = Math.min(vmin, T.v + 9 * H);   // magic rails never crawl
+          T.v = Math.max(1.2, Math.min(tr.cap, T.v));
+          T.s += T.v * H;
+          const at2 = trackAt(tr, T.s);
+          q.copy(at2.p); b.velocity.copy(at2.t.scale(T.v)); b.angularVelocity.set(0, 0, 0);
+          if (T.s >= tr.len) { b._trk = null; b._lastTrk = tr; b._lastTrkT = 0; b.collisionFilterMask = -1; }
+        } else if (b._lastTrk) { b._lastTrkT = (b._lastTrkT || 0) + H; if (b._lastTrkT > 0.25) b._lastTrk = null; }
         // --- magic rails: never crawl, never run away ---
         const sp = b.velocity.length();
         b._railT = onRod.has(b) ? (b._railT || 0) + H : 0;
@@ -843,6 +899,7 @@ function buildSim(CANNON, nBalls, course) {
           } else if (q.distanceTo(L.p) < (L.r || 0.6)) {
             if (L.kind === 'cup' && !(b._aim && b._aimT < 4 && b._aim.distanceTo(L.p) < 1.2)) continue;
             if (L.kind === 'cup') {      // land softly, then roll out onto the next track
+              b._trk = null;
               const o = L.out, ov = o.v.length(), sp = b.velocity.length();
               q.copy(o.p); b.velocity.copy(ov < 0.5 ? o.v : o.v.scale(Math.min(o.vmax, Math.max(ov, sp * 0.45)) / ov)); b.angularVelocity.set(0, 0, 0);
               b._tgt = null; b._air = null; b.collisionFilterMask = -1; b._lastL = L; b._lastT = 0; L.hit = 0;
@@ -850,7 +907,7 @@ function buildSim(CANNON, nBalls, course) {
               events.push({ type: 'cup', i: launchers.indexOf(L) }); break;
             }
             if (L.kind === 'cannon' || L.hold) {
-              b._hold = L; b._holdT = 0; L.spin = Math.random() * 6;
+              b._hold = L; b._holdT = 0; L.spin = Math.random() * 6; b._trk = null;
               if (L.kind === 'scale' || L.kind === 'race') { L.queue = L.queue || []; if (!L.queue.includes(b)) L.queue.push(b); L.load = L.queue.length; }
               events.push({ type: L.kind === 'cannon' ? 'load' : 'hold', kind: L.kind, i: launchers.indexOf(L) });
               if (L.kind === 'dawn') dawn = 9;
