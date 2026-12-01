@@ -12,8 +12,21 @@ function buildSim(CANNON, nBalls, course) {
   const statics = [], posts = [], portals = [], outs = [], ins = [], launchers = [], funnels = [], keys = [], bubbles = [];
   // static parts are collected and merged into a few chunk bodies (fast physics); bumpers stay separate
   const pending = [];
-  function add(body, rec) { if (body.type === CANNON.Body.STATIC) pending.push(body); else world.addBody(body); statics.push(Object.assign({ body }, rec)); return body; }
+  function add(body, rec) { body._kind = rec.kind; body._rec = rec; if (body.type === CANNON.Body.STATIC) pending.push(body); else world.addBody(body); statics.push(Object.assign({ body }, rec)); return body; }
+  const colliders = [], cgrid = new Map(), CG = 2;
   function finalizeStatics() {
+    for (const b of pending) {
+      const k = b._kind, sh = b.shapes[0];
+      let c = null;
+      if (sh instanceof CANNON.Box && !b._rod && k !== 'rod' && k !== 'guard') c = { type: 'box', c: b.position.clone(), q: b.quaternion.clone(), qi: b.quaternion.inverse(), h: sh.halfExtents.clone(), e: 0.25 };
+      else if (sh instanceof CANNON.Cylinder) { const ax = b.quaternion.vmult(V(0, 1, 0)); c = { type: 'cyl', c: b.position.clone(), a: ax, r: sh.radiusTop, hl: sh.height / 2, e: k === 'bumper' ? 0.6 : 0.5, bumper: !!b._bumper, body: b }; }
+      if (!c) continue;
+      colliders.push(c);
+      const ext = c.type === 'box' ? Math.max(c.h.x, c.h.y, c.h.z) + 0.4 : Math.max(c.r, c.hl) + 0.4;
+      for (let x = Math.floor((c.c.x - ext) / CG); x <= Math.floor((c.c.x + ext) / CG); x++)
+        for (let y = Math.floor((c.c.y - ext) / CG); y <= Math.floor((c.c.y + ext) / CG); y++)
+          for (let z = Math.floor((c.c.z - ext) / CG); z <= Math.floor((c.c.z + ext) / CG); z++) { const key = x + ',' + y + ',' + z; if (!cgrid.has(key)) cgrid.set(key, []); cgrid.get(key).push(c); }
+    }
     const groups = new Map();
     for (const b of pending) {
       if (b._bumper) { world.addBody(b); continue; }
@@ -139,7 +152,7 @@ function buildSim(CANNON, nBalls, course) {
       idx.push(a, c, b, b, c, d);
     }
     world.addBody(new CANNON.Body({ mass: 0, material: mat, shape: new CANNON.Trimesh(verts, idx) }));
-    funnels.push({ verts, idx, cx, cy, cz, R0 });
+    funnels.push({ verts, idx, cx, cy, cz, R0, hole, prof });
   }
 
   let P0, TOWER = 12, ringInfo = null; const starIsl = {};
@@ -352,7 +365,7 @@ function buildSim(CANNON, nBalls, course) {
     planeZ = 0;
     const plank = (a, b, kind) => {
       const d = b.vsub(a), L = d.length(), ang = Math.atan2(d.y, d.x);
-      const c = a.vadd(b).scale(0.5), nx = -Math.sin(ang), ny = Math.cos(ang);
+      const c = a.vadd(b).scale(0.5), sg = Math.cos(ang) < 0 ? -1 : 1, nx = -Math.sin(ang) * sg, ny = Math.cos(ang) * sg;
       const bd = box(L / 2 + 0.05, 0.06, 0.3, c.x - nx * 0.06, c.y - ny * 0.06, 0, kind || 'plank', ang);
       bd._rod = true; bd._curve = false;
       addTrack([a.vadd(V(nx * 0.3, ny * 0.3, 0)), b.vadd(V(nx * 0.3, ny * 0.3, 0))]);
@@ -678,13 +691,13 @@ function buildSim(CANNON, nBalls, course) {
   const balls = [], events = [];
   function startWarp(b, from, to, delay) {
     b._w = { t: -(delay || 0), from: from.clone(), to, sp: b.velocity.length() };
-    b._hold = null; b._bub = false; b._g = null; b._lastG = null; b._tgt = null; b._trk = null;
+    b._hold = null; b._bub = false; b._g = null; b._lastG = null; b._tgt = null; b._trk = null; b._fun = null; b._wh = null; b._aim = null;
     b.collisionFilterGroup = 0; b.collisionFilterMask = 0;
   }
   for (let i = 0; i < nBalls; i++) {
     const b = new CANNON.Body({ mass: 1, material: mat, shape: new CANNON.Sphere(R), linearDamping: 0.01, angularDamping: 0.01 });
     b.shapes[0].material = mat; b._ball = true; b._hist = new Map(); b.collisionFilterGroup = 2; b.position.copy(outs[P0].p); b._keys = new Set();
-    world.addBody(b); balls.push(b);
+    balls.push(b);
     startWarp(b, outs[P0].p, P0, i * 1.3);
   }
   // each ball remembers which way it went at every fork, and prefers the ways it has used least
@@ -729,6 +742,77 @@ function buildSim(CANNON, nBalls, course) {
       }
       if (planeZ !== null) for (const b of balls) if (!b._w && !b._g) { b.velocity.z += (-(b.position.z - planeZ) * 80 - b.velocity.z * 12) * H; }
       world.step(H); acc -= H;
+      // ===== our own motion for every ball (no physics engine): flight, bounces, funnels, wheels =====
+      for (const b of balls) {
+        if (b._w || b._hold || b._g || b._trk) continue;
+        const q = b.position, v = b.velocity;
+        if (b._fun) {                                   // swirl down a funnel: tighter circle, faster spin
+          const F = b._fun, f = F.f;
+          F.vt = Math.min(9, F.vt + 2.2 * H); F.r -= (0.3 + 0.7 * (f.R0 - F.r) / f.R0) * H; F.th += F.dir * F.vt / Math.max(0.3, F.r) * H;
+          const y = f.prof(Math.max(f.hole, F.r)) + 0.3;
+          const np = V(f.cx + F.r * Math.cos(F.th), y, f.cz + F.r * Math.sin(F.th));
+          v.copy(np.vsub(q).scale(1 / H)); q.copy(np);
+          if (F.r <= f.hole * 0.85) { b._fun = null; q.set(f.cx + Math.cos(F.th) * 0.15, y - 0.2, f.cz + Math.sin(F.th) * 0.15); v.set(0, -3, 0); }
+          continue;
+        }
+        if (b._wh) {                                    // carried by a water-wheel paddle
+          const W = b._wh, c = W.wb.position, w = W.wb.angularVelocity.z;
+          W.th += w * H; const np = V(c.x + W.r * Math.cos(W.th), c.y + W.r * Math.sin(W.th), 0);
+          v.copy(np.vsub(q).scale(1 / H)); q.copy(np);
+          if ((w < 0 && W.th <= W.end) || (w > 0 && W.th >= W.end)) { b._wh = null; b._whT = 0; }
+          continue;
+        }
+        b._whT = (b._whT || 0) + H;
+        v.y -= G * H;
+        if (planeZ !== null) v.z = -(q.z - planeZ) * 6;
+        q.vadd(v.scale(H), q);
+        // bounce off boxes, pegs and bumpers
+        const key = Math.floor(q.x / CG) + ',' + Math.floor(q.y / CG) + ',' + Math.floor(q.z / CG), list = cgrid.get(key);
+        if (list && !(b._aim && b._aimT < 3)) for (const c of list) {
+          let n = null, depth = 0;
+          if (c.type === 'box') {
+            const lp = c.qi.vmult(q.vsub(c.c)), cl = V(Math.max(-c.h.x, Math.min(c.h.x, lp.x)), Math.max(-c.h.y, Math.min(c.h.y, lp.y)), Math.max(-c.h.z, Math.min(c.h.z, lp.z)));
+            const d = lp.vsub(cl), dist = d.length();
+            if (dist < R) {
+              let nl;
+              if (dist > 1e-6) nl = d.scale(1 / dist);
+              else { const px = c.h.x - Math.abs(lp.x), py = c.h.y - Math.abs(lp.y), pz = c.h.z - Math.abs(lp.z); nl = px < py && px < pz ? V(Math.sign(lp.x), 0, 0) : py < pz ? V(0, Math.sign(lp.y), 0) : V(0, 0, Math.sign(lp.z)); }
+              n = c.q.vmult(nl); depth = R - dist;
+            }
+          } else {
+            const w2 = q.vsub(c.c), al = w2.dot(c.a);
+            if (Math.abs(al) <= c.hl + 0.05) { const rad = w2.vsub(c.a.scale(al)), dist = rad.length(); if (dist < c.r + R && dist > 1e-6) { n = rad.scale(1 / dist); depth = c.r + R - dist; } }
+          }
+          if (n) {
+            q.vadd(n.scale(depth), q);
+            const vn = v.dot(n);
+            if (vn < 0) { v.vsub(n.scale((1 + c.e) * vn), v); v.scale(0.92, v); }
+            if (c.bumper && (b._bumpT || 9) > 0.2) { v.vadd(n.scale(5), v); b._bumpT = 0; c.body._hit = 0; events.push({ type: 'bump' }); }
+          }
+        }
+        b._bumpT = (b._bumpT || 0) + H;
+        // drop into a funnel → start swirling
+        for (const f of funnels) {
+          const dx = q.x - f.cx, dz = q.z - f.cz, r = Math.hypot(dx, dz);
+          if (r < f.R0 + 0.3 && r > f.hole && v.y < 1.5) {
+            const rr = Math.min(r, f.R0 - 0.05), surf = f.prof(rr) + 0.3;
+            if (q.y < surf + 0.25 && q.y > surf - 0.8) {
+              const cr = dx * v.z - dz * v.x, hs = Math.hypot(v.x, v.z);
+              b._fun = { f, r: rr, th: Math.atan2(dz, dx), dir: cr >= 0 ? 1 : -1, vt: Math.max(2.8, Math.min(6, hs * 0.8)) };
+              b._aim = null; b._tgt = null; events.push({ type: 'swirl' }); break;
+            }
+          }
+        }
+        // land on a turning water wheel
+        if (!b._fun) for (const wb of wheels) {
+          const c = wb.position, dx = q.x - c.x, dy = q.y - c.y, d = Math.hypot(dx, dy), w = wb.angularVelocity.z;
+          if (d < 1.9 && d > 0.6 && v.y < 0 && (b._whT || 9) > 0.6) {
+            const th = Math.atan2(dy, dx), down = -Math.PI / 2;
+            let end = down; if (w < 0) { while (end > th) end -= 2 * Math.PI; if (th - end > 1.5 * Math.PI) end += 2 * Math.PI; } else { while (end < th) end += 2 * Math.PI; if (end - th > 1.5 * Math.PI) end -= 2 * Math.PI; }
+            b._wh = { wb, r: Math.min(1.5, d), th, end }; events.push({ type: 'wheel' }); break;
+          }
+        }
+      }
       for (const L of launchers) L.hit += H;
       for (const g of guides) g.act += H;
       dawn = Math.max(0, dawn - H);
@@ -785,7 +869,7 @@ function buildSim(CANNON, nBalls, course) {
         }
         let guided = false;
         for (const g of guides) if (g.any ? q.distanceTo(g.start) < 0.85 && b._lastG !== g && !(b._tgt && b._lastT < 3 && g.start.distanceTo(b._tgt) > 1.2) : q.distanceTo(g.start) < 0.6 && b.velocity.dot(g.t0) > 0.5) {
-          b._lastG = g; b._tgt = null; b._trk = null;
+          b._lastG = g; b._tgt = null; b._trk = null; b._aim = null; b._fun = null;
           b._g = { g, s: 0, v0: Math.max(3.5, b.velocity.length()), off: q.vsub(g.start), rv: g.randV ? g.randV[0] + Math.random() * (g.randV[1] - g.randV[0]) : 0 };
           b.collisionFilterGroup = 0; b.collisionFilterMask = 0; events.push({ type: 'guide' }); guided = true; break;
         }
@@ -795,7 +879,7 @@ function buildSim(CANNON, nBalls, course) {
         b._bumpT = (b._bumpT || 0) + H;
         if (b._air !== undefined && b._air !== null) { b._air += H; if (b._air > 0.45 && b.collisionFilterMask === 0 && !(b._fromL && b._fromL.kind === 'pon')) b.collisionFilterMask = 1; if (onRod.has(b) || b._air > 2.5) { b.collisionFilterMask = -1; b._air = null; b._tgt = null; } }
         // --- ride the track ---
-        if (!b._trk && !(b._air !== null && b._air !== undefined && b._air < 0.12)) {
+        if (!b._trk && !b._fun && !b._wh && !(b._aim && b._aimT < 3)) {
           const vl = b.velocity.length(), hit = findTrack(q, b.velocity, b._lastTrk);
           if (hit && b.velocity.y < 3 && (vl < 0.5 || b.velocity.dot(hit.t) > -0.3 * vl) ) {
             b._trk = { tr: hit.tr, s: hit.s, v: Math.max(vmin * 0.6, Math.abs(b.velocity.dot(hit.t)), vl * 0.8) }; b._lastTrk = null;
@@ -847,12 +931,12 @@ function buildSim(CANNON, nBalls, course) {
               b._trk = null;
               const o = L.out, ov = o.v.length(), sp = b.velocity.length();
               q.copy(o.p); b.velocity.copy(ov < 0.5 ? o.v : o.v.scale(Math.min(o.vmax, Math.max(ov, sp * 0.45)) / ov)); b.angularVelocity.set(0, 0, 0);
-              b._tgt = null; b._air = null; b.collisionFilterMask = -1; b._lastL = L; b._lastT = 0; L.hit = 0;
+              b._tgt = null; b._aim = null; b._air = null; b.collisionFilterMask = -1; b._lastL = L; b._lastT = 0; L.hit = 0;
               if (L.outIdx === P0) laps++;
               events.push({ type: 'cup', i: launchers.indexOf(L) }); break;
             }
             if (L.kind === 'cannon' || L.hold) {
-              b._hold = L; b._holdT = 0; L.spin = Math.random() * 6; b._trk = null;
+              b._hold = L; b._holdT = 0; L.spin = Math.random() * 6; b._trk = null; b._aim = null; b._fun = null;
               if (L.kind === 'scale' || L.kind === 'race') { L.queue = L.queue || []; if (!L.queue.includes(b)) L.queue.push(b); L.load = L.queue.length; }
               events.push({ type: L.kind === 'cannon' ? 'load' : 'hold', kind: L.kind, i: launchers.indexOf(L) });
               if (L.kind === 'dawn') dawn = 9;
