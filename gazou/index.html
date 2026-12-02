@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="画像ボックス">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>画像ボックス</title>
+<style>
+:root{
+  --bg:#0b0b10; --bg2:#13131a; --card:rgba(255,255,255,.06); --line:rgba(255,255,255,.09);
+  --txt:#f4f4f7; --sub:#9d9dab; --pink:#ff5f9e; --violet:#8b5cf6;
+  --grad:linear-gradient(135deg,#ff5f9e,#8b5cf6);
+  --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+body{background:radial-gradient(120% 60% at 50% -10%,rgba(139,92,246,.22),transparent 60%),var(--bg)}
+
+/* ヘッダー */
+header{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(var(--st) + 10px) 18px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(var(--bg) 40%,rgba(11,11,16,0));}
+header h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.02em}
+header h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#sync{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}
+#sync i{width:7px;height:7px;border-radius:50%;background:#3ddc97;display:inline-block}
+#sync.busy i{background:#ffc35a;animation:blink 1s infinite}
+#sync.err i{background:#ff6b6b}
+@keyframes blink{50%{opacity:.3}}
+
+main{position:absolute;inset:0;padding:calc(var(--st) + 56px) 0 calc(var(--sb) + 76px)}
+.view{display:none;height:100%;flex-direction:column}
+.view.on{display:flex}
+
+/* 保存状況カード */
+.dlcard{margin:4px 16px 10px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.dlcard .meta{flex:1;min-width:0}
+.dlcard .t{font-size:12px;color:var(--sub);display:flex;justify-content:space-between}
+.dlcard .t b{color:var(--txt);font-weight:700}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:6px;transition:width .4s}
+.pill{flex:none;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:700;background:var(--grad);box-shadow:0 6px 18px rgba(139,92,246,.35)}
+.pill.stop{background:rgba(255,255,255,.12);box-shadow:none}
+.pill.done{background:rgba(61,220,151,.15);color:#3ddc97;box-shadow:none}
+
+/* 仕分け */
+.count{margin:0 18px 2px;display:flex;align-items:baseline;gap:8px}
+.count b{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.count span{color:var(--sub);font-size:13px}
+.stage{position:relative;flex:1;min-height:0;margin:8px 16px;border-radius:24px;overflow:hidden;
+  background:var(--bg2);border:1px solid var(--line)}
+.stage img{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .2s}
+.stage img.show{opacity:1}
+.stage .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:15px;text-align:center;padding:20px}
+.spin{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;
+  border:3px solid rgba(255,255,255,.12);border-top-color:var(--pink);animation:rot .8s linear infinite;display:none}
+.stage.loading .spin{display:block}
+@keyframes rot{to{transform:rotate(360deg)}}
+.fname{margin:0 20px;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 16px 0}
+.act{padding:14px 0 10px;border-radius:18px;background:var(--card);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;transition:transform .1s}
+.act:active{transform:scale(.94)}
+.act .ic{font-size:22px;line-height:1}
+.act.best{background:linear-gradient(160deg,rgba(255,196,60,.28),rgba(255,196,60,.08));border-color:rgba(255,196,60,.35)}
+.act.fav{background:linear-gradient(160deg,rgba(255,95,158,.3),rgba(255,95,158,.08));border-color:rgba(255,95,158,.35)}
+.act.keep{background:linear-gradient(160deg,rgba(90,160,255,.28),rgba(90,160,255,.08));border-color:rgba(90,160,255,.35)}
+.act.trash{color:#c9c9d3}
+.undo{margin:10px auto 0;padding:8px 16px;border-radius:999px;font-size:13px;color:var(--sub);background:rgba(255,255,255,.05)}
+.undo:disabled{opacity:.35}
+
+/* ライブラリ */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--sub)}
+.chip em{font-style:normal;opacity:.7;margin-left:4px;font-weight:500}
+.chip.on{background:var(--grad);color:#fff;border-color:transparent}
+.gridwrap{flex:1;overflow-y:auto;padding:0 12px 12px;-webkit-overflow-scrolling:touch}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tile{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--bg2)}
+.tile img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.tile img.show{opacity:1}
+.tile .dot{position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 0 2px rgba(0,0,0,.4);display:none}
+.tile.have .dot{display:block}
+.emptylib{color:var(--sub);text-align:center;padding:40px 0;font-size:14px}
+
+/* 下のタブ */
+nav{position:fixed;left:16px;right:16px;bottom:calc(var(--sb) + 10px);z-index:20;height:58px;border-radius:22px;
+  display:flex;background:rgba(28,28,38,.72);border:1px solid var(--line);
+  backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--sub);font-weight:700}
+nav button svg{width:22px;height:22px}
+nav button.on{color:#fff}
+nav button.on svg{stroke:url(#g)}
+
+/* ビューア */
+#ov{position:fixed;inset:0;z-index:50;background:#000;display:none;touch-action:none;overflow:hidden}
+#ov.on{display:block}
+#ov img{position:absolute;left:50%;top:50%;max-width:100vw;max-height:100vh;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#ov img.r{max-width:100vh;max-height:100vw}
+.ovtop,.ovbot{position:absolute;left:0;right:0;display:flex;align-items:center;transition:opacity .2s}
+.ovtop{top:0;padding:calc(var(--st) + 10px) 14px 24px;justify-content:space-between;background:linear-gradient(rgba(0,0,0,.65),transparent);font-size:13px;color:#ddd}
+.ovbot{bottom:0;padding:24px 14px calc(var(--sb) + 14px);justify-content:center;gap:10px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+#ov.hide .ovtop,#ov.hide .ovbot{opacity:0;pointer-events:none}
+.gbtn{height:44px;min-width:44px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(40,40,52,.6);border:1px solid rgba(255,255,255,.12);font-size:14px;color:#fff;text-decoration:none;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.q{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.12)}
+
+/* 初回設定・トースト */
+#setup{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+#setup.on{display:flex}
+#setup .box{width:100%;max-width:360px;padding:24px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+#setup input{width:100%;margin:14px 0;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font-size:16px}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 84px);transform:translateX(-50%) translateY(20px);z-index:70;
+  padding:10px 16px;border-radius:999px;background:rgba(40,40,52,.92);font-size:13px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f9e"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs></svg>
+
+<header><h1><span>画像</span>ボックス</h1><div id="sync"><i></i><span id="synct">同期済み</span></div></header>
+
+<main>
+  <!-- 仕分け -->
+  <section class="view on" id="v-sort">
+    <div class="count"><b id="s-left">–</b><span>枚 未整理</span></div>
+    <div class="dlcard">
+      <div class="meta"><div class="t"><span>端末に保存済み</span><b id="s-dl">0 / 0</b></div><div class="bar"><i id="s-bar"></i></div></div>
+      <button class="pill" id="s-bulk">全部先読み</button>
+    </div>
+    <div class="stage" id="stage"><img id="s-img" alt=""><div class="spin"></div><div class="msg" id="s-msg"></div></div>
+    <div class="fname" id="s-name"></div>
+    <div class="acts">
+      <button class="act best" data-to="best"><span class="ic">⭐</span>最お気に入り</button>
+      <button class="act fav" data-to="fav"><span class="ic">♥</span>お気に入り</button>
+      <button class="act keep" data-to="keep"><span class="ic">✓</span>残す</button>
+      <button class="act trash" data-to="trash"><span class="ic">🗑</span>不要</button>
+    </div>
+    <button class="undo" id="undo" disabled>↩ ひとつ戻す</button>
+  </section>
+
+  <!-- ライブラリ -->
+  <section class="view" id="v-lib">
+    <div class="chips" id="chips"></div>
+    <div class="dlcard">
+      <div class="meta"><div class="t"><span>端末に保存済み</span><b id="l-dl">0 / 0</b></div><div class="bar"><i id="l-bar"></i></div></div>
+      <button class="pill" id="l-bulk">全部先読み</button>
+    </div>
+    <div class="gridwrap" id="gridwrap"><div class="grid" id="grid"></div></div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-v="sort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10l4 4 4-4"/></svg>仕分け</button>
+  <button data-v="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>ライブラリ</button>
+</nav>
+
+<div id="ov">
+  <img id="ov-img" alt="">
+  <div class="ovtop"><button class="gbtn" id="ov-close">✕</button><span id="ov-pos"></span><span class="q" id="ov-q">読込中</span></div>
+  <div class="ovbot">
+    <button class="gbtn" id="ov-prev">‹</button>
+    <button class="gbtn" id="ov-rot">⟳ 回転</button>
+    <button class="gbtn" id="ov-save">⬇ 保存</button>
+    <a class="gbtn" id="ov-orig" target="_blank" rel="noopener">元画像</a>
+    <button class="gbtn" id="ov-next">›</button>
+  </div>
+</div>
+
+<div id="setup"><div class="box">
+  <h2 style="margin:0 0 6px;font-size:20px">はじめに</h2>
+  <div style="color:var(--sub);font-size:14px;line-height:1.6">アクセス用のキーを入力してください。</div>
+  <input id="keyin" placeholder="キー" autocapitalize="off" autocomplete="off">
+  <button class="pill" style="width:100%;padding:14px" id="keyok">はじめる</button>
+</div></div>
+<div id="toast"></div>
+
+<script>
+// ===== 設定 =====
+const API = 'https://script.google.com/macros/s/AKfycbzS40MjLjVyk1DqmUV5p8roOwAIKjBKGtjCEDEl2_CNWOgMxn581aBmnzJqqSGn_LvV-Q/exec';
+const FOLDERS = [['best','最お気に入り'],['fav','お気に入り'],['keep','残す'],['trash','不要']];
+const HQ = 1600, TH = 400;          // 高画質 / 一覧用サムネ
+const WEEK = 7 * 864e5;              // 7日開かなければ端末の画像を消す
+
+const $ = s => document.querySelector(s);
+const ls = { get:(k,d)=>{ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+             set:(k,v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('on'), 2200); }
+
+// ===== キー =====
+let key = new URLSearchParams(location.hash.slice(1)).get('k') || ls.get('gz_key', '');
+if (key) ls.set('gz_key', key);
+
+// ===== 端末保存（IndexedDB）=====
+const DB = (() => {
+  let p = null;
+  function open(){
+    if (p) return p;
+    p = new Promise((res, rej) => {
+      const r = indexedDB.open('gazou-box', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('img'); r.result.createObjectStore('meta'); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }).then(d => new Promise(res => {
+      const t = d.transaction(['img','meta'], 'readwrite'), m = t.objectStore('meta'), g = m.get('lastOpen'), now = Date.now();
+      g.onsuccess = () => { if (g.result && now - g.result > WEEK) t.objectStore('img').clear(); m.put(now, 'lastOpen'); };
+      t.oncomplete = t.onerror = () => res(d);
+    }));
+    return p;
+  }
+  const op = (mode, fn) => open().then(d => new Promise(res => {
+    const t = d.transaction('img', mode), r = fn(t.objectStore('img'));
+    t.oncomplete = () => res(r && r.result); t.onerror = () => res(null);
+  })).catch(() => null);
+  return { get:k=>op('readonly',s=>s.get(k)), put:(k,v)=>op('readwrite',s=>s.put(v,k)),
+           del:k=>op('readwrite',s=>s.delete(k)), keys:()=>op('readonly',s=>s.getAllKeys()) };
+})();
+
+// ===== API =====
+async function api(params){
+  const u = new URL(API);
+  Object.entries({ ...params, k: key }).forEach(([a,b]) => u.searchParams.set(a, b));
+  const r = await fetch(u.toString());
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'エラー');
+  return j.data;
+}
+
+// ===== 状態 =====
+let lists = ls.get('gz_lists', { unsorted:[], best:[], fav:[], keep:[], trash:[] });
+const have = new Set(), haveT = new Set();   // 端末にある高画質 / サムネ
+const urls = {}, inflight = {};
+let ops = ls.get('gz_ops', []);              // 未送信の仕分け操作（閉じても残る）
+let hist = [];
+let libKey = 'fav';
+const saveLists = () => ls.set('gz_lists', lists);
+
+// ===== 画像の取得（端末にあれば端末から、無ければ取ってきて保存）=====
+const pre = size => size === HQ ? 'h:' : 't:';
+const setOf = size => size === HQ ? have : haveT;
+function fetchBatch(ids, size){
+  const P = pre(size), S = setOf(size);
+  const need = ids.filter(id => !S.has(id) && !inflight[P+id]);
+  const waits = ids.map(id => inflight[P+id]).filter(Boolean);
+  if (need.length){
+    const p = api({ api:'img', ids: need.join(','), size }).then(async o => {
+      for (const id of need){
+        if (!o[id]) continue;
+        const b = await (await fetch(o[id])).blob();
+        await DB.put(P+id, b); S.add(id);
+      }
+      renderCounts();
+    }).finally(() => need.forEach(id => delete inflight[P+id]));
+    need.forEach(id => inflight[P+id] = p);
+    waits.push(p);
+  }
+  return Promise.all(waits.map(w => w.catch(() => {})));
+}
+async function getURL(id, size){
+  const k = pre(size) + id;
+  if (urls[k]) return urls[k];
+  let b = await DB.get(k);
+  if (!b){ await fetchBatch([id], size); b = await DB.get(k); }
+  if (!b) throw new Error('画像を取得できませんでした');
+  setOf(size).add(id);
+  return urls[k] = URL.createObjectURL(b);
+}
+// 一覧用：高画質が端末にあればそれを使う
+const tileURL = id => have.has(id) ? getURL(id, HQ) : getURL(id, TH);
+
+// ===== 一括先読み =====
+let bulk = null;
+function toggleBulk(name, ids){
+  if (bulk){ const was = bulk.name; bulk.stop = true; bulk = null; renderCounts(); if (was === name) return; }
+  const todo = ids.filter(id => !have.has(id));
+  if (!todo.length){ toast('全部保存済みです'); return; }
+  const job = bulk = { name, stop:false };
+  renderCounts();
+  const worker = async () => { while (!job.stop && todo.length){ await fetchBatch(todo.splice(0, 3), HQ); } };
+  Promise.all([worker(), worker(), worker()]).then(() => { if (bulk === job){ bulk = null; renderCounts(); toast('先読みが終わりました'); } });
+}
+
+function renderCounts(){
+  const u = lists.unsorted, uh = u.filter(f => have.has(f.id)).length;
+  $('#s-dl').textContent = uh + ' / ' + u.length;
+  $('#s-bar').style.width = (u.length ? uh / u.length * 100 : 0) + '%';
+  const L = lists[libKey], lh = L.filter(f => have.has(f.id)).length;
+  $('#l-dl').textContent = lh + ' / ' + L.length;
+  $('#l-bar').style.width = (L.length ? lh / L.length * 100 : 0) + '%';
+  setBulkBtn($('#s-bulk'), 'sort', uh, u.length);
+  setBulkBtn($('#l-bulk'), 'lib:' + libKey, lh, L.length);
+  document.querySelectorAll('.tile').forEach(t => t.classList.toggle('have', have.has(t.dataset.id)));
+}
+function setBulkBtn(b, name, h, n){
+  b.className = 'pill';
+  if (bulk && bulk.name === name){ b.textContent = '停止'; b.classList.add('stop'); }
+  else if (n && h >= n){ b.textContent = '保存済み'; b.classList.add('done'); }
+  else b.textContent = '全部先読み';
+}
+$('#s-bulk').onclick = () => toggleBulk('sort', lists.unsorted.map(f => f.id));
+$('#l-bulk').onclick = () => toggleBulk('lib:' + libKey, lists[libKey].map(f => f.id));
+
+// ===== 仕分け操作の送信（順番に。失敗したら後で再送）=====
+let pumping = false;
+function setSync(){
+  const s = $('#sync');
+  s.className = ops.length ? 'busy' : '';
+  $('#synct').textContent = ops.length ? '送信待ち ' + ops.length : '同期済み';
+}
+function enqueue(o){ ops.push(o); ls.set('gz_ops', ops); setSync(); pump(); }
+async function pump(){
+  if (pumping) return; pumping = true;
+  while (ops.length){
+    try { await api(ops[0]); ops.shift(); ls.set('gz_ops', ops); setSync(); }
+    catch(e){ $('#sync').className = 'err'; $('#synct').textContent = '通信待ち ' + ops.length; break; }
+  }
+  pumping = false;
+}
+setInterval(() => { if (ops.length) pump(); }, 15000);
+window.addEventListener('online', pump);
+
+// ===== 仕分け画面 =====
+function showSort(){
+  const L = lists.unsorted, img = $('#s-img'), st = $('#stage');
+  $('#s-left').textContent = L.length;
+  $('#undo').disabled = !hist.length;
+  img.classList.remove('show');
+  if (!L.length){ st.classList.remove('loading'); $('#s-msg').textContent = '🎉 未整理の画像はありません'; $('#s-name').textContent = ''; img.removeAttribute('src'); renderCounts(); return; }
+  $('#s-msg').textContent = '';
+  const f = L[0];
+  $('#s-name').textContent = f.name;
+  st.classList.add('loading');
+  getURL(f.id, HQ).then(u => { if (lists.unsorted[0] === f){ img.src = u; img.onload = () => { img.classList.add('show'); st.classList.remove('loading'); }; } })
+    .catch(e => { if (lists.unsorted[0] === f){ st.classList.remove('loading'); $('#s-msg').textContent = 'オフラインか通信エラーです'; } });
+  fetchBatch(L.slice(1, 4).map(x => x.id), HQ);  // 次の3枚を先読み
+  renderCounts();
+}
+function pick(to){
+  const f = lists.unsorted.shift(); if (!f) return;
+  lists[to].unshift(f); hist.push({ f, to });
+  if (navigator.vibrate) navigator.vibrate(8);
+  enqueue({ api:'sort', id:f.id, to }); saveLists(); showSort();
+}
+function undo(){
+  const h = hist.pop(); if (!h) return;
+  lists[h.to] = lists[h.to].filter(x => x.id !== h.f.id);
+  lists.unsorted.unshift(h.f);
+  enqueue({ api:'undo', id:h.f.id }); saveLists(); showSort();
+}
+document.querySelectorAll('.act').forEach(b => b.onclick = () => pick(b.dataset.to));
+$('#undo').onclick = undo;
+
+// ===== ライブラリ =====
+function renderChips(){
+  $('#chips').innerHTML = FOLDERS.map(([k,n]) =>
+    '<button class="chip' + (k === libKey ? ' on' : '') + '" data-k="' + k + '">' + n + '<em>' + lists[k].length + '</em></button>').join('');
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => { libKey = c.dataset.k; renderLib(); $('#gridwrap').scrollTop = 0; });
+}
+let io = null, thumbQ = [], thumbT = null;
+function renderLib(){
+  renderChips();
+  const L = lists[libKey], g = $('#grid');
+  g.innerHTML = L.length ? L.map((f, n) => '<button class="tile" data-n="' + n + '" data-id="' + f.id + '"><img alt=""><span class="dot"></span></button>').join('')
+                         : '<div class="emptylib" style="grid-column:1/-1">まだ画像がありません</div>';
+  if (io) io.disconnect();
+  io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting){ io.unobserve(e.target); thumbQ.push(e.target); } });
+    clearTimeout(thumbT); thumbT = setTimeout(loadThumbs, 60);
+  }, { root: $('#gridwrap'), rootMargin: '600px 0px' });
+  g.querySelectorAll('.tile').forEach(t => { io.observe(t); t.onclick = () => openView(+t.dataset.n); });
+  renderCounts();
+}
+async function loadThumbs(){
+  const tiles = thumbQ.splice(0);
+  const need = tiles.map(t => t.dataset.id).filter(id => !have.has(id) && !haveT.has(id));
+  for (let i = 0; i < need.length; i += 12) fetchBatch(need.slice(i, i + 12), TH);
+  tiles.forEach(t => tileURL(t.dataset.id).then(u => { const im = t.querySelector('img'); im.onload = () => im.classList.add('show'); im.src = u; }).catch(() => {}));
+}
+
+// ===== ビューア（ピンチ・回転・スワイプ）=====
+const ov = $('#ov'), oimg = $('#ov-img');
+let vi = 0, s = 1, tx = 0, ty = 0, rot = 0;
+function apply(){ oimg.className = rot % 180 ? 'r' : ''; oimg.style.transform = 'translate(-50%,-50%) translate(' + tx + 'px,' + ty + 'px) scale(' + s + ') rotate(' + rot + 'deg)'; }
+function resetT(){ s = 1; tx = 0; ty = 0; apply(); }
+function openView(n){ vi = n; ov.classList.add('on'); ov.classList.remove('hide'); showView(); }
+function showView(){
+  const L = lists[libKey], f = L[vi]; if (!f) return;
+  resetT();
+  $('#ov-pos').textContent = (vi + 1) + ' / ' + L.length;
+  $('#ov-orig').href = 'https://drive.google.com/uc?export=download&id=' + f.id;
+  $('#ov-q').textContent = have.has(f.id) ? '高画質' : '読込中';
+  if (urls['t:' + f.id]) oimg.src = urls['t:' + f.id]; else oimg.removeAttribute('src');
+  getURL(f.id, HQ).then(u => { if (lists[libKey][vi] === f){ oimg.src = u; $('#ov-q').textContent = '高画質'; } }).catch(() => { $('#ov-q').textContent = '取得失敗'; });
+  fetchBatch([L[vi + 1], L[vi - 1]].filter(Boolean).map(x => x.id), HQ);
+}
+function go(d){ const n = vi + d; if (n < 0 || n >= lists[libKey].length) return; vi = n; showView(); }
+$('#ov-close').onclick = () => ov.classList.remove('on');
+$('#ov-prev').onclick = () => go(-1);
+$('#ov-next').onclick = () => go(1);
+$('#ov-rot').onclick = () => { rot = (rot + 90) % 360; resetT(); };
+$('#ov-save').onclick = async () => {
+  const f = lists[libKey][vi];
+  try {
+    await getURL(f.id, HQ);
+    const b = await DB.get('h:' + f.id);
+    const ext = (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+    const file = new File([b], f.name.replace(/\.[^.]+$/, '') + '.' + ext, { type: b.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click(); }
+  } catch(e){ if (e.name !== 'AbortError') toast('保存できませんでした'); }
+};
+const pts = new Map(); let st0 = null, moved = 0, lastTap = 0, tapT = null;
+const dist = (a,b) => Math.hypot(a.x - b.x, a.y - b.y), mid = (a,b) => ({ x:(a.x + b.x) / 2, y:(a.y + b.y) / 2 });
+function begin(){ const a = [...pts.values()]; st0 = { s, tx, ty, a: a.map(p => ({ ...p })), d: a.length > 1 ? dist(a[0], a[1]) : 0, c: a.length > 1 ? mid(a[0], a[1]) : null }; }
+ov.addEventListener('pointerdown', e => {
+  if (e.target.closest('.gbtn')) return;
+  ov.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (pts.size === 1) moved = 0; begin();
+});
+ov.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  const a = [...pts.values()];
+  if (a.length >= 2 && st0.d){ const c = mid(a[0], a[1]); s = Math.min(6, Math.max(1, st0.s * dist(a[0], a[1]) / st0.d)); tx = st0.tx + c.x - st0.c.x; ty = st0.ty + c.y - st0.c.y; moved = 99; }
+  else if (a.length === 1){ const dx = a[0].x - st0.a[0].x, dy = a[0].y - st0.a[0].y; moved = Math.max(moved, Math.hypot(dx, dy)); tx = st0.tx + dx; ty = s > 1 ? st0.ty + dy : 0; }
+  apply();
+});
+function up(e){
+  if (!pts.has(e.pointerId)) return;
+  pts.delete(e.pointerId);
+  if (pts.size){ begin(); return; }
+  if (moved < 10){
+    const now = Date.now();
+    if (now - lastTap < 280){ clearTimeout(tapT); if (s > 1) resetT(); else { s = 2.5; apply(); } lastTap = 0; }
+    else { lastTap = now; tapT = setTimeout(() => ov.classList.toggle('hide'), 290); }  // 1回タップでボタン表示切替
+    return;
+  }
+  if (s <= 1.05){ if (tx < -60) go(1); else if (tx > 60) go(-1); else resetT(); }
+}
+ov.addEventListener('pointerup', up); ov.addEventListener('pointercancel', up);
+
+// ===== タブ切り替え =====
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
+  if (b.dataset.v === 'lib') renderLib(); else showSort();
+});
+
+// ===== 起動 =====
+// サーバーの一覧に、まだ送れていない操作を反映
+function applyOps(data){
+  for (const o of ops){
+    let f = null;
+    for (const k of Object.keys(data)){ const i = data[k].findIndex(x => x.id === o.id); if (i >= 0){ f = data[k].splice(i, 1)[0]; break; } }
+    if (!f) continue;
+    (o.api === 'sort' ? data[o.to] : data.unsorted).unshift(f);
+  }
+  return data;
+}
+async function refresh(){
+  $('#sync').className = 'busy'; $('#synct').textContent = '更新中';
+  try {
+    const data = applyOps(await api({ api:'all' }));
+    lists = data; saveLists();
+    // もう無い画像の端末データを掃除
+    const alive = new Set(Object.values(lists).flat().map(f => f.id));
+    (await DB.keys() || []).forEach(k => { if (!alive.has(k.slice(2))) DB.del(k); });
+    if ($('#v-lib').classList.contains('on')) renderLib(); else showSort();
+  } catch(e){
+    if (/キー/.test(e.message)){ ls.set('gz_key', ''); $('#setup').classList.add('on'); }
+    else toast('オフライン：端末に保存した画像で表示しています');
+  }
+  setSync(); pump();
+}
+async function boot(){
+  if (!key){ $('#setup').classList.add('on'); return; }
+  (await DB.keys() || []).forEach(k => (k[0] === 'h' ? have : haveT).add(k.slice(2)));
+  showSort(); setSync();
+  refresh();
+}
+$('#keyok').onclick = () => { key = $('#keyin').value.trim(); if (!key) return; ls.set('gz_key', key); $('#setup').classList.remove('on'); boot(); };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+boot();
+</script>
+</body>
+</html>
