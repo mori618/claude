@@ -24,7 +24,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-body{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% -10%,rgba(139,92,246,.22),transparent 60%),var(--bg)}
+body{position:fixed;left:0;right:0;top:0;height:var(--appH,100%);display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% -10%,rgba(139,92,246,.22),transparent 60%),var(--bg)}
 
 /* ヘッダー */
 header{flex:none;padding:calc(var(--st) + 8px) 18px 8px;display:flex;align-items:center;justify-content:space-between}
@@ -187,6 +187,19 @@ nav button.on svg{stroke:url(#g)}
 <div id="toast"></div>
 
 <script>
+// ===== ホーム画面アプリで画面の高さが短く計算される問題の対策 =====
+function fitHeight(){
+  let h = window.innerHeight;
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches){
+    const long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height);
+    h = Math.max(h, window.innerWidth > window.innerHeight ? short : long);
+  }
+  document.documentElement.style.setProperty('--appH', h + 'px');
+}
+fitHeight();
+window.addEventListener('resize', fitHeight);
+window.addEventListener('orientationchange', () => setTimeout(fitHeight, 300));
+
 // ===== 設定 =====
 const API = 'https://script.google.com/macros/s/AKfycbzS40MjLjVyk1DqmUV5p8roOwAIKjBKGtjCEDEl2_CNWOgMxn581aBmnzJqqSGn_LvV-Q/exec';
 const FOLDERS = [['best','最お気に入り'],['fav','お気に入り'],['keep','残す'],['trash','不要']];
