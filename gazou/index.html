@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b0b10">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="画像ボックス">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
@@ -24,7 +24,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-body{position:fixed;left:0;right:0;top:0;height:var(--appH,100%);display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% -10%,rgba(139,92,246,.22),transparent 60%),var(--bg)}
+body{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% -10%,rgba(139,92,246,.22),transparent 60%),var(--bg)}
 
 /* ヘッダー */
 header{flex:none;padding:calc(var(--st) + 8px) 18px 8px;display:flex;align-items:center;justify-content:space-between}
@@ -90,6 +90,9 @@ main{position:relative;flex:1;min-height:0}
 .tile{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--bg2)}
 .tile img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
 .tile img.show{opacity:1}
+.tile .star{position:absolute;top:4px;right:4px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tile.best .star{color:#ffc43c;background:rgba(0,0,0,.5)}
+.gbtn.on{color:#ffc43c;border-color:rgba(255,196,60,.6)}
 .tile .dot{position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 0 2px rgba(0,0,0,.4);display:none}
 .tile.have .dot{display:block}
 .emptylib{color:var(--sub);text-align:center;padding:40px 0;font-size:14px}
@@ -104,10 +107,9 @@ nav button.on{color:#fff}
 nav button.on svg{stroke:url(#g)}
 
 /* ビューア */
-#ov{position:fixed;inset:0;z-index:50;background:#000;display:none;touch-action:none;overflow:hidden}
+#ov{position:fixed;inset:0;width:100%;height:100%;z-index:50;background:#000;display:none;touch-action:none;overflow:hidden}
 #ov.on{display:block}
-#ov img{position:absolute;left:50%;top:50%;max-width:100vw;max-height:100vh;user-select:none;-webkit-user-drag:none;pointer-events:none}
-#ov img.r{max-width:100vh;max-height:100vw}
+#ov img{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .ovtop,.ovbot{position:absolute;left:0;right:0;display:flex;align-items:center;transition:opacity .2s}
 .ovtop{top:0;padding:calc(var(--st) + 10px) 14px 24px;justify-content:space-between;background:linear-gradient(rgba(0,0,0,.65),transparent);font-size:13px;color:#ddd}
 .ovbot{bottom:0;padding:24px 14px calc(var(--sb) + 14px);justify-content:center;gap:10px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
@@ -171,7 +173,8 @@ nav button.on svg{stroke:url(#g)}
   <div class="ovtop"><button class="gbtn" id="ov-close">✕</button><span id="ov-pos"></span><span class="q" id="ov-q">読込中</span></div>
   <div class="ovbot">
     <button class="gbtn" id="ov-prev">‹</button>
-    <button class="gbtn" id="ov-rot">⟳ 回転</button>
+    <button class="gbtn" id="ov-rot">⟳</button>
+    <button class="gbtn" id="ov-star">☆</button>
     <button class="gbtn" id="ov-save">⬇ 保存</button>
     <a class="gbtn" id="ov-orig" target="_blank" rel="noopener">元画像</a>
     <button class="gbtn" id="ov-next">›</button>
@@ -187,18 +190,6 @@ nav button.on svg{stroke:url(#g)}
 <div id="toast"></div>
 
 <script>
-// ===== ホーム画面アプリで画面の高さが短く計算される問題の対策 =====
-function fitHeight(){
-  let h = window.innerHeight;
-  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches){
-    const long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height);
-    h = Math.max(h, window.innerWidth > window.innerHeight ? short : long);
-  }
-  document.documentElement.style.setProperty('--appH', h + 'px');
-}
-fitHeight();
-window.addEventListener('resize', fitHeight);
-window.addEventListener('orientationchange', () => setTimeout(fitHeight, 300));
 
 // ===== 設定 =====
 const API = 'https://script.google.com/macros/s/AKfycbzS40MjLjVyk1DqmUV5p8roOwAIKjBKGtjCEDEl2_CNWOgMxn581aBmnzJqqSGn_LvV-Q/exec';
@@ -375,6 +366,24 @@ function undo(){
 document.querySelectorAll('.act').forEach(b => b.onclick = () => pick(b.dataset.to));
 $('#undo').onclick = undo;
 
+// ===== ライブラリから最お気に入りにする／外す =====
+const isBest = f => lists.best.some(x => x.name === f.name);
+function toggleBest(f){
+  if (isBest(f)){
+    lists.best = lists.best.filter(x => x.name !== f.name);
+    enqueue({ api:'demote', name:f.name });
+    toast('最お気に入りから外しました');
+  } else {
+    ['keep','fav','best'].forEach(k => { if (!lists[k].some(x => x.name === f.name)) lists[k].unshift(f); });
+    enqueue({ api:'promote', id:f.id, name:f.name });
+    if (navigator.vibrate) navigator.vibrate(10);
+    toast('⭐ 最お気に入りにしました');
+  }
+  saveLists();
+  if (ov.classList.contains('on')) { renderChips(); return; }
+  const y = $('#gridwrap').scrollTop; renderLib(); $('#gridwrap').scrollTop = y;
+}
+
 // ===== ライブラリ =====
 function renderChips(){
   $('#chips').innerHTML = FOLDERS.map(([k,n]) =>
@@ -385,14 +394,20 @@ let io = null, thumbQ = [], thumbT = null;
 function renderLib(){
   renderChips();
   const L = lists[libKey], g = $('#grid');
-  g.innerHTML = L.length ? L.map((f, n) => '<button class="tile" data-n="' + n + '" data-id="' + f.id + '"><img alt=""><span class="dot"></span></button>').join('')
+  g.innerHTML = L.length ? L.map((f, n) => '<div class="tile' + (isBest(f) ? ' best' : '') + '" data-n="' + n + '" data-id="' + f.id + '"><img alt=""><span class="dot"></span>' + (libKey !== 'trash' ? '<button class="star">' + (isBest(f) ? '★' : '☆') + '</button>' : '') + '</div>').join('')
                          : '<div class="emptylib" style="grid-column:1/-1">まだ画像がありません</div>';
   if (io) io.disconnect();
   io = new IntersectionObserver(es => {
     es.forEach(e => { if (e.isIntersecting){ io.unobserve(e.target); thumbQ.push(e.target); } });
     clearTimeout(thumbT); thumbT = setTimeout(loadThumbs, 60);
   }, { root: $('#gridwrap'), rootMargin: '600px 0px' });
-  g.querySelectorAll('.tile').forEach(t => { io.observe(t); t.onclick = () => openView(+t.dataset.n); });
+  g.querySelectorAll('.tile').forEach(t => {
+    io.observe(t);
+    t.onclick = e => {
+      if (e.target.closest('.star')){ e.stopPropagation(); toggleBest(lists[libKey][+t.dataset.n]); return; }
+      openView(+t.dataset.n);
+    };
+  });
   renderCounts();
 }
 async function loadThumbs(){
@@ -405,7 +420,7 @@ async function loadThumbs(){
 // ===== ビューア（ピンチ・回転・スワイプ）=====
 const ov = $('#ov'), oimg = $('#ov-img');
 let vi = 0, s = 1, tx = 0, ty = 0, rot = 0;
-function apply(){ oimg.className = rot % 180 ? 'r' : ''; oimg.style.transform = 'translate(-50%,-50%) translate(' + tx + 'px,' + ty + 'px) scale(' + s + ') rotate(' + rot + 'deg)'; }
+function apply(){ const r = rot % 180; oimg.style.maxWidth = r ? ov.clientHeight + 'px' : ''; oimg.style.maxHeight = r ? ov.clientWidth + 'px' : ''; oimg.style.transform = 'translate(-50%,-50%) translate(' + tx + 'px,' + ty + 'px) scale(' + s + ') rotate(' + rot + 'deg)'; }
 function resetT(){ s = 1; tx = 0; ty = 0; apply(); }
 function openView(n){ vi = n; ov.classList.add('on'); ov.classList.remove('hide'); showView(); }
 function showView(){
@@ -414,6 +429,7 @@ function showView(){
   $('#ov-pos').textContent = (vi + 1) + ' / ' + L.length;
   $('#ov-orig').href = 'https://drive.google.com/uc?export=download&id=' + f.id;
   $('#ov-q').textContent = have.has(f.id) ? '高画質' : '読込中';
+  const sb = $('#ov-star'); sb.style.display = libKey === 'trash' ? 'none' : ''; sb.textContent = isBest(f) ? '★' : '☆'; sb.classList.toggle('on', isBest(f));
   if (urls['t:' + f.id]) oimg.src = urls['t:' + f.id]; else oimg.removeAttribute('src');
   getURL(f.id, HQ).then(u => { if (lists[libKey][vi] === f){ oimg.src = u; $('#ov-q').textContent = '高画質'; } }).catch(() => { $('#ov-q').textContent = '取得失敗'; });
   fetchBatch([L[vi + 1], L[vi - 1]].filter(Boolean).map(x => x.id), HQ);
@@ -423,6 +439,15 @@ $('#ov-close').onclick = () => ov.classList.remove('on');
 $('#ov-prev').onclick = () => go(-1);
 $('#ov-next').onclick = () => go(1);
 $('#ov-rot').onclick = () => { rot = (rot + 90) % 360; resetT(); };
+$('#ov-star').onclick = () => {
+  const f = lists[libKey][vi]; if (!f) return;
+  toggleBest(f);
+  if (libKey === 'best' && !isBest(f)){
+    if (!lists.best.length){ ov.classList.remove('on'); return; }
+    if (vi >= lists.best.length) vi = lists.best.length - 1;
+  }
+  showView();
+};
 $('#ov-save').onclick = async () => {
   const f = lists[libKey][vi];
   try {
@@ -475,10 +500,16 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
 // サーバーの一覧に、まだ送れていない操作を反映
 function applyOps(data){
   for (const o of ops){
+    if (o.api === 'demote'){ data.best = data.best.filter(x => x.name !== o.name); continue; }
+    if (o.api === 'promote'){
+      const f = Object.values(data).flat().find(x => x.id === o.id || x.name === o.name);
+      if (f) ['keep','fav','best'].forEach(k => { if (!data[k].some(x => x.name === f.name)) data[k].unshift(f); });
+      continue;
+    }
     let f = null;
     for (const k of Object.keys(data)){ const i = data[k].findIndex(x => x.id === o.id); if (i >= 0){ f = data[k].splice(i, 1)[0]; break; } }
     if (!f) continue;
-    (o.api === 'sort' ? data[o.to] : data.unsorted).unshift(f);
+    if (o.api === 'sort') CHAIN[o.to].forEach(k => data[k].unshift(f)); else data.unsorted.unshift(f);
   }
   return data;
 }
