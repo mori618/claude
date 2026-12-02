@@ -203,6 +203,8 @@ window.addEventListener('orientationchange', () => setTimeout(fitHeight, 300));
 // ===== 設定 =====
 const API = 'https://script.google.com/macros/s/AKfycbzS40MjLjVyk1DqmUV5p8roOwAIKjBKGtjCEDEl2_CNWOgMxn581aBmnzJqqSGn_LvV-Q/exec';
 const FOLDERS = [['best','最お気に入り'],['fav','お気に入り'],['keep','残す'],['trash','不要']];
+// 残す ⊇ お気に入り ⊇ 最お気に入り（上位のフォルダにも同じ画像が入る）
+const CHAIN = { best:['keep','fav','best'], fav:['keep','fav'], keep:['keep'], trash:['trash'] };
 const HQ = 1600, TH = 400;          // 高画質 / 一覧用サムネ
 const WEEK = 7 * 864e5;              // 7日開かなければ端末の画像を消す
 
@@ -360,13 +362,13 @@ function showSort(){
 }
 function pick(to){
   const f = lists.unsorted.shift(); if (!f) return;
-  lists[to].unshift(f); hist.push({ f, to });
+  CHAIN[to].forEach(k => lists[k].unshift(f)); hist.push({ f, to });
   if (navigator.vibrate) navigator.vibrate(8);
   enqueue({ api:'sort', id:f.id, to }); saveLists(); showSort();
 }
 function undo(){
   const h = hist.pop(); if (!h) return;
-  lists[h.to] = lists[h.to].filter(x => x.id !== h.f.id);
+  CHAIN[h.to].forEach(k => lists[k] = lists[k].filter(x => x.id !== h.f.id));
   lists.unsorted.unshift(h.f);
   enqueue({ api:'undo', id:h.f.id }); saveLists(); showSort();
 }
