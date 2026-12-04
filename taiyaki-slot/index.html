@@ -301,9 +301,9 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 
 
   <div id="controls">
-    <button class="sideBtn" id="betBtn">BET<small>かえる</small></button>
+    <button class="sideBtn" id="betDown">BET<small>さげる</small></button>
     <button id="spinBtn"><img src="img/t00.png" alt=""><span>SPIN</span></button>
-    <button class="sideBtn" id="autoBtn">AUTO<small>じどう</small></button>
+    <button class="sideBtn" id="betUp">BET<small>あげる</small></button>
   </div>
 
   <div id="footer">
@@ -322,7 +322,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <div id="payList"></div>
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
-  ハズレるたびに焼き加減ゲージがたまり、満タンで次回当たり確定。<br><br><b>窯のあんこ</b>：毎回BETの2割が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、BET×2で3本目だけ焼き直せる（成功率30%）。安い役なら見送り、高い役なら勝負。<br><b>もうひと焼き</b>：当たりのあと、2枚から焼きたてを当てれば2倍、こげなら0。最大5段、いつでも受け取れる。</p>
+  ハズレるたびに焼き加減ゲージがたまり、満タンで次回当たり確定。<br><br><b>窯のあんこ</b>：毎回BETの5%が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる（成功率30%）。費用は毎回変わるので、おトクな時に勝負。<br><b>もうひと焼き</b>：当たりのあと、2枚から焼きたてを当てれば2倍、こげなら0。最大5段、いつでも受け取れる。</p>
   <button class="close" data-close>とじる</button>
 </div></div>
 
@@ -341,24 +341,24 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 const SYM = {
   basic :{img:'t00',name:'ふつう',mult:1},
   smile :{img:'t02',name:'にっこり',mult:2},
-  walk  :{img:'t37',name:'おさんぽ',mult:3},
-  tea   :{img:'t36',name:'ひとやすみ',mult:5},
-  matcha:{img:'t29',name:'抹茶きらり',mult:10},
-  love  :{img:'t08',name:'あまあま',mult:30},
+  walk  :{img:'t37',name:'おさんぽ',mult:4},
+  tea   :{img:'t36',name:'ひとやすみ',mult:8},
+  matcha:{img:'t29',name:'抹茶きらり',mult:15},
+  love  :{img:'t08',name:'あまあま',mult:40},
   wild  :{img:'t30',name:'グラサン（WILD）',mult:50},
   koge  :{img:'t23',name:'こげ',mult:0},
   head  :{img:'t25'}, body:{img:'t26'}, tail:{img:'t27'}
 };
 const REGULAR = ['basic','smile','walk','tea','matcha','love'];
 const JUMBO_MULT = 100;
-const BASEW = {basic:6,smile:5,walk:4,tea:3,matcha:2,love:1,wild:1,koge:3};
+const BASEW = {basic:6,smile:5,walk:4,tea:3,matcha:2,love:1.5,wild:.6,koge:4};
 const REEL_W = [{...BASEW,head:1.2},{...BASEW,body:1.2},{...BASEW,tail:1.2}];
 const LINES = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
 const LINE_COLORS = ['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b'];
-const BETS = [10,20,50,100];
-const GAUGE_MAX = 15;
-const POT_BASE = 500, POT_RATE = .2;   // 窯：BETの2割がたまり、ジャンボで総取り
-const RESPIN_RATE = .3, RESPIN_COST = 2; // 焼き直し：成功率30%、費用BET×2
+const BETS = [10,20,30,50,100,200];
+const GAUGE_MAX = 30;
+const POT_BASE = 300, POT_RATE = .05;  // 窯：BETの5%がたまり、ジャンボで総取り
+const RESPIN_RATE = .3;                 // 焼き直し：成功率30%（費用は当たり額に応じて毎回変わる）
 const DU_MAX = 5;                        // もうひと焼きの最大段数
 
 // 演出用の画像
@@ -504,13 +504,17 @@ class Reel{
 }
 
 /* ========== 抽選と盤面 ========== */
+// 1回あたりの当選確率（通常時）。fakeは「リーチはずれ」
+const ODDS = {jumbo:.0015,wild:.001,love:.0012,matcha:.0035,tea:.009,walk:.022,smile:.055,basic:.10,fake:.06};
+// フィーバー中は当選確率を上げる（配当は2倍）
+const FEVER_BOOST = 2;
+// 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
+const GAUGE_ODDS = {smile:5,walk:3,tea:2,matcha:.7,love:.3};
 function lottery(){
-  if(S.gauge>=GAUGE_MAX){ return weighted({tea:5,matcha:3,love:1.5,wild:.6,jumbo:.4}); }
-  const tbl = S.fever>0
-    ? {jumbo:.015,wild:.02,love:.035,matcha:.06,tea:.1,walk:.13,smile:.15,basic:.15,fake:.08}
-    : {jumbo:.004,wild:.006,love:.012,matcha:.022,tea:.04,walk:.06,smile:.08,basic:.12,fake:.08};
+  if(S.gauge>=GAUGE_MAX) return weighted(GAUGE_ODDS);
+  const m=S.fever>0?FEVER_BOOST:1;
   let r=Math.random();
-  for(const k in tbl){ r-=tbl[k]; if(r<0) return k; }
+  for(const k in ODDS){ r-=ODDS[k]*(k==='fake'?1:m); if(r<0) return k; }
   return 'lose';
 }
 function evaluate(g){
@@ -527,31 +531,32 @@ function evaluate(g){
   return wins;
 }
 function fillRandom(){ return [0,1,2].map(r=>[0,1,2].map(()=>weighted(REEL_W[r]))); }
+// 抽選結果どおりの盤面を作る。ねらった役以外の当たり・リーチは出さない
 function buildGrid(outcome){
-  for(let tries=0;tries<300;tries++){
+  for(let tries=0;tries<600;tries++){
     const g=fillRandom();
-    if(outcome==='lose'||outcome==='fake'){
-      if(outcome==='fake'){
-        const ln=pick(LINES), s=Math.random()<.25?'jumboFake':pick(REGULAR.slice(2));
-        if(s==='jumboFake'){ const h=pick(LINES.slice(0,3)); g[0][h[0]]='head'; g[1][h[1]]='body'; g[2][h[2]]=pick(['koge','basic','smile']); }
-        else if(false){ g[0][ln[0]]='head'; g[1][ln[1]]='body'; g[2][ln[2]]=pick(['koge','basic','smile']); }
-        else { g[0][ln[0]]=s; g[1][ln[1]]=s; g[2][ln[2]]=pick(['koge','basic','smile','walk'].filter(x=>x!==s)); }
-      }
-      if(evaluate(g).length===0) return g;
+    if(outcome==='lose'){
+      if(!evaluate(g).length && !findReach(g).length) return g;
+    }else if(outcome==='fake'){
+      if(Math.random()<.15){ const h=pick(LINES.slice(0,3)); g[0][h[0]]='head'; g[1][h[1]]='body'; }
+      else { const ln=pick(LINES), s=pick(HOT.slice(0,4)); g[0][ln[0]]=s; g[1][ln[1]]=s; }
+      if(!evaluate(g).length && findReach(g).length===1) return g;
     }else{
       const ln=outcome==='jumbo'?pick(LINES.slice(0,3)):pick(LINES);
+      const li=LINES.indexOf(ln);
       if(outcome==='jumbo'){ g[0][ln[0]]='head'; g[1][ln[1]]='body'; g[2][ln[2]]='tail'; }
       else if(outcome==='wild'){ ln.forEach((row,r)=>g[r][row]='wild'); }
       else { ln.forEach((row,r)=>g[r][row]=outcome); if(Math.random()<.2){ const r=Math.floor(Math.random()*3); g[r][ln[r]]='wild'; } }
       const w=evaluate(g);
-      // 狙った役より大きい役が偶然できたら作り直し
-      const top=Math.max(...w.map(x=>x.mult));
-      const want = outcome==='jumbo'?JUMBO_MULT:SYM[outcome].mult;
-      if(top===want) return g;
+      if(w.length===1 && w[0].li===li && findReach(g).every(x=>x.li===li)) return g;
     }
   }
-  return fillRandom();
+  buildGrid.fails=(buildGrid.fails||0)+1;
+  return outcome==='lose'||outcome==='fake' ? [0,1,2].map(()=>['koge','basic','koge']).map((c,r)=>r===1?['smile','koge','walk']:c) : buildGrid(outcome);
 }
+// 演出するリーチ（おさんぽ以上・グラサン・ジャンボ）だけを返す
+const HOT=['walk','tea','matcha','love','wild'];
+function hotReach(g){ return findReach(g).filter(r=>r.jumbo||HOT.includes([g[0][LINES[r.li][0]],g[1][LINES[r.li][1]]].find(s=>s!=='wild')||'wild')); }
 // 左2リールでリーチになっているラインを探す
 function findReach(g){
   const res=[];
@@ -815,8 +820,8 @@ async function spin(){
   await yokoku(outcome);
 
   // 1・2リール
-  await sleep(S.auto?650:800); await reels[0].stop(grid[0]);
-  await sleep(S.auto?320:380); await reels[1].stop(grid[1]);
+  await sleep(false?650:800); await reels[0].stop(grid[0]);
+  await sleep(false?320:380); await reels[1].stop(grid[1]);
 
   await reachAndStop(grid);
   $('#spinBtn').classList.remove('gold','rainbow');
@@ -824,8 +829,8 @@ async function spin(){
   // 判定
   let wins=evaluate(grid);
   // リスクとリターン1：リーチはずれのとき、3本目だけ焼き直すか選べる
-  if(!wins.length && !S.auto){
-    const reach=findReach(grid);
+  if(!wins.length){
+    const reach=hotReach(grid);
     if(reach.length && await offerRespin(grid,reach,bet)) wins=evaluate(grid);
   }
   if(wins.length){
@@ -840,7 +845,7 @@ async function spin(){
     const tier=await celebrate(wins,total,mult,potWin);
     if(hasJ||hasW){ await startFever(hasJ?10:5); }
     // リスクとリターン2：当たりを賭けて、もうひと焼き
-    else if(!S.auto && S.fever<=0 && S.feverTotal===0){ await doubleUp(total); }
+    else if(S.fever<=0 && S.feverTotal===0){ await doubleUp(total); }
     else if(tier<2 && Math.random()<.5) peek('cheer');
   }else{
     S.gauge=Math.min(GAUGE_MAX,S.gauge+1);
@@ -854,13 +859,12 @@ async function spin(){
 
   updateHud(); persist();
   S.spinning=false; $('#spinBtn').classList.remove('busy');
-  if(S.auto){ await sleep(wins.length?500:250); if(S.auto) spin(); }
 }
 
 /* ========== リーチ演出つきで3本目を止める ========== */
 async function reachAndStop(grid){
-  const reach=findReach(grid);
-  if(!reach.length){ await sleep(S.auto?320:380); await reels[2].stop(grid[2]); return; }
+  const reach=hotReach(grid);
+  if(!reach.length){ await sleep(false?320:380); await reels[2].stop(grid[2]); return; }
   const jumbo=reach.some(r=>r.jumbo);
   const m=$('#machine'); m.classList.add('reach');
   reach.forEach(rc=>{ const ln=LINES[rc.li]; reels[0].visibleCell(ln[0]).classList.add('reachGlow'); reels[1].visibleCell(ln[1]).classList.add('reachGlow'); });
@@ -895,21 +899,24 @@ const fmt=n=>Math.round(n).toLocaleString();
 
 /* 焼き直し：BET×2で3本目だけ回し直す。成功率は明示 */
 async function offerRespin(grid,reach,bet){
-  const cost=bet*RESPIN_COST;
-  if(S.credits<cost) return false;
   const feverMul=S.fever>0||S.feverTotal>0?2:1;
   const baseOf=r=>{ const ln=LINES[r.li]; return [grid[0][ln[0]],grid[1][ln[1]]].find(s=>s!=='wild')||'wild'; };
   const val=r=> r.jumbo ? JUMBO_MULT*bet*feverMul+S.pot : SYM[baseOf(r)].mult*bet*feverMul;
   const best=reach.slice().sort((x,y)=>val(y)-val(x))[0];
   const gain=val(best);
+  // 費用は毎回ゆらぐ。安い時に勝負するかどうかがプレイヤーの判断になる
+  const k=rand(.6,1.4);
+  const cost=Math.max(bet,Math.round(gain*RESPIN_RATE*k/bet)*bet);
+  if(S.credits<cost) return false;
+  const deal=k<.85?['おトク','g']:k>1.15?['割高','r']:['ふつう',''];
   const icon=best.jumbo?['t25','t26','t27']:[SYM[baseOf(best)].img,SYM[baseOf(best)].img,'t24'];
-  const k=await ask({
+  const ans=await ask({
     title:'あと1つ！ 3本目だけ焼き直す？',
     body:`<div class="askIcons">${icon.map(i=>`<img src="img/${i}.png" alt="">`).join('')}</div>`
-      +row('成功率',Math.round(RESPIN_RATE*100)+'%')+row('当たれば','+'+fmt(gain),'g')+row('費用','-'+fmt(cost),'r'),
+      +row('成功率',Math.round(RESPIN_RATE*100)+'%')+row('当たれば','+'+fmt(gain),'g')+row('費用','-'+fmt(cost),'r')+row('おトク度',deal[0],deal[1]),
     buttons:[{k:'no',label:'やめる'},{k:'yes',label:'焼き直す',cls:'hot'}]
   });
-  if(k!=='yes') return false;
+  if(ans!=='yes') return false;
   S.credits-=cost; updateHud();
   const success=Math.random()<RESPIN_RATE;
   const ln=LINES[best.li]; let col;
@@ -985,8 +992,9 @@ async function endFever(){
 
 /* ========== 入力 ========== */
 $('#spinBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!S.spinning) spin(); });
-$('#betBtn').addEventListener('click',()=>{ if(S.spinning||S.fever>0) return; Snd.init(); S.betIdx=(S.betIdx+1)%BETS.length; Snd.tick(); updateHud(); persist(); setMsg(`BET ${BETS[S.betIdx]}（当たりは BET × 倍率）`); });
-$('#autoBtn').addEventListener('click',()=>{ Snd.init(); S.auto=!S.auto; $('#autoBtn').classList.toggle('active',S.auto); if(S.auto&&!S.spinning) spin(); });
+function changeBet(d){ if(S.spinning||S.fever>0) return; Snd.init(); const n=Math.max(0,Math.min(BETS.length-1,S.betIdx+d)); if(n===S.betIdx){ Snd.lose(); return; } S.betIdx=n; Snd.tick(); updateHud(); persist(); setMsg(`BET ${BETS[S.betIdx]}（当たりは BET × 倍率）`); }
+$('#betDown').addEventListener('click',()=>changeBet(-1));
+$('#betUp').addEventListener('click',()=>changeBet(1));
 $('#payBtn').addEventListener('click',()=>$('#payModal').classList.add('show'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.modal').classList.remove('show')));
 function updSnd(){ $('#sndTxt').textContent='サウンド '+(S.sound?'ON':'OFF'); $('#sndIcon').style.opacity=S.sound?1:.4; }
