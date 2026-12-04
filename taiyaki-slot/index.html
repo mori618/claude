@@ -253,6 +253,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .winAmount{font-family:"Dela Gothic One";font-size:34px;color:#fff;margin-top:8px;-webkit-text-stroke:2px #6d0a1e;paint-order:stroke fill;text-shadow:0 0 12px #ff8a00;animation:bigIn .5s .15s both}
 .out{animation:fadeOut .4s forwards!important}
 @keyframes fadeOut{to{opacity:0;transform:scale(1.4)}}
+.eater.cheer{animation:bigIn .5s both,jump .35s .5s ease-in-out infinite alternate}
 .eater{width:150px;height:150px;object-fit:contain;margin-bottom:-6px;animation:bigIn .5s both}
 .paku{position:absolute;font-family:"Dela Gothic One";font-size:30px;color:#fff;-webkit-text-stroke:2px #c8102e;paint-order:stroke fill;animation:paku .6s ease-out forwards}
 @keyframes paku{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:translateY(-40px) scale(1);opacity:0}}
@@ -868,16 +869,18 @@ async function celebrate(wins,total,mult,potWin=0){
   setMsg(isJumbo?'ジャンボたい焼き降臨！ フィーバー突入！':`${label} +${total.toLocaleString()}`,true);
 
   const ms=[700,1000,1600,2400,3200][tier];
-  // 大きめの当たりでは、たい焼きをかじりながらカウントアップ
+  // 大きめの当たりでは、喜ぶたい焼きが表情を変えながら跳ねる
   if(eater){
-    const frames=['t19','t21','t22','t42'];
+    eater.src='img/t04.png'; eater.classList.add('cheer');
+    const frames=['t11','t07','t12','t08'], words=['ほかほか！','あつあつ！','やったー！','うまい！'];
     frames.forEach((f,i)=>setTimeout(()=>{
-      eater.src=`img/${f}.png`; Snd.paku();
-      const pk=document.createElement('div'); pk.className='paku'; pk.textContent=i===frames.length-1?'ごちそうさま':'パクッ';
-      pk.style.left=(innerWidth/2+rand(20,70))+'px'; pk.style.top=(innerHeight/2-120)+'px'; document.body.appendChild(pk); setTimeout(()=>pk.remove(),700);
-      for(let s=0;s<8;s++) spawnSpark(innerWidth/2,innerHeight/2-80,{color:'#8a4b0f'});
+      eater.src=`img/${f}.png`; Snd.coin();
+      const pk=document.createElement('div'); pk.className='paku'; pk.textContent=words[i];
+      pk.style.left=(innerWidth/2+rand(10,60))+'px'; pk.style.top=(innerHeight/2-120)+'px'; document.body.appendChild(pk); setTimeout(()=>pk.remove(),700);
+      for(let s=0;s<10;s++) spawnSpark(innerWidth/2,innerHeight/2-80);
     },(i+1)*ms/(frames.length+1)));
   }
+
   await countUp(total,ms);
   await sleep(tier>=3?900:400);
   [...ov.children].forEach(c=>c.classList.add('out'));
