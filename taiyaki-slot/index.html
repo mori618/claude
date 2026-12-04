@@ -405,7 +405,8 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <div id="payList"></div>
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
-  ハズレるたびに焼き加減ゲージがたまる。満タンになると、何かいいことが起きる。<br><br><b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
+  ハズレるたびに焼き加減ゲージがたまる。満タンになると、何かいいことが起きる。<br><br><b>こげ</b>：こげが3つそろうと、焼き加減ゲージがぐっと進む。<br>
+  <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
   <b>連チャン</b>：当たりが続くほど次が当たりやすくなる。3連チャン以上でフィーバーチャンス。連チャンが続くほど突入しやすい。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげなら0。最大5段、いつでも受け取れる。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
   <div id="moreBox" hidden></div>
@@ -446,6 +447,7 @@ const DEFAULT_BET_IDX = 1;               // 最初のBETは100（BETSの2番目�
 const START_CREDITS = 1300;            // 最初のあんこ（BET100で15回までに尽きる人が約3割）
 const GAUGE_MAX = 60;                    // ハズレ1回で1〜3（ときどき5〜8）進む。平均で約28回のハズレで満タン
 const GAUGE_BIG_RATE = .08;
+const KOGE_GAUGE = 20;                     // こげが3つそろうと焼き加減ゲージが20進む
 const GAUGE_ANKO_MIN = 5, GAUGE_ANKO_MAX = 15; // あんこプレゼント：BETの5〜15倍
 const BOOST_SPINS = 5, BOOST_RATE = 2;         // あつあつタイム：5回のあいだ当たりやすさ2倍
 const POT_BASE = 1500, POT_RATE = .05;  // 窯：BETの5%がたまり、ジャンボで総取り
@@ -634,17 +636,21 @@ function evaluate(g){
   });
   return wins;
 }
+// 1本のリールに同じたい焼きが縦に3つ並んでいるか
+function hasVertical(g){ return g.some(col=>col[0]===col[1]&&col[1]===col[2]); }
+// こげが3つそろったライン
+function kogeLines(g){ return LINES.map((ln,li)=>({li,cells:[[0,ln[0]],[1,ln[1]],[2,ln[2]]]})).filter(x=>x.cells.every(([r,row])=>g[r][row]==='koge')); }
 function fillRandom(){ return [0,1,2].map(r=>[0,1,2].map(()=>weighted(REEL_W[r]))); }
 // 抽選結果どおりの盤面を作る。ねらった役以外の当たり・リーチは出さない
 function buildGrid(outcome){
   for(let tries=0;tries<600;tries++){
     const g=fillRandom();
     if(outcome==='lose'){
-      if(!evaluate(g).length && !findReach(g).length) return g;
+      if(!evaluate(g).length && !findReach(g).length && !hasVertical(g)) return g;
     }else if(outcome==='fake'){
       if(Math.random()<.15){ const h=pick(LINES.slice(0,3)); g[0][h[0]]='head'; g[1][h[1]]='body'; }
       else { const ln=pick(LINES), s=pick(HOT.slice(0,4)); g[0][ln[0]]=s; g[1][ln[1]]=s; }
-      if(!evaluate(g).length && findReach(g).length===1) return g;
+      if(!evaluate(g).length && findReach(g).length===1 && !hasVertical(g)) return g;
     }else{
       const ln=outcome==='jumbo'?pick(LINES.slice(0,3)):pick(LINES);
       const li=LINES.indexOf(ln);
@@ -652,7 +658,7 @@ function buildGrid(outcome){
       else if(outcome==='wild'){ ln.forEach((row,r)=>g[r][row]='wild'); }
       else { ln.forEach((row,r)=>g[r][row]=outcome); if(Math.random()<.2){ const r=Math.floor(Math.random()*3); g[r][ln[r]]='wild'; } }
       const w=evaluate(g);
-      if(w.length===1 && w[0].li===li && findReach(g).every(x=>x.li===li)) return g;
+      if(w.length===1 && w[0].li===li && findReach(g).every(x=>x.li===li) && !hasVertical(g)) return g;
     }
   }
   buildGrid.fails=(buildGrid.fails||0)+1;
@@ -718,7 +724,7 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
   row(['t25','t26','t27'],'ジャンボたい焼き',`×${JUMBO_MULT}`);
   row(['t30','t30','t30'],'グラサンそろい',`×${SYM.wild.mult}`);
   ['love','matcha','tea','walk','smile','basic'].forEach(k=>row([SYM[k].img,SYM[k].img,SYM[k].img],SYM[k].name,k==='basic'?'リプレイ':'×'+SYM[k].mult));
-  row(['t23'],'こげ（ハズレ）','—');
+  row(['t23','t23','t23'],'こげ（焼き加減アップ）','—');
   // くわしい確率（設定値から自動で作る）
   const one=p=>'約 1/'+Math.round(1/p).toLocaleString();
   const pct=p=>Math.round(p*100)+'%';
@@ -940,6 +946,19 @@ async function celebrate(wins,total,mult,potWin=0){
 
 async function spin(){
   if(S.spinning) return;
+  try{ await spinInner(); }
+  catch(e){ console.error(e); setMsg('ちょっと焦げたみたい… もう一度SPINしてね'); }
+  finally{
+    if(S.spinning||document.querySelector('#ask.show')){
+      $('#ask').classList.remove('show'); clearOverlay();
+      $('#machine').classList.remove('reach','hot'); $('#reachBanner').classList.remove('on');
+      reels.forEach(r=>{ if(r.state!=='idle'){ r.state='idle'; r.strip.classList.remove('blur'); r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1); } });
+    }
+    S.spinning=false; $('#spinBtn').classList.remove('busy','gold','rainbow');
+    updateHud(); updateChain(); persist();
+  }
+}
+async function spinInner(){
   Snd.init();
   const freeSpin=S.fever<=0 && S.replay;
   if(S.fever<=0 && !freeSpin){
@@ -1018,12 +1037,28 @@ async function spin(){
     else if(tier<2 && total>0 && Math.random()<.5) peek('cheer');
     if(replay) setMsg(S.chain>=2?`${S.chain}連チャン！ リプレイで次は無料`:'リプレイ！ 次の1回は無料',true);
   }else{
-    const bigBake = !(S.fever>0||S.feverTotal>0) && S.gauge<GAUGE_MAX && gaugeStep(); // フィーバー中はゲージを進めない
+    const notFever=!(S.fever>0||S.feverTotal>0);
+    const koge=notFever?kogeLines(grid):[];
+    let bigBake=false;
+    if(koge.length){
+      // こげが3つそろった：焼き加減ゲージがぐっと進む
+      drawLines(koge.map(k=>({...k,li:k.li})));
+      document.querySelectorAll('#lineSvg polyline').forEach(pl=>pl.setAttribute('stroke','#3a1a0a'));
+      const kc=new Set(koge.flatMap(k=>k.cells.map(c=>c.join(','))));
+      reels.forEach((r,ri)=>[0,1,2].forEach(row=>{ if(kc.has(ri+','+row)) r.visibleCell(row).classList.add('win'); }));
+      cutin('t23','こげこげ！'); Snd.boom(); shake(false);
+      const g=$('#gauge').getBoundingClientRect();
+      S.gauge=Math.min(GAUGE_MAX,S.gauge+KOGE_GAUGE*koge.length); updateHud();
+      for(let k=0;k<20;k++) spawnSpark(g.left+g.width*Math.min(1,S.gauge/GAUGE_MAX),g.top+g.height/2,{color:pick(['#3a1a0a','#6d3a12','#ff9e1b'])});
+      await sleep(1500);
+    }else{
+      bigBake = notFever && S.gauge<GAUGE_MAX && gaugeStep(); // フィーバー中はゲージを進めない
+    }
     Snd.lose();
     if(S.chain>=2 && S.fever<=0 && !S.feverTotal) setTimeout(()=>setMsg(`${S.chain}連チャンでストップ…`),900);
     S.chain=0; updateChain();
     if(outcome==='fake'){ peek('sad','おしい…'); setMsg('おしい…！'); }
-    else { if(Math.random()<.18) peek('sad'); setMsg(bigBake?'ぐぐっと焼けた！':S.gauge>=GAUGE_MAX*.8&&S.gauge<GAUGE_MAX?'もうすぐ焼き上がり…':'ハズレ… もう一回焼こう', bigBake); }
+    else { if(Math.random()<.18 && !koge.length) peek('sad'); setMsg(koge.length?'こげこげ！ 焼き加減がぐっと進んだ':bigBake?'ぐぐっと焼けた！':S.gauge>=GAUGE_MAX*.8&&S.gauge<GAUGE_MAX?'もうすぐ焼き上がり…':'ハズレ… もう一回焼こう', bigBake); }
   }
 
   // フィーバー終了
