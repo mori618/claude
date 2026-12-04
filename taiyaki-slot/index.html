@@ -28,12 +28,9 @@ body{display:flex;justify-content:center}
     radial-gradient(circle at 90% 80%,rgba(255,210,63,.2),transparent 50%),
     var(--navy)}
 #bgPattern{position:fixed;inset:-200px;z-index:0;pointer-events:none;opacity:.13;
-  background-image:url(img/t00.png),url(img/t02.png),url(img/t08.png),url(img/t29.png);
-  background-size:84px,84px,84px,84px;
-  background-position:0 0,84px 84px,84px 0,0 84px;
-  background-repeat:repeat;
+  background-image:url(img/bg-pattern.png);background-size:168px 168px;background-repeat:repeat;
   animation:bgScroll 18s linear infinite;transform:rotate(-12deg)}
-@keyframes bgScroll{from{background-position:0 0,84px 84px,84px 0,0 84px}to{background-position:168px 168px,252px 252px,252px 168px,168px 252px}}
+@keyframes bgScroll{from{background-position:0 0}to{background-position:168px 168px}}
 body.fever #bgPattern{opacity:.35;animation:bgScroll 4s linear infinite,hue 2s linear infinite}
 body.fever #bg{animation:hue 3s linear infinite}
 @keyframes hue{to{filter:hue-rotate(360deg)}}
