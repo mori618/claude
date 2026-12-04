@@ -83,9 +83,11 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #machine.reach .lamps img{animation-duration:.3s}
 
 #reelsWrap{position:relative;border-radius:14px;padding:8px;background:linear-gradient(180deg,#ffe8a8,#d9922a);box-shadow:inset 0 0 0 3px #8a4b0f}
-#reels{display:flex;gap:6px;position:relative}
-.reel{position:relative;width:var(--cell);height:calc(var(--cell)*3);overflow:hidden;border-radius:10px;
+#reels{display:flex;gap:6px;position:relative;z-index:2}
+#reelBg{position:absolute;inset:8px;display:flex;gap:6px;z-index:0;pointer-events:none}
+#reelBg div{flex:none;width:var(--cell);height:calc(var(--cell)*3);border-radius:10px;
   background:linear-gradient(180deg,#f3dcb0 0%,var(--cream) 18%,#fffdf6 50%,var(--cream) 82%,#f3dcb0 100%)}
+.reel{position:relative;width:var(--cell);height:calc(var(--cell)*3);overflow:hidden;border-radius:10px}
 .reel::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:10px;
   box-shadow:inset 0 14px 14px -8px rgba(60,20,0,.45),inset 0 -14px 14px -8px rgba(60,20,0,.45)}
 .strip{position:absolute;left:0;top:0;width:100%;will-change:transform}
@@ -101,7 +103,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 @keyframes winCell{from{transform:scale(1)}to{transform:scale(1.14) rotate(-4deg)}}
 .cell.dim{opacity:.3;transition:opacity .2s}
 .cell.reachGlow img{filter:drop-shadow(0 0 10px #ff2b2b) drop-shadow(0 0 4px #fff);animation:bob .4s infinite}
-#lineSvg{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
+#lineSvg{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visible}
 #lineSvg polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:6;stroke-dasharray:14 8;animation:dash .5s linear infinite;filter:drop-shadow(0 0 4px #fff)}
 @keyframes dash{to{stroke-dashoffset:-22}}
 
@@ -196,6 +198,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .gain span{font-weight:800;font-size:15px;color:#ffd9c2;margin-left:4px}
 .deal{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:999px;font-family:"Dela Gothic One";font-size:15px;color:#4a0a14;
   background:linear-gradient(180deg,#fff6b0,#ffd23f);box-shadow:0 0 16px rgba(255,210,63,.8);animation:pulse .7s ease-in-out infinite}
+.broke img{width:180px;height:180px;object-fit:contain;filter:drop-shadow(0 0 16px rgba(80,120,255,.5));animation:wobble .5s ease-in-out infinite alternate}
 .askNote{font-size:13px;color:#ffd9c2;margin-top:10px}
 .askIcons{display:flex;justify-content:center;margin:-4px 0 6px}
 .askIcons img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,210,63,.6));animation:bob 1s ease-in-out infinite}
@@ -323,6 +326,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <div id="machine">
     <div class="lamps top" id="lampsTop"></div>
     <div id="reelsWrap">
+      <div id="reelBg"><div></div><div></div><div></div></div>
       <div id="reels"></div>
       <svg id="lineSvg"></svg>
       <div id="reachBanner">リーチ</div>
@@ -876,11 +880,15 @@ async function celebrate(wins,total,mult,potWin=0){
 async function spin(){
   if(S.spinning) return;
   Snd.init();
+  if(S.fever<=0){
+    if(S.credits<BETS[0]){ await gameOver(); return; }
+    if(S.credits<BETS[S.betIdx]){
+      while(S.betIdx>0 && S.credits<BETS[S.betIdx]) S.betIdx--;
+      updateHud(); setMsg(`あんこが足りないので BET ${BETS[S.betIdx]} にしたよ`,true); await sleep(700);
+    }
+  }
   const bet=BETS[S.betIdx];
   if(S.fever<=0){
-    if(S.credits<bet){
-      S.credits+=START_CREDITS; updateHud(); setMsg(`あんこ切れ！ おかわり +${START_CREDITS}`,true); peek('cheer','おかわり'); persist(); await sleep(600);
-    }
     S.credits-=bet; S.pot+=Math.ceil(bet*POT_RATE);
   }else{
     S.fever--; $('#sub').textContent=`FEVER 残り ${S.fever} 回`;
@@ -949,6 +957,20 @@ async function spin(){
 
   updateHud(); persist();
   S.spinning=false; $('#spinBtn').classList.remove('busy');
+  if(S.fever<=0 && !S.feverTotal && S.credits<BETS[0]){ await sleep(500); await gameOver(); }
+}
+
+/* あんこがなくなったとき */
+async function gameOver(){
+  if(S.over) return; S.over=true;
+  Snd.lose(); Snd.tone(330,.5,'triangle',.12,.25,.35); Snd.tone(220,.8,'triangle',.12,.7,.5); shake(false);
+  await ask({title:'あんこがなくなった！',
+    body:'<div class="broke"><img src="img/t16.png" alt=""></div><div class="askNote">もう焼くあんこがない…</div>',
+    buttons:[{k:'re',label:'もう一度さいしょから',cls:'hot'}]});
+  S.credits=START_CREDITS; S.betIdx=0; S.gauge=0; S.chain=0; S.pot=POT_BASE; S.over=false;
+  updateHud(); updateChain(); persist();
+  Snd.win(1); school(14); const {x,y}=reelsCenter(); burst(x,y,20);
+  setMsg('あんこ満タン！ さいしょから焼こう',true);
 }
 
 /* ========== リーチ演出つきで3本目を止める ========== */
@@ -1146,6 +1168,7 @@ addEventListener('keydown',e=>{
   $('#startBtn').addEventListener('click',()=>{
     Snd.init(); Snd.win(1); $('#splash').classList.add('hide'); setTimeout(()=>$('#splash').remove(),600);
     school(16); const {x,y}=reelsCenter(); burst(x,y,20);
+    if(S.credits<BETS[0]) setTimeout(gameOver,900);
   });
 })();
 
