@@ -1370,14 +1370,22 @@ addEventListener('keydown',e=>{
 
 // スプラッシュ
 (function(){
-  // 背景を泳ぐたい焼き（大きさ・速さ・濃さはばらばら。絵は左向きなので右へ泳ぐときは反転）
-  const sea=$('#sea'), kinds=['t00','t02','t08','t29','t30','t36','t37','t38','t11','t12','t07','t32','t33','t24','t31','t03'];
+  // 背景を泳ぐたい焼き：全43種類から、種類ごとにちがう出やすさで選ぶ（絵は左向きなので右へ泳ぐときは反転）
+  const SEA_W={};
+  ['t00','t01','t02','t03','t04','t09','t10','t11','t12','t13','t14','t15','t28','t34','t36','t37','t38'].forEach(k=>SEA_W[k]=10); // よく出る
+  ['t07','t08','t24','t29','t30','t31','t32','t33'].forEach(k=>SEA_W[k]=6);   // ときどき
+  ['t05','t06','t23','t39','t40'].forEach(k=>SEA_W[k]=4);                     // たまに
+  ['t16','t17','t18','t19','t20','t21','t22','t35','t41','t42'].forEach(k=>SEA_W[k]=1.5); // レア
+  ['t25','t26','t27'].forEach(k=>SEA_W[k]=1);                                // とてもレア
+  const sea=$('#sea');
   for(let i=0;i<18;i++){
     const f=document.createElement('div'), right=Math.random()<.4, depth=Math.random();
     const size=40+depth*70, dur=22-depth*12;
     f.className='fish'+(right?' r':'');
     f.style.cssText=`top:${rand(2,92)}%;width:${size}px;opacity:${.25+depth*.55};animation-duration:${dur}s;animation-delay:${-rand(0,dur)}s;filter:blur(${(1-depth)*1.2}px)`;
-    f.innerHTML=`<img src="img/${kinds[i%kinds.length]}.png" alt="" style="animation-duration:${rand(.8,1.6)}s">`;
+    f.innerHTML=`<img src="img/${weighted(SEA_W)}.png" alt="" style="animation-duration:${rand(.8,1.6)}s">`;
+    // 泳ぎきるたびに、別のたい焼きに入れ替わる
+    f.addEventListener('animationiteration',e=>{ if(e.target!==f) return; f.firstChild.src=`img/${weighted(SEA_W)}.png`; f.style.top=rand(2,92)+'%'; });
     sea.appendChild(f);
   }
   const orb=$('#orbit'); const ks=['t02','t08','t29','t30','t37','t11','t36','t12'];
