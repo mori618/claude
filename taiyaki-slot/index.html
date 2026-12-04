@@ -149,6 +149,44 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #footer button{background:none;border:none;color:#ffb27a;font:inherit;display:flex;align-items:center;gap:4px;padding:4px 6px}
 #footer svg{width:16px;height:16px}
 
+
+/* 窯 */
+#potBar{width:100%;display:flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:linear-gradient(90deg,#3a0d18,#6d0a1e 50%,#3a0d18);border:2px solid var(--gold);box-shadow:0 0 12px rgba(255,170,40,.5)}
+#potBar img{width:22px;height:22px;margin-right:-8px}
+#potBar span{margin-left:10px;font-size:11px;font-weight:800;color:#ffb27a}
+#potBar b{flex:1;text-align:right;font-family:"Dela Gothic One";font-size:20px;color:var(--gold);text-shadow:0 0 10px rgba(255,200,60,.8)}
+#potBar small{font-size:10px;font-weight:800;color:#ffd9c2}
+
+/* 選択パネル */
+#ask{position:fixed;left:50%;bottom:0;z-index:30;width:min(460px,100vw);transform:translate(-50%,110%);transition:transform .28s cubic-bezier(.2,1.3,.4,1);
+  padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);border-radius:22px 22px 0 0;
+  background:linear-gradient(180deg,#4a1230,#1a0b2e);border:3px solid var(--gold);border-bottom:none;box-shadow:0 -10px 40px rgba(0,0,0,.6),0 0 30px rgba(255,170,40,.4)}
+#ask.show{transform:translate(-50%,0)}
+.askT{font-family:"Dela Gothic One";font-size:22px;text-align:center;color:var(--gold);margin-bottom:8px}
+.askRow{display:flex;justify-content:space-between;align-items:baseline;padding:4px 6px;border-bottom:1px dashed #ffffff22;font-weight:800;font-size:14px}
+.askRow b{font-family:"Dela Gothic One";font-size:22px;color:#fff}
+.askRow b.g{color:var(--gold)}.askRow b.r{color:#ff6b8b}
+.askNote{font-size:12px;color:#ffd9c2;text-align:center;margin-top:6px}
+.askIcons{display:flex;justify-content:center;margin-bottom:4px}
+.askIcons img{width:64px;height:64px;object-fit:contain}
+.askBtns{display:flex;gap:10px;margin-top:12px}
+.askBtn{flex:1;height:56px;border:none;border-radius:16px;font-family:"Dela Gothic One";font-size:17px;color:#fff;background:linear-gradient(180deg,#5a3a6a,#2a1033);box-shadow:0 4px 0 #120616}
+.askBtn.hot{background:linear-gradient(180deg,#ffb02a,#d26a00);box-shadow:0 4px 0 #6a3300,0 0 16px rgba(255,170,40,.8);animation:bob .7s infinite}
+.askBtn:active{transform:translateY(3px)}
+.askBtns.cards{justify-content:center;gap:18px}
+.askBtn.card{flex:none;width:130px;height:150px;display:flex;align-items:center;justify-content:center;border-radius:18px;
+  background:repeating-linear-gradient(45deg,#c8102e 0 12px,#e0263f 12px 24px);box-shadow:0 0 0 4px var(--gold),0 6px 0 #6d0a1e;animation:bob 1s infinite}
+.askBtn.card:nth-child(2){animation-delay:.5s}
+.askBtn.card img{width:110px;height:110px;object-fit:contain}
+.askBtn.card.flip{animation:flip .35s ease-out both;background:var(--cream)}
+.askBtn.card.flip:not(.picked){opacity:.45}
+.askBtn.card.picked{box-shadow:0 0 0 5px #fff,0 0 30px #ffd23f}
+@keyframes flip{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ladder{display:flex;gap:4px;margin-bottom:8px}
+.ladder span{flex:1;text-align:center;font-family:"Dela Gothic One";font-size:12px;padding:5px 0;border-radius:8px;background:#14061a;color:#8a6a7a;border:2px solid #4a2a3a}
+.ladder span.done{background:linear-gradient(180deg,#ffd23f,#ff9e1b);color:#6d0a1e;border-color:#fff}
+.ladder span.next{border-color:var(--gold);color:var(--gold);animation:blink .6s steps(2) infinite}
+
 /* 演出レイヤー */
 #fx{position:fixed;inset:0;z-index:20;pointer-events:none}
 #flash{position:fixed;inset:0;z-index:21;pointer-events:none;background:#fff;opacity:0}
@@ -236,6 +274,8 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
     <div class="sub" id="sub">TAIYAKI FEVER</div>
   </header>
 
+  <div id="potBar"><img src="img/t25.png" alt=""><img src="img/t26.png" alt=""><img src="img/t27.png" alt=""><span>窯のあんこ</span><b id="pot">500</b><small>ジャンボで総取り</small></div>
+
   <div id="info">
     <div class="box"><div class="lb"><img src="img/t00.png" alt="">あんこ</div><div class="v" id="credits">1000</div></div>
     <div class="box" id="winBox"><div class="lb">WIN</div><div class="v" id="win">0</div></div>
@@ -272,6 +312,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   </div>
 </div>
 
+<div id="ask"></div>
 <canvas id="fx"></canvas>
 <div id="flash"></div>
 <div id="overlay"></div>
@@ -281,7 +322,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <div id="payList"></div>
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
-  ハズレるたびに焼き加減ゲージがたまり、満タンで次回当たり確定。</p>
+  ハズレるたびに焼き加減ゲージがたまり、満タンで次回当たり確定。<br><br><b>窯のあんこ</b>：毎回BETの2割が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、BET×2で3本目だけ焼き直せる（成功率30%）。安い役なら見送り、高い役なら勝負。<br><b>もうひと焼き</b>：当たりのあと、2枚から焼きたてを当てれば2倍、こげなら0。最大5段、いつでも受け取れる。</p>
   <button class="close" data-close>とじる</button>
 </div></div>
 
@@ -316,6 +357,9 @@ const LINES = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
 const LINE_COLORS = ['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b'];
 const BETS = [10,20,50,100];
 const GAUGE_MAX = 15;
+const POT_BASE = 500, POT_RATE = .2;   // 窯：BETの2割がたまり、ジャンボで総取り
+const RESPIN_RATE = .3, RESPIN_COST = 2; // 焼き直し：成功率30%、費用BET×2
+const DU_MAX = 5;                        // もうひと焼きの最大段数
 
 // 演出用の画像
 const FX_IMGS = {
@@ -346,10 +390,11 @@ const S = {
   credits: saved.credits ?? 1000,
   betIdx: saved.betIdx ?? 0,
   gauge: saved.gauge ?? 0,
+  pot: saved.pot ?? POT_BASE,
   sound: saved.sound ?? true,
   spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now()
 };
-const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,sound:S.sound});
+const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound});
 
 /* ========== サウンド（WebAudio合成） ========== */
 const Snd = {
@@ -529,7 +574,7 @@ const reels=[0,1,2].map(i=>new Reel(i,reelsHost));
 function layout(){
   const vw=Math.min(innerWidth,480), vh=innerHeight;
   const byW=(vw-20-24-16-12)/3;
-  const byH=(vh-380)/3;
+  const byH=(vh-410)/3;
   CELL=Math.floor(Math.max(70,Math.min(byW,byH,130)));
   document.documentElement.style.setProperty('--cell',CELL+'px');
   reels.forEach(r=>r.render());
@@ -545,6 +590,7 @@ addEventListener('resize',layout); layout();
 
 function updateHud(){
   $('#credits').textContent=Math.floor(S.credits).toLocaleString();
+  $('#pot').textContent=Math.floor(S.pot).toLocaleString();
   $('#bet').textContent=S.fever>0?'FREE':BETS[S.betIdx];
   const p=Math.min(1,S.gauge/GAUGE_MAX);
   $('#gaugeFill').style.width=(p*100)+'%';
@@ -692,7 +738,7 @@ function countUp(amount,ms){
     requestAnimationFrame(f);
   });
 }
-async function celebrate(wins,total,mult){
+async function celebrate(wins,total,mult,potWin=0){
   const isJumbo=wins.some(w=>w.kind==='jumbo');
   const tier = isJumbo?4 : mult>=30?3 : mult>=10?2 : mult>=3?1 : 0;
   drawLines(wins);
@@ -718,6 +764,7 @@ async function celebrate(wins,total,mult){
   if(eater){ eater.className='eater'; eater.src='img/t00.png'; eater.alt=''; ov.appendChild(eater); }
   ov.appendChild(bt);
   const am=document.createElement('div'); am.className='winAmount'; am.textContent='+'+total.toLocaleString(); ov.appendChild(am);
+  if(potWin){ const pw=document.createElement('div'); pw.className='winAmount'; pw.style.fontSize='22px'; pw.textContent='窯のあんこ +'+potWin.toLocaleString(); ov.appendChild(pw); }
   setMsg(isJumbo?'ジャンボたい焼き降臨！ フィーバー突入！':`${label} +${total.toLocaleString()}`,true);
 
   const ms=[700,1000,1600,2400,3200][tier];
@@ -749,7 +796,7 @@ async function spin(){
     if(S.credits<bet){
       S.credits+=1000; updateHud(); setMsg('あんこ切れ！ おかわり +1000',true); peek('cheer','おかわり'); persist(); await sleep(600);
     }
-    S.credits-=bet;
+    S.credits-=bet; S.pot+=Math.ceil(bet*POT_RATE);
   }else{
     S.fever--; $('#sub').textContent=`FEVER 残り ${S.fever} 回`;
   }
@@ -771,38 +818,29 @@ async function spin(){
   await sleep(S.auto?650:800); await reels[0].stop(grid[0]);
   await sleep(S.auto?320:380); await reels[1].stop(grid[1]);
 
-  // リーチ判定
-  const reach=findReach(grid);
-  if(reach.length){
-    const jumbo=reach.some(r=>r.jumbo);
-    const m=$('#machine'); m.classList.add('reach');
-    reach.forEach(rc=>{ const ln=LINES[rc.li]; reels[0].visibleCell(ln[0]).classList.add('reachGlow'); reels[1].visibleCell(ln[1]).classList.add('reachGlow'); });
-    const rb=$('#reachBanner'); rb.textContent=jumbo?'ジャンボリーチ！':'リーチ！'; rb.className=jumbo?'jumbo':''; void rb.offsetWidth; rb.classList.add('on');
-    Snd.reach(jumbo); flash(jumbo?'#ffd23f':'#ff4040'); shake(false);
-    if(jumbo) school(18);
-    reels[2].vTarget=7;
-    const hb=setInterval(()=>Snd.heart(),520);
-    await sleep(jumbo?2600:1600);
-    clearInterval(hb);
-    await reels[2].stop(grid[2],jumbo?1.1:.8);
-    m.classList.remove('reach'); rb.classList.remove('on');
-    document.querySelectorAll('.reachGlow').forEach(c=>c.classList.remove('reachGlow'));
-  }else{
-    await sleep(S.auto?320:380); await reels[2].stop(grid[2]);
-  }
+  await reachAndStop(grid);
   $('#spinBtn').classList.remove('gold','rainbow');
 
   // 判定
-  const wins=evaluate(grid);
+  let wins=evaluate(grid);
+  // リスクとリターン1：リーチはずれのとき、3本目だけ焼き直すか選べる
+  if(!wins.length && !S.auto){
+    const reach=findReach(grid);
+    if(reach.length && await offerRespin(grid,reach,bet)) wins=evaluate(grid);
+  }
   if(wins.length){
     const mult=wins.reduce((a,w)=>a+w.mult,0);
     const feverMul=S.fever>0||S.feverTotal>0?2:1;
-    const total=bet*mult*feverMul;
+    let total=bet*mult*feverMul;
+    const hasJ=wins.some(w=>w.kind==='jumbo'), hasW=wins.some(w=>w.kind==='wild');
+    let potWin=0;
+    if(hasJ){ potWin=S.pot; total+=potWin; S.pot=POT_BASE; }
     if(S.feverTotal>0) S.feverTotal+=total;
     S.lastWin=total;
-    const tier=await celebrate(wins,total,mult);
-    const hasJ=wins.some(w=>w.kind==='jumbo'), hasW=wins.some(w=>w.kind==='wild');
+    const tier=await celebrate(wins,total,mult,potWin);
     if(hasJ||hasW){ await startFever(hasJ?10:5); }
+    // リスクとリターン2：当たりを賭けて、もうひと焼き
+    else if(!S.auto && S.fever<=0 && S.feverTotal===0){ await doubleUp(total); }
     else if(tier<2 && Math.random()<.5) peek('cheer');
   }else{
     S.gauge=Math.min(GAUGE_MAX,S.gauge+1);
@@ -817,6 +855,115 @@ async function spin(){
   updateHud(); persist();
   S.spinning=false; $('#spinBtn').classList.remove('busy');
   if(S.auto){ await sleep(wins.length?500:250); if(S.auto) spin(); }
+}
+
+/* ========== リーチ演出つきで3本目を止める ========== */
+async function reachAndStop(grid){
+  const reach=findReach(grid);
+  if(!reach.length){ await sleep(S.auto?320:380); await reels[2].stop(grid[2]); return; }
+  const jumbo=reach.some(r=>r.jumbo);
+  const m=$('#machine'); m.classList.add('reach');
+  reach.forEach(rc=>{ const ln=LINES[rc.li]; reels[0].visibleCell(ln[0]).classList.add('reachGlow'); reels[1].visibleCell(ln[1]).classList.add('reachGlow'); });
+  const rb=$('#reachBanner'); rb.textContent=jumbo?'ジャンボリーチ！':'リーチ！'; rb.className=jumbo?'jumbo':''; void rb.offsetWidth; rb.classList.add('on');
+  Snd.reach(jumbo); flash(jumbo?'#ffd23f':'#ff4040'); shake(false);
+  if(jumbo) school(18);
+  reels[2].vTarget=7;
+  const hb=setInterval(()=>Snd.heart(),520);
+  await sleep(jumbo?2600:1600);
+  clearInterval(hb);
+  await reels[2].stop(grid[2],jumbo?1.1:.8);
+  m.classList.remove('reach'); rb.classList.remove('on');
+  document.querySelectorAll('.reachGlow').forEach(c=>c.classList.remove('reachGlow'));
+}
+
+/* ========== 選択パネル ========== */
+function ask({title,body='',buttons,cards=false}){
+  return new Promise(res=>{
+    const p=$('#ask');
+    p.innerHTML=`<div class="askT">${title}</div>${body}<div class="askBtns${cards?' cards':''}"></div>`;
+    const bx=p.querySelector('.askBtns');
+    buttons.forEach(b=>{
+      const e=document.createElement('button'); e.className='askBtn '+(b.cls||''); e.innerHTML=b.label;
+      e.addEventListener('click',()=>{ Snd.tick(); p.classList.remove('show'); res(b.k); });
+      bx.appendChild(e);
+    });
+    p.classList.add('show');
+  });
+}
+const row=(l,v,c='')=>`<div class="askRow"><span>${l}</span><b class="${c}">${v}</b></div>`;
+const fmt=n=>Math.round(n).toLocaleString();
+
+/* 焼き直し：BET×2で3本目だけ回し直す。成功率は明示 */
+async function offerRespin(grid,reach,bet){
+  const cost=bet*RESPIN_COST;
+  if(S.credits<cost) return false;
+  const feverMul=S.fever>0||S.feverTotal>0?2:1;
+  const baseOf=r=>{ const ln=LINES[r.li]; return [grid[0][ln[0]],grid[1][ln[1]]].find(s=>s!=='wild')||'wild'; };
+  const val=r=> r.jumbo ? JUMBO_MULT*bet*feverMul+S.pot : SYM[baseOf(r)].mult*bet*feverMul;
+  const best=reach.slice().sort((x,y)=>val(y)-val(x))[0];
+  const gain=val(best);
+  const icon=best.jumbo?['t25','t26','t27']:[SYM[baseOf(best)].img,SYM[baseOf(best)].img,'t24'];
+  const k=await ask({
+    title:'あと1つ！ 3本目だけ焼き直す？',
+    body:`<div class="askIcons">${icon.map(i=>`<img src="img/${i}.png" alt="">`).join('')}</div>`
+      +row('成功率',Math.round(RESPIN_RATE*100)+'%')+row('当たれば','+'+fmt(gain),'g')+row('費用','-'+fmt(cost),'r'),
+    buttons:[{k:'no',label:'やめる'},{k:'yes',label:'焼き直す',cls:'hot'}]
+  });
+  if(k!=='yes') return false;
+  S.credits-=cost; updateHud();
+  const success=Math.random()<RESPIN_RATE;
+  const ln=LINES[best.li]; let col;
+  for(let t=0;t<300;t++){
+    col=[0,1,2].map(()=>weighted(REEL_W[2]));
+    if(success) col[ln[2]]=best.jumbo?'tail':baseOf(best);
+    const w=evaluate([grid[0],grid[1],col]);
+    if(success ? w.some(x=>x.li===best.li) : w.length===0) break;
+  }
+  grid[2]=col;
+  setMsg('焼き直し！',true); Snd.lever();
+  reels[2].start(); await sleep(450);
+  await reachAndStop(grid);
+  return true;
+}
+
+/* もうひと焼き：50%で2倍、こげたら0。最大5段、いつでも受け取れる */
+async function doubleUp(amount){
+  let cur=amount, round=0;
+  while(round<DU_MAX){
+    const ladder=Array.from({length:DU_MAX},(_,i)=>`<span class="${i<round?'done':''}${i===round?' next':''}">${fmt(amount*2**(i+1))}</span>`).join('');
+    const k=await ask({
+      title:round?'まだ焼く？':'もうひと焼きする？',
+      body:`<div class="ladder">${ladder}</div>`+row('いまの獲得',fmt(cur),'g')+row('成功すると',fmt(cur*2),'g')
+        +`<div class="askNote">焼きたてを引けば2倍、こげを引いたら0</div>`,
+      buttons:[{k:'take',label:'受け取る'},{k:'go',label:'もうひと焼き',cls:'hot'}]
+    });
+    if(k!=='go') break;
+    const pick=await ask({title:'どっちが焼きたて？',buttons:[{k:0,label:'<img src="img/t24.png" alt="">',cls:'card'},{k:1,label:'<img src="img/t24.png" alt="">',cls:'card'}],cards:true});
+    const win=Math.random()<.5;
+    // めくる
+    const p=$('#ask');
+    const face=i=>(i===pick)===win?'t04':'t23';
+    p.innerHTML=`<div class="askT">${win?'焼きたて！':'こげた…'}</div><div class="askBtns cards">${[0,1].map(i=>`<div class="askBtn card flip${i===pick?' picked':''}"><img src="img/${face(i)}.png" alt=""></div>`).join('')}</div>`;
+    p.classList.add('show');
+    const {x,y}=reelsCenter();
+    if(win){
+      S.credits+=cur; cur*=2; round++;
+      Snd.win(Math.min(3,round)); burst(innerWidth/2,innerHeight-160,8+round*6);
+      if(round>=3) flash('#ffd23f');
+      setMsg(`焼きたて！ ${fmt(cur)}`,true);
+    }else{
+      S.credits-=cur; cur=0; Snd.lose(); shake(false); peek('sad','こげた…'); setMsg('こげた… 獲得は0に');
+    }
+    $('#win').textContent=fmt(cur); updateHud();
+    await sleep(1100); p.classList.remove('show'); await sleep(250);
+    if(!win) break;
+    if(round>=DU_MAX){
+      const ov=$('#overlay'); ov.innerHTML='<div class="bigText t3 rainbow">焼きの達人</div><div class="winAmount">'+fmt(cur)+'</div>';
+      Snd.win(3); rain(60,1500); school(14); shake(true);
+      await sleep(2200); [...ov.children].forEach(c=>c.classList.add('out')); await sleep(380); clearOverlay();
+    }
+  }
+  persist();
 }
 
 async function startFever(n){
