@@ -306,9 +306,8 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .peek{position:fixed;bottom:-140px;width:120px;z-index:15;pointer-events:none;animation:peek 2.2s ease-in-out forwards}
 @keyframes peek{0%{bottom:-140px}25%,70%{bottom:-20px}100%{bottom:-140px}}
 .peek .pt{position:absolute;top:-8px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:13px;background:#fff;color:#1a0b2e;border-radius:10px;padding:2px 8px}
-.walker{position:fixed;bottom:4px;width:64px;z-index:0;pointer-events:none;opacity:.85;animation:walk 12s linear forwards}
-.walker img{width:100%;animation:stepSmooth .6s ease-in-out infinite alternate}
-@keyframes stepSmooth{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
+.walker{position:fixed;bottom:4px;width:64px;z-index:2;pointer-events:none;animation:walk 9s linear forwards}
+.walker img{width:100%;animation:step .35s steps(2) infinite}
 @keyframes walk{from{left:-80px}to{left:calc(100vw + 20px)}}
 @keyframes step{50%{transform:translateY(-4px) rotate(-4deg)}}
 
@@ -839,8 +838,9 @@ function peek(kind,text){
 function walker(){
   const d=document.createElement('div'); d.className='walker';
   d.innerHTML=`<img src="img/${pick(['t37','t38'])}.png" alt="">`;
-  if(Math.random()<.5){ d.style.animationDirection='reverse'; d.firstChild.style.transform='scaleX(-1)'; }
-  document.body.appendChild(d); setTimeout(()=>d.remove(),12200);
+  // 絵は左向きなので、左から右へ歩くときは反転して顔を進む方向に向ける（反転は外側の箱にかける）
+  if(Math.random()<.5) d.style.animationDirection='reverse'; else d.style.transform='scaleX(-1)';
+  document.body.appendChild(d); setTimeout(()=>d.remove(),9200);
 }
 function clearOverlay(){ $('#overlay').innerHTML=''; }
 
