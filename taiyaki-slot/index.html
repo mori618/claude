@@ -314,6 +314,12 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 /* モーダル */
 .modal{position:fixed;inset:0;z-index:40;background:rgba(10,4,20,.82);display:none;align-items:center;justify-content:center;padding:16px}
 .modal.show{display:flex}
+.vol{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px dashed #ffffff22;font-weight:800;font-size:15px}
+.vol span{width:64px}
+.vol b{width:40px;text-align:right;font-family:"Dela Gothic One";color:var(--gold)}
+.vol input{flex:1;-webkit-appearance:none;appearance:none;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--gold) var(--p,50%),#3a1a3a var(--p,50%));outline:none}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6b0,#ffb21a);box-shadow:0 2px 6px rgba(0,0,0,.5);border:2px solid #fff}
+.vol input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#ffd23f;border:2px solid #fff}
 .panel .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 .panel .x:active{transform:scale(.92)}
 .panel{position:relative;width:100%;max-width:400px;max-height:90%;overflow:auto;background:linear-gradient(180deg,#3a1030,#1a0b2e);border:3px solid var(--gold);border-radius:18px;padding:16px;box-shadow:0 0 30px rgba(255,170,40,.5)}
@@ -396,7 +402,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 
   <div id="footer">
     <button id="payBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>配当表</button>
-    <button id="sndBtn"><svg id="sndIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span id="sndTxt">サウンド ON</span></button>
+    <button id="sndBtn"><svg id="sndIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span id="sndTxt">音量</span></button>
   </div>
 </div>
 
@@ -405,6 +411,14 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 <div id="flash"></div>
 <div id="overlay"></div>
 
+<div class="modal" id="volModal"><div class="panel">
+  <button class="x" data-close aria-label="とじる"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2>音量</h2>
+  <label class="vol"><span>効果音</span><input type="range" id="volSe" min="0" max="100" step="5"><b id="volSeV"></b></label>
+  <label class="vol"><span>BGM</span><input type="range" id="volBgm" min="0" max="100" step="5"><b id="volBgmV"></b></label>
+  <p>0にすると音が消えます。BGMは、いまはフィーバー中のビートに効きます。</p>
+  <button class="close" data-close>とじる</button>
+</div></div>
 <div class="modal" id="payModal"><div class="panel">
   <button class="x" data-close aria-label="とじる"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2>配当表</h2>
@@ -502,9 +516,11 @@ const S = {
   pot: saved.pot ?? POT_BASE,
   chain:0, feverHits:0, replay:saved.replay??false, sure:saved.sure??false, boost:saved.boost??0,
   sound: saved.sound ?? true,
+  volSe: saved.volSe ?? ((saved.sound===false)?0:70),
+  volBgm: saved.volBgm ?? 60,
   spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now()
 };
-const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,replay:S.replay,sure:S.sure,boost:S.boost});
+const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,volSe:S.volSe,volBgm:S.volBgm,replay:S.replay,sure:S.sure,boost:S.boost});
 
 /* ========== サウンド（WebAudio合成） ========== */
 const Snd = {
@@ -522,21 +538,24 @@ const Snd = {
     this.silent.play().catch(()=>{});
   },
   init(){ this.unlock(); if(this.ctx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
-    this.ctx=new AC(); this.master=this.ctx.createGain(); this.master.gain.value=.5; this.master.connect(this.ctx.destination);
+    this.ctx=new AC(); this.master=this.ctx.createGain(); this.master.connect(this.ctx.destination);
+    this.bgm=this.ctx.createGain(); this.bgm.connect(this.ctx.destination); this.applyVolume();
     if(this.ctx.state!=='running') this.ctx.resume().catch(()=>{}); },
-  tone(f,d,type='square',vol=.15,t0=0,slide=0){
-    if(!this.ctx||!S.sound) return; const c=this.ctx,t=c.currentTime+t0;
+  // 音量（0〜100）を反映。効果音は最大0.7、BGMは最大0.6
+  applyVolume(){ if(!this.ctx) return; this.master.gain.value=S.volSe/100*.7; this.bgm.gain.value=S.volBgm/100*.6; },
+  tone(f,d,type='square',vol=.15,t0=0,slide=0,dest){
+    if(!this.ctx||(dest?S.volBgm:S.volSe)<=0) return; const c=this.ctx,t=c.currentTime+t0;
     const o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
     if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);
     g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
-    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+d+.02);
+    o.connect(g); g.connect(dest||this.master); o.start(t); o.stop(t+d+.02);
   },
-  noise(d,vol=.2,t0=0,hp=800){
-    if(!this.ctx||!S.sound) return; const c=this.ctx,t=c.currentTime+t0;
+  noise(d,vol=.2,t0=0,hp=800,dest){
+    if(!this.ctx||(dest?S.volBgm:S.volSe)<=0) return; const c=this.ctx,t=c.currentTime+t0;
     const b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0); for(let i=0;i<a.length;i++) a[i]=Math.random()*2-1;
     const s=c.createBufferSource(); s.buffer=b; const f=c.createBiquadFilter(); f.type='highpass'; f.frequency.value=hp;
     const g=c.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
-    s.connect(f); f.connect(g); g.connect(this.master); s.start(t);
+    s.connect(f); f.connect(g); g.connect(dest||this.master); s.start(t);
   },
   lever(){ this.tone(220,.08,'square',.12); this.tone(660,.12,'square',.08,.04); },
   stop(){ this.tone(140,.14,'sine',.35,0,.5); this.noise(.05,.15,0,2000); },
@@ -1243,7 +1262,7 @@ async function feverContinue(){
   return true;
 }
 let beatIv=null;
-function beatOn(){ if(beatIv) return; let i=0; beatIv=setInterval(()=>{ if(i%4===0) Snd.tone(110,.2,'sine',.25); if(i%4===2) Snd.tone(165,.14,'sine',.16); Snd.noise(.03,.035,0,6000); if(i%8===7) Snd.tone(880,.06,'square',.035); i++; },150); }
+function beatOn(){ if(beatIv) return; let i=0; beatIv=setInterval(()=>{ const B=Snd.bgm; if(i%4===0) Snd.tone(110,.2,'sine',.25,0,0,B); if(i%4===2) Snd.tone(165,.14,'sine',.16,0,0,B); Snd.noise(.03,.035,0,6000,B); if(i%8===7) Snd.tone(880,.06,'square',.035,0,0,B); i++; },150); }
 function beatOff(){ clearInterval(beatIv); beatIv=null; }
 // ほかのタブに移ったらビートを止め、戻ったらフィーバー中なら再開
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) beatOff(); else if(document.body.classList.contains('fever')) beatOn(); });
@@ -1324,8 +1343,15 @@ $('#betDown').addEventListener('click',()=>changeBet(-1));
 $('#betUp').addEventListener('click',()=>changeBet(1));
 $('#payBtn').addEventListener('click',()=>$('#payModal').classList.add('show'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.modal').classList.remove('show')));
-function updSnd(){ $('#sndTxt').textContent='サウンド '+(S.sound?'ON':'OFF'); $('#sndIcon').style.opacity=S.sound?1:.4; }
-$('#sndBtn').addEventListener('click',()=>{ S.sound=!S.sound; Snd.init(); updSnd(); persist(); });
+function updSnd(){
+  $('#sndIcon').style.opacity=(S.volSe||S.volBgm)?1:.4;
+  [['volSe','volSeV'],['volBgm','volBgmV']].forEach(([k,v])=>{ const el=$('#'+k); el.value=S[k]; el.style.setProperty('--p',S[k]+'%'); $('#'+v).textContent=S[k]; });
+}
+$('#sndBtn').addEventListener('click',()=>{ Snd.init(); updSnd(); $('#volModal').classList.add('show'); });
+['volSe','volBgm'].forEach(k=>$('#'+k).addEventListener('input',e=>{
+  S[k]=+e.target.value; S.sound=S.volSe>0; Snd.init(); Snd.applyVolume(); updSnd(); persist();
+  if(k==='volSe') Snd.coin(); else Snd.tone(110,.2,'sine',.25,0,0,Snd.bgm);
+}));
 updSnd();
 addEventListener('keydown',e=>{
   if(e.code==='Space'){ e.preventDefault(); if(!S.spinning) spin(); }
