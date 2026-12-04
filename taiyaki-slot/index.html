@@ -261,8 +261,20 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .winAmount{font-family:"Dela Gothic One";font-size:34px;color:#fff;margin-top:8px;-webkit-text-stroke:2px #6d0a1e;paint-order:stroke fill;text-shadow:0 0 12px #ff8a00;animation:bigIn .5s .15s both}
 .out{animation:fadeOut .4s forwards!important}
 @keyframes fadeOut{to{opacity:0;transform:scale(1.4)}}
-.eater.shiver{animation:bigIn .5s both,shiver .08s .5s linear infinite}
-.eater.open{animation:openPop .45s cubic-bezier(.2,1.6,.4,1) both,jump .4s .45s ease-in-out infinite alternate}
+/* 大当たりのパカッ：まるごと → 頭側としっぽ側の2枚に分かれて左右に開く */
+.eaterBox{position:relative;width:216px;height:140px;margin-bottom:-4px;animation:bigIn .5s both}
+.eaterBox img{position:absolute;top:0;width:140px;height:140px;object-fit:contain}
+.eaterBox .whole{left:38px}
+.eaterBox .half{opacity:0}
+.eaterBox .half.l{left:0}.eaterBox .half.r{left:74px}
+.eaterBox.shiver .whole{animation:shiver .08s linear infinite}
+.eaterBox.open .whole{opacity:0}
+.eaterBox.open .half{opacity:1}
+.eaterBox.open .half.l{animation:openL .45s cubic-bezier(.2,1.6,.4,1) forwards}
+.eaterBox.open .half.r{animation:openR .45s cubic-bezier(.2,1.6,.4,1) forwards}
+.eaterBox.open{animation:jump .4s .45s ease-in-out infinite alternate}
+@keyframes openL{from{transform:translateX(0) rotate(0)}to{transform:translateX(-30px) rotate(-14deg)}}
+@keyframes openR{from{transform:translateX(0) rotate(0)}to{transform:translateX(30px) rotate(14deg)}}
 @keyframes shiver{0%{transform:translate(-2px,0) rotate(-2deg)}50%{transform:translate(2px,-1px) rotate(2deg)}100%{transform:translate(-2px,0) rotate(-2deg)}}
 @keyframes openPop{0%{transform:scale(.7)}60%{transform:scale(1.35)}100%{transform:scale(1.15)}}
 .eater{width:150px;height:150px;object-fit:contain;margin-bottom:-6px;animation:bigIn .5s both}
@@ -891,8 +903,8 @@ async function celebrate(wins,total,mult,potWin=0){
   else { burst(x,y,7,{size:40}); }
 
   const bt=document.createElement('div'); bt.className=`bigText t${Math.max(1,tier)}`+(tier>=3?' rainbow':''); if(tier===4) bt.innerHTML='ジャンボ<br>たい焼き'; else bt.textContent=label;
-  const eater = tier>=2 ? document.createElement('img') : null;
-  if(eater){ eater.className='eater'; eater.src='img/t00.png'; eater.alt=''; ov.appendChild(eater); }
+  const eater = tier>=2 ? document.createElement('div') : null;
+  if(eater){ eater.className='eaterBox'; eater.innerHTML='<img class="whole" src="img/t00.png" alt=""><img class="half l" src="img/t21.png" alt=""><img class="half r" src="img/t22.png" alt="">'; ov.appendChild(eater); }
   ov.appendChild(bt);
   const am=document.createElement('div'); am.className='winAmount'; am.textContent='+'+total.toLocaleString(); ov.appendChild(am);
   if(potWin){ const pw=document.createElement('div'); pw.className='winAmount'; pw.style.fontSize='22px'; pw.textContent='窯のあんこ +'+potWin.toLocaleString(); ov.appendChild(pw); }
@@ -901,11 +913,12 @@ async function celebrate(wins,total,mult,potWin=0){
   const ms=[700,1000,1600,2400,3200][tier];
   // 大きめの当たりでは、たい焼きがぷるぷる震えて「パカッ」と割れ、湯気とあんこが飛び出す
   if(eater){
-    eater.src='img/t00.png'; eater.classList.add('shiver');
+    eater.classList.add('shiver');
     const pop=(t,i)=>{ const pk=document.createElement('div'); pk.className='paku'; pk.textContent=t;
       pk.style.left=(innerWidth/2+rand(10,60))+'px'; pk.style.top=(innerHeight/2-130)+'px'; document.body.appendChild(pk); setTimeout(()=>pk.remove(),700); };
     setTimeout(()=>{
-      eater.classList.remove('shiver'); eater.classList.add('open'); eater.src='img/t41.png';
+      // 頭側としっぽ側の2枚に切り替えて、左右にパカッと開く
+      eater.classList.remove('shiver'); eater.classList.add('open');
       Snd.paku(); Snd.tone(900,.12,'triangle',.12); flash('#fff6d0'); pop('パカッ！');
       const cy=innerHeight/2-90;
       for(let k=0;k<16;k++) spawnSpark(innerWidth/2,cy,{color:pick(['#8a2a3a','#a8323f','#6d1a28'])});
