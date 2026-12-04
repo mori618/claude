@@ -129,11 +129,6 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 @keyframes blink{50%{opacity:.25}}
 
 /* 操作 */
-#stops{display:flex;gap:6px;justify-content:center}
-.stopBtn{width:var(--cell);height:40px;border:none;border-radius:20px;font-family:"Dela Gothic One";font-size:14px;letter-spacing:2px;color:#fff;
-  background:linear-gradient(180deg,#5a5a6a,#2a2a35);box-shadow:0 4px 0 #111;transition:filter .1s}
-.stopBtn.on{background:linear-gradient(180deg,#ff5a6e,#c8102e);box-shadow:0 4px 0 #6d0a1e,0 0 14px rgba(255,60,80,.8);animation:bob .5s infinite}
-.stopBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #111}
 #controls{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
 .sideBtn{flex:1;height:52px;border:none;border-radius:14px;font-family:"Dela Gothic One";font-size:13px;color:#fff;
   background:linear-gradient(180deg,#4a2a5a,#2a1033);box-shadow:0 4px 0 #120616;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
@@ -264,11 +259,6 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 
   <div id="msg">SPINでたい焼きを焼こう</div>
 
-  <div id="stops">
-    <button class="stopBtn" data-r="0">STOP</button>
-    <button class="stopBtn" data-r="1">STOP</button>
-    <button class="stopBtn" data-r="2">STOP</button>
-  </div>
 
   <div id="controls">
     <button class="sideBtn" id="betBtn">BET<small>かえる</small></button>
@@ -290,7 +280,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <h2>配当表</h2>
   <div id="payList"></div>
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
-  左に「頭」、まんなかに「胴」、右に「しっぽ」が一列に並ぶとジャンボたい焼き。100倍とフィーバー10回。<br>
+  左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
   ハズレるたびに焼き加減ゲージがたまり、満タンで次回当たり確定。</p>
   <button class="close" data-close>とじる</button>
 </div></div>
@@ -483,7 +473,7 @@ function evaluate(g){
   LINES.forEach((ln,li)=>{
     const a=g[0][ln[0]],b=g[1][ln[1]],c=g[2][ln[2]];
     const cells=[[0,ln[0]],[1,ln[1]],[2,ln[2]]];
-    if(a==='head'&&b==='body'&&c==='tail'){ wins.push({li,kind:'jumbo',mult:JUMBO_MULT,cells}); return; }
+    if(li<3&&a==='head'&&b==='body'&&c==='tail'){ wins.push({li,kind:'jumbo',mult:JUMBO_MULT,cells}); return; }
     const arr=[a,b,c];
     if(arr.every(s=>s==='wild')){ wins.push({li,kind:'wild',mult:SYM.wild.mult,cells}); return; }
     const base=arr.find(s=>s!=='wild');
@@ -498,12 +488,13 @@ function buildGrid(outcome){
     if(outcome==='lose'||outcome==='fake'){
       if(outcome==='fake'){
         const ln=pick(LINES), s=Math.random()<.25?'jumboFake':pick(REGULAR.slice(2));
-        if(s==='jumboFake'){ g[0][ln[0]]='head'; g[1][ln[1]]='body'; g[2][ln[2]]=pick(['koge','basic','smile']); }
+        if(s==='jumboFake'){ const h=pick(LINES.slice(0,3)); g[0][h[0]]='head'; g[1][h[1]]='body'; g[2][h[2]]=pick(['koge','basic','smile']); }
+        else if(false){ g[0][ln[0]]='head'; g[1][ln[1]]='body'; g[2][ln[2]]=pick(['koge','basic','smile']); }
         else { g[0][ln[0]]=s; g[1][ln[1]]=s; g[2][ln[2]]=pick(['koge','basic','smile','walk'].filter(x=>x!==s)); }
       }
       if(evaluate(g).length===0) return g;
     }else{
-      const ln=pick(LINES);
+      const ln=outcome==='jumbo'?pick(LINES.slice(0,3)):pick(LINES);
       if(outcome==='jumbo'){ g[0][ln[0]]='head'; g[1][ln[1]]='body'; g[2][ln[2]]='tail'; }
       else if(outcome==='wild'){ ln.forEach((row,r)=>g[r][row]='wild'); }
       else { ln.forEach((row,r)=>g[r][row]=outcome); if(Math.random()<.2){ const r=Math.floor(Math.random()*3); g[r][ln[r]]='wild'; } }
@@ -521,7 +512,7 @@ function findReach(g){
   const res=[];
   LINES.forEach((ln,li)=>{
     const a=g[0][ln[0]],b=g[1][ln[1]];
-    if(a==='head'&&b==='body') res.push({li,jumbo:true});
+    if(a==='head'&&b==='body'){ if(li<3) res.push({li,jumbo:true}); }
     else if(a==='wild'&&b==='wild') res.push({li});
     else{
       const base=[a,b].find(s=>s!=='wild');
@@ -534,12 +525,11 @@ function findReach(g){
 /* ========== 画面 ========== */
 const reelsHost=$('#reels');
 const reels=[0,1,2].map(i=>new Reel(i,reelsHost));
-const stopBtns=[...document.querySelectorAll('.stopBtn')];
 
 function layout(){
   const vw=Math.min(innerWidth,480), vh=innerHeight;
   const byW=(vw-20-24-16-12)/3;
-  const byH=(vh-430)/3;
+  const byH=(vh-380)/3;
   CELL=Math.floor(Math.max(70,Math.min(byW,byH,130)));
   document.documentElement.style.setProperty('--cell',CELL+'px');
   reels.forEach(r=>r.render());
@@ -750,15 +740,6 @@ async function celebrate(wins,total,mult){
 }
 
 /* ========== スピン ========== */
-let stopRequest=[null,null,null];
-function waitStop(r,ms){
-  return new Promise(res=>{
-    let done=false; const fin=()=>{ if(done) return; done=true; stopRequest[r]=null; stopBtns[r].classList.remove('on'); res(); };
-    stopRequest[r]=fin; stopBtns[r].classList.add('on');
-    setTimeout(fin,ms);
-  });
-}
-stopBtns.forEach((b,i)=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); if(stopRequest[i]&&reels.slice(0,i).every(r=>r.state==='idle')) stopRequest[i](); }));
 
 async function spin(){
   if(S.spinning) return;
@@ -787,8 +768,8 @@ async function spin(){
   await yokoku(outcome);
 
   // 1・2リール
-  await waitStop(0, S.auto?650:1100); await reels[0].stop(grid[0]);
-  await waitStop(1, S.auto?320:900); await reels[1].stop(grid[1]);
+  await sleep(S.auto?650:800); await reels[0].stop(grid[0]);
+  await sleep(S.auto?320:380); await reels[1].stop(grid[1]);
 
   // リーチ判定
   const reach=findReach(grid);
@@ -807,7 +788,7 @@ async function spin(){
     m.classList.remove('reach'); rb.classList.remove('on');
     document.querySelectorAll('.reachGlow').forEach(c=>c.classList.remove('reachGlow'));
   }else{
-    await waitStop(2, S.auto?320:900); await reels[2].stop(grid[2]);
+    await sleep(S.auto?320:380); await reels[2].stop(grid[2]);
   }
   $('#spinBtn').classList.remove('gold','rainbow');
 
@@ -865,7 +846,7 @@ function updSnd(){ $('#sndTxt').textContent='サウンド '+(S.sound?'ON':'OFF')
 $('#sndBtn').addEventListener('click',()=>{ S.sound=!S.sound; Snd.init(); updSnd(); persist(); });
 updSnd();
 addEventListener('keydown',e=>{
-  if(e.code==='Space'){ e.preventDefault(); if(!S.spinning) spin(); else { const i=stopRequest.findIndex(f=>f); if(i>=0) stopRequest[i](); } }
+  if(e.code==='Space'){ e.preventDefault(); if(!S.spinning) spin(); }
 });
 
 // スプラッシュ
