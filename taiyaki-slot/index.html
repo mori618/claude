@@ -506,6 +506,8 @@ class Reel{
 }
 
 /* ========== 抽選と盤面 ========== */
+// 予告が出る確率（抽選結果ごと）。予告が出たときの約7割が当たり、予告は約40回に1回になるよう調整
+const YOKOKU_ODDS = {jumbo:.85,wild:.7,love:.6,matcha:.45,tea:.35,walk:.2,smile:.06,basic:.02,fake:.08,lose:.0035};
 // 1回あたりの当選確率（通常時）。fakeは「リーチはずれ」
 const ODDS = {jumbo:.0015,wild:.001,love:.0012,matcha:.0035,tea:.009,walk:.022,smile:.055,basic:.10,fake:.06};
 // フィーバー中は当選確率を上げる（配当は2倍）
@@ -698,7 +700,7 @@ function clearOverlay(){ $('#overlay').innerHTML=''; }
 
 // 予告演出
 async function yokoku(outcome){
-  const strength={jumbo:.85,wild:.7,love:.6,matcha:.4,tea:.2,walk:.06,smile:.04,basic:.03,fake:.3,lose:.02}[outcome]??0;
+  const strength=YOKOKU_ODDS[outcome]??0;
   if(Math.random()>strength) return;
   const big=['jumbo','wild','love'].includes(outcome)||(outcome==='fake'&&Math.random()<.3);
   Snd.yokoku(); flash(big?'#ffd23f':'#fff');
