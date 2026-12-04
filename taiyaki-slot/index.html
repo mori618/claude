@@ -124,6 +124,18 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #gauge.full #gaugeFill{animation:blinkFill .25s infinite alternate}
 @keyframes blinkFill{to{filter:brightness(1.6)}}
 
+#chainRow{width:100%;display:flex;align-items:center;gap:6px;margin-top:-2px}
+#chainRow .gl{font-size:11px;font-weight:800;color:#ffb27a;white-space:nowrap}
+#chainLamps{display:flex;gap:2px}
+#chainLamps img{width:26px;height:26px;filter:grayscale(1) brightness(.45);transition:filter .2s,transform .2s}
+#chainLamps img.on{filter:drop-shadow(0 0 6px #ff8a00);animation:bob .5s ease-in-out infinite}
+#chainLamps img.on:nth-child(even){animation-delay:.25s}
+#chainTxt{flex:1;text-align:right;font-size:11px;font-weight:800;color:#ffd9c2;white-space:nowrap}
+#chainRow.hot #chainTxt{color:var(--gold);animation:blink .6s steps(2) infinite}
+.roul{margin:12px 0 4px;text-align:center;font-family:"Dela Gothic One";font-size:44px;line-height:1.2;-webkit-text-stroke:2px #1a0b2e;paint-order:stroke fill}
+.roul.ok{color:var(--gold);text-shadow:0 0 18px #ff9e1b}.roul.ng{color:#7a6a8a}
+.roul.final{animation:bigIn .4s cubic-bezier(.2,1.6,.4,1)}
+.roul.final.ok{color:#fff;text-shadow:0 0 24px #ffd23f,0 0 40px #ff2b8a}
 #msg{width:100%;min-height:22px;text-align:center;font-weight:800;font-size:14px;color:#fff;text-shadow:0 2px 0 #000}
 #msg.hl{color:var(--gold);animation:blink .4s steps(2) 4}
 @keyframes blink{50%{opacity:.25}}
@@ -297,6 +309,12 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
     <div id="gauge"><div id="gaugeFill"></div><img id="gaugeIcon" src="img/t01.png" alt=""></div>
   </div>
 
+  <div id="chainRow">
+    <span class="gl">連チャン</span>
+    <div id="chainLamps"><img src="img/t06.png" alt=""><img src="img/t06.png" alt=""><img src="img/t06.png" alt=""><img src="img/t06.png" alt=""><img src="img/t06.png" alt=""></div>
+    <span id="chainTxt"></span>
+  </div>
+
   <div id="msg">SPINでたい焼きを焼こう</div>
 
 
@@ -322,7 +340,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <div id="payList"></div>
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
-  ハズレるたびに焼き加減ゲージがたまり、満タンで次回当たり確定。<br><br><b>窯のあんこ</b>：毎回BETの5%が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる（成功率30%）。費用は毎回変わるので、おトクな時に勝負。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげなら0。最大5段、いつでも受け取れる。</p>
+  ハズレるたびに焼き加減ゲージがたまり、満タンで次回当たり確定。<br><br><b>連チャン</b>：当たりが続くほど次が当たりやすくなる。3連チャン以上でフィーバーチャンス（3連30%、4連50%、5連で確定）。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい（30〜70%）。<br><b>窯のあんこ</b>：毎回BETの5%が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる（成功率30%）。費用は毎回変わるので、おトクな時に勝負。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげなら0。最大5段、いつでも受け取れる。</p>
   <button class="close" data-close>とじる</button>
 </div></div>
 
@@ -359,6 +377,14 @@ const BETS = [10,20,30,50,100,200];
 const GAUGE_MAX = 30;
 const POT_BASE = 300, POT_RATE = .05;  // 窯：BETの5%がたまり、ジャンボで総取り
 const RESPIN_RATE = .3;                 // 焼き直し：成功率30%（費用は当たり額に応じて毎回変わる）
+// 連チャン：当たりが続くほど次が当たりやすく、3連以上でフィーバーチャンス
+const CHAIN_BOOST = [1,1.25,1.5,1.75,2];
+const CHAIN_START = 3;
+const CHAIN_FEVER_RATE = c => c>=5 ? 1 : c===4 ? .5 : .3;
+const CHAIN_FEVER_SPINS = 5;
+// フィーバー継続：フィーバー中の当たりが多いほど継続しやすい
+const CONT_RATE = h => Math.min(.7,.3+.05*h);
+const CONT_SPINS = 5;
 const DU_MAX = 5;                        // もうひと焼きの最大段数
 // もうひと焼きは毎回ではなく「さらにチャンス！」としてたまに出る（大きい当たりほど出やすい）
 const DU_CHANCE = m => m>=4 ? .35 : .15;
@@ -393,6 +419,7 @@ const S = {
   betIdx: saved.betIdx ?? 0,
   gauge: saved.gauge ?? 0,
   pot: saved.pot ?? POT_BASE,
+  chain:0, feverHits:0,
   sound: saved.sound ?? true,
   spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now()
 };
@@ -509,14 +536,14 @@ class Reel{
 // 予告が出る確率（抽選結果ごと）。予告が出たときの約7割が当たり、予告は約40回に1回になるよう調整
 const YOKOKU_ODDS = {jumbo:.85,wild:.7,love:.6,matcha:.45,tea:.35,walk:.2,smile:.06,basic:.02,fake:.08,lose:.0035};
 // 1回あたりの当選確率（通常時）。fakeは「リーチはずれ」
-const ODDS = {jumbo:.0015,wild:.001,love:.0012,matcha:.0035,tea:.009,walk:.022,smile:.055,basic:.10,fake:.06};
+const ODDS = {jumbo:.0013,wild:.0009,love:.001,matcha:.003,tea:.0075,walk:.018,smile:.046,basic:.085,fake:.06};
 // フィーバー中は当選確率を上げる（配当は2倍）
 const FEVER_BOOST = 2;
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
 const GAUGE_ODDS = {smile:5,walk:3,tea:2,matcha:.7,love:.3};
 function lottery(){
   if(S.gauge>=GAUGE_MAX) return weighted(GAUGE_ODDS);
-  const m=S.fever>0?FEVER_BOOST:1;
+  const m=S.fever>0?FEVER_BOOST:CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)];
   let r=Math.random();
   for(const k in ODDS){ r-=ODDS[k]*(k==='fake'?1:m); if(r<0) return k; }
   return 'lose';
@@ -583,7 +610,7 @@ const reels=[0,1,2].map(i=>new Reel(i,reelsHost));
 function layout(){
   const vw=Math.min(innerWidth,480), vh=innerHeight;
   const byW=(vw-20-24-16-12)/3;
-  const byH=(vh-410)/3;
+  const byH=(vh-440)/3;
   CELL=Math.floor(Math.max(70,Math.min(byW,byH,130)));
   document.documentElement.style.setProperty('--cell',CELL+'px');
   reels.forEach(r=>r.render());
@@ -847,9 +874,14 @@ async function spin(){
     if(S.feverTotal>0) S.feverTotal+=total;
     S.lastWin=total;
     const tier=await celebrate(wins,total,mult,potWin);
-    if(hasJ||hasW){ await startFever(hasJ?10:5); }
+    const inFever=S.fever>0||S.feverTotal>0;
+    if(inFever) S.feverHits++;
+    else { S.chain++; updateChain(); if(S.chain>=2) setMsg(`${S.chain}連チャン！`,true); }
+    if(hasJ||hasW){ S.chain=0; await startFever(hasJ?10:5); }
+    // 連チャンでフィーバーチャンス
+    else if(!inFever && S.chain>=CHAIN_START && await feverChance()){}
     // リスクとリターン2：当たりを賭けて、もうひと焼き
-    else if(S.fever<=0 && S.feverTotal===0 && Math.random()<DU_CHANCE(mult)){
+    else if(!inFever && S.fever<=0 && Math.random()<DU_CHANCE(mult)){
       cutin('t04','さらにチャンス！','gold'); Snd.yokoku(); flash('#ffd23f'); await sleep(1300);
       await doubleUp(total);
     }
@@ -857,12 +889,14 @@ async function spin(){
   }else{
     S.gauge=Math.min(GAUGE_MAX,S.gauge+1);
     Snd.lose();
+    if(S.chain>=2 && S.fever<=0 && !S.feverTotal) setTimeout(()=>setMsg(`${S.chain}連チャンでストップ…`),900);
+    S.chain=0; updateChain();
     if(outcome==='fake'){ peek('sad','おしい…'); setMsg('おしい…！'); }
     else { if(Math.random()<.18) peek('sad'); setMsg(S.gauge>=GAUGE_MAX?'焼き上がり！ 次は当たり確定':'ハズレ… もう一回焼こう', S.gauge>=GAUGE_MAX); }
   }
 
   // フィーバー終了
-  if(S.feverTotal>0 && S.fever<=0){ await endFever(); }
+  if(S.feverTotal>0 && S.fever<=0){ if(!(await feverContinue())) await endFever(); }
 
   updateHud(); persist();
   S.spinning=false; $('#spinBtn').classList.remove('busy');
@@ -980,16 +1014,64 @@ async function doubleUp(amount){
   persist();
 }
 
+/* ========== 連チャン・フィーバー ========== */
+function updateChain(){
+  const inF=S.fever>0||S.feverTotal>0;
+  document.querySelectorAll('#chainLamps img').forEach((im,i)=>im.classList.toggle('on',inF||i<S.chain));
+  const t=$('#chainTxt');
+  if(inF) t.textContent='フィーバー中！';
+  else if(S.chain<CHAIN_START) t.textContent=`あと${CHAIN_START-S.chain}連でフィーバーチャンス`;
+  else t.textContent=`次の当たりで突入率 ${Math.round(CHAIN_FEVER_RATE(S.chain+1)*100)}%`;
+  $('#chainRow').classList.toggle('hot',inF||S.chain>=CHAIN_START-1);
+}
+// 「突入！」「まだまだ」が交互に光って止まる抽選演出
+async function roulette(title,rate,okText,ngText){
+  const p=$('#ask'), win=Math.random()<rate;
+  p.innerHTML=`<div class="askT">${title}</div>${row('確率',Math.round(rate*100)+'%','g')}<div class="roul">${okText}</div>`;
+  p.classList.add('show');
+  const el=p.querySelector('.roul'); let iv=55, flip=false; const end=performance.now()+1900;
+  while(performance.now()<end){ flip=!flip; el.textContent=flip?okText:ngText; el.className='roul '+(flip?'ok':'ng'); Snd.tick(); await sleep(iv); iv*=1.13; }
+  el.textContent=win?okText:ngText; el.className='roul final '+(win?'ok':'ng');
+  if(win){ Snd.win(2); flash('#ffd23f'); burst(innerWidth/2,innerHeight-150,18); } else { Snd.lose(); }
+  await sleep(1100); p.classList.remove('show'); await sleep(250);
+  return win;
+}
+async function feverChance(){
+  cutin('t06',`${S.chain}連チャン！`,'gold'); Snd.yokoku(); await sleep(1000);
+  const ok=await roulette('フィーバーチャンス',CHAIN_FEVER_RATE(S.chain),'突入！','まだまだ');
+  if(ok){ S.chain=0; await startFever(CHAIN_FEVER_SPINS); }
+  else setMsg('まだまだ！ 連チャンを続けて突入率アップ',true);
+  updateChain();
+  return ok;
+}
+async function feverContinue(){
+  const rate=CONT_RATE(S.feverHits);
+  const ok=await roulette(`フィーバー継続チャレンジ（当たり${S.feverHits}回）`,rate,'継続！','終了');
+  if(!ok) return false;
+  S.fever+=CONT_SPINS; S.feverHits=0;
+  $('#sub').textContent=`FEVER 残り ${S.fever} 回`;
+  cutin('t39',`フィーバー継続！ ＋${CONT_SPINS}回`,'rainbow'); school(16); rain(40,1200);
+  setMsg('フィーバー継続！',true); await sleep(1500);
+  return true;
+}
+let beatIv=null;
+function beatOn(){ if(beatIv) return; let i=0; beatIv=setInterval(()=>{ if(i%4===0) Snd.tone(110,.2,'sine',.25); if(i%4===2) Snd.tone(165,.14,'sine',.16); Snd.noise(.03,.035,0,6000); if(i%8===7) Snd.tone(880,.06,'square',.035); i++; },150); }
+function beatOff(){ clearInterval(beatIv); beatIv=null; }
+
 async function startFever(n){
-  S.fever+=n; if(!S.feverTotal) S.feverTotal=1; // 1は開始の目印（終了時に引く）
+  S.fever+=n; if(!S.feverTotal){ S.feverTotal=1; S.feverHits=0; } // 1は開始の目印（終了時に引く）
   document.body.classList.add('fever'); $('#sub').textContent=`FEVER 残り ${S.fever} 回`;
-  cutin('t39',`フィーバー ${n}回！`,'rainbow'); Snd.reach(true); school(20);
+  updateChain();
+  flash('#ff2b8a'); shake(true); Snd.boom(); Snd.reach(true);
+  const ov=$('#overlay'); ov.innerHTML='<div class="bigText t4 rainbow">たい焼き<br>フィーバー</div><div class="winAmount">配当2倍 × '+n+'回</div>';
+  school(24); rain(50,1400);
   setMsg(`たい焼きフィーバー突入！ 配当2倍×${n}回`,true);
-  await sleep(1500);
+  await sleep(1900); [...ov.children].forEach(c=>c.classList.add('out')); await sleep(380); clearOverlay();
+  beatOn();
 }
 async function endFever(){
-  const total=S.feverTotal-1; S.feverTotal=0;
-  document.body.classList.remove('fever'); $('#sub').textContent='TAIYAKI FEVER';
+  const total=S.feverTotal-1; S.feverTotal=0; S.feverHits=0; beatOff();
+  document.body.classList.remove('fever'); updateChain(); $('#sub').textContent='TAIYAKI FEVER';
   const ov=$('#overlay'); ov.innerHTML='';
   const bt=document.createElement('div'); bt.className='bigText t2'; bt.textContent='フィーバー終了'; ov.appendChild(bt);
   const am=document.createElement('div'); am.className='winAmount'; am.textContent='合計 +'+total.toLocaleString(); ov.appendChild(am);
@@ -1032,7 +1114,7 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 setInterval(()=>{ if(!S.spinning&&Date.now()-S.idleAt>7000&&!document.querySelector('.walker')){ walker(); S.idleAt=Date.now(); } },2000);
-updateHud();
+updateHud(); updateChain();
 </script>
 </body>
 </html>
