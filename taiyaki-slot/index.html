@@ -1263,7 +1263,8 @@ const GAUGE_REWARDS=[
 async function gaugeReward(){
   const bet=BETS[S.betIdx];
   const w={}; GAUGE_REWARDS.forEach(r=>w[r.k]=r.w);
-  const hit=GAUGE_REWARDS.find(r=>r.k===weighted(w));
+  const key=weighted(w); // 先に1回だけ抽選してから探す（find の中で毎回抽選すると、どれにも当たらないことがあった）
+  const hit=GAUGE_REWARDS.find(r=>r.k===key)||GAUGE_REWARDS[0];
   cutin('t23','焼き上がり！','gold'); Snd.yokoku(); flash('#ffd23f'); await sleep(1100);
   // ごほうびの絵と名前がくるくる入れ替わって止まる
   const p=$('#ask');
