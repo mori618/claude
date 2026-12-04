@@ -509,6 +509,8 @@ const FX_IMGS = {
   sad:['t05','t15','t13','t31','t24'],
   crumbs:['t42','t16']
 };
+// たい焼きの絵はほとんど左向き。右を向いている絵だけここに入れる
+const RIGHT_FACING = new Set(['t11','t12']);
 const IMG = {};
 function loadImg(k){ if(IMG[k]) return IMG[k]; const im=new Image(); im.src=`img/${k}.png`; IMG[k]=im; return im; }
 for(let i=0;i<=42;i++){ loadImg('t'+String(i).padStart(2,'0')); }
@@ -819,8 +821,8 @@ function spawnSpark(x,y,o={}){
     color:o.color||pick(['#ffd23f','#fff','#ff9e1b','#ff5a8a','#fff6b0'])});
 }
 function spawnSwim(y,o={}){
-  const dir=o.dir||-1;
-  parts.push({type:'swim',img:loadImg(o.img||pick(FX_IMGS.all)),x:dir<0?innerWidth+80:-80,y,base:y,vx:dir*rand(6,11),
+  const dir=o.dir||-1, key=o.img||pick(FX_IMGS.all);
+  parts.push({type:'swim',key,img:loadImg(key),x:dir<0?innerWidth+80:-80,y,base:y,vx:dir*rand(6,11),
     size:o.size??rand(50,90),age:0,life:5,ph:rand(0,6),dir});
 }
 function burst(x,y,n,o={}){ for(let i=0;i<n;i++) spawnTaiyaki(x,y,{...o,vx:rand(-9,9),vy:rand(-18,-5)}); for(let i=0;i<n*2;i++) spawnSpark(x,y); }
@@ -847,7 +849,7 @@ function drawFx(dt){
       p.x+=p.vx*k; p.y=p.base+Math.sin(p.age*6+p.ph)*14;
       if((p.dir<0&&p.x<-120)||(p.dir>0&&p.x>innerWidth+120)){ parts.splice(i,1); continue; }
       if(!p.img.complete) continue;
-      cx.save(); cx.translate(p.x,p.y); cx.rotate(Math.sin(p.age*6+p.ph)*.15); if(p.dir>0) cx.scale(-1,1);
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(Math.sin(p.age*6+p.ph)*.15); if((p.dir>0)!==RIGHT_FACING.has(p.key)) cx.scale(-1,1);
       cx.drawImage(p.img,-p.size/2,-p.size/2,p.size,p.size); cx.restore();
     }
   }
@@ -1395,7 +1397,8 @@ addEventListener('keydown',e=>{
       f.style.width=(size*parts.length)+'px';
       f.style.animationDuration=(baseDur*(1+parts.length*.12))+'s';
     }else{
-      f.innerHTML=`<img src="img/${k}.png" alt="" style="animation-duration:${rand(.8,1.6)}s">`;
+      const flip=f.classList.contains('r')!==RIGHT_FACING.has(k); // 進む方向に顔を向ける
+      f.innerHTML=`<img src="img/${k}.png" alt="" style="animation-duration:${rand(.8,1.6)}s;transform:${flip?'scaleX(-1)':'none'}">`;
       f.style.width=size+'px';
       f.style.animationDuration=baseDur+'s';
     }
@@ -1404,7 +1407,7 @@ addEventListener('keydown',e=>{
     const f=document.createElement('div'), right=Math.random()<.4, depth=Math.random();
     const size=40+depth*70, dur=22-depth*12;
     f.className='fish'+(right?' r':'');
-    f.style.cssText=`top:${rand(2,92)}%;opacity:${.25+depth*.55};animation-delay:${-rand(0,dur)}s;filter:blur(${(1-depth)*1.2}px)`;
+    f.style.cssText=`top:${rand(2,92)}%;animation-delay:${-rand(0,dur)}s;filter:brightness(${.55+depth*.45}) saturate(${.7+depth*.3})`;
     dressFish(f,size,dur);
     // 泳ぎきるたびに、別のたい焼きに入れ替わる
     f.addEventListener('animationiteration',e=>{ if(e.target!==f) return; dressFish(f,size,dur); f.style.top=rand(2,92)+'%'; });
