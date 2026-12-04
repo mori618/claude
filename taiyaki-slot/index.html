@@ -426,7 +426,7 @@ const REEL_W = [{...BASEW,head:1.2},{...BASEW,body:1.2},{...BASEW,tail:1.2}];
 const LINES = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
 const LINE_COLORS = ['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b'];
 const BETS = [50,100,150,200,300,500];
-const START_CREDITS = 1300;            // 最初のあんこ（BET100で15回までに尽きる人が約3割）
+const START_CREDITS = 1300;            // 最初のあんこ（甘め：BET100で15回までに尽きる人は約1割）
 const GAUGE_MAX = 60;                    // ハズレ1回で1〜3（ときどき5〜8）進む。平均で約28回のハズレで満タン
 const GAUGE_BIG_RATE = .08;
 const GAUGE_ANKO_MIN = 5, GAUGE_ANKO_MAX = 15; // あんこプレゼント：BETの5〜15倍
@@ -434,9 +434,9 @@ const BOOST_SPINS = 5, BOOST_RATE = 2;         // あつあつタイム：5回�
 const POT_BASE = 1500, POT_RATE = .05;  // 窯：BETの5%がたまり、ジャンボで総取り
 const RESPIN_RATE = .3;                 // 焼き直し：成功率30%（費用は当たり額に応じて毎回変わる）
 // 連チャン：当たりが続くほど次が当たりやすく、3連以上でフィーバーチャンス
-const CHAIN_BOOST = [1,1.25,1.5,1.75,2];
+const CHAIN_BOOST = [1,1.1,1.2,1.3,1.4];
 const CHAIN_START = 3;
-const CHAIN_FEVER_RATE = c => c>=5 ? 1 : c===4 ? .5 : .3;
+const CHAIN_FEVER_RATE = c => c>=6 ? 1 : c===5 ? .4 : c===4 ? .2 : .1;
 const CHAIN_FEVER_SPINS = 5;
 // フィーバー継続：フィーバー中の当たりが多いほど継続しやすい
 const CONT_RATE = h => Math.min(.7,.3+.05*h);
@@ -592,9 +592,9 @@ class Reel{
 // 予告が出る確率（抽選結果ごと）。予告が出たときの約7割が当たり、予告は約40回に1回になるよう調整
 const YOKOKU_ODDS = {jumbo:.85,wild:.7,love:.6,matcha:.45,tea:.35,walk:.2,smile:.06,basic:.02,fake:.08,lose:.0035};
 // 1回あたりの当選確率（通常時）。fakeは「リーチはずれ」
-const ODDS = {jumbo:.0013,wild:.001,love:.0009,matcha:.0026,tea:.0065,walk:.016,smile:.053,basic:.10,fake:.06};
+const ODDS = {jumbo:.0012,wild:.0009,love:.0007,matcha:.002,tea:.0035,walk:.009,smile:.07,basic:.20,fake:.06};
 // フィーバー中は当選確率を上げる（配当は2倍）
-const FEVER_BOOST = 1.5;
+const FEVER_BOOST = 1.3;
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
 const GAUGE_ODDS = {smile:5,walk:3,tea:2,matcha:.7,love:.3};
 function lottery(){
