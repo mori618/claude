@@ -356,9 +356,11 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #sea .fish.r img{transform:scaleX(-1)}
 @keyframes swimL{from{transform:translateX(110vw)}to{transform:translateX(calc(-100% - 5vw))}}
 @keyframes swimR{from{transform:translateX(calc(-100% - 5vw))}to{transform:translateX(110vw)}}
-#sea .fish .jb{display:flex}
-#sea .fish .jb img{flex:none;margin-left:-1px}
-#sea .fish.r .jb{transform:scaleX(-1)}
+#sea .fish .jb{display:flex;animation:jbSwim 2.6s ease-in-out infinite alternate}
+#sea .fish .jb img{flex:none;margin-left:-1px;animation:none}
+/* ジャンボは体がずれないよう、全体でゆったり上下にうねる */
+@keyframes jbSwim{from{translate:0 -12px;rotate:-1.5deg}to{translate:0 12px;rotate:1.5deg}}
+#sea .fish.r .jb{scale:-1 1}
 #sea .fish.r .jb img{transform:none}
 @keyframes wave{from{translate:0 -10px;rotate:-6deg}to{translate:0 10px;rotate:6deg}}
 #splash button{padding:14px 40px;border:none;border-radius:30px;background:linear-gradient(180deg,#ffe58a,#ffb21a);color:#6d0a1e;font-family:"Dela Gothic One";font-size:22px;box-shadow:0 6px 0 #7a3b06,0 0 30px rgba(255,200,60,.8);animation:bob 1s infinite}
@@ -1389,7 +1391,7 @@ addEventListener('keydown',e=>{
     if(k==='jumbo'||k==='jumboLong'){
       const n=k==='jumbo'?1+Math.floor(Math.random()*3):6+Math.floor(Math.random()*7);
       const parts=['t25'].concat(Array(n).fill('t26'),['t27']);
-      f.innerHTML=`<div class="jb">${parts.map((p,i)=>`<img src="img/${p}.png" alt="" style="width:${size}px;animation-duration:1.1s;animation-delay:${-i*.12}s">`).join('')}</div>`;
+      f.innerHTML=`<div class="jb">${parts.map(p=>`<img src="img/${p}.png" alt="" style="width:${size}px">`).join('')}</div>`;
       f.style.width=(size*parts.length)+'px';
       f.style.animationDuration=(baseDur*(1+parts.length*.12))+'s';
     }else{
