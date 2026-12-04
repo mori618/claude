@@ -138,6 +138,8 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #chainLamps img{width:26px;height:26px;filter:grayscale(1) brightness(.45);transition:filter .2s,transform .2s}
 #chainLamps img.on{filter:drop-shadow(0 0 6px #ff8a00);animation:bob .5s ease-in-out infinite}
 #chainLamps img.on:nth-child(even){animation-delay:.25s}
+#chainLamps img.on.pop{animation:lampPop .5s cubic-bezier(.2,1.8,.4,1),bob .5s .5s ease-in-out infinite;filter:drop-shadow(0 0 10px #ffd23f) brightness(1.2)}
+@keyframes lampPop{0%{transform:scale(.4)}60%{transform:scale(1.6)}100%{transform:scale(1)}}
 .roulRow{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin:-4px 0 4px}
 .roulRow img{width:40px;height:40px;object-fit:contain;animation:bob .6s ease-in-out infinite}
 .roulImg{display:block;width:120px;height:120px;margin:4px auto -8px;object-fit:contain}
@@ -985,11 +987,13 @@ async function spin(){
     if(hasJ){ potWin=S.pot; total+=potWin; S.pot=POT_BASE; }
     if(S.feverTotal>0) S.feverTotal+=total;
     S.lastWin=total;
+    // 連チャンのランプは当たりが決まった瞬間に点ける
+    const inFever=fv;
+    if(inFever) S.feverHits++;
+    else { S.chain++; updateChain(true); }
     const tier=payWins.length ? await celebrate(payWins,total,mult,potWin) : await celebrateReplay(wins);
     if(replay){ S.replay=true; updateHud(); }
-    const inFever=S.fever>0||S.feverTotal>0;
-    if(inFever) S.feverHits++;
-    else { S.chain++; updateChain(); if(S.chain>=2) setMsg(`${S.chain}連チャン！`,true); }
+    if(!inFever && S.chain>=2) setMsg(`${S.chain}連チャン！`,true);
     if(hasJ||hasW){ S.chain=0; await startFever(hasJ?10:5); }
     // 連チャンでフィーバーチャンス
     else if(!inFever && S.chain>=CHAIN_START && await feverChance()){}
@@ -1145,9 +1149,12 @@ async function doubleUp(amount){
 }
 
 /* ========== 連チャン・フィーバー ========== */
-function updateChain(){
+function updateChain(pop){
   const inF=S.fever>0||S.feverTotal>0;
-  document.querySelectorAll('#chainLamps img').forEach((im,i)=>im.classList.toggle('on',inF||i<S.chain));
+  document.querySelectorAll('#chainLamps img').forEach((im,i)=>{
+    im.classList.toggle('on',inF||i<S.chain);
+    if(pop && i===S.chain-1){ im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop'); }
+  });
   $('#chainRow').classList.toggle('hot',inF||S.chain>=CHAIN_START-1);
 }
 // 「突入！」「まだまだ」が交互に光って止まる抽選演出
