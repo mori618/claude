@@ -432,7 +432,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <h2>音量</h2>
   <label class="vol"><span>効果音</span><input type="range" id="volSe" min="0" max="100" step="5"><b id="volSeV"></b></label>
   <label class="vol"><span>BGM</span><input type="range" id="volBgm" min="0" max="100" step="5"><b id="volBgmV"></b></label>
-  <p>0にすると音が消えます。BGMは、いまはフィーバー中のビートに効きます。</p>
+  <p>0にすると音が消えます。BGMは通常時とフィーバー中の音楽です。</p>
   <button class="close" data-close>とじる</button>
 </div></div>
 <div class="modal" id="payModal"><div class="panel">
@@ -592,7 +592,29 @@ const Snd = {
     if(tier>=3){ const m=[784,784,784,1047,988,1047,1319,1568]; m.forEach((f,i)=>this.tone(f,.2,'sawtooth',.07,1.1+i*.13)); }
   },
   lose(){ this.tone(330,.12,'triangle',.08); this.tone(262,.18,'triangle',.08,.1); },
-  paku(){ this.noise(.06,.3,0,600); this.tone(500,.05,'square',.1); }
+  paku(){ this.noise(.06,.3,0,600); this.tone(500,.05,'square',.1); },
+  // BGM：通常時とフィーバー中の2曲。読み込みが終わる前に頼まれたら、終わったら流す
+  bufs:{}, cur:null, want:null,
+  loadBgm(){
+    if(this.loading||!this.ctx) return; this.loading=true;
+    [['main','sound/bgm.mp3'],['fever','sound/fever.mp3']].forEach(([k,url])=>{
+      fetch(url).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>this.ctx.decodeAudioData(a,ok,ng)))
+        .then(b=>{ this.bufs[k]=b; if(this.want===k && (!this.cur||this.cur.k!==k)) this.playBgm(k,true); })
+        .catch(e=>console.warn('BGM',k,e));
+    });
+  },
+  playBgm(k,force){
+    this.want=k;
+    if(!this.ctx||!this.bufs[k]) return;
+    if(this.cur && this.cur.k===k && !force) return;
+    const c=this.ctx, t=c.currentTime;
+    if(this.cur){ const o=this.cur; o.g.gain.setTargetAtTime(0,t,.25); setTimeout(()=>{ try{o.src.stop()}catch(e){} },1500); }
+    const src=c.createBufferSource(), g=c.createGain();
+    src.buffer=this.bufs[k]; src.loop=true;
+    g.gain.setValueAtTime(0,t); g.gain.setTargetAtTime(1,t,.3);
+    src.connect(g); g.connect(this.bgm); src.start();
+    this.cur={k,src,g};
+  }
 };
 
 /* ========== リール ========== */
@@ -1281,10 +1303,12 @@ async function feverContinue(){
   return true;
 }
 let beatIv=null;
-function beatOn(){ if(beatIv) return; let i=0; beatIv=setInterval(()=>{ const B=Snd.bgm; if(i%4===0) Snd.tone(110,.2,'sine',.25,0,0,B); if(i%4===2) Snd.tone(165,.14,'sine',.16,0,0,B); Snd.noise(.03,.035,0,6000,B); if(i%8===7) Snd.tone(880,.06,'square',.035,0,0,B); i++; },150); }
-function beatOff(){ clearInterval(beatIv); beatIv=null; }
+// フィーバーに入ったらフィーバーのBGM、終わったら通常のBGMに切り替える
+function beatOn(){ Snd.playBgm('fever'); }
+function beatOff(){ Snd.playBgm('main'); }
 // ほかのタブに移ったらビートを止め、戻ったらフィーバー中なら再開
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) beatOff(); else if(document.body.classList.contains('fever')) beatOn(); });
+// ほかのタブに移ったら音を止め、戻ったら再開
+document.addEventListener('visibilitychange',()=>{ if(!Snd.ctx) return; if(document.hidden) Snd.ctx.suspend().catch(()=>{}); else Snd.ctx.resume().catch(()=>{}); });
 
 /* ========== 焼き加減ゲージ ========== */
 // ハズレるたびにランダムに進み、ときどき「ぐぐっと」大きく進む
@@ -1369,7 +1393,7 @@ function updSnd(){
 $('#sndBtn').addEventListener('click',()=>{ Snd.init(); updSnd(); $('#volModal').classList.add('show'); });
 ['volSe','volBgm'].forEach(k=>$('#'+k).addEventListener('input',e=>{
   S[k]=+e.target.value; S.sound=S.volSe>0; Snd.init(); Snd.applyVolume(); updSnd(); persist();
-  if(k==='volSe') Snd.coin(); else Snd.tone(110,.2,'sine',.25,0,0,Snd.bgm);
+  if(k==='volSe') Snd.coin(); else if(!Snd.cur){ Snd.loadBgm(); Snd.playBgm('main'); }
 }));
 updSnd();
 addEventListener('keydown',e=>{
@@ -1419,7 +1443,7 @@ addEventListener('keydown',e=>{
   let started=false;
   $('#splash').addEventListener('click',()=>{
     if(started) return; started=true;
-    Snd.init(); Snd.win(1); $('#splash').classList.add('hide'); setTimeout(()=>$('#splash').remove(),600);
+    Snd.init(); Snd.loadBgm(); Snd.playBgm('main'); Snd.win(1); $('#splash').classList.add('hide'); setTimeout(()=>$('#splash').remove(),600);
     school(16); const {x,y}=reelsCenter(); burst(x,y,20);
     if(S.credits<BETS[0] && !S.replay) setTimeout(gameOver,900);
   });
