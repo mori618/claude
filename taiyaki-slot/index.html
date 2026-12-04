@@ -289,7 +289,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <div id="potBar"><img src="img/t25.png" alt=""><img src="img/t26.png" alt=""><img src="img/t27.png" alt=""><span>窯のあんこ</span><b id="pot">500</b><small>ジャンボで総取り</small></div>
 
   <div id="info">
-    <div class="box"><div class="lb"><img src="img/t00.png" alt="">あんこ</div><div class="v" id="credits">1000</div></div>
+    <div class="box"><div class="lb"><img src="img/t00.png" alt="">あんこ</div><div class="v" id="credits">1300</div></div>
     <div class="box" id="winBox"><div class="lb">WIN</div><div class="v" id="win">0</div></div>
     <div class="box"><div class="lb">BET</div><div class="v" id="bet">10</div></div>
   </div>
@@ -373,9 +373,10 @@ const BASEW = {basic:6,smile:5,walk:4,tea:3,matcha:2,love:1.5,wild:.6,koge:4};
 const REEL_W = [{...BASEW,head:1.2},{...BASEW,body:1.2},{...BASEW,tail:1.2}];
 const LINES = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
 const LINE_COLORS = ['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b'];
-const BETS = [10,20,30,50,100,200];
+const BETS = [50,100,150,200,300,500];
+const START_CREDITS = 1300;            // 最初のあんこ（BET100で15回までに尽きる人が約3割）
 const GAUGE_MAX = 30;
-const POT_BASE = 300, POT_RATE = .05;  // 窯：BETの5%がたまり、ジャンボで総取り
+const POT_BASE = 1500, POT_RATE = .05;  // 窯：BETの5%がたまり、ジャンボで総取り
 const RESPIN_RATE = .3;                 // 焼き直し：成功率30%（費用は当たり額に応じて毎回変わる）
 // 連チャン：当たりが続くほど次が当たりやすく、3連以上でフィーバーチャンス
 const CHAIN_BOOST = [1,1.25,1.5,1.75,2];
@@ -410,12 +411,12 @@ function weighted(w){ let t=0; for(const k in w) t+=w[k]; let r=Math.random()*t;
 
 /* ========== 保存 ========== */
 const store = {
-  load(){ try{ return JSON.parse(localStorage.getItem('taiyakiSlot')||'{}'); }catch(e){ return {}; } },
-  save(d){ try{ localStorage.setItem('taiyakiSlot',JSON.stringify(d)); }catch(e){} }
+  load(){ try{ return JSON.parse(localStorage.getItem('taiyakiSlot2')||'{}'); }catch(e){ return {}; } },
+  save(d){ try{ localStorage.setItem('taiyakiSlot2',JSON.stringify(d)); }catch(e){} }
 };
 const saved = store.load();
 const S = {
-  credits: saved.credits ?? 1000,
+  credits: saved.credits ?? START_CREDITS,
   betIdx: saved.betIdx ?? 0,
   gauge: saved.gauge ?? 0,
   pot: saved.pot ?? POT_BASE,
@@ -830,7 +831,7 @@ async function spin(){
   const bet=BETS[S.betIdx];
   if(S.fever<=0){
     if(S.credits<bet){
-      S.credits+=1000; updateHud(); setMsg('あんこ切れ！ おかわり +1000',true); peek('cheer','おかわり'); persist(); await sleep(600);
+      S.credits+=START_CREDITS; updateHud(); setMsg(`あんこ切れ！ おかわり +${START_CREDITS}`,true); peek('cheer','おかわり'); persist(); await sleep(600);
     }
     S.credits-=bet; S.pot+=Math.ceil(bet*POT_RATE);
   }else{
