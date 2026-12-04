@@ -306,8 +306,9 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .peek{position:fixed;bottom:-140px;width:120px;z-index:15;pointer-events:none;animation:peek 2.2s ease-in-out forwards}
 @keyframes peek{0%{bottom:-140px}25%,70%{bottom:-20px}100%{bottom:-140px}}
 .peek .pt{position:absolute;top:-8px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:13px;background:#fff;color:#1a0b2e;border-radius:10px;padding:2px 8px}
-.walker{position:fixed;bottom:4px;width:64px;z-index:2;pointer-events:none;animation:walk 9s linear forwards}
-.walker img{width:100%;animation:step .35s steps(2) infinite}
+.walker{position:fixed;bottom:4px;width:64px;z-index:0;pointer-events:none;opacity:.85;animation:walk 12s linear forwards}
+.walker img{width:100%;animation:stepSmooth .6s ease-in-out infinite alternate}
+@keyframes stepSmooth{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
 @keyframes walk{from{left:-80px}to{left:calc(100vw + 20px)}}
 @keyframes step{50%{transform:translateY(-4px) rotate(-4deg)}}
 
@@ -410,7 +411,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
   ハズレるたびに焼き加減ゲージがたまる。満タンになると、何かいいことが起きる。<br><br><b>こげ</b>：こげが3つそろうと、焼き加減ゲージがぐっと進む。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
-  <b>連チャン</b>：当たりが続くほど次が当たりやすくなる。3連チャン以上でフィーバーチャンス。連チャンが続くほど突入しやすい。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげなら0。最大5段、いつでも受け取れる。</p>
+  <b>連チャン</b>：当たりが続くほど次が当たりやすくなる。3連チャン以上でフィーバーチャンス。連チャンが続くほど突入しやすい。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま（1回だけ・リスクなし）。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
   <div id="moreBox" hidden></div>
   <button class="close" data-close>とじる</button>
@@ -627,11 +628,11 @@ class Reel{
 // 予告が出る確率（抽選結果ごと）。予告が出たときの約7割が当たり、予告は約40回に1回になるよう調整
 const YOKOKU_ODDS = {jumbo:.85,wild:.7,love:.6,matcha:.45,tea:.35,walk:.2,smile:.06,basic:.02,fake:.08,lose:.0035};
 // 1回あたりの当選確率（通常時）。fakeは「リーチはずれ」
-const ODDS = {jumbo:.0011,wild:.0008,love:.0008,matcha:.002,tea:.004,walk:.01,smile:.07,basic:.15,fake:.06};
+const ODDS = {jumbo:.0013,wild:.001,love:.0009,matcha:.0025,tea:.005,walk:.012,smile:.07,basic:.15,fake:.06};
 // フィーバー中は当選確率を上げる（配当は2倍）
 const FEVER_BOOST = 1.5;
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
-const GAUGE_ODDS = {matcha:6,love:2,wild:.4,jumbo:.2}; // 焼き上がりの「大当たり確定」：抹茶きらり以上
+const GAUGE_ODDS = {smile:5,walk:3,tea:2,matcha:.7,love:.3};
 function lottery(){
   if(S.sure) return weighted(GAUGE_ODDS);
   const m=(S.fever>0?FEVER_BOOST:CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)])*(S.boost>0?BOOST_RATE:1);
@@ -758,7 +759,7 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
       +tr('フィーバー中','当たり '+FEVER_BOOST+'倍')
       +tr('フィーバー継続',`${pct(CONT_RATE(0))}〜${pct(CONT_RATE(99))}`)
       +`</table><p>当たりの倍率は、通常時と比べた当たりやすさです。フィーバー継続は、フィーバー中の当たり1回ごとに+${pct(CONT_RATE(1)-CONT_RATE(0))}されます。</p><h3>そのほか</h3><table>`
-      +tr('焼き直しでそろう',pct(RESPIN_RATE))+tr('もうひと焼きで焼きたて','50%')
+      +tr('焼き直しでそろう',pct(RESPIN_RATE))+tr('もうひと焼きで焼きたて（2倍）','50%')
       +tr('焼き加減ゲージ満タン','ハズレ 約28回')+GAUGE_REWARDS.map(r=>tr('満タンで「'+r.name.replace('！','')+'」',Math.round(r.w/GAUGE_REWARDS.reduce((a,x)=>a+x.w,0)*100)+'%')).join('')+tr('窯にたまる量',`BETの ${pct(POT_RATE)}`)
       +'</table><p>フィーバー（ジャンボ・グラサンそろい・フィーバーチャンスのどれか）はおよそ145回に1回、BETに対して戻ってくるあんこは平均しておよそ100%前後です（シミュレーションでの目安）。ゲームの中のあんこは遊びのためのもので、お金や景品とは交換できません。</p>';
     box.hidden=false; $('#moreBtn').textContent='とじる';
@@ -839,7 +840,7 @@ function walker(){
   const d=document.createElement('div'); d.className='walker';
   d.innerHTML=`<img src="img/${pick(['t37','t38'])}.png" alt="">`;
   if(Math.random()<.5){ d.style.animationDirection='reverse'; d.firstChild.style.transform='scaleX(-1)'; }
-  document.body.appendChild(d); setTimeout(()=>d.remove(),9200);
+  document.body.appendChild(d); setTimeout(()=>d.remove(),12200);
 }
 function clearOverlay(){ $('#overlay').innerHTML=''; }
 
@@ -1001,7 +1002,7 @@ async function spinInner(){
   const grid=buildGrid(outcome);
   const boosting=S.boost>0; if(boosting) S.boost--;
   $('#machine').classList.toggle('boost',boosting);
-  if(guaranteed){ S.sure=false; setMsg('大当たり確定！',true); cutin('t39','大当たり確定！','rainbow'); Snd.yokoku(); await sleep(900); }
+  if(guaranteed){ S.sure=false; setMsg('焼き上がり！ 当たり確定',true); cutin('t39','焼き上がり確定！','gold'); await sleep(600); }
   else setMsg(S.fever>0?'フィーバー中！':freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:'くるくる…',freeSpin||boosting);
 
   Snd.lever();
@@ -1172,43 +1173,26 @@ async function offerRespin(grid,reach,bet){
   return true;
 }
 
-/* もうひと焼き：50%で2倍、こげたら0。最大5段、いつでも受け取れる */
+/* もうひと焼き：1回だけ。リスクなしで、焼きたてなら2倍、こげでもそのまま */
 async function doubleUp(amount){
-  let cur=amount, round=0;
-  while(round<DU_MAX){
-    const ladder=Array.from({length:DU_MAX},(_,i)=>`<span class="${i<round?'done':''}${i===round?' next':''}">${fmt(amount*2**(i+1))}</span>`).join('');
-    const k=await ask({
-      title:round?'まだ焼く？':'もうひと焼きする？',
-      body:`<div class="askIcons"><img src="img/t04.png" alt=""><img src="img/t24.png" alt=""><img src="img/t23.png" alt=""></div><div class="ladder">${ladder}</div>`+row('いまの獲得',fmt(cur),'g')+row('成功すると',fmt(cur*2),'g')
-        +`<div class="askNote">焼きたてを引けば2倍、こげを引いたら0</div>`,
-      buttons:[{k:'take',label:'受け取る'},{k:'go',label:'もうひと焼き',cls:'hot'}]
-    });
-    if(k!=='go') break;
-    const pick=await ask({title:'どっちが焼きたて？',buttons:[{k:0,label:'<img src="img/t24.png" alt="">',cls:'card'},{k:1,label:'<img src="img/t24.png" alt="">',cls:'card'}],cards:true});
-    const win=Math.random()<.5;
-    // めくる
-    const p=$('#ask');
-    const face=i=>(i===pick)===win?'t04':'t23';
-    p.innerHTML=`<div class="dlg"><div class="askT">${win?'焼きたて！':'こげた…'}</div><div class="askBtns cards">${[0,1].map(i=>`<div class="askBtn card flip${i===pick?' picked':''}"><img src="img/${face(i)}.png" alt=""></div>`).join('')}</div></div>`;
-    p.classList.add('show');
-    const {x,y}=reelsCenter();
-    if(win){
-      S.credits+=cur; cur*=2; round++;
-      Snd.win(Math.min(3,round)); burst(innerWidth/2,innerHeight-160,8+round*6);
-      if(round>=3) flash('#ffd23f');
-      setMsg(`焼きたて！ ${fmt(cur)}`,true);
-    }else{
-      S.credits-=cur; cur=0; Snd.lose(); shake(false); peek('sad','こげた…'); setMsg('こげた… 獲得は0に');
-    }
-    $('#win').textContent=fmt(cur); updateHud();
-    await sleep(1100); p.classList.remove('show'); await sleep(250);
-    if(!win) break;
-    if(round>=DU_MAX){
-      const ov=$('#overlay'); ov.innerHTML='<div class="bigText t3 rainbow">焼きの達人</div><div class="winAmount">'+fmt(cur)+'</div>';
-      Snd.win(3); rain(60,1500); school(14); shake(true);
-      await sleep(2200); [...ov.children].forEach(c=>c.classList.add('out')); await sleep(380); clearOverlay();
-    }
+  const pick=await ask({
+    title:'もうひと焼き！',
+    body:`<div class="askNote" style="font-size:15px;font-weight:800;margin:-4px 0 2px">焼きたてを引いたら <b style="color:var(--gold)">${fmt(amount*2)}</b> あんこ<br>こげても ${fmt(amount)} あんこはそのまま</div>`,
+    buttons:[{k:0,label:'<img src="img/t24.png" alt="">',cls:'card'},{k:1,label:'<img src="img/t24.png" alt="">',cls:'card'}],cards:true
+  });
+  const win=Math.random()<.5;
+  const p=$('#ask');
+  const face=i=>(i===pick)===win?'t04':'t23';
+  p.innerHTML=`<div class="dlg"><div class="askT">${win?'焼きたて！':'こげた…'}</div><div class="askBtns cards">${[0,1].map(i=>`<div class="askBtn card flip${i===pick?' picked':''}"><img src="img/${face(i)}.png" alt=""></div>`).join('')}</div><div class="askNote" style="font-size:15px;font-weight:800">${win?`獲得が2倍の ${fmt(amount*2)} あんこに！`:`${fmt(amount)} あんこはそのまま`}</div></div>`;
+  p.classList.add('show');
+  if(win){
+    S.credits+=amount; Snd.win(2); burst(innerWidth/2,innerHeight-160,20); flash('#ffd23f');
+    $('#win').textContent=fmt(amount*2); setMsg(`焼きたて！ 2倍の ${fmt(amount*2)}`,true);
+  }else{
+    Snd.lose(); setMsg(`こげた… でも ${fmt(amount)} はそのまま`);
   }
+  updateHud();
+  await sleep(1500); p.classList.remove('show'); await sleep(250);
   persist();
 }
 
@@ -1274,10 +1258,10 @@ function gaugeStep(){
 }
 // 満タンのごほうび（どれも得をする）
 const GAUGE_REWARDS=[
-  {k:'sure', w:30, img:'t39', name:'大当たり確定！', short:'大当たり確定'},
-  {k:'anko', w:35, img:'t04', name:'あんこプレゼント！', short:'あんこ'},
-  {k:'boost',w:25, img:'t06', name:'あつあつタイム！', short:'あつあつ'},
-  {k:'fever',w:10, img:'t30', name:'フィーバー突入！', short:'フィーバー'},
+  {k:'sure', w:40, img:'t39', name:'次は当たり確定！'},
+  {k:'anko', w:30, img:'t04', name:'あんこプレゼント！'},
+  {k:'boost',w:20, img:'t06', name:'あつあつタイム！'},
+  {k:'fever',w:10, img:'t30', name:'フィーバー突入！'},
 ];
 async function gaugeReward(){
   const bet=BETS[S.betIdx];
@@ -1287,28 +1271,22 @@ async function gaugeReward(){
   cutin('t23','焼き上がり！','gold'); Snd.yokoku(); flash('#ffd23f'); await sleep(1100);
   // ごほうびの絵と名前がくるくる入れ替わって止まる
   const p=$('#ask');
-  p.innerHTML=`<div class="dlg"><div class="askT">焼き上がり！</div><div class="rwRow">${GAUGE_REWARDS.map(r=>`<div class="rwCard"><img src="img/${r.img}.png" alt=""><span>${r.short}</span></div>`).join('')}</div><div class="roul rw ok">なにが出るかな</div></div>`;
+  p.innerHTML=`<div class="dlg"><div class="askT">焼き上がり！</div><img class="roulImg ok" src="img/${GAUGE_REWARDS[0].img}.png" alt=""><div class="roul rw ok">${GAUGE_REWARDS[0].name}</div></div>`;
   p.classList.add('show');
-  const cards=[...p.querySelectorAll('.rwCard')], el=p.querySelector('.roul');
-  // 光る枠が左から右へ回り、だんだん遅くなって当たりで止まる
-  const target=GAUGE_REWARDS.indexOf(hit), steps=GAUGE_REWARDS.length*3+target;
-  let iv=70;
-  for(let i=0;i<=steps;i++){
-    cards.forEach((c,j)=>c.classList.toggle('on',j===i%cards.length)); Snd.tick();
-    if(i<steps){ await sleep(iv); iv=i>steps-6?iv*1.35:iv*1.04; }
-  }
-  cards[target].classList.add('final');
-  el.textContent=hit.name; el.className='roul rw final ok';
+  const im=p.querySelector('.roulImg'), el=p.querySelector('.roul');
+  let iv=60, i=0; const end=performance.now()+2000;
+  while(performance.now()<end){ i=(i+1)%GAUGE_REWARDS.length; im.src=`img/${GAUGE_REWARDS[i].img}.png`; el.textContent=GAUGE_REWARDS[i].name; Snd.tick(); await sleep(iv); iv*=1.12; }
+  im.src=`img/${hit.img}.png`; el.textContent=hit.name; im.className='roulImg final ok'; el.className='roul rw final ok';
   let sub='';
   if(hit.k==='anko') sub=`+${fmt(bet*(GAUGE_ANKO_MIN+Math.floor(Math.random()*(GAUGE_ANKO_MAX-GAUGE_ANKO_MIN+1))))}あんこ`;
   if(hit.k==='boost') sub=`${BOOST_SPINS}回のあいだ当たりやすい`;
-  if(hit.k==='sure') sub='次の1回は抹茶きらり以上！';
+  if(hit.k==='sure') sub='次の1回は必ず当たる';
   if(hit.k==='fever') sub=`${CHAIN_FEVER_SPINS}回のフィーバー`;
   el.insertAdjacentHTML('afterend',`<div class="askNote" style="font-size:16px;font-weight:800">${sub}</div>`);
   Snd.win(2); burst(innerWidth/2,innerHeight/2,22); rain(20,900);
   await sleep(1600); p.classList.remove('show'); await sleep(250);
   S.gauge=0; updateHud();
-  if(hit.k==='sure'){ S.sure=true; setMsg('焼き上がり！ 次の1回は大当たり確定',true); }
+  if(hit.k==='sure'){ S.sure=true; setMsg('焼き上がり！ 次の1回は当たり確定',true); }
   if(hit.k==='anko'){ const amt=parseInt(sub.replace(/[^0-9]/g,''),10); setMsg(`あんこプレゼント ${sub}`,true); await countUp(amt,900); }
   if(hit.k==='boost'){ S.boost=BOOST_SPINS; setMsg(`あつあつタイム！ ${BOOST_SPINS}回のあいだ当たりやすい`,true); }
   if(hit.k==='fever'){ await startFever(CHAIN_FEVER_SPINS); }
