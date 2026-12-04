@@ -253,7 +253,10 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .winAmount{font-family:"Dela Gothic One";font-size:34px;color:#fff;margin-top:8px;-webkit-text-stroke:2px #6d0a1e;paint-order:stroke fill;text-shadow:0 0 12px #ff8a00;animation:bigIn .5s .15s both}
 .out{animation:fadeOut .4s forwards!important}
 @keyframes fadeOut{to{opacity:0;transform:scale(1.4)}}
-.eater.cheer{animation:bigIn .5s both,jump .35s .5s ease-in-out infinite alternate}
+.eater.shiver{animation:bigIn .5s both,shiver .08s .5s linear infinite}
+.eater.open{animation:openPop .45s cubic-bezier(.2,1.6,.4,1) both,jump .4s .45s ease-in-out infinite alternate}
+@keyframes shiver{0%{transform:translate(-2px,0) rotate(-2deg)}50%{transform:translate(2px,-1px) rotate(2deg)}100%{transform:translate(-2px,0) rotate(-2deg)}}
+@keyframes openPop{0%{transform:scale(.7)}60%{transform:scale(1.35)}100%{transform:scale(1.15)}}
 .eater{width:150px;height:150px;object-fit:contain;margin-bottom:-6px;animation:bigIn .5s both}
 .paku{position:absolute;font-family:"Dela Gothic One";font-size:30px;color:#fff;-webkit-text-stroke:2px #c8102e;paint-order:stroke fill;animation:paku .6s ease-out forwards}
 @keyframes paku{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:translateY(-40px) scale(1);opacity:0}}
@@ -869,17 +872,21 @@ async function celebrate(wins,total,mult,potWin=0){
   setMsg(isJumbo?'ジャンボたい焼き降臨！ フィーバー突入！':`${label} +${total.toLocaleString()}`,true);
 
   const ms=[700,1000,1600,2400,3200][tier];
-  // 大きめの当たりでは、喜ぶたい焼きが表情を変えながら跳ねる
+  // 大きめの当たりでは、たい焼きがぷるぷる震えて「パカッ」と割れ、湯気とあんこが飛び出す
   if(eater){
-    eater.src='img/t04.png'; eater.classList.add('cheer');
-    const frames=['t11','t07','t12','t08'], words=['ほかほか！','あつあつ！','やったー！','うまい！'];
-    frames.forEach((f,i)=>setTimeout(()=>{
-      eater.src=`img/${f}.png`; Snd.coin();
-      const pk=document.createElement('div'); pk.className='paku'; pk.textContent=words[i];
-      pk.style.left=(innerWidth/2+rand(10,60))+'px'; pk.style.top=(innerHeight/2-120)+'px'; document.body.appendChild(pk); setTimeout(()=>pk.remove(),700);
-      for(let s=0;s<10;s++) spawnSpark(innerWidth/2,innerHeight/2-80);
-    },(i+1)*ms/(frames.length+1)));
+    eater.src='img/t00.png'; eater.classList.add('shiver');
+    const pop=(t,i)=>{ const pk=document.createElement('div'); pk.className='paku'; pk.textContent=t;
+      pk.style.left=(innerWidth/2+rand(10,60))+'px'; pk.style.top=(innerHeight/2-130)+'px'; document.body.appendChild(pk); setTimeout(()=>pk.remove(),700); };
+    setTimeout(()=>{
+      eater.classList.remove('shiver'); eater.classList.add('open'); eater.src='img/t41.png';
+      Snd.paku(); Snd.tone(900,.12,'triangle',.12); flash('#fff6d0'); pop('パカッ！');
+      const cy=innerHeight/2-90;
+      for(let k=0;k<16;k++) spawnSpark(innerWidth/2,cy,{color:pick(['#8a2a3a','#a8323f','#6d1a28'])});
+      for(let k=0;k<12;k++) spawnSpark(innerWidth/2,cy,{color:pick(['#ffffff','#fff6d0'])});
+    },ms*.35);
+    setTimeout(()=>{ pop(pick(['ほかほか！','あつあつ！','つぶあん！'])); Snd.coin(); },ms*.7);
   }
+
 
   await countUp(total,ms);
   await sleep(tier>=3?900:400);
