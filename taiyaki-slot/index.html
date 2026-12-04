@@ -322,7 +322,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <div id="payList"></div>
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
-  ハズレるたびに焼き加減ゲージがたまり、満タンで次回当たり確定。<br><br><b>窯のあんこ</b>：毎回BETの5%が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる（成功率30%）。費用は毎回変わるので、おトクな時に勝負。<br><b>もうひと焼き</b>：おさんぽ以上の当たりのあと、2枚から焼きたてを当てれば2倍、こげなら0。最大5段、いつでも受け取れる。</p>
+  ハズレるたびに焼き加減ゲージがたまり、満タンで次回当たり確定。<br><br><b>窯のあんこ</b>：毎回BETの5%が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる（成功率30%）。費用は毎回変わるので、おトクな時に勝負。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげなら0。最大5段、いつでも受け取れる。</p>
   <button class="close" data-close>とじる</button>
 </div></div>
 
@@ -360,7 +360,8 @@ const GAUGE_MAX = 30;
 const POT_BASE = 300, POT_RATE = .05;  // 窯：BETの5%がたまり、ジャンボで総取り
 const RESPIN_RATE = .3;                 // 焼き直し：成功率30%（費用は当たり額に応じて毎回変わる）
 const DU_MAX = 5;                        // もうひと焼きの最大段数
-const DU_MIN_MULT = 4;                   // もうひと焼きを出すのは、おさんぽ（4倍）以上の当たりのときだけ
+// もうひと焼きは毎回ではなく「さらにチャンス！」としてたまに出る（大きい当たりほど出やすい）
+const DU_CHANCE = m => m>=4 ? .35 : .15;
 
 // 演出用の画像
 const FX_IMGS = {
@@ -846,7 +847,10 @@ async function spin(){
     const tier=await celebrate(wins,total,mult,potWin);
     if(hasJ||hasW){ await startFever(hasJ?10:5); }
     // リスクとリターン2：当たりを賭けて、もうひと焼き
-    else if(S.fever<=0 && S.feverTotal===0 && mult>=DU_MIN_MULT){ await doubleUp(total); }
+    else if(S.fever<=0 && S.feverTotal===0 && Math.random()<DU_CHANCE(mult)){
+      cutin('t04','さらにチャンス！','gold'); Snd.yokoku(); flash('#ffd23f'); await sleep(1300);
+      await doubleUp(total);
+    }
     else if(tier<2 && Math.random()<.5) peek('cheer');
   }else{
     S.gauge=Math.min(GAUGE_MAX,S.gauge+1);
