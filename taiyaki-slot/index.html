@@ -340,7 +340,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <div id="info">
     <div class="box"><div class="lb"><img src="img/t00.png" alt="">あんこ</div><div class="v" id="credits">1300</div></div>
     <div class="box" id="winBox"><div class="lb">WIN</div><div class="v" id="win">0</div></div>
-    <div class="box"><div class="lb">BET</div><div class="v" id="bet">10</div></div>
+    <div class="box"><div class="lb">BET</div><div class="v" id="bet">100</div></div>
   </div>
 
   <div id="machine">
@@ -426,6 +426,7 @@ const REEL_W = [{...BASEW,head:1.2},{...BASEW,body:1.2},{...BASEW,tail:1.2}];
 const LINES = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
 const LINE_COLORS = ['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b'];
 const BETS = [50,100,150,200,300,500];
+const DEFAULT_BET_IDX = 1;               // 最初のBETは100（BETSの2番目）
 const START_CREDITS = 1300;            // 最初のあんこ（BET100で15回までに尽きる人が約3割）
 const GAUGE_MAX = 60;                    // ハズレ1回で1〜3（ときどき5〜8）進む。平均で約28回のハズレで満タン
 const GAUGE_BIG_RATE = .08;
@@ -472,7 +473,7 @@ const store = {
 const saved = store.load();
 const S = {
   credits: saved.credits ?? START_CREDITS,
-  betIdx: saved.betIdx ?? 0,
+  betIdx: saved.betIdx ?? DEFAULT_BET_IDX,
   gauge: saved.gauge ?? 0,
   pot: saved.pot ?? POT_BASE,
   chain:0, feverHits:0, replay:saved.replay??false, sure:saved.sure??false, boost:saved.boost??0,
@@ -1023,7 +1024,7 @@ async function gameOver(){
   await ask({title:'あんこがなくなった！',
     body:'<div class="broke"><img src="img/t16.png" alt=""></div><div class="askNote">もう焼くあんこがない…</div>',
     buttons:[{k:'re',label:'もう一度さいしょから',cls:'hot'}]});
-  S.credits=START_CREDITS; S.betIdx=0; S.gauge=0; S.chain=0; S.pot=POT_BASE; S.sure=false; S.boost=0; S.over=false;
+  S.credits=START_CREDITS; S.betIdx=DEFAULT_BET_IDX; S.gauge=0; S.chain=0; S.pot=POT_BASE; S.sure=false; S.boost=0; S.over=false;
   updateHud(); updateChain(); persist();
   Snd.win(1); school(14); const {x,y}=reelsCenter(); burst(x,y,20);
   setMsg('あんこ満タン！ さいしょから焼こう',true);
