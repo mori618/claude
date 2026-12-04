@@ -346,7 +346,17 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #splash .ring img{position:absolute;width:70px;left:50%;top:50%;margin:-35px}
 #splash .center{width:150px!important;margin:-75px!important;animation:bob 1s ease-in-out infinite}
 #splash .st{font-family:"Dela Gothic One";font-size:40px;background:linear-gradient(180deg,#fff,var(--gold) 50%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6d0a1e)}
-#splash{cursor:pointer}
+#splash{cursor:pointer;overflow:hidden}
+#splash>*:not(#sea){position:relative;z-index:1}
+/* タイトル画面の背景：いろいろなたい焼きが泳ぐ */
+#sea{position:absolute;inset:0;z-index:0;pointer-events:none}
+#sea .fish{position:absolute;left:0;will-change:transform;animation:swimL linear infinite}
+#sea .fish.r{animation-name:swimR}
+#sea .fish img{display:block;width:100%;animation:wave ease-in-out infinite alternate}
+#sea .fish.r img{transform:scaleX(-1)}
+@keyframes swimL{from{transform:translateX(110vw)}to{transform:translateX(-30vw)}}
+@keyframes swimR{from{transform:translateX(-30vw)}to{transform:translateX(110vw)}}
+@keyframes wave{from{translate:0 -10px;rotate:-6deg}to{translate:0 10px;rotate:6deg}}
 #splash button{padding:14px 40px;border:none;border-radius:30px;background:linear-gradient(180deg,#ffe58a,#ffb21a);color:#6d0a1e;font-family:"Dela Gothic One";font-size:22px;box-shadow:0 6px 0 #7a3b06,0 0 30px rgba(255,200,60,.8);animation:bob 1s infinite}
 #splash.hide{animation:fadeOut .5s forwards;pointer-events:none}
 #orbit{animation:orbit 10s linear infinite;position:absolute;inset:0}
@@ -434,6 +444,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 </div></div>
 
 <div id="splash">
+  <div id="sea"></div>
   <div class="ring">
     <div id="orbit"></div>
     <img class="center" src="img/t04.png" alt="">
@@ -1359,6 +1370,16 @@ addEventListener('keydown',e=>{
 
 // スプラッシュ
 (function(){
+  // 背景を泳ぐたい焼き（大きさ・速さ・濃さはばらばら。絵は左向きなので右へ泳ぐときは反転）
+  const sea=$('#sea'), kinds=['t00','t02','t08','t29','t30','t36','t37','t38','t11','t12','t07','t32','t33','t24','t31','t03'];
+  for(let i=0;i<18;i++){
+    const f=document.createElement('div'), right=Math.random()<.4, depth=Math.random();
+    const size=40+depth*70, dur=22-depth*12;
+    f.className='fish'+(right?' r':'');
+    f.style.cssText=`top:${rand(2,92)}%;width:${size}px;opacity:${.25+depth*.55};animation-duration:${dur}s;animation-delay:${-rand(0,dur)}s;filter:blur(${(1-depth)*1.2}px)`;
+    f.innerHTML=`<img src="img/${kinds[i%kinds.length]}.png" alt="" style="animation-duration:${rand(.8,1.6)}s">`;
+    sea.appendChild(f);
+  }
   const orb=$('#orbit'); const ks=['t02','t08','t29','t30','t37','t11','t36','t12'];
   ks.forEach((k,i)=>{ const a=i/ks.length*Math.PI*2; const im=document.createElement('img'); im.src=`img/${k}.png`; im.alt='';
     im.style.left=`calc(50% + ${Math.cos(a)*100}px)`; im.style.top=`calc(50% + ${Math.sin(a)*100}px)`; orb.appendChild(im); });
