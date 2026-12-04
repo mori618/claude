@@ -127,6 +127,12 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #gauge.near #gaugeIcon{animation:shiver .12s linear infinite}
 #machine.boost .lamps img{animation-duration:.25s}
 .roul.rw{font-size:34px}
+.rwRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 6px}
+.rwCard{padding:6px 2px 4px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);transition:transform .08s,box-shadow .08s,background .08s}
+.rwCard img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto}
+.rwCard span{display:block;white-space:nowrap;font-size:10px;font-weight:800;color:#ffd9c2;line-height:1.2;margin-top:2px}
+.rwCard.on{background:rgba(255,210,63,.22);box-shadow:inset 0 0 0 3px var(--gold),0 0 16px rgba(255,210,63,.7);transform:scale(1.08)}
+.rwCard.final{animation:pulse .5s ease-in-out infinite}
 @keyframes blinkFill{to{filter:brightness(1.6)}}
 
 #chainRow{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:-2px}
@@ -439,7 +445,7 @@ const BASEW = {basic:6,smile:5,walk:4,tea:3,matcha:2,love:1.5,wild:.6,koge:4};
 const REEL_W = [{...BASEW,head:1.2},{...BASEW,body:1.2},{...BASEW,tail:1.2}];
 const LINES = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
 const LINE_COLORS = ['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b'];
-const BETS = [50,100,150,200,300,500];
+const BETS = [50,100,150,200,300,500,1000];
 const DEFAULT_BET_IDX = 1;               // 最初のBETは100（BETSの2番目）
 const START_CREDITS = 1300;            // 最初のあんこ（BET100で15回までに尽きる人が約3割）
 const GAUGE_MAX = 60;                    // ハズレ1回で1〜3（ときどき5〜8）進む。平均で約28回のハズレで満タン
@@ -500,8 +506,21 @@ const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,
 /* ========== サウンド（WebAudio合成） ========== */
 const Snd = {
   ctx:null, master:null,
-  init(){ if(this.ctx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
-    this.ctx=new AC(); this.master=this.ctx.createGain(); this.master.gain.value=.5; this.master.connect(this.ctx.destination); },
+  // iPhone はマナーモードだと Web Audio が鳴らないので、再生用の音として扱ってもらう
+  unlock(){
+    try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+    if(this.ctx && this.ctx.state!=='running') this.ctx.resume().catch(()=>{});
+    if(!this.silent){
+      // 無音の短い音を audio 要素で鳴らすと、iPhone で音が出る状態になる
+      const a=document.createElement('audio'); a.setAttribute('playsinline',''); a.volume=0.01;
+      a.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+      this.silent=a;
+    }
+    this.silent.play().catch(()=>{});
+  },
+  init(){ this.unlock(); if(this.ctx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    this.ctx=new AC(); this.master=this.ctx.createGain(); this.master.gain.value=.5; this.master.connect(this.ctx.destination);
+    if(this.ctx.state!=='running') this.ctx.resume().catch(()=>{}); },
   tone(f,d,type='square',vol=.15,t0=0,slide=0){
     if(!this.ctx||!S.sound) return; const c=this.ctx,t=c.currentTime+t0;
     const o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
@@ -612,7 +631,7 @@ const ODDS = {jumbo:.0013,wild:.001,love:.0009,matcha:.0025,tea:.005,walk:.012,s
 // フィーバー中は当選確率を上げる（配当は2倍）
 const FEVER_BOOST = 1.5;
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
-const GAUGE_ODDS = {smile:5,walk:3,tea:2,matcha:.7,love:.3};
+const GAUGE_ODDS = {matcha:5,love:3,wild:1,jumbo:.5}; // 焼き上がりの「大当たり確定」：抹茶きらり以上
 function lottery(){
   if(S.sure) return weighted(GAUGE_ODDS);
   const m=(S.fever>0?FEVER_BOOST:CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)])*(S.boost>0?BOOST_RATE:1);
@@ -982,7 +1001,7 @@ async function spinInner(){
   const grid=buildGrid(outcome);
   const boosting=S.boost>0; if(boosting) S.boost--;
   $('#machine').classList.toggle('boost',boosting);
-  if(guaranteed){ S.sure=false; setMsg('焼き上がり！ 当たり確定',true); cutin('t39','焼き上がり確定！','gold'); await sleep(600); }
+  if(guaranteed){ S.sure=false; setMsg('大当たり確定！',true); cutin('t39','大当たり確定！','rainbow'); Snd.yokoku(); await sleep(900); }
   else setMsg(S.fever>0?'フィーバー中！':freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:'くるくる…',freeSpin||boosting);
 
   Snd.lever();
@@ -1255,10 +1274,10 @@ function gaugeStep(){
 }
 // 満タンのごほうび（どれも得をする）
 const GAUGE_REWARDS=[
-  {k:'sure', w:40, img:'t39', name:'次は当たり確定！'},
-  {k:'anko', w:30, img:'t04', name:'あんこプレゼント！'},
-  {k:'boost',w:20, img:'t06', name:'あつあつタイム！'},
-  {k:'fever',w:10, img:'t30', name:'フィーバー突入！'},
+  {k:'sure', w:40, img:'t39', name:'大当たり確定！', short:'大当たり確定'},
+  {k:'anko', w:30, img:'t04', name:'あんこプレゼント！', short:'あんこ'},
+  {k:'boost',w:20, img:'t06', name:'あつあつタイム！', short:'あつあつ'},
+  {k:'fever',w:10, img:'t30', name:'フィーバー突入！', short:'フィーバー'},
 ];
 async function gaugeReward(){
   const bet=BETS[S.betIdx];
@@ -1268,22 +1287,28 @@ async function gaugeReward(){
   cutin('t23','焼き上がり！','gold'); Snd.yokoku(); flash('#ffd23f'); await sleep(1100);
   // ごほうびの絵と名前がくるくる入れ替わって止まる
   const p=$('#ask');
-  p.innerHTML=`<div class="dlg"><div class="askT">焼き上がり！</div><img class="roulImg ok" src="img/${GAUGE_REWARDS[0].img}.png" alt=""><div class="roul rw ok">${GAUGE_REWARDS[0].name}</div></div>`;
+  p.innerHTML=`<div class="dlg"><div class="askT">焼き上がり！</div><div class="rwRow">${GAUGE_REWARDS.map(r=>`<div class="rwCard"><img src="img/${r.img}.png" alt=""><span>${r.short}</span></div>`).join('')}</div><div class="roul rw ok">なにが出るかな</div></div>`;
   p.classList.add('show');
-  const im=p.querySelector('.roulImg'), el=p.querySelector('.roul');
-  let iv=60, i=0; const end=performance.now()+2000;
-  while(performance.now()<end){ i=(i+1)%GAUGE_REWARDS.length; im.src=`img/${GAUGE_REWARDS[i].img}.png`; el.textContent=GAUGE_REWARDS[i].name; Snd.tick(); await sleep(iv); iv*=1.12; }
-  im.src=`img/${hit.img}.png`; el.textContent=hit.name; im.className='roulImg final ok'; el.className='roul rw final ok';
+  const cards=[...p.querySelectorAll('.rwCard')], el=p.querySelector('.roul');
+  // 光る枠が左から右へ回り、だんだん遅くなって当たりで止まる
+  const target=GAUGE_REWARDS.indexOf(hit), steps=GAUGE_REWARDS.length*3+target;
+  let iv=70;
+  for(let i=0;i<=steps;i++){
+    cards.forEach((c,j)=>c.classList.toggle('on',j===i%cards.length)); Snd.tick();
+    if(i<steps){ await sleep(iv); iv=i>steps-6?iv*1.35:iv*1.04; }
+  }
+  cards[target].classList.add('final');
+  el.textContent=hit.name; el.className='roul rw final ok';
   let sub='';
   if(hit.k==='anko') sub=`+${fmt(bet*(GAUGE_ANKO_MIN+Math.floor(Math.random()*(GAUGE_ANKO_MAX-GAUGE_ANKO_MIN+1))))}あんこ`;
   if(hit.k==='boost') sub=`${BOOST_SPINS}回のあいだ当たりやすい`;
-  if(hit.k==='sure') sub='次の1回は必ず当たる';
+  if(hit.k==='sure') sub='次の1回は抹茶きらり以上！';
   if(hit.k==='fever') sub=`${CHAIN_FEVER_SPINS}回のフィーバー`;
   el.insertAdjacentHTML('afterend',`<div class="askNote" style="font-size:16px;font-weight:800">${sub}</div>`);
   Snd.win(2); burst(innerWidth/2,innerHeight/2,22); rain(20,900);
   await sleep(1600); p.classList.remove('show'); await sleep(250);
   S.gauge=0; updateHud();
-  if(hit.k==='sure'){ S.sure=true; setMsg('焼き上がり！ 次の1回は当たり確定',true); }
+  if(hit.k==='sure'){ S.sure=true; setMsg('焼き上がり！ 次の1回は大当たり確定',true); }
   if(hit.k==='anko'){ const amt=parseInt(sub.replace(/[^0-9]/g,''),10); setMsg(`あんこプレゼント ${sub}`,true); await countUp(amt,900); }
   if(hit.k==='boost'){ S.boost=BOOST_SPINS; setMsg(`あつあつタイム！ ${BOOST_SPINS}回のあいだ当たりやすい`,true); }
   if(hit.k==='fever'){ await startFever(CHAIN_FEVER_SPINS); }
