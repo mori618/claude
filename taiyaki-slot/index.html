@@ -281,6 +281,13 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .pay .nm{flex:1;font-weight:800;font-size:13px}
 .pay .mx{font-family:"Dela Gothic One";color:var(--gold);font-size:17px}
 .panel p{font-size:12px;line-height:1.6;color:#ffd9c2;margin-top:10px}
+.panel .more{display:block;width:100%;margin-top:12px;padding:10px;border:none;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);color:#ffd9c2;font:800 13px "M PLUS Rounded 1c",sans-serif}
+#moreBox{margin-top:10px;font-size:12px;color:#ffd9c2}
+#moreBox table{width:100%;border-collapse:collapse;margin-bottom:10px}
+#moreBox th,#moreBox td{padding:5px 6px;border-bottom:1px dashed #ffffff22;text-align:left;font-weight:800}
+#moreBox td:last-child{text-align:right;font-family:"Dela Gothic One";color:var(--gold);white-space:nowrap}
+#moreBox h3{font-family:"Dela Gothic One";font-size:14px;color:var(--gold);margin:8px 0 4px}
+#moreBox p{margin-top:4px;font-size:11px;line-height:1.6}
 .panel .close{display:block;margin:14px auto 0;padding:10px 40px;border:none;border-radius:20px;background:var(--gold);color:#6d0a1e;font-family:"Dela Gothic One";font-size:16px}
 
 /* スプラッシュ */
@@ -359,6 +366,8 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
   ハズレるたびに焼き加減ゲージがたまり、満タンで次回当たり確定。<br><br><b>連チャン</b>：当たりが続くほど次が当たりやすくなる。3連チャン以上でフィーバーチャンス。連チャンが続くほど突入しやすい。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげなら0。最大5段、いつでも受け取れる。</p>
+  <button class="more" id="moreBtn">くわしい確率を見る</button>
+  <div id="moreBox" hidden></div>
   <button class="close" data-close>とじる</button>
 </div></div>
 
@@ -663,6 +672,28 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
   row(['t30','t30','t30'],'グラサンそろい',`×${SYM.wild.mult}`);
   ['love','matcha','tea','walk','smile','basic'].forEach(k=>row([SYM[k].img,SYM[k].img,SYM[k].img],SYM[k].name,'×'+SYM[k].mult));
   row(['t23'],'こげ（ハズレ）','—');
+  // くわしい確率（設定値から自動で作る）
+  const one=p=>'約 1/'+Math.round(1/p).toLocaleString();
+  const pct=p=>Math.round(p*100)+'%';
+  const tr=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
+  const names={jumbo:'ジャンボたい焼き',wild:'グラサンそろい',love:SYM.love.name,matcha:SYM.matcha.name,tea:SYM.tea.name,walk:SYM.walk.name,smile:SYM.smile.name,basic:SYM.basic.name};
+  const win=Object.keys(names).reduce((a,k)=>a+ODDS[k],0);
+  $('#moreBtn').addEventListener('click',()=>{
+    const box=$('#moreBox');
+    if(!box.hidden){ box.hidden=true; $('#moreBtn').textContent='くわしい確率を見る'; return; }
+    box.innerHTML=
+      '<h3>1回ごとの当たりやすさ（通常時）</h3><table>'+Object.keys(names).map(k=>tr(names[k],one(ODDS[k]))).join('')+tr('なにかしらの当たり',one(win))+'</table>'
+      +'<h3>連チャン・フィーバー</h3><table>'
+      +[1,2,3,4].map(c=>tr(`${c}連チャン中`,'当たり '+CHAIN_BOOST[c]+'倍')).join('')
+      +[3,4,5].map(c=>tr(`${c}連チャンで突入`,pct(CHAIN_FEVER_RATE(c)))).join('')
+      +tr('フィーバー中','当たり '+FEVER_BOOST+'倍')
+      +tr('フィーバー継続',`${pct(CONT_RATE(0))}〜${pct(CONT_RATE(99))}`)
+      +`</table><p>当たりの倍率は、通常時と比べた当たりやすさです。フィーバー継続は、フィーバー中の当たり1回ごとに+${pct(CONT_RATE(1)-CONT_RATE(0))}されます。</p><h3>そのほか</h3><table>`
+      +tr('焼き直しでそろう',pct(RESPIN_RATE))+tr('もうひと焼きで焼きたて','50%')
+      +tr('焼き加減ゲージ満タン',`ハズレ ${GAUGE_MAX}回`)+tr('窯にたまる量',`BETの ${pct(POT_RATE)}`)
+      +'</table><p>フィーバー（ジャンボ・グラサンそろい・フィーバーチャンスのどれか）はおよそ145回に1回、BETに対して戻ってくるあんこは平均しておよそ100%前後です（シミュレーションでの目安）。ゲームの中のあんこは遊びのためのもので、お金や景品とは交換できません。</p>';
+    box.hidden=false; $('#moreBtn').textContent='とじる';
+  });
 })();
 
 /* ========== 演出エンジン（canvas） ========== */
