@@ -63,7 +63,7 @@ header{width:100%;text-align:center;position:relative}
 .title .two{font-size:min(36px,8.6vw);margin-left:-2px;background:linear-gradient(180deg,#fff,#ffe58a 40%,#ff5a8a);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* お客さんの注文 */
-#order{width:100%;display:flex;align-items:center;gap:8px;margin-top:2px;padding:1px 10px 1px 4px;min-height:40px;
+#order{width:100%;display:flex;align-items:center;gap:8px;margin-top:6px;padding:1px 10px 1px 4px;min-height:44px;
   background:linear-gradient(180deg,rgb(var(--t7)),rgb(var(--t8)));border:2px solid #b8862e;border-radius:14px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6);position:relative;transition:opacity .3s}
 #order .oi{width:36px;height:36px;flex:none;object-fit:contain;animation:bob 1.4s ease-in-out infinite}
 #order .ob{flex:1;min-width:0}
@@ -177,16 +177,17 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .rwCard.final{animation:pulse .5s ease-in-out infinite}
 @keyframes blinkFill{to{filter:brightness(1.6)}}
 
-#fgRow{width:100%;display:flex;align-items:center;gap:8px;margin-top:3px}
-#fgRow .gl{font-size:11px;font-weight:800;color:rgb(var(--t14));white-space:nowrap}
-#fg{flex:1;height:16px;border-radius:10px;background:rgb(var(--t11));border:2px solid #b8862e;position:relative}
-#fgFill{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#ffe58a,#ff9e1b,#ff2b8a);transition:width .5s cubic-bezier(.2,1.4,.4,1)}
-#fgIcon{position:absolute;right:-8px;top:50%;width:30px;transform:translateY(-55%);filter:grayscale(.7) brightness(.8);transition:filter .3s}
+#fg{flex:1;width:14px;border-radius:8px;background:rgb(var(--t11));border:2px solid #b8862e;position:relative;overflow:hidden}
+#fgFill{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:6px;background:linear-gradient(0deg,#ffe58a,#ff9e1b,#ff2b8a);transition:height .5s cubic-bezier(.2,1.4,.4,1)}
+#fgIcon{width:26px;height:26px;object-fit:contain;flex:none;filter:grayscale(.7) brightness(.8);transition:filter .3s}
 #fg.near #fgFill{animation:blinkFill .5s infinite alternate}
-#fg.near #fgIcon{filter:none;animation:shiver .12s linear infinite}
-body.fever #fgFill{width:100%!important;background:linear-gradient(90deg,#ff3b3b,#ffb21a,#fff23b,#4dff6a,#3bd6ff,#b23bff);animation:blinkFill .3s infinite alternate}
-#kogeCol{position:absolute;left:-9px;top:24px;bottom:22px;width:26px;z-index:3;display:flex;flex-direction:column-reverse;justify-content:space-around;align-items:center;padding:4px 0;border-radius:13px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.5)}
-#kogeCol img{width:24px;height:24px;object-fit:contain;filter:grayscale(1) brightness(.35);transition:filter .3s,transform .3s}
+#fgCol.near #fgIcon{filter:none;animation:shiver .12s linear infinite}
+body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b,#ffb21a,#fff23b,#4dff6a,#3bd6ff,#b23bff);animation:blinkFill .3s infinite alternate}
+#machRow{display:flex;gap:6px;align-items:stretch}
+#kogeCol,#fgCol{width:30px;flex:none;display:flex;align-items:center;padding:6px 0;border-radius:12px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+#kogeCol{flex-direction:column-reverse;justify-content:space-around}
+#fgCol{flex-direction:column;gap:4px}
+#kogeCol img{width:26px;height:26px;object-fit:contain;filter:grayscale(1) brightness(.35);transition:filter .3s,transform .3s}
 #kogeCol img.on{filter:none;transform:scale(1.08)}
 #kogeCol img.pop{animation:lampPop .5s cubic-bezier(.2,1.8,.4,1)}
 #kogeCol.full img{animation:shiver .15s linear infinite}
@@ -543,6 +544,10 @@ body.fever #fgFill{width:100%!important;background:linear-gradient(90deg,#ff3b3b
 
 
 
+  <div id="order" class="empty"><img class="oi" id="ordImg" src="img/t09.png" alt="">
+    <div class="ob"><div class="ot" id="ordText">お客さんを待っています…</div><div class="om" id="ordMeta"></div></div>
+    <div class="op" id="ordProg"></div></div>
+
   <div id="machine">
     <div class="lamps top" id="lampsTop"></div>
     <div id="machRow">
@@ -553,18 +558,13 @@ body.fever #fgFill{width:100%!important;background:linear-gradient(90deg,#ff3b3b
       <svg id="lineSvg"></svg>
       <div id="reachBanner">リーチ</div>
     </div>
+    <div id="fgCol"><img id="fgIcon" src="img/t30.png" alt=""><div id="fg"><div id="fgFill"></div></div></div>
     </div>
     <div class="lamps bot" id="lampsBot"></div>
   </div>
 
-<div id="order" class="empty"><img class="oi" id="ordImg" src="img/t09.png" alt="">
-    <div class="ob"><div class="ot" id="ordText">お客さんを待っています…</div><div class="om" id="ordMeta"></div></div>
-    <div class="op" id="ordProg"></div></div>
 
-  <div id="fgRow">
-    <span class="gl">フィーバー</span>
-    <div id="fg"><div id="fgFill"></div><img id="fgIcon" src="img/t30.png" alt=""></div>
-  </div>
+
 
   <div id="msg">SPINでたい焼きを焼こう</div>
 
@@ -1065,8 +1065,10 @@ async function syncReels(){
 function layout(){
   const vw=Math.min(innerWidth,480), vh=innerHeight;
   // 無印と同じ大きさ・場所。5列のときは横はばだけ細くして、高さは3列と同じにする
-  const cell3=Math.floor(Math.max(70,Math.min((vw-20-24-16-12)/3,(vh-405)/3,130)));
-  const W=NR===5?Math.floor(Math.max(48,(vw-20-24-16-24)/5)):cell3;
+  // 左右に焼き加減とフィーバーゲージの列（30px＋すき間6px ずつ）。無印のマスより大きくはしない
+  const muji=Math.min((vw-20-24-16-12)/3,(vh-405)/3,130);
+  const cell3=Math.floor(Math.max(64,Math.min((vw-60-72-12)/3,(vh-400)/3,muji)));
+  const W=NR===5?Math.floor(Math.max(44,(vw-60-72-24)/5)):cell3;
   CELL=cell3;
   document.documentElement.style.setProperty('--cell',CELL+'px');
   document.documentElement.style.setProperty('--cellw',W+'px');
@@ -1696,8 +1698,8 @@ async function doubleUp(amount){
 function updateChain(){ renderFG(); }
 function renderFG(){
   const p=Math.min(1,S.fg/FG_MAX);
-  $('#fgFill').style.width=(p*100)+'%';
-  $('#fg').classList.toggle('near',p>=.7&&p<1);
+  $('#fgFill').style.height=(p*100)+'%';
+  $('#fgCol').classList.toggle('near',p>=.7&&p<1);
 }
 // 焼き加減：左の縦の列に、こげたい焼きアイコンを下から積む
 const kogeCol=$('#kogeCol');
@@ -1721,8 +1723,8 @@ function addKoge(){
 async function addFG(v){
   if(v<=0) return false;
   S.fg=Math.min(FG_MAX,S.fg+v); renderFG();
-  const b=$('#fg').getBoundingClientRect(), x=b.left+b.width*Math.min(1,S.fg/FG_MAX);
-  for(let k=0;k<Math.min(24,6+v/3);k++) spawnSpark(x,b.top+b.height/2,{color:pick(['#ffd23f','#ff9e1b','#ff5a8a','#fff'])});
+  const b=$('#fg').getBoundingClientRect(), y=b.bottom-b.height*Math.min(1,S.fg/FG_MAX);
+  for(let k=0;k<Math.min(24,6+v/3);k++) spawnSpark(b.left+b.width/2,y,{color:pick(['#ffd23f','#ff9e1b','#ff5a8a','#fff'])});
   if(S.fg>=FG_MAX){
     cutin('t30','フィーバーゲージMAX！','rainbow'); Snd.reach(true); flash('#ffd23f'); await sleep(1400);
     S.fg=0; return true;
