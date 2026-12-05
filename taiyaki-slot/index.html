@@ -312,6 +312,12 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .peek.l{left:0;animation:peekL 2.2s ease-in-out forwards}
 .peek.l img{transform:scaleX(-1)}
 .peek.l .pt{left:72%}.peek.r .pt{left:28%}
+.peek.b{bottom:0;animation:peekB 2.2s ease-in-out forwards}
+.peek.t{top:0;animation:peekT 2.2s ease-in-out forwards}
+.peek.t img{transform:rotate(180deg)}
+.peek.t .pt{top:auto;bottom:-14px}
+@keyframes peekB{0%{transform:translateY(110%)}25%,70%{transform:translateY(18%)}100%{transform:translateY(110%)}}
+@keyframes peekT{0%{transform:translateY(-110%)}25%,70%{transform:translateY(-18%)}100%{transform:translateY(-110%)}}
 @keyframes peekR{0%{transform:translateX(110%) rotate(-8deg)}25%,70%{transform:translateX(18%) rotate(-8deg)}100%{transform:translateX(110%) rotate(-8deg)}}
 @keyframes peekL{0%{transform:translateX(-110%) rotate(8deg)}25%,70%{transform:translateX(-18%) rotate(8deg)}100%{transform:translateX(-110%) rotate(8deg)}}
 .peek .pt{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:13px;background:#fff;color:#1a0b2e;border-radius:10px;padding:2px 8px}
@@ -1008,8 +1014,10 @@ function jumboParade(){
   document.body.appendChild(d); setTimeout(()=>d.remove(),3800);
 }
 function peek(kind,text){
-  // 画面の横から顔を出す。右からはそのまま（左向き）、左からは反転して内側を向く
-  const d=document.createElement('div'); d.className='peek '+(Math.random()<.5?'l':'r'); d.style.top=rand(30,52)+'%';
+  // 画面の端から顔を出す（左右・下・上をランダムに）。左からは反転、上からは逆さまにぶら下がる
+  const side=pick(['l','r','l','r','b','t']);
+  const d=document.createElement('div'); d.className='peek '+side;
+  if(side==='l'||side==='r') d.style.top=rand(30,52)+'%'; else d.style.left=rand(8,innerWidth-118)+'px';
   d.innerHTML=`<img src="img/${pick(FX_IMGS[kind])}.png" style="width:100%" alt="">${text?`<span class="pt">${text}</span>`:''}`;
   document.body.appendChild(d); setTimeout(()=>d.remove(),2300);
 }
