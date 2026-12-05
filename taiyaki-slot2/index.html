@@ -715,8 +715,13 @@ const LEN_MUL = {3:1,4:2,5:4};           // 左から4つそろいで×2、5つ�
 const LEN_W = {3:5,4:3.5,5:1.5};         // 5列のとき、当たりが何列そろうか
 const WIDE_SPINS = 5;                    // のびのびタイム：5回のあいだ5列
 const LINE_COLORS = ['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b'];
-const BETS = [50,100,150,200,300,500,1000];
-const DEFAULT_BET_IDX = 1;               // 最初のBETは100（BETSの2番目）
+// BETは上限なし：50,100,150,200,300,500 のあとは 1000,2000,3000,5000,1万,2万…と続く
+const BETS = [50,100,150,200,300,500];
+function betAt(i){ if(i<BETS.length) return BETS[i]; const j=i-BETS.length; return [1,2,3,5][j%4]*1000*10**Math.floor(j/4); }
+const curBet = ()=>betAt(S.betIdx);
+// 大きい数は「万」で短く見せる
+const betLabel = n=> n>=10000 ? (n%10000? (n/10000).toFixed(1).replace(/\.0$/,''):n/10000)+'万' : n.toLocaleString();
+const DEFAULT_BET_IDX = 1;               // 最初のBETは100
 const START_CREDITS = 1300;            // 最初のあんこ（BET100で15回までに尽きる人が約3割）
 const KOGE_FEVER_ADD = 2; // フィーバー中にこげが3つそろうと、フィーバーがこの回数のびる
 const GAUGE_MAX = 60;                    // ハズレ1回で1〜3（ときどき5〜8）進む。平均で約28回のハズレで満タン
@@ -1110,7 +1115,8 @@ async function loseLife(){
 
 function updateHud(){
   $('#credits').textContent=Math.floor(S.credits).toLocaleString();
-  $('#bet').textContent=S.fever>0||S.replay||S.free>0?'FREE':BETS[S.betIdx];
+  if(!(S.credits>=0)) S.credits=0;   // あんこは0より下にならない
+  $('#bet').textContent=S.fever>0||S.replay||S.free>0?'FREE':betLabel(curBet());
   $('#spinBtn span').textContent=(S.replay||S.free>0)&&S.fever<=0?'FREE':'SPIN';
   renderKoge(); renderFG();
   if(typeof renderOrder==='function') renderOrder();
@@ -1399,13 +1405,12 @@ async function spinInner(){
   const freeSpin=S.fever<=0 && (S.replay||S.free>0);
   const freeTicket=freeSpin && !S.replay;
   if(S.fever<=0 && !freeSpin){
-    if(S.credits<BETS[0]){ await gameOver(); return; }
-    if(S.credits<BETS[S.betIdx]){
-      while(S.betIdx>0 && S.credits<BETS[S.betIdx]) S.betIdx--;
-      updateHud(); setMsg(`あんこが足りないので BET ${BETS[S.betIdx]} にしたよ`,true); await sleep(700);
-    }
+    if(S.credits<=0){ await gameOver(); return; }
   }
-  const bet=BETS[S.betIdx];
+  // 足りないときは有り金ぜんぶで回す（当たりもその額が元になる）
+  const allIn=S.fever<=0 && !freeSpin && S.credits<curBet();
+  const bet=allIn?Math.floor(S.credits):curBet();
+  if(allIn){ setMsg(`有り金ぜんぶ！ BET ${fmt(bet)}`,true); await sleep(600); }
   if(freeSpin){
     if(S.replay) S.replay=false; else S.free--;
   }else if(S.fever<=0){
@@ -1537,7 +1542,7 @@ async function spinInner(){
 
   updateHud(); persist();
   S.spinning=false; $('#spinBtn').classList.remove('busy');
-  if(S.fever<=0 && !S.feverTotal && !S.replay && !(S.free>0) && S.credits<BETS[0]){ await sleep(500); await gameOver(); }
+  if(S.fever<=0 && !S.feverTotal && !S.replay && !(S.free>0) && S.credits<=0){ await sleep(500); await gameOver(); }
 }
 
 async function checkHalves(grid,bet){
@@ -1685,7 +1690,7 @@ async function doubleUp(amount){
       if(stage===DU_STAGES){ cutin('t39','焼き増し完走！','rainbow'); rain(40,1200); await sleep(1400); }
     }else{
       if(stage===1){ r.show('こげた…',`${fmt(cur)} あんこはそのまま`); setMsg(`こげた… でも ${fmt(cur)} はそのまま`); }
-      else { S.credits-=cur-base; r.show('こげた…',`${fmt(base)} あんこにもどった`); $('#win').textContent=fmt(base); setMsg(`こげた… ${fmt(base)} にもどった`); shake(false); }
+      else { S.credits=Math.max(0,S.credits-(cur-base)); r.show('こげた…',`${fmt(base)} あんこにもどった`); $('#win').textContent=fmt(base); setMsg(`こげた… ${fmt(base)} にもどった`); shake(false); }
       Snd.lose(); updateHud(); await sleep(1500); $('#ask').classList.remove('show'); await sleep(250);
       break;
     }
@@ -1804,7 +1809,7 @@ function gaugeRewards(){
 }
 const GAUGE_REWARDS=gaugeRewards(); // くわしい確率の表示用（いつものスロットのとき）
 async function gaugeReward(){
-  const bet=BETS[S.betIdx];
+  const bet=curBet();
   const list=gaugeRewards();
   const w={}; list.forEach(r=>w[r.k]=r.w);
   const key=weighted(w); // 先に1回だけ抽選してから探す
@@ -1907,7 +1912,7 @@ const ORDER_BY=Object.fromEntries(ORDERS.map(o=>[o.id,o]));
 // いま注文されている絵柄（かなえ終わっていれば なし）
 function orderWant(){ const o=S.order&&ORDER_BY[S.order.id]; return o&&S.order.prog<o.need?o.sym:null; }
 function rwLabel(rw){
-  const bet=BETS[S.betIdx];
+  const bet=curBet();
   return {anko:()=>`<img src="img/t00.png" alt="">${fmt(rw.x*bet)}`, free:()=>`ただ焼き${rw.n}回`, wide:()=>`のびのび${rw.n}回`,
     boost:()=>`あつあつ${rw.n}回`, ticket:()=>`<img src="img/t24.png" alt="">焼き券${rw.n}枚`}[rw.k]();
 }
@@ -1964,7 +1969,7 @@ async function orderDone(o){
   cutin(S.order.img,'ご注文ありがとう！','gold'); Snd.win(1); flash('#ffd23f');
   const b=el.getBoundingClientRect(); burst(b.left+b.width/2,b.top+b.height/2,14);
   await sleep(1300);
-  const rw=o.rw, bet=BETS[S.betIdx];
+  const rw=o.rw, bet=curBet();
   S.order=null; S.orderWait=2+Math.floor(Math.random()*3); renderOrder();
   if(rw.k==='anko'){ setMsg(`ごほうび +${fmt(rw.x*bet)}あんこ`,true); await countUp(rw.x*bet,800); }
   if(rw.k==='free'){ S.free+=rw.n; setMsg(`ごほうび ただ焼き${rw.n}回`,true); }
@@ -1976,7 +1981,7 @@ async function orderDone(o){
 
 /* ========== 入力 ========== */
 $('#spinBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!S.spinning) spin(); });
-function changeBet(d){ if(S.spinning||S.fever>0) return; if(S.replay||S.free>0){ setMsg(S.replay?'リプレイ中はBETを変えられないよ':'ただ焼き中はBETを変えられないよ'); return; } Snd.init(); const n=Math.max(0,Math.min(BETS.length-1,S.betIdx+d)); if(n===S.betIdx){ Snd.lose(); return; } S.betIdx=n; Snd.tick(); updateHud(); persist(); setMsg(`BET ${BETS[S.betIdx]}（当たりは BET × 倍率）`); }
+function changeBet(d){ if(S.spinning||S.fever>0) return; if(S.replay||S.free>0){ setMsg(S.replay?'リプレイ中はBETを変えられないよ':'ただ焼き中はBETを変えられないよ'); return; } Snd.init(); const n=Math.max(0,S.betIdx+d); if(n===S.betIdx){ Snd.lose(); return; } S.betIdx=n; Snd.tick(); updateHud(); persist(); setMsg(`BET ${fmt(curBet())}`+(S.credits<curBet()?'（足りないぶんは有り金で）':'（当たりは BET × 倍率）')); }
 $('#betDown').addEventListener('click',()=>changeBet(-1));
 $('#betUp').addEventListener('click',()=>changeBet(1));
 $('#payBtn').addEventListener('click',()=>$('#payModal').classList.add('show'));
@@ -2187,7 +2192,7 @@ document.querySelectorAll('[data-gclose]').forEach(b=>b.addEventListener('click'
     if(started) return; started=true;
     Snd.init(); Snd.loadBgm(); Snd.playBgm('main'); Snd.win(1); $('#splash').classList.add('hide'); setTimeout(()=>$('#splash').remove(),600);
     school(16); const {x,y}=reelsCenter(); burst(x,y,20);
-    if(S.credits<BETS[0] && !S.replay && !(S.free>0)) setTimeout(gameOver,900);
+    if(S.credits<=0 && !S.replay && !(S.free>0)) setTimeout(gameOver,900);
   });
 })();
 
