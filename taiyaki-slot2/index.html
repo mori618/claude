@@ -126,6 +126,13 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #reelsWrap{position:relative;border-radius:14px;padding:8px;background:linear-gradient(180deg,#ffe8a8,#d9922a);box-shadow:inset 0 0 0 3px #8a4b0f}
 #reels{display:flex;gap:6px;position:relative;z-index:2}
 #reelBg{position:absolute;inset:8px;display:flex;gap:6px;z-index:0;pointer-events:none}
+/* ハッピー：桜色のリールに、オレンジのたい焼きもピンクに焼ける
+   クール：水色のリールに雨すじ、たい焼きも青く冷める */
+body[data-mode=happy] #reelBg div{background:radial-gradient(circle at 30% 20%,rgba(255,150,190,.35) 0 3px,transparent 4px) 0 0/22px 22px,linear-gradient(180deg,#ffb9d2 0%,#ffe6ef 18%,#fff6fa 50%,#ffe6ef 82%,#ffb9d2 100%)}
+body[data-mode=cool] #reelBg div{background:repeating-linear-gradient(100deg,transparent 0 14px,rgba(70,120,200,.13) 14px 16px),linear-gradient(180deg,#9fc0ea 0%,#d8e8fb 18%,#f0f6ff 50%,#d8e8fb 82%,#9fc0ea 100%)}
+.cell img{transition:filter .4s}
+body[data-mode=happy] :is(.c-basic,.c-smile,.c-walk,.c-tea,.c-head,.c-body,.c-tail) img{filter:hue-rotate(-50deg) saturate(.9) brightness(1.12)}
+body[data-mode=cool] :is(.c-basic,.c-smile,.c-walk,.c-tea,.c-head,.c-body,.c-tail) img{filter:hue-rotate(180deg) saturate(.75) brightness(1.02)}
 #reelBg div{flex:none;width:var(--cellw,var(--cell));height:calc(var(--cell)*3);border-radius:10px;
   background:linear-gradient(180deg,#f3dcb0 0%,var(--cream) 18%,#fffdf6 50%,var(--cream) 82%,#f3dcb0 100%)}
 .reel{position:relative;width:var(--cellw,var(--cell));height:calc(var(--cell)*3);overflow:hidden;border-radius:10px}
@@ -673,8 +680,10 @@ const REGULAR = ['basic','smile','walk','tea','matcha','love','heart','cry','utt
 // クール：藍色。泣き・へとへと・割れが多い。配当少なめ、ゲージがたまりにくい。お客さんの注文はさらに出やすい
 const MODE_W = {
   normal:{heart:.7,cry:.9},
-  happy :{heart:2.4,uttori:1.4,pon:1.6,cry:.3,koge:2.5},
-  cool  :{cry:2.4,tired:3,halfH:3,halfT:3,heart:.4,matcha:1.4,love:.9}
+  // ハッピー：ピンクのたい焼きが主役。ふつう・こげは少ない
+  happy :{basic:2.5,smile:3,walk:2.5,tea:2,love:3,heart:3.5,uttori:2,pon:2.5,koge:1.5,cry:.2},
+  // クール：泣き・へとへと・半分が主役。いい絵柄は少ない
+  cool  :{basic:3,smile:2,walk:1.8,tea:1.4,matcha:1,love:.5,cry:3.5,tired:4,halfH:3,halfT:3,heart:.3,koge:3}
 };
 const MODE_ODDS = {
   normal:{heart:.004,cry:.006},
