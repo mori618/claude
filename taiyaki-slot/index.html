@@ -320,7 +320,9 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .vol input{flex:1;-webkit-appearance:none;appearance:none;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--gold) var(--p,50%),#3a1a3a var(--p,50%));outline:none}
 .vol input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6b0,#ffb21a);box-shadow:0 2px 6px rgba(0,0,0,.5);border:2px solid #fff}
 .vol input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#ffd23f;border:2px solid #fff}
-.panel .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.panel .x{position:absolute;top:-16px;right:-12px;z-index:2;width:40px;height:40px;border:3px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;background:#3a1030;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.panel.hasx{overflow:visible;display:flex;flex-direction:column;padding:0}
+.panel.hasx .pbody{overflow-y:auto;min-height:0;padding:16px;border-radius:15px;overscroll-behavior:contain}
 .panel .x:active{transform:scale(.92)}
 .panel{position:relative;width:100%;max-width:400px;max-height:90%;overflow:auto;background:linear-gradient(180deg,#3a1030,#1a0b2e);border:3px solid var(--gold);border-radius:18px;padding:16px;box-shadow:0 0 30px rgba(255,170,40,.5)}
 .panel h2{font-family:"Dela Gothic One";color:var(--gold);text-align:center;font-size:22px;margin-bottom:10px}
@@ -427,16 +429,19 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 <div id="flash"></div>
 <div id="overlay"></div>
 
-<div class="modal" id="volModal"><div class="panel">
+<div class="modal" id="volModal"><div class="panel hasx">
   <button class="x" data-close aria-label="とじる"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="pbody">
   <h2>音量</h2>
   <label class="vol"><span>効果音</span><input type="range" id="volSe" min="0" max="100" step="5"><b id="volSeV"></b></label>
   <label class="vol"><span>BGM</span><input type="range" id="volBgm" min="0" max="100" step="5"><b id="volBgmV"></b></label>
   <p>0にすると音が消えます。BGMは通常時とフィーバー中の音楽です。</p>
   <button class="close" data-close>とじる</button>
+</div>
 </div></div>
-<div class="modal" id="payModal"><div class="panel">
+<div class="modal" id="payModal"><div class="panel hasx">
   <button class="x" data-close aria-label="とじる"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="pbody">
   <h2>配当表</h2>
   <div id="payList"></div>
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
@@ -447,6 +452,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <button class="more" id="moreBtn">くわしい確率を見る</button>
   <div id="moreBox" hidden></div>
   <button class="close" data-close>とじる</button>
+</div>
 </div></div>
 
 <div id="splash">
