@@ -417,11 +417,11 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .gbtns button:disabled{filter:grayscale(.8) brightness(.7)}
 .gbtns button:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #a8560a}
 /* 図鑑 */
-#dex{background:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 3px,transparent 3px 22px),linear-gradient(180deg,#f2b25c,#e08a35)}
+#dex{background:#e9b26a url(img/gacha/counter.webp) center top/100% auto repeat-y}
 #dex::before{display:none}
-.dexlist{flex:1;min-height:0;width:100%;max-width:480px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 10px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
-.plate{position:relative;width:100%;aspect-ratio:1076/318;flex:none;background:url(img/gacha/plate.webp) center/contain no-repeat;filter:drop-shadow(0 8px 8px rgba(80,30,0,.35))}
-.plate .pl{position:absolute;left:3%;top:-9%;font:800 11px "M PLUS Rounded 1c",sans-serif;color:#6d3a12}
+.dexlist{flex:1;min-height:0;width:100%;max-width:480px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 10px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:26px}
+.plate{position:relative;width:100%;aspect-ratio:1200/383;flex:none;background:url(img/gacha/plate.webp) center/contain no-repeat;filter:drop-shadow(0 8px 8px rgba(80,30,0,.35))}
+.plate .pl{position:absolute;left:9%;top:-13%;font:800 11px "M PLUS Rounded 1c",sans-serif;color:#5a2a0a;background:rgba(255,240,215,.85);border-radius:999px;padding:1px 8px}
 .dexnav{margin-top:auto;display:flex;align-items:center;gap:18px;padding:4px 0 calc(18px + env(safe-area-inset-bottom))}
 .dexnav button{width:52px;height:52px;border-radius:50%;border:3px solid var(--gold);background:#3a1030;color:#fff;display:flex;align-items:center;justify-content:center}
 .dexnav button:disabled{opacity:.35}
@@ -1602,7 +1602,7 @@ async function doGacha(n){
   G.busy=false; gUpdate();
 }
 // 図鑑：養殖焼き器の鉄板（下側）を上から見た絵を縦に並べ、10匹ずつ入れる。上下にスクロールして見る
-const PLATE_SLOTS=[24.1,63].flatMap(y=>[16.4,33.1,50,66.9,83.6].map(x=>({x,y}))), PLATE_W=15;
+const PLATE_SLOTS=[29.8,69.9].flatMap(y=>[16.8,33.6,50,66.4,83.2].map(x=>({x,y}))), PLATE_W=15.5;
 function openDex(){ if(S.spinning) return; Snd.init(); renderDex(); $('#dexList').scrollTop=0; $('#dex').classList.add('show'); }
 function showDexDetail(k){
   const r=DEX_RARITY[k], have=S.dex[k]||0; Snd.tick();
