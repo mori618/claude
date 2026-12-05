@@ -372,18 +372,18 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 @keyframes orbit{to{transform:rotate(360deg)}}
 #orbit img{animation:orbit 10s linear infinite reverse}
 /* ===== ガチャ・図鑑 ===== */
-.gscreen{position:fixed;inset:0;z-index:42;display:none;flex-direction:column;align-items:center;background:#2a1018 url(img/gacha/shop-bg.png) center/cover no-repeat}
+.gscreen{position:fixed;inset:0;margin:0 auto;max-width:calc(100vh*2/3);z-index:42;display:none;flex-direction:column;align-items:center;background:#2a1018 url(img/gacha/shop-bg.webp) center/cover no-repeat;box-shadow:0 0 0 100vmax rgba(10,4,20,.92)}
 .gscreen.show{display:flex}
-.gscreen::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(255,170,60,.18),rgba(10,4,20,.55) 70%);pointer-events:none}
+.gscreen::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,6,20,.45),transparent 14%,transparent 72%,rgba(20,6,20,.55));pointer-events:none}
 .gscreen>*{position:relative}
-.ghead{width:100%;max-width:480px;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 8px}
-.gtitle{font-family:"Dela Gothic One";color:var(--gold);font-size:22px;-webkit-text-stroke:1px #6d0a1e;text-shadow:0 2px 0 #6d0a1e}
+.ghead{width:100%;max-width:480px;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 8px;background:linear-gradient(180deg,rgba(26,8,26,.92),rgba(26,8,26,.6) 75%,transparent)}
+.gtitle{font-family:"Dela Gothic One";color:var(--gold);font-size:22px;text-shadow:0 2px 0 #6d0a1e,0 0 10px rgba(0,0,0,.6)}
 .gcred{font-weight:800;font-size:13px;color:#ffd9c2;background:rgba(20,6,20,.7);border:2px solid #ffffff22;border-radius:999px;padding:4px 12px;display:flex;align-items:center;gap:4px}
 .gcred img{width:20px}
 .gcred b{font-family:"Dela Gothic One";color:var(--gold);font-size:15px}
 .gclose{width:40px;height:40px;border-radius:50%;border:3px solid var(--gold);background:#3a1030;color:#fff;display:flex;align-items:center;justify-content:center}
-.gstage{flex:1;width:100%;max-width:480px;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
-.mold{position:relative;width:94%;aspect-ratio:3/2}
+.gstage{position:absolute;left:0;right:0;bottom:25%;margin:0 auto;width:100%;max-width:480px;display:flex;justify-content:center}
+.mold{position:relative;width:100%;aspect-ratio:3/2}
 .mold>img.base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
 .mold.heat{animation:moldHeat .12s linear infinite}
 .mold.heat::after{content:"";position:absolute;left:10%;right:10%;bottom:6%;height:24%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,120,30,.75),transparent 70%);filter:blur(8px);z-index:-1;animation:fire .3s ease-in-out infinite alternate}
@@ -408,7 +408,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .one .gtag{font-size:14px;padding:3px 10px;top:-14%}
 .puff{position:absolute;border-radius:50%;pointer-events:none;filter:blur(6px);animation:puff 1.8s ease-out forwards}
 @keyframes puff{0%{opacity:.95;transform:translate(-50%,-50%) scale(.4)}60%{opacity:.85}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - 160px)) scale(2.4)}}
-.gmsg{min-height:52px;text-align:center;font-weight:800;font-size:16px;color:#fff;text-shadow:0 2px 4px #000;padding:0 16px;line-height:1.5}
+.gmsg{margin-top:auto;min-height:52px;text-align:center;font-weight:800;font-size:16px;color:#fff;text-shadow:0 2px 4px #000;padding:0 16px;line-height:1.5}
 .gmsg b{color:var(--gold);font-family:"Dela Gothic One"}
 .gbtns{display:flex;gap:12px;width:100%;max-width:480px;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
 .gbtns button{flex:1;border:none;border-radius:20px;padding:12px 6px;font:800 17px "Dela Gothic One",sans-serif;color:#6d0a1e;background:linear-gradient(180deg,#ffe48a,#ffb020);box-shadow:0 5px 0 #a8560a;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -417,7 +417,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .gbtns button:disabled{filter:grayscale(.8) brightness(.7)}
 .gbtns button:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #a8560a}
 /* 図鑑 */
-.dexnav{display:flex;align-items:center;gap:18px;padding:4px 0 calc(18px + env(safe-area-inset-bottom))}
+.dexnav{margin-top:auto;display:flex;align-items:center;gap:18px;padding:4px 0 calc(18px + env(safe-area-inset-bottom))}
 .dexnav button{width:52px;height:52px;border-radius:50%;border:3px solid var(--gold);background:#3a1030;color:#fff;display:flex;align-items:center;justify-content:center}
 .dexnav button:disabled{opacity:.35}
 .dexnav span{font-family:"Dela Gothic One";color:#fff;font-size:18px;min-width:64px;text-align:center;text-shadow:0 2px 4px #000}
@@ -526,14 +526,14 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 <div class="gscreen" id="gacha">
   <div class="ghead"><div class="gtitle">たい焼きガチャ</div><div class="gcred"><img src="img/t00.png" alt=""><b id="gCred">0</b></div>
     <button class="gclose" data-gclose aria-label="とじる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="gstage"><div class="mold" id="gMold"><img class="base" id="gMoldImg" src="img/gacha/one-closed.png" alt=""></div></div>
+  <div class="gstage"><div class="mold" id="gMold"><img class="base" id="gMoldImg" src="img/gacha/one-closed.webp" alt=""></div></div>
   <div class="gmsg" id="gMsg">あんこを使って、たい焼きを焼こう</div>
   <div class="gbtns"><button id="g1">1回焼く<small id="g1p"></small></button><button class="ten" id="g10">10連焼き<small id="g10p"></small></button></div>
 </div>
 <div class="gscreen" id="dex">
   <div class="ghead"><div class="gtitle">たい焼き図鑑</div><div class="dexprog"><b id="dexHave">0</b> / <span id="dexAll">0</span></div>
     <button class="gclose" data-gclose aria-label="とじる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="gstage"><div class="mold" id="dexMold"><img class="base" src="img/gacha/ten-open.png" alt=""></div></div>
+  <div class="gstage"><div class="mold" id="dexMold"><img class="base" src="img/gacha/ten-open.webp" alt=""></div></div>
   <div class="dexnav"><button id="dexPrev" aria-label="まえ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="dexPage">1 / 5</span><button id="dexNext" aria-label="つぎ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div id="dexDetail"><div class="card"><img id="ddImg" src="img/t00.png" alt=""><div class="dn" id="ddNo"></div><div class="dr" id="ddR"></div><div class="dc" id="ddC"></div></div></div>
 </div>
@@ -1492,8 +1492,8 @@ addEventListener('keydown',e=>{
 /* ========== たい焼きガチャ・図鑑 ========== */
 // 焼き器の画像の中で、たい焼きを置く位置（画像の幅・高さに対する%）。本番の絵に差し替えたらここを合わせる
 const GACHA_POS = {
-  one:{x:25.4,y:50.8,w:30},
-  ten:{w:15.5,slots:[0,1].flatMap(r=>[0,1,2,3,4].map(c=>({x:15+c*17.5,y:34.7+r*32.7})))}
+  one:{x:25.7,y:73.2,w:33},
+  ten:{w:15,slots:[67.4,83].flatMap(y=>[18.9,34.5,50.3,66.1,81.8].map(x=>({x,y})))}
 };
 const GACHA_PRICE = 10000, GACHA10_PRICE = 90000, GACHA_DUP_BACK = .2;
 // レア度：1 ふつう／2 いいね／3 レア／4 激レア。スロットの役に合わせている
@@ -1527,7 +1527,7 @@ function openGacha(){
   if(S.spinning) return; Snd.init();
   $('#fx').style.zIndex=45;
   const m=$('#gMold'); m.className='mold'; m.querySelectorAll('.gslot,.puff').forEach(e=>e.remove());
-  $('#gMoldImg').src='img/gacha/one-closed.png';
+  $('#gMoldImg').src='img/gacha/one-closed.webp';
   $('#gMsg').innerHTML=S.credits<GACHA_PRICE?`あんこが ${fmt(GACHA_PRICE)} たまったら焼けるよ`:'あんこを使って、たい焼きを焼こう';
   gUpdate(); $('#gacha').classList.add('show');
 }
@@ -1551,7 +1551,7 @@ async function doGacha(n){
   const top=Math.max(...res.map(k=>DEX_RARITY[k]));
   const m=$('#gMold'), im=$('#gMoldImg');
   m.className='mold'+(n>=10?'':' one'); m.querySelectorAll('.gslot,.puff').forEach(e=>e.remove());
-  im.src=n>=10?'img/gacha/ten-closed.png':'img/gacha/one-closed.png';
+  im.src=n>=10?'img/gacha/ten-closed.webp':'img/gacha/one-closed.webp';
   $('#gMsg').textContent=n>=10?'養殖焼き器で、いっきに焼くよ…':'じゅうじゅう焼いてるよ…';
   // 焼いてるあいだ：ゆれる・じゅうじゅう
   m.classList.add('heat');
@@ -1561,7 +1561,7 @@ async function doGacha(n){
   if(top>=3){ Snd.yokoku(); flash(top>=4?'#ff5a8a':'#ffd23f'); m.classList.add('heat'); await sleep(700); }
   clearInterval(sz); m.classList.remove('heat');
   // パカッ
-  im.src=n>=10?'img/gacha/ten-open.png':'img/gacha/one-open.png';
+  im.src=n>=10?'img/gacha/ten-open.webp':'img/gacha/one-open.webp';
   m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
   Snd.tone(180,.12,'square',.2); Snd.tone(520,.1,'triangle',.12,.05); Snd.noise(.6,.12,.02,1500);
   const smoke={1:'rgba(255,255,255,.9)',2:'rgba(170,225,255,.9)',3:'rgba(255,225,120,.95)',4:'rgba(255,160,210,.95)'}[top];
