@@ -307,9 +307,14 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 @keyframes jWave{from{transform:translateY(-10px)}to{transform:translateY(10px)}}
 
 /* ちょっかい役 */
-.peek{position:fixed;bottom:-140px;width:120px;z-index:15;pointer-events:none;animation:peek 2.2s ease-in-out forwards}
-@keyframes peek{0%{bottom:-140px}25%,70%{bottom:-20px}100%{bottom:-140px}}
-.peek .pt{position:absolute;top:-8px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:13px;background:#fff;color:#1a0b2e;border-radius:10px;padding:2px 8px}
+.peek{position:fixed;width:110px;z-index:15;pointer-events:none}
+.peek.r{right:0;animation:peekR 2.2s ease-in-out forwards}
+.peek.l{left:0;animation:peekL 2.2s ease-in-out forwards}
+.peek.l img{transform:scaleX(-1)}
+.peek.l .pt{left:72%}.peek.r .pt{left:28%}
+@keyframes peekR{0%{transform:translateX(110%) rotate(-8deg)}25%,70%{transform:translateX(18%) rotate(-8deg)}100%{transform:translateX(110%) rotate(-8deg)}}
+@keyframes peekL{0%{transform:translateX(-110%) rotate(8deg)}25%,70%{transform:translateX(-18%) rotate(8deg)}100%{transform:translateX(-110%) rotate(8deg)}}
+.peek .pt{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:13px;background:#fff;color:#1a0b2e;border-radius:10px;padding:2px 8px}
 .walker{position:fixed;bottom:4px;width:64px;z-index:2;pointer-events:none;animation:walk 9s linear forwards}
 .walker img{width:100%;animation:step .35s steps(2) infinite}
 @keyframes walk{from{left:-80px}to{left:calc(100vw + 20px)}}
@@ -1003,7 +1008,8 @@ function jumboParade(){
   document.body.appendChild(d); setTimeout(()=>d.remove(),3800);
 }
 function peek(kind,text){
-  const d=document.createElement('div'); d.className='peek'; d.style.left=rand(10,innerWidth-130)+'px';
+  // 画面の横から顔を出す。右からはそのまま（左向き）、左からは反転して内側を向く
+  const d=document.createElement('div'); d.className='peek '+(Math.random()<.5?'l':'r'); d.style.top=rand(30,52)+'%';
   d.innerHTML=`<img src="img/${pick(FX_IMGS[kind])}.png" style="width:100%" alt="">${text?`<span class="pt">${text}</span>`:''}`;
   document.body.appendChild(d); setTimeout(()=>d.remove(),2300);
 }
