@@ -529,7 +529,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <div id="payList"></div>
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
-  ハズレるたびに焼き加減ゲージがたまる。満タンになると、何かいいことが起きる。<br><br><b>こげ</b>：こげが3つそろうと、焼き加減ゲージがぐっと進む。<br>
+  ハズレるたびに焼き加減ゲージがたまる。満タンになると、何かいいことが起きる。<br><br><b>こげ</b>：こげが3つそろうと、焼き加減ゲージがぐっと進む。フィーバー中なら、フィーバーが2回のびる。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
   <b>連チャン</b>：当たりが続くほど次が当たりやすくなる。3連チャン以上でフィーバーチャンス。連チャンが続くほど突入しやすい。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>ガチャと図鑑</b>：あんこでたい焼きを焼いて、図鑑に集める。かぶったら焼き券が1枚もらえて、5枚でガチャを1回まわせる。10連は「いいね」以上が1匹は入る。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま（1回だけ・リスクなし）。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
@@ -586,6 +586,7 @@ const LINE_COLORS = ['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b'];
 const BETS = [50,100,150,200,300,500,1000];
 const DEFAULT_BET_IDX = 1;               // 最初のBETは100（BETSの2番目）
 const START_CREDITS = 1300;            // 最初のあんこ（BET100で15回までに尽きる人が約3割）
+const KOGE_FEVER_ADD = 2; // フィーバー中にこげが3つそろうと、フィーバーがこの回数のびる
 const GAUGE_MAX = 60;                    // ハズレ1回で1〜3（ときどき5〜8）進む。平均で約28回のハズレで満タン
 const GAUGE_BIG_RATE = .08;
 const KOGE_GAUGE = 20;                     // こげが3つそろうと焼き加減ゲージが20進む
@@ -1221,7 +1222,7 @@ async function spinInner(){
     if(replay) setMsg(S.chain>=2?`${S.chain}連チャン！ リプレイで次は無料`:'リプレイ！ 次の1回は無料',true);
   }else{
     const notFever=!(S.fever>0||S.feverTotal>0);
-    const koge=notFever?kogeLines(grid):[];
+    const koge=kogeLines(grid);
     let bigBake=false;
     if(koge.length){
       // こげが3つそろった：焼き加減ゲージがぐっと進む
@@ -1229,10 +1230,18 @@ async function spinInner(){
       document.querySelectorAll('#lineSvg polyline').forEach(pl=>pl.setAttribute('stroke','#3a1a0a'));
       const kc=new Set(koge.flatMap(k=>k.cells.map(c=>c.join(','))));
       reels.forEach((r,ri)=>[0,1,2].forEach(row=>{ if(kc.has(ri+','+row)) r.visibleCell(row).classList.add('win'); }));
-      cutin('t23','こげこげ！'); Snd.boom(); shake(false);
-      const g=$('#gauge').getBoundingClientRect();
-      S.gauge=Math.min(GAUGE_MAX,S.gauge+KOGE_GAUGE*koge.length); updateHud();
-      for(let k=0;k<20;k++) spawnSpark(g.left+g.width*Math.min(1,S.gauge/GAUGE_MAX),g.top+g.height/2,{color:pick(['#3a1a0a','#6d3a12','#ff9e1b'])});
+      if(notFever){
+        cutin('t23','こげこげ！'); Snd.boom(); shake(false);
+        const g=$('#gauge').getBoundingClientRect();
+        S.gauge=Math.min(GAUGE_MAX,S.gauge+KOGE_GAUGE*koge.length); updateHud();
+        for(let k=0;k<20;k++) spawnSpark(g.left+g.width*Math.min(1,S.gauge/GAUGE_MAX),g.top+g.height/2,{color:pick(['#3a1a0a','#6d3a12','#ff9e1b'])});
+      }else{
+        // フィーバー中のこげこげ：フィーバーが延長される
+        const add=KOGE_FEVER_ADD*koge.length;
+        cutin('t23',`こげこげ延長！ +${add}回`,'gold'); Snd.boom(); Snd.win(1); shake(false); flash('#ff9e1b');
+        S.fever+=add; $('#sub').textContent=`FEVER 残り ${S.fever} 回`;
+        const sb=$('#sub').getBoundingClientRect(); for(let k=0;k<24;k++) spawnSpark(sb.left+sb.width/2,sb.top+sb.height/2,{color:pick(['#3a1a0a','#ff9e1b','#ffd23f'])});
+      }
       await sleep(1500);
     }else{
       bigBake = notFever && S.gauge<GAUGE_MAX && gaugeStep(); // フィーバー中はゲージを進めない
@@ -1241,7 +1250,7 @@ async function spinInner(){
     if(S.chain>=2 && S.fever<=0 && !S.feverTotal) setTimeout(()=>setMsg(`${S.chain}連チャンでストップ…`),900);
     S.chain=0; updateChain();
     if(outcome==='fake'){ peek('sad','おしい…'); setMsg('おしい…！'); }
-    else { if(Math.random()<.18 && !koge.length) peek('sad'); setMsg(koge.length?'こげこげ！ 焼き加減がぐっと進んだ':bigBake?'ぐぐっと焼けた！':S.gauge>=GAUGE_MAX*.8&&S.gauge<GAUGE_MAX?'もうすぐ焼き上がり…':'ハズレ… もう一回焼こう', bigBake); }
+    else { if(Math.random()<.18 && !koge.length) peek('sad'); setMsg(koge.length?(notFever?'こげこげ！ 焼き加減がぐっと進んだ':`こげこげ延長！ フィーバー残り ${S.fever} 回`):bigBake?'ぐぐっと焼けた！':S.gauge>=GAUGE_MAX*.8&&S.gauge<GAUGE_MAX?'もうすぐ焼き上がり…':'ハズレ… もう一回焼こう', bigBake); }
   }
 
   // フィーバー終了
