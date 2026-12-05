@@ -396,8 +396,14 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .gcred img{width:20px}
 .gcred b{font-family:"Dela Gothic One";color:var(--gold);font-size:15px}
 .gclose{width:40px;height:40px;border-radius:50%;border:3px solid var(--gold);background:#3a1030;color:#fff;display:flex;align-items:center;justify-content:center}
-.gstage{position:absolute;left:0;right:0;bottom:25%;margin:0 auto;width:100%;max-width:480px;display:flex;justify-content:center}
-.mold{position:relative;width:100%;aspect-ratio:3/2}
+.gstage{position:absolute;inset:0;pointer-events:none}
+.ghead,.gmsg,.gticket,.gbtns,.dexlist{z-index:2}
+.gscreen{overflow:hidden}
+.mold{position:absolute;aspect-ratio:3/2;transition:left .5s cubic-bezier(.2,1.35,.4,1),top .5s cubic-bezier(.2,1.35,.4,1),width .5s cubic-bezier(.2,1.35,.4,1)}
+.mold.still{transition:none}
+/* 閉じた天然焼き器は、開いたときの下の型と同じ位置にたい焼き部分が来るようにずらす */
+.mold>img.base.shiftOne{transform:translate(-.3%,21.4%)}
+.mold.heat.hard{animation:moldHeat .06s linear infinite}
 .mold>img.base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
 .mold.heat{animation:moldHeat .12s linear infinite}
 .mold.heat::after{content:"";position:absolute;left:10%;right:10%;bottom:6%;height:24%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,120,30,.75),transparent 70%);filter:blur(8px);z-index:-1;animation:fire .3s ease-in-out infinite alternate}
@@ -421,8 +427,9 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .gtag.dup{background:#ffffffcc}
 .gslot.in .gtag{opacity:1}
 .one .gtag{font-size:14px;padding:3px 10px;top:-14%}
-.puff{position:absolute;border-radius:50%;pointer-events:none;filter:blur(6px);animation:puff 1.8s ease-out forwards}
-@keyframes puff{0%{opacity:.95;transform:translate(-50%,-50%) scale(.4)}60%{opacity:.85}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - 160px)) scale(2.4)}}
+.puff{position:absolute;border-radius:50%;pointer-events:none;filter:blur(6px);opacity:0;animation:puff 1.8s cubic-bezier(.15,.7,.3,1) forwards;z-index:3}
+@keyframes puff{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}45%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - var(--rise,170px))) scale(2.6)}}
+.puff.wisp{filter:blur(4px);animation-duration:1.2s}
 .gmsg{margin-top:auto;min-height:52px;text-align:center;font-weight:800;font-size:16px;color:#fff;text-shadow:0 2px 4px #000;padding:0 16px;line-height:1.5}
 .gmsg b{color:var(--gold);font-family:"Dela Gothic One"}
 .gticket{display:flex;align-items:center;gap:6px;margin:0 auto 2px;border:2px dashed #ffd9c288;border-radius:12px;padding:5px 14px;background:rgba(40,10,30,.75);color:#ffd9c2;font:800 13px "M PLUS Rounded 1c",sans-serif}
@@ -1573,53 +1580,77 @@ function openGacha(){
   if(S.spinning) return; Snd.init();
   $('#fx').style.zIndex=45;
   const m=$('#gMold'); m.className='mold'; m.querySelectorAll('.gslot,.puff').forEach(e=>e.remove());
-  $('#gMoldImg').src='img/gacha/one-closed.webp';
+  setMoldImg('img/gacha/one-closed.webp'); G.mode='one';
   $('#gMsg').innerHTML=S.credits<GACHA_PRICE?`あんこが ${fmt(GACHA_PRICE)} たまったら焼けるよ`:'あんこを使って、たい焼きを焼こう';
-  gUpdate(); $('#gacha').classList.add('show');
+  gUpdate(); $('#gacha').classList.add('show'); placeMold('one',true);
 }
 function closeG(id){ if(G.busy) return; $('#'+id).classList.remove('show'); $('#fx').style.zIndex=''; $('#dexDetail').classList.remove('show'); updateHud(); }
-function puffs(mold,color,n){
+// 焼き器の置き方。天然は焼ける部分を画面のまんなかに（持ち手は画面の外へ）、養殖はカウンターの上→結果でまんなかにドーン
+const MOLD_SPOT={one:{x:25.7,y:73.2}, tenPlate:{x:50.3,y:75.2}};
+function placeMold(mode,instant){
+  const m=$('#gMold'), g=$('#gacha'), w=g.clientWidth, h=g.clientHeight;
+  let W,L,T;
+  if(mode==='one'){ W=w*1.55; L=w/2-W*MOLD_SPOT.one.x/100; T=h*.55-W*2/3*MOLD_SPOT.one.y/100; }
+  else if(mode==='tenZoom'){ W=Math.min(w*1.32,h*.9); L=w/2-W*MOLD_SPOT.tenPlate.x/100; T=h*.47-W*2/3*MOLD_SPOT.tenPlate.y/100; }
+  else { W=w; L=0; T=h*.75-W*2/3; }
+  m.classList.toggle('still',!!instant);
+  m.style.width=W+'px'; m.style.left=L+'px'; m.style.top=T+'px';
+  if(instant){ void m.offsetWidth; m.classList.remove('still'); }
+}
+function setMoldImg(src){ const im=$('#gMoldImg'); im.src=src; im.classList.toggle('shiftOne',src.includes('one-closed')); }
+addEventListener('resize',()=>{ if($('#gacha').classList.contains('show')&&!G.busy) placeMold(G.mode||'one',true); });
+// 煙：焼き器の中のたい焼きのあたりから、もくもく上がる
+function puffs(mold,color,n,o={}){
+  const cx=o.x??50, cy=o.y??60, sx=o.sx??12, sy=o.sy??8, sz=o.size??[90,170];
   for(let i=0;i<n;i++){
-    const p=document.createElement('div'); p.className='puff';
-    const s=rand(90,170); p.style.width=p.style.height=s+'px';
-    p.style.left=rand(15,85)+'%'; p.style.top=rand(35,75)+'%';
-    p.style.setProperty('--dx',rand(-60,60)+'px');
+    const p=document.createElement('div'); p.className='puff'+(o.wisp?' wisp':'');
+    const s=rand(sz[0],sz[1]); p.style.width=p.style.height=s+'px';
+    p.style.left=(cx+rand(-sx,sx))+'%'; p.style.top=(cy+rand(-sy,sy))+'%';
+    p.style.setProperty('--dx',rand(-50,50)+'px'); p.style.setProperty('--rise',rand(120,220)+'px');
     p.style.background=`radial-gradient(circle,${color} 0%,${color.replace(/[\d.]+\)$/,'0)')} 70%)`;
-    p.style.animationDelay=rand(0,.35)+'s'; p.style.animationDuration=rand(1.4,2.2)+'s';
-    mold.appendChild(p); setTimeout(()=>p.remove(),2800);
+    p.style.animationDelay=rand(0,o.spread??.18)+'s'; if(!o.wisp) p.style.animationDuration=rand(1.5,2.1)+'s';
+    mold.appendChild(p); setTimeout(()=>p.remove(),2600);
   }
 }
 async function doGacha(n,byTicket=false){
-  const price=n>=10?GACHA10_PRICE:GACHA_PRICE;
+  const price=n>=10?GACHA10_PRICE:GACHA_PRICE, ten=n>=10;
   if(G.busy) return;
   if(byTicket){ if((S.tickets||0)<TICKET_NEED) return; G.busy=true; S.tickets-=TICKET_NEED; }
   else{ if(S.credits<price) return; G.busy=true; S.credits-=price; }
   persist(); gUpdate();
   const res=gachaRolls(n);
   const top=Math.max(...res.map(k=>DEX_RARITY[k]));
-  const m=$('#gMold'), im=$('#gMoldImg');
-  m.className='mold'+(n>=10?'':' one'); m.querySelectorAll('.gslot,.puff').forEach(e=>e.remove());
-  im.src=n>=10?'img/gacha/ten-closed.webp':'img/gacha/one-closed.webp';
-  $('#gMsg').textContent=n>=10?'養殖焼き器で、いっきに焼くよ…':'じゅうじゅう焼いてるよ…';
-  // 焼いてるあいだ：ゆれる・じゅうじゅう
+  const m=$('#gMold');
+  m.className='mold'+(ten?'':' one'); m.querySelectorAll('.gslot,.puff').forEach(e=>e.remove());
+  G.mode=ten?'ten':'one'; placeMold(G.mode,true);
+  setMoldImg(ten?'img/gacha/ten-closed.webp':'img/gacha/one-closed.webp');
+  $('#gMsg').textContent=ten?'養殖焼き器で、いっきに焼くよ…':'じゅうじゅう焼いてるよ…';
+  const spot=ten?{x:50,y:72,sx:30,sy:6}:{x:MOLD_SPOT.one.x,y:MOLD_SPOT.one.y-21,sx:6,sy:4};
+  // 焼いてるあいだ：ゆれる・じゅうじゅう・すきまから湯気
   m.classList.add('heat');
   const sz=setInterval(()=>Snd.noise(.25,.05,0,3500),220);
-  await sleep(n>=10?2000:1500);
-  // レアほど煙の前ぶれが派手に
-  if(top>=3){ Snd.yokoku(); flash(top>=5?'#7dff6a':top>=4?'#e08aff':'#ffd23f'); m.classList.add('heat'); await sleep(700); }
+  const steam=setInterval(()=>puffs(m,'rgba(255,255,255,.55)',2,{...spot,size:[30,60],wisp:true,spread:.1}),260);
+  await sleep(ten?1300:1000);
+  // レアほど前ぶれが派手に
+  if(top>=3){ Snd.yokoku(); flash(top>=5?'#7dff6a':top>=4?'#e08aff':'#ffd23f'); await sleep(700); }
   if(top>=5){ Snd.reach(true); flash('#ff5a8a'); shake(true); await sleep(900); }
-  clearInterval(sz); m.classList.remove('heat');
-  // パカッ
-  im.src=n>=10?'img/gacha/ten-open.webp':'img/gacha/one-open.webp';
+  // 開く直前：ガタガタが速くなって、ためる
+  m.classList.add('hard'); Snd.tone(300,.35,'sawtooth',.05,0,2.2); await sleep(380);
+  clearInterval(sz); clearInterval(steam); m.classList.remove('heat','hard');
+  // パカッ（開いた瞬間に煙がぶわっ）
+  setMoldImg(ten?'img/gacha/ten-open.webp':'img/gacha/one-open.webp');
   m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
-  Snd.tone(180,.12,'square',.2); Snd.tone(520,.1,'triangle',.12,.05); Snd.noise(.6,.12,.02,1500);
-  const smoke={1:'rgba(255,255,255,.9)',2:'rgba(170,225,255,.9)',3:'rgba(255,225,120,.95)',4:'rgba(225,150,255,.95)',5:'rgba(255,160,210,.95)'}[top];
-  puffs(m,smoke,n>=10?22:14);
-  if(top>=5){ puffs(m,'rgba(160,255,200,.9)',10); puffs(m,'rgba(255,230,120,.9)',8); }
-  await sleep(650);
+  Snd.tone(160,.1,'square',.25); Snd.tone(620,.08,'triangle',.14,.03); Snd.noise(.7,.16,0,900);
+  const smoke={1:'rgba(255,255,255,.92)',2:'rgba(185,230,255,.92)',3:'rgba(255,225,120,.95)',4:'rgba(225,150,255,.95)',5:'rgba(255,160,210,.95)'}[top];
+  const cav=ten?{x:50,y:75,sx:30,sy:8}:{x:MOLD_SPOT.one.x,y:MOLD_SPOT.one.y,sx:7,sy:5};
+  puffs(m,smoke,ten?24:16,{...cav,size:ten?[80,150]:[110,190],spread:.12});
+  if(top>=5){ puffs(m,'rgba(160,255,200,.9)',10,cav); puffs(m,'rgba(255,230,120,.9)',8,cav); }
+  // 養殖は、結果が見えるように画面のまんなかへドーン
+  if(ten){ await sleep(220); placeMold('tenZoom'); Snd.boom(); setTimeout(()=>shake(false),380); await sleep(420); }
+  else await sleep(340);  // 煙がいちばん濃いところで、中のたい焼きが見えはじめる
   // 中のたい焼き
-  const pos=n>=10?GACHA_POS.ten.slots:[GACHA_POS.one];
-  const w=n>=10?GACHA_POS.ten.w:GACHA_POS.one.w;
+  const pos=ten?GACHA_POS.ten.slots:[GACHA_POS.one];
+  const w=ten?GACHA_POS.ten.w:GACHA_POS.one.w;
   let newCnt=0, got=0;
   for(let i=0;i<res.length;i++){
     const k=res[i], r=DEX_RARITY[k], isNew=!S.dex[k];
@@ -1631,10 +1662,11 @@ async function doGacha(n,byTicket=false){
     m.appendChild(sl); void sl.offsetWidth; sl.classList.add('in');
     if(r>=3){ const b=sl.getBoundingClientRect(); burst(b.left+b.width/2,b.top+b.height/2,r>=5?20:r>=4?12:6); Snd.win(r>=5?3:r>=4?2:1); }
     else Snd.coin();
-    await sleep(n>=10?(r>=3?420:160):300);
+    if(ten) await sleep(r>=3?380:120);
   }
+  if(!ten) await sleep(250);
   persist(); gUpdate(); updateHud();
-  if(n>=10){
+  if(ten){
     $('#gMsg').innerHTML=`${newCnt?`新しいたい焼き <b>${newCnt}</b> 匹！`:'ぜんぶ図鑑にいる子だった'}${got?`<br>かぶりのぶん 焼き券 <b>+${got}</b>`:''}`;
   }else{
     const k=res[0], r=DEX_RARITY[k];
