@@ -1034,7 +1034,7 @@ async function spin(){
   try{ await spinInner(); }
   catch(e){ console.error(e); setMsg('ちょっと焦げたみたい… もう一度SPINしてね'); }
   finally{
-    if(S.spinning||document.querySelector('#ask.show')){
+    if(!S.over && (S.spinning||document.querySelector('#ask.show'))){
       $('#ask').classList.remove('show'); clearOverlay();
       $('#machine').classList.remove('reach','hot'); $('#reachBanner').classList.remove('on');
       reels.forEach(r=>{ if(r.state!=='idle'){ r.state='idle'; r.strip.classList.remove('blur'); r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1); } });
@@ -1157,7 +1157,8 @@ async function spinInner(){
 
 /* あんこがなくなったとき */
 async function gameOver(){
-  if(S.over) return; S.over=true;
+  if(S.over && document.querySelector('#ask.show')) return; // 表示中なら二重に出さない（消えていたら出し直す）
+  S.over=true;
   Snd.lose(); Snd.tone(330,.5,'triangle',.12,.25,.35); Snd.tone(220,.8,'triangle',.12,.7,.5); shake(false);
   await ask({title:'あんこがなくなった！',
     body:'<div class="broke"><img src="img/t16.png" alt=""></div><div class="askNote">もう焼くあんこがない…</div>',
