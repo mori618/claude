@@ -436,7 +436,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .dexprog b{font-family:"Dela Gothic One";color:var(--gold);font-size:18px}
 .dslot{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;border:none;background:none;padding:0}
 .dslot img{width:100%;height:auto}
-.dslot.none img{filter:brightness(0) invert(.9);opacity:.16}
+.dslot.none img{opacity:0}
 .dslot .cnt{position:absolute;right:-4%;bottom:-6%;font:800 10px "M PLUS Rounded 1c",sans-serif;background:#000a;color:#fff;border-radius:999px;padding:0 5px}
 .dslot .no{position:absolute;left:50%;top:-10%;transform:translateX(-50%);font:800 9px "M PLUS Rounded 1c",sans-serif;color:#ffd9c2;text-shadow:0 1px 2px #000}
 #dexDetail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,4,20,.75);z-index:3}
@@ -445,7 +445,9 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #dexDetail img{width:70%;filter:drop-shadow(0 6px 10px #0008)}
 #dexDetail .dn{font-family:"Dela Gothic One";color:var(--gold);font-size:20px;margin-top:6px}
 #dexDetail .dr{font-weight:800;font-size:15px;margin-top:2px}
-#dexDetail img.none{filter:brightness(0) invert(.9);opacity:.25}
+#dexDetail img.none{display:none}
+#dexDetail .dq{display:none;width:120px;height:120px;margin:10px auto;border-radius:50%;border:3px dashed #ffd9c266;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:56px;color:#ffd9c288}
+#dexDetail .dq.show{display:flex}
 #dexDetail .dh{font-size:11px;color:#ffd9c2aa;margin-top:10px}
 #dexDetail .dc{font-weight:800;font-size:13px;color:#ffd9c2;margin-top:4px}
 .rk1{color:#e8dccb}.rk2{color:#5ad6ff}.rk3{color:var(--gold)}.rk4{background:linear-gradient(90deg,#ff5a8a,#ffd23f,#7dff6a,#5ad6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -548,7 +550,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <div class="ghead"><div class="gtitle">たい焼き図鑑</div><div class="dexprog"><b id="dexHave">0</b> / <span id="dexAll">0</span></div>
     <button class="gclose" data-gclose aria-label="とじる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dexlist" id="dexList"></div>
-  <div id="dexDetail"><div class="card"><img id="ddImg" src="img/t00.png" alt=""><div class="dn" id="ddNo"></div><div class="dr" id="ddR"></div><div class="dc" id="ddC"></div><div class="dh">タップでとじる</div></div></div>
+  <div id="dexDetail"><div class="card"><img id="ddImg" src="img/t00.png" alt=""><div class="dq" id="ddQ">？</div><div class="dn" id="ddNo"></div><div class="dr" id="ddR"></div><div class="dc" id="ddC"></div><div class="dh">タップでとじる</div></div></div>
 </div>
 
 <div id="splash">
@@ -1617,7 +1619,7 @@ const PLATE_SLOTS=[29.8,69.9].flatMap(y=>[16.8,33.6,50,66.4,83.2].map(x=>({x,y})
 function openDex(){ if(S.spinning) return; Snd.init(); renderDex(); $('#dexList').scrollTop=0; $('#dex').classList.add('show'); }
 function showDexDetail(k){
   const r=DEX_RARITY[k], have=S.dex[k]||0; Snd.tick();
-  $('#ddImg').src=`img/${k}.png`; $('#ddImg').classList.toggle('none',!have); $('#ddNo').textContent=dexNo(k)+(have?(DEX_NAME[k]?' '+DEX_NAME[k]:''):' ？？？');
+  $('#ddImg').src=`img/${k}.png`; $('#ddImg').classList.toggle('none',!have); $('#ddQ').classList.toggle('show',!have); $('#ddNo').textContent=dexNo(k)+(have?(DEX_NAME[k]?' '+DEX_NAME[k]:''):' ？？？');
   $('#ddR').className='dr rk'+r; $('#ddR').textContent=stars(r)+' '+RARITY_NAME[r];
   $('#ddC').textContent=have?`焼いた数 ${have}`:'まだ焼いていない'; $('#dexDetail').classList.add('show');
 }
