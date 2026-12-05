@@ -178,7 +178,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #spinBtn.gold{background:radial-gradient(circle at 50% 35%,#fff,#ffd23f 45%,#ff2b8a);animation:spinGold .3s infinite alternate}
 @keyframes spinGold{to{box-shadow:0 6px 0 #7a3b06,0 0 40px #ff2b8a,0 0 0 6px #fff}}
 #spinBtn.rainbow{animation:hue .6s linear infinite}
-#footer{display:flex;gap:14px;font-size:11px;font-weight:800}
+#footer{display:flex;gap:6px;font-size:11px;font-weight:800}
 #footer button{background:none;border:none;color:#ffb27a;font:inherit;display:flex;align-items:center;gap:4px;padding:4px 6px}
 #footer svg{width:16px;height:16px}
 
@@ -371,6 +371,71 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #orbit{animation:orbit 10s linear infinite;position:absolute;inset:0}
 @keyframes orbit{to{transform:rotate(360deg)}}
 #orbit img{animation:orbit 10s linear infinite reverse}
+/* ===== ガチャ・図鑑 ===== */
+.gscreen{position:fixed;inset:0;z-index:42;display:none;flex-direction:column;align-items:center;background:#2a1018 url(img/gacha/shop-bg.png) center/cover no-repeat}
+.gscreen.show{display:flex}
+.gscreen::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(255,170,60,.18),rgba(10,4,20,.55) 70%);pointer-events:none}
+.gscreen>*{position:relative}
+.ghead{width:100%;max-width:480px;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 8px}
+.gtitle{font-family:"Dela Gothic One";color:var(--gold);font-size:22px;-webkit-text-stroke:1px #6d0a1e;text-shadow:0 2px 0 #6d0a1e}
+.gcred{font-weight:800;font-size:13px;color:#ffd9c2;background:rgba(20,6,20,.7);border:2px solid #ffffff22;border-radius:999px;padding:4px 12px;display:flex;align-items:center;gap:4px}
+.gcred img{width:20px}
+.gcred b{font-family:"Dela Gothic One";color:var(--gold);font-size:15px}
+.gclose{width:40px;height:40px;border-radius:50%;border:3px solid var(--gold);background:#3a1030;color:#fff;display:flex;align-items:center;justify-content:center}
+.gstage{flex:1;width:100%;max-width:480px;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+.mold{position:relative;width:94%;aspect-ratio:3/2}
+.mold>img.base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.mold.heat{animation:moldHeat .12s linear infinite}
+.mold.heat::after{content:"";position:absolute;left:10%;right:10%;bottom:6%;height:24%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,120,30,.75),transparent 70%);filter:blur(8px);z-index:-1;animation:fire .3s ease-in-out infinite alternate}
+@keyframes moldHeat{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(2px,1px)}}
+@keyframes fire{from{opacity:.6}to{opacity:1}}
+.mold.pop>img.base{animation:moldPop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes moldPop{0%{transform:scale(.9)}100%{transform:scale(1)}}
+.gslot{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+.gslot img{width:100%;height:auto;opacity:0;transform:scale(.3)}
+.gslot.in img{animation:fishIn .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes fishIn{to{opacity:1;transform:scale(1)}}
+.gslot.r2::before,.gslot.r3::before,.gslot.r4::before{content:"";position:absolute;inset:-25%;border-radius:50%;opacity:0;animation:glowIn .6s .15s forwards}
+.gslot.r2::before{background:radial-gradient(circle,rgba(90,200,255,.8),transparent 65%)}
+.gslot.r3::before{background:radial-gradient(circle,rgba(255,210,60,.95),transparent 65%)}
+.gslot.r4::before{background:conic-gradient(from 0deg,#ff5a8a,#ffd23f,#7dff6a,#5ad6ff,#c77dff,#ff5a8a);filter:blur(10px);-webkit-mask:radial-gradient(circle,#000 30%,transparent 68%);mask:radial-gradient(circle,#000 30%,transparent 68%)}
+.gslot.r4.in::before{animation:glowIn .6s .15s forwards,spinGlow 2.5s linear infinite}
+@keyframes glowIn{to{opacity:1}}
+@keyframes spinGlow{to{transform:rotate(360deg)}}
+.gtag{position:absolute;left:50%;top:-6%;transform:translateX(-50%);font:800 10px "M PLUS Rounded 1c",sans-serif;color:#6d0a1e;background:var(--gold);border-radius:999px;padding:1px 6px;white-space:nowrap;opacity:0;transition:opacity .3s .3s}
+.gtag.dup{background:#ffffffcc}
+.gslot.in .gtag{opacity:1}
+.one .gtag{font-size:14px;padding:3px 10px;top:-14%}
+.puff{position:absolute;border-radius:50%;pointer-events:none;filter:blur(6px);animation:puff 1.8s ease-out forwards}
+@keyframes puff{0%{opacity:.95;transform:translate(-50%,-50%) scale(.4)}60%{opacity:.85}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - 160px)) scale(2.4)}}
+.gmsg{min-height:52px;text-align:center;font-weight:800;font-size:16px;color:#fff;text-shadow:0 2px 4px #000;padding:0 16px;line-height:1.5}
+.gmsg b{color:var(--gold);font-family:"Dela Gothic One"}
+.gbtns{display:flex;gap:12px;width:100%;max-width:480px;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
+.gbtns button{flex:1;border:none;border-radius:20px;padding:12px 6px;font:800 17px "Dela Gothic One",sans-serif;color:#6d0a1e;background:linear-gradient(180deg,#ffe48a,#ffb020);box-shadow:0 5px 0 #a8560a;display:flex;flex-direction:column;align-items:center;gap:2px}
+.gbtns button.ten{background:linear-gradient(180deg,#ff9ac0,#ff4f8a);color:#fff;box-shadow:0 5px 0 #8a1a45}
+.gbtns button small{font:800 11px "M PLUS Rounded 1c",sans-serif;opacity:.85}
+.gbtns button:disabled{filter:grayscale(.8) brightness(.7)}
+.gbtns button:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #a8560a}
+/* 図鑑 */
+.dexnav{display:flex;align-items:center;gap:18px;padding:4px 0 calc(18px + env(safe-area-inset-bottom))}
+.dexnav button{width:52px;height:52px;border-radius:50%;border:3px solid var(--gold);background:#3a1030;color:#fff;display:flex;align-items:center;justify-content:center}
+.dexnav button:disabled{opacity:.35}
+.dexnav span{font-family:"Dela Gothic One";color:#fff;font-size:18px;min-width:64px;text-align:center;text-shadow:0 2px 4px #000}
+.dexprog{font-weight:800;color:#ffd9c2;font-size:14px;text-shadow:0 2px 4px #000}
+.dexprog b{font-family:"Dela Gothic One";color:var(--gold);font-size:18px}
+.dslot{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;border:none;background:none;padding:0}
+.dslot img{width:100%;height:auto}
+.dslot.none img{filter:brightness(0) invert(.9);opacity:.16}
+.dslot .cnt{position:absolute;right:-4%;bottom:-6%;font:800 10px "M PLUS Rounded 1c",sans-serif;background:#000a;color:#fff;border-radius:999px;padding:0 5px}
+.dslot .no{position:absolute;left:50%;top:-10%;transform:translateX(-50%);font:800 9px "M PLUS Rounded 1c",sans-serif;color:#ffd9c2;text-shadow:0 1px 2px #000}
+#dexDetail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,4,20,.75);z-index:3}
+#dexDetail.show{display:flex}
+#dexDetail .card{width:78%;max-width:320px;background:linear-gradient(180deg,#3a1030,#1a0b2e);border:3px solid var(--gold);border-radius:20px;padding:18px;text-align:center}
+#dexDetail img{width:70%;filter:drop-shadow(0 6px 10px #0008)}
+#dexDetail .dn{font-family:"Dela Gothic One";color:var(--gold);font-size:20px;margin-top:6px}
+#dexDetail .dr{font-weight:800;font-size:15px;margin-top:2px}
+#dexDetail .dc{font-weight:800;font-size:13px;color:#ffd9c2;margin-top:4px}
+.rk1{color:#e8dccb}.rk2{color:#5ad6ff}.rk3{color:var(--gold)}.rk4{background:linear-gradient(90deg,#ff5a8a,#ffd23f,#7dff6a,#5ad6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
 </head>
 <body>
@@ -422,6 +487,8 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   <div id="footer">
     <button id="payBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>配当表</button>
     <button id="sndBtn"><svg id="sndIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span id="sndTxt">音量</span></button>
+    <button id="gachaBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="4"/><path d="M3 13h18M7 7V4M17 7V4"/></svg>ガチャ</button>
+    <button id="dexBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6"/></svg>図鑑</button>
   </div>
 </div>
 
@@ -449,12 +516,27 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
   ハズレるたびに焼き加減ゲージがたまる。満タンになると、何かいいことが起きる。<br><br><b>こげ</b>：こげが3つそろうと、焼き加減ゲージがぐっと進む。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
-  <b>連チャン</b>：当たりが続くほど次が当たりやすくなる。3連チャン以上でフィーバーチャンス。連チャンが続くほど突入しやすい。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま（1回だけ・リスクなし）。</p>
+  <b>連チャン</b>：当たりが続くほど次が当たりやすくなる。3連チャン以上でフィーバーチャンス。連チャンが続くほど突入しやすい。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>ガチャと図鑑</b>：あんこでたい焼きを焼いて、図鑑に集める。かぶったら少しあんこが戻る。10連は「いいね」以上が1匹は入る。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま（1回だけ・リスクなし）。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
   <div id="moreBox" hidden></div>
   <button class="close" data-close>とじる</button>
 </div>
 </div></div>
+
+<div class="gscreen" id="gacha">
+  <div class="ghead"><div class="gtitle">たい焼きガチャ</div><div class="gcred"><img src="img/t00.png" alt=""><b id="gCred">0</b></div>
+    <button class="gclose" data-gclose aria-label="とじる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="gstage"><div class="mold" id="gMold"><img class="base" id="gMoldImg" src="img/gacha/one-closed.png" alt=""></div></div>
+  <div class="gmsg" id="gMsg">あんこを使って、たい焼きを焼こう</div>
+  <div class="gbtns"><button id="g1">1回焼く<small id="g1p"></small></button><button class="ten" id="g10">10連焼き<small id="g10p"></small></button></div>
+</div>
+<div class="gscreen" id="dex">
+  <div class="ghead"><div class="gtitle">たい焼き図鑑</div><div class="dexprog"><b id="dexHave">0</b> / <span id="dexAll">0</span></div>
+    <button class="gclose" data-gclose aria-label="とじる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="gstage"><div class="mold" id="dexMold"><img class="base" src="img/gacha/ten-open.png" alt=""></div></div>
+  <div class="dexnav"><button id="dexPrev" aria-label="まえ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="dexPage">1 / 5</span><button id="dexNext" aria-label="つぎ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div id="dexDetail"><div class="card"><img id="ddImg" src="img/t00.png" alt=""><div class="dn" id="ddNo"></div><div class="dr" id="ddR"></div><div class="dc" id="ddC"></div></div></div>
+</div>
 
 <div id="splash">
   <div id="sea"></div>
@@ -545,9 +627,10 @@ const S = {
   sound: saved.sound ?? true,
   volSe: saved.volSe ?? ((saved.sound===false)?0:70),
   volBgm: saved.volBgm ?? 60,
+  dex: saved.dex ?? {},
   spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now()
 };
-const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,volSe:S.volSe,volBgm:S.volBgm,replay:S.replay,free:S.free,boost:S.boost});
+const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,volSe:S.volSe,volBgm:S.volBgm,replay:S.replay,free:S.free,boost:S.boost,dex:S.dex});
 
 /* ========== サウンド（WebAudio合成） ========== */
 const Snd = {
@@ -829,7 +912,7 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
       +`</table><p>当たりの倍率は、通常時と比べた当たりやすさです。フィーバー継続は、フィーバー中の当たり1回ごとに+${pct(CONT_RATE(1)-CONT_RATE(0))}されます。</p><h3>そのほか</h3><table>`
       +tr('焼き直しでそろう',pct(RESPIN_RATE))+tr('もうひと焼きで焼きたて（2倍）','50%')
       +tr('焼き加減ゲージ満タン','ハズレ 約28回')+GAUGE_REWARDS.map(r=>tr('満タンで「'+r.name.replace('！','')+'」',Math.round(r.w/GAUGE_REWARDS.reduce((a,x)=>a+x.w,0)*100)+'%')).join('')+tr('窯にたまる量',`BETの ${pct(POT_RATE)}`)
-      +'</table><p>フィーバー（ジャンボ・グラサンそろい・フィーバーチャンスのどれか）はおよそ145回に1回、BETに対して戻ってくるあんこは平均しておよそ100%前後です（シミュレーションでの目安）。ゲームの中のあんこは遊びのためのもので、お金や景品とは交換できません。</p>';
+      +'</table><h3>たい焼きガチャ</h3><table>'+[1,2,3,4].map(r=>tr(stars(r)+' '+RARITY_NAME[r],RARITY_W[r]+'%')).join('')+tr('かぶったとき','値段の'+pct(GACHA_DUP_BACK)+'が戻る')+'</table><p>フィーバー（ジャンボ・グラサンそろい・フィーバーチャンスのどれか）はおよそ145回に1回、BETに対して戻ってくるあんこは平均しておよそ100%前後です（シミュレーションでの目安）。ゲームの中のあんこは遊びのためのもので、お金や景品とは交換できません。</p>';
     box.hidden=false; $('#moreBtn').textContent='とじる';
   });
 })();
@@ -1405,6 +1488,144 @@ updSnd();
 addEventListener('keydown',e=>{
   if(e.code==='Space'){ e.preventDefault(); if(!S.spinning) spin(); }
 });
+
+/* ========== たい焼きガチャ・図鑑 ========== */
+// 焼き器の画像の中で、たい焼きを置く位置（画像の幅・高さに対する%）。本番の絵に差し替えたらここを合わせる
+const GACHA_POS = {
+  one:{x:25.4,y:50.8,w:30},
+  ten:{w:15.5,slots:[0,1].flatMap(r=>[0,1,2,3,4].map(c=>({x:15+c*17.5,y:34.7+r*32.7})))}
+};
+const GACHA_PRICE = 10000, GACHA10_PRICE = 90000, GACHA_DUP_BACK = .2;
+// レア度：1 ふつう／2 いいね／3 レア／4 激レア。スロットの役に合わせている
+const DEX_RARITY = {};
+['t00','t01','t02','t03','t04','t09','t10','t11','t12','t13','t14','t15','t28','t34','t36','t37','t38'].forEach(k=>DEX_RARITY[k]=1);
+['t07','t24','t29','t31','t32','t33','t05','t06','t23','t39','t40'].forEach(k=>DEX_RARITY[k]=2);
+['t08','t30','t16','t17','t18','t19','t20','t21','t22','t35','t41','t42'].forEach(k=>DEX_RARITY[k]=3);
+['t25','t26','t27'].forEach(k=>DEX_RARITY[k]=4);
+const RARITY_W = {1:55,2:28,3:14,4:3};
+const RARITY_NAME = {1:'ふつう',2:'いいね',3:'レア',4:'激レア'};
+const DEX_KEYS = Object.keys(DEX_RARITY).sort();
+const DEX_NAME = {}; Object.values(SYM).forEach(s=>{ if(s.name) DEX_NAME[s.img]=s.name.replace('（WILD）',''); });
+Object.assign(DEX_NAME,{t25:'ジャンボの頭',t26:'ジャンボの胴',t27:'ジャンボのしっぽ'});
+const dexNo = k=>'No.'+String(DEX_KEYS.indexOf(k)+1).padStart(2,'0');
+const stars = r=>'★'.repeat(r)+'☆'.repeat(4-r);
+
+function gachaRoll(){ const r=+weighted(RARITY_W); return pick(DEX_KEYS.filter(k=>DEX_RARITY[k]===r)); }
+function gachaRolls(n){
+  const res=Array.from({length:n},gachaRoll);
+  // 10連は、いいね以上を1匹は保証
+  if(n>=10 && res.every(k=>DEX_RARITY[k]<2)){ const r=+weighted({2:28,3:14,4:3}); res[n-1]=pick(DEX_KEYS.filter(k=>DEX_RARITY[k]===r)); }
+  return res;
+}
+function gUpdate(){
+  $('#gCred').textContent=Math.floor(S.credits).toLocaleString();
+  $('#g1p').textContent=fmt(GACHA_PRICE)+'あんこ'; $('#g10p').textContent=fmt(GACHA10_PRICE)+'あんこ';
+  $('#g1').disabled=G.busy||S.credits<GACHA_PRICE; $('#g10').disabled=G.busy||S.credits<GACHA10_PRICE;
+}
+const G={busy:false};
+function openGacha(){
+  if(S.spinning) return; Snd.init();
+  $('#fx').style.zIndex=45;
+  const m=$('#gMold'); m.className='mold'; m.querySelectorAll('.gslot,.puff').forEach(e=>e.remove());
+  $('#gMoldImg').src='img/gacha/one-closed.png';
+  $('#gMsg').innerHTML=S.credits<GACHA_PRICE?`あんこが ${fmt(GACHA_PRICE)} たまったら焼けるよ`:'あんこを使って、たい焼きを焼こう';
+  gUpdate(); $('#gacha').classList.add('show');
+}
+function closeG(id){ if(G.busy) return; $('#'+id).classList.remove('show'); $('#fx').style.zIndex=''; $('#dexDetail').classList.remove('show'); updateHud(); }
+function puffs(mold,color,n){
+  for(let i=0;i<n;i++){
+    const p=document.createElement('div'); p.className='puff';
+    const s=rand(90,170); p.style.width=p.style.height=s+'px';
+    p.style.left=rand(15,85)+'%'; p.style.top=rand(35,75)+'%';
+    p.style.setProperty('--dx',rand(-60,60)+'px');
+    p.style.background=`radial-gradient(circle,${color} 0%,${color.replace(/[\d.]+\)$/,'0)')} 70%)`;
+    p.style.animationDelay=rand(0,.35)+'s'; p.style.animationDuration=rand(1.4,2.2)+'s';
+    mold.appendChild(p); setTimeout(()=>p.remove(),2800);
+  }
+}
+async function doGacha(n){
+  const price=n>=10?GACHA10_PRICE:GACHA_PRICE;
+  if(G.busy||S.credits<price) return;
+  G.busy=true; S.credits-=price; persist(); gUpdate();
+  const res=gachaRolls(n);
+  const top=Math.max(...res.map(k=>DEX_RARITY[k]));
+  const m=$('#gMold'), im=$('#gMoldImg');
+  m.className='mold'+(n>=10?'':' one'); m.querySelectorAll('.gslot,.puff').forEach(e=>e.remove());
+  im.src=n>=10?'img/gacha/ten-closed.png':'img/gacha/one-closed.png';
+  $('#gMsg').textContent=n>=10?'養殖焼き器で、いっきに焼くよ…':'じゅうじゅう焼いてるよ…';
+  // 焼いてるあいだ：ゆれる・じゅうじゅう
+  m.classList.add('heat');
+  const sz=setInterval(()=>Snd.noise(.25,.05,0,3500),220);
+  await sleep(n>=10?2000:1500);
+  // レアほど煙の前ぶれが派手に
+  if(top>=3){ Snd.yokoku(); flash(top>=4?'#ff5a8a':'#ffd23f'); m.classList.add('heat'); await sleep(700); }
+  clearInterval(sz); m.classList.remove('heat');
+  // パカッ
+  im.src=n>=10?'img/gacha/ten-open.png':'img/gacha/one-open.png';
+  m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
+  Snd.tone(180,.12,'square',.2); Snd.tone(520,.1,'triangle',.12,.05); Snd.noise(.6,.12,.02,1500);
+  const smoke={1:'rgba(255,255,255,.9)',2:'rgba(170,225,255,.9)',3:'rgba(255,225,120,.95)',4:'rgba(255,160,210,.95)'}[top];
+  puffs(m,smoke,n>=10?22:14);
+  if(top>=4) puffs(m,'rgba(160,255,200,.9)',10);
+  await sleep(650);
+  // 中のたい焼き
+  const pos=n>=10?GACHA_POS.ten.slots:[GACHA_POS.one];
+  const w=n>=10?GACHA_POS.ten.w:GACHA_POS.one.w;
+  let newCnt=0, back=0;
+  for(let i=0;i<res.length;i++){
+    const k=res[i], r=DEX_RARITY[k], isNew=!S.dex[k];
+    S.dex[k]=(S.dex[k]||0)+1;
+    if(isNew) newCnt++; else back+=Math.round(price/n*GACHA_DUP_BACK);
+    const sl=document.createElement('div'); sl.className='gslot r'+r;
+    sl.style.left=pos[i].x+'%'; sl.style.top=pos[i].y+'%'; sl.style.width=w+'%';
+    sl.innerHTML=`<img src="img/${k}.png" alt=""><span class="gtag${isNew?'':' dup'}">${isNew?'NEW':'かぶり'}</span>`;
+    m.appendChild(sl); void sl.offsetWidth; sl.classList.add('in');
+    if(r>=3){ const b=sl.getBoundingClientRect(); burst(b.left+b.width/2,b.top+b.height/2,r>=4?14:6); Snd.win(r>=4?3:1); }
+    else Snd.coin();
+    await sleep(n>=10?(r>=3?420:160):300);
+  }
+  if(back){ S.credits+=back; }
+  persist(); gUpdate(); updateHud();
+  if(n>=10){
+    $('#gMsg').innerHTML=`${newCnt?`新しいたい焼き <b>${newCnt}</b> 匹！`:'ぜんぶ図鑑にいる子だった'}${back?`<br>かぶりのぶん <b>+${fmt(back)}</b> あんこ`:''}`;
+  }else{
+    const k=res[0], r=DEX_RARITY[k];
+    $('#gMsg').innerHTML=`<span class="rk${r}">${stars(r)} ${RARITY_NAME[r]}</span>　${dexNo(k)}${DEX_NAME[k]?' '+DEX_NAME[k]:''}<br>${newCnt?'<b>図鑑に登録！</b>':`かぶり <b>+${fmt(back)}</b> あんこ`}`;
+  }
+  if(top>=4){ rain(24,900); Snd.boom(); }
+  G.busy=false; gUpdate();
+}
+// 図鑑：養殖焼き器の10個のくぼみに、1ページ10匹ずつ並べる
+const D={page:0};
+function openDex(){ if(S.spinning) return; Snd.init(); D.page=0; renderDex(); $('#dex').classList.add('show'); }
+function renderDex(){
+  const pages=Math.ceil(DEX_KEYS.length/10);
+  const m=$('#dexMold'); m.querySelectorAll('.dslot').forEach(e=>e.remove());
+  DEX_KEYS.slice(D.page*10,D.page*10+10).forEach((k,i)=>{
+    const p=GACHA_POS.ten.slots[i], have=S.dex[k]||0;
+    const b=document.createElement('button'); b.className='dslot'+(have?'':' none');
+    b.style.left=p.x+'%'; b.style.top=p.y+'%'; b.style.width=GACHA_POS.ten.w+'%';
+    b.innerHTML=`<img src="img/${k}.png" alt=""><span class="no">${dexNo(k)}</span>${have>1?`<span class="cnt">×${have}</span>`:''}`;
+    if(have) b.addEventListener('click',()=>{
+      const r=DEX_RARITY[k]; Snd.tick();
+      $('#ddImg').src=`img/${k}.png`; $('#ddNo').textContent=dexNo(k)+(DEX_NAME[k]?' '+DEX_NAME[k]:'');
+      $('#ddR').className='dr rk'+r; $('#ddR').textContent=stars(r)+' '+RARITY_NAME[r];
+      $('#ddC').textContent=`焼いた数 ${have}`; $('#dexDetail').classList.add('show');
+    });
+    m.appendChild(b);
+  });
+  $('#dexPage').textContent=`${D.page+1} / ${pages}`;
+  $('#dexPrev').disabled=D.page<=0; $('#dexNext').disabled=D.page>=pages-1;
+  $('#dexHave').textContent=DEX_KEYS.filter(k=>S.dex[k]).length; $('#dexAll').textContent=DEX_KEYS.length;
+}
+$('#gachaBtn').addEventListener('click',openGacha);
+$('#dexBtn').addEventListener('click',openDex);
+$('#g1').addEventListener('click',()=>doGacha(1));
+$('#g10').addEventListener('click',()=>doGacha(10));
+$('#dexPrev').addEventListener('click',()=>{ if(D.page>0){ D.page--; Snd.tick(); renderDex(); } });
+$('#dexNext').addEventListener('click',()=>{ if(D.page<Math.ceil(DEX_KEYS.length/10)-1){ D.page++; Snd.tick(); renderDex(); } });
+$('#dexDetail').addEventListener('click',()=>$('#dexDetail').classList.remove('show'));
+document.querySelectorAll('[data-gclose]').forEach(b=>b.addEventListener('click',()=>closeG(b.closest('.gscreen').id)));
 
 // スプラッシュ
 (function(){
