@@ -492,6 +492,7 @@ const GAUGE_MAX = 60;                    // ハズレ1回で1〜3（ときどき
 const GAUGE_BIG_RATE = .08;
 const KOGE_GAUGE = 20;                     // こげが3つそろうと焼き加減ゲージが20進む
 const GAUGE_ANKO_MIN = 5, GAUGE_ANKO_MAX = 15; // あんこプレゼント：BETの5〜15倍
+const FREE_SPINS = 5;                            // ただ焼き：5回あんこを使わずに回せる
 const BOOST_SPINS = 5, BOOST_RATE = 2;         // あつあつタイム：5回のあいだ当たりやすさ2倍
 const POT_BASE = 1500, POT_RATE = .05;  // 窯：BETの5%がたまり、ジャンボで総取り
 const RESPIN_RATE = .3;                 // 焼き直し：成功率30%（費用は当たり額に応じて毎回変わる）
@@ -539,13 +540,13 @@ const S = {
   betIdx: saved.betIdx ?? DEFAULT_BET_IDX,
   gauge: saved.gauge ?? 0,
   pot: saved.pot ?? POT_BASE,
-  chain:0, feverHits:0, replay:saved.replay??false, sure:saved.sure??false, boost:saved.boost??0,
+  chain:0, feverHits:0, replay:saved.replay??false, free:saved.free??0, boost:saved.boost??0,
   sound: saved.sound ?? true,
   volSe: saved.volSe ?? ((saved.sound===false)?0:70),
   volBgm: saved.volBgm ?? 60,
   spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now()
 };
-const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,volSe:S.volSe,volBgm:S.volBgm,replay:S.replay,sure:S.sure,boost:S.boost});
+const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,volSe:S.volSe,volBgm:S.volBgm,replay:S.replay,free:S.free,boost:S.boost});
 
 /* ========== サウンド（WebAudio合成） ========== */
 const Snd = {
@@ -700,9 +701,7 @@ const ODDS = {jumbo:.0013,wild:.001,love:.0009,matcha:.0025,tea:.005,walk:.012,s
 // フィーバー中は当選確率を上げる（配当は2倍）
 const FEVER_BOOST = 1.5;
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
-const GAUGE_ODDS = {smile:5,walk:3,tea:2,matcha:.7,love:.3};
 function lottery(){
-  if(S.sure) return weighted(GAUGE_ODDS);
   const m=(S.fever>0?FEVER_BOOST:CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)])*(S.boost>0?BOOST_RATE:1);
   let r=Math.random();
   for(const k in ODDS){ r-=ODDS[k]*(k==='fake'?1:m); if(r<0) return k; }
@@ -790,8 +789,8 @@ addEventListener('resize',layout); layout();
 
 function updateHud(){
   $('#credits').textContent=Math.floor(S.credits).toLocaleString();
-  $('#bet').textContent=S.fever>0||S.replay?'FREE':BETS[S.betIdx];
-  $('#spinBtn span').textContent=S.replay&&S.fever<=0?'FREE':'SPIN';
+  $('#bet').textContent=S.fever>0||S.replay||S.free>0?'FREE':BETS[S.betIdx];
+  $('#spinBtn span').textContent=(S.replay||S.free>0)&&S.fever<=0?'FREE':'SPIN';
   const p=Math.min(1,S.gauge/GAUGE_MAX);
   $('#gaugeFill').style.width=(p*100)+'%';
   $('#gaugeIcon').style.left=(p*100)+'%';
@@ -1046,7 +1045,8 @@ async function spin(){
 }
 async function spinInner(){
   Snd.init();
-  const freeSpin=S.fever<=0 && S.replay;
+  const freeSpin=S.fever<=0 && (S.replay||S.free>0);
+  const freeTicket=freeSpin && !S.replay;
   if(S.fever<=0 && !freeSpin){
     if(S.credits<BETS[0]){ await gameOver(); return; }
     if(S.credits<BETS[S.betIdx]){
@@ -1056,7 +1056,7 @@ async function spinInner(){
   }
   const bet=BETS[S.betIdx];
   if(freeSpin){
-    S.replay=false;
+    if(S.replay) S.replay=false; else S.free--;
   }else if(S.fever<=0){
     S.credits-=bet; S.pot+=Math.ceil(bet*POT_RATE);
   }else{
@@ -1066,13 +1066,11 @@ async function spinInner(){
   $('#spinBtn').classList.add('busy'); $('#win').textContent='0';
   clearWinMarks(); clearOverlay(); updateHud();
 
-  const guaranteed=S.sure;
   const outcome=lottery();
   const grid=buildGrid(outcome);
   const boosting=S.boost>0; if(boosting) S.boost--;
   $('#machine').classList.toggle('boost',boosting);
-  if(guaranteed){ S.sure=false; setMsg('焼き上がり！ 当たり確定',true); cutin('t39','焼き上がり確定！','gold'); await sleep(600); }
-  else setMsg(S.fever>0?'フィーバー中！':freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:'くるくる…',freeSpin||boosting);
+  setMsg(S.fever>0?'フィーバー中！':freeTicket?`ただ焼き 残り${S.free}回`:freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:'くるくる…',freeSpin||boosting);
 
   Snd.lever();
   reels.forEach((r,i)=>setTimeout(()=>r.start(),i*70));
@@ -1154,7 +1152,7 @@ async function spinInner(){
 
   updateHud(); persist();
   S.spinning=false; $('#spinBtn').classList.remove('busy');
-  if(S.fever<=0 && !S.feverTotal && !S.replay && S.credits<BETS[0]){ await sleep(500); await gameOver(); }
+  if(S.fever<=0 && !S.feverTotal && !S.replay && !(S.free>0) && S.credits<BETS[0]){ await sleep(500); await gameOver(); }
 }
 
 /* あんこがなくなったとき */
@@ -1164,7 +1162,7 @@ async function gameOver(){
   await ask({title:'あんこがなくなった！',
     body:'<div class="broke"><img src="img/t16.png" alt=""></div><div class="askNote">もう焼くあんこがない…</div>',
     buttons:[{k:'re',label:'もう一度さいしょから',cls:'hot'}]});
-  S.credits=START_CREDITS; S.betIdx=DEFAULT_BET_IDX; S.gauge=0; S.chain=0; S.pot=POT_BASE; S.sure=false; S.boost=0; S.over=false;
+  S.credits=START_CREDITS; S.betIdx=DEFAULT_BET_IDX; S.gauge=0; S.chain=0; S.pot=POT_BASE; S.free=0; S.boost=0; S.over=false;
   updateHud(); updateChain(); persist();
   Snd.win(1); school(14); const {x,y}=reelsCenter(); burst(x,y,20);
   setMsg('あんこ満タン！ さいしょから焼こう',true);
@@ -1329,7 +1327,7 @@ function gaugeStep(){
 }
 // 満タンのごほうび（どれも得をする）
 const GAUGE_REWARDS=[
-  {k:'sure', w:40, img:'t39', name:'次は当たり確定！'},
+  {k:'free', w:40, img:'t39', name:'ただ焼き5回！'},
   {k:'anko', w:30, img:'t04', name:'あんこプレゼント！'},
   {k:'boost',w:20, img:'t06', name:'あつあつタイム！'},
   {k:'fever',w:10, img:'t30', name:'フィーバー突入！'},
@@ -1351,13 +1349,13 @@ async function gaugeReward(){
   let sub='';
   if(hit.k==='anko') sub=`+${fmt(bet*(GAUGE_ANKO_MIN+Math.floor(Math.random()*(GAUGE_ANKO_MAX-GAUGE_ANKO_MIN+1))))}あんこ`;
   if(hit.k==='boost') sub=`${BOOST_SPINS}回のあいだ当たりやすい`;
-  if(hit.k==='sure') sub='次の1回は必ず当たる';
+  if(hit.k==='free') sub=`${FREE_SPINS}回あんこを使わずに回せる`;
   if(hit.k==='fever') sub=`${CHAIN_FEVER_SPINS}回のフィーバー`;
   el.insertAdjacentHTML('afterend',`<div class="askNote" style="font-size:16px;font-weight:800">${sub}</div>`);
   Snd.win(2); burst(innerWidth/2,innerHeight/2,22); rain(20,900);
   await sleep(1600); p.classList.remove('show'); await sleep(250);
   S.gauge=0; updateHud();
-  if(hit.k==='sure'){ S.sure=true; setMsg('焼き上がり！ 次の1回は当たり確定',true); }
+  if(hit.k==='free'){ S.free=FREE_SPINS; updateHud(); setMsg(`ただ焼き！ ${FREE_SPINS}回あんこを使わずに回せる`,true); }
   if(hit.k==='anko'){ const amt=parseInt(sub.replace(/[^0-9]/g,''),10); setMsg(`あんこプレゼント ${sub}`,true); await countUp(amt,900); }
   if(hit.k==='boost'){ S.boost=BOOST_SPINS; setMsg(`あつあつタイム！ ${BOOST_SPINS}回のあいだ当たりやすい`,true); }
   if(hit.k==='fever'){ await startFever(CHAIN_FEVER_SPINS); }
@@ -1387,7 +1385,7 @@ async function endFever(){
 
 /* ========== 入力 ========== */
 $('#spinBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!S.spinning) spin(); });
-function changeBet(d){ if(S.spinning||S.fever>0) return; if(S.replay){ setMsg('リプレイ中はBETを変えられないよ'); return; } Snd.init(); const n=Math.max(0,Math.min(BETS.length-1,S.betIdx+d)); if(n===S.betIdx){ Snd.lose(); return; } S.betIdx=n; Snd.tick(); updateHud(); persist(); setMsg(`BET ${BETS[S.betIdx]}（当たりは BET × 倍率）`); }
+function changeBet(d){ if(S.spinning||S.fever>0) return; if(S.replay||S.free>0){ setMsg(S.replay?'リプレイ中はBETを変えられないよ':'ただ焼き中はBETを変えられないよ'); return; } Snd.init(); const n=Math.max(0,Math.min(BETS.length-1,S.betIdx+d)); if(n===S.betIdx){ Snd.lose(); return; } S.betIdx=n; Snd.tick(); updateHud(); persist(); setMsg(`BET ${BETS[S.betIdx]}（当たりは BET × 倍率）`); }
 $('#betDown').addEventListener('click',()=>changeBet(-1));
 $('#betUp').addEventListener('click',()=>changeBet(1));
 $('#payBtn').addEventListener('click',()=>$('#payModal').classList.add('show'));
@@ -1451,7 +1449,7 @@ addEventListener('keydown',e=>{
     if(started) return; started=true;
     Snd.init(); Snd.loadBgm(); Snd.playBgm('main'); Snd.win(1); $('#splash').classList.add('hide'); setTimeout(()=>$('#splash').remove(),600);
     school(16); const {x,y}=reelsCenter(); burst(x,y,20);
-    if(S.credits<BETS[0] && !S.replay) setTimeout(gameOver,900);
+    if(S.credits<BETS[0] && !S.replay && !(S.free>0)) setTimeout(gameOver,900);
   });
 })();
 
