@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2a9be0">
-<title>たい焼き釣り</title>
+<title>たい焼き釣り大会</title>
 <link rel="icon" href="../taiyaki-slot/img/t00.png">
 <link rel="apple-touch-icon" href="../taiyaki-slot/img/t00.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,11 +12,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: fishing と同じビーチ雑貨（流木・貝殻・ロープ）の世界。当たりは派手に
-IDEA: 桟橋から投げる→ピクピク→ドボン→タップ。何が釣れるかはお楽しみ
-PICTURE: fishing の港の背景、赤白のウキ、釣れたら瓶つきの額に入って出てくる
-COLOUR/TYPE: 海の青と流木の茶、文字はクリーム＋こげ茶のフチ。M PLUS Rounded 800、大きい演出だけ Dela Gothic One
-LAYOUT: 全画面の海、左上に流木の連続数、右上に図鑑と音、下に看板の案内
+VOICE: fishing のビーチ雑貨の世界で、90秒の釣り大会。ねらって、投げて、やり取りする
+IDEA: 水の中を泳ぐたい焼きが見えている。どれをねらうかは自分で決める
+PICTURE: 港の海を泳ぐたい焼きたち、たい焼きの竿、ロープの糸ゲージ
+COLOUR/TYPE: 海の青と流木の茶、クリームの文字にこげ茶のフチ、レア度の色
+LAYOUT: 上に残り時間とスコア、真ん中に海、下にゲージと案内
 */
 :root{--ink:#4a2a12;--cream:#fff8e7;--gold:#ffd54a}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -26,7 +26,6 @@ body{display:flex;justify-content:center}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .dg{font-family:"Dela Gothic One",sans-serif}
 .ol{font-weight:800;color:var(--cream);-webkit-text-stroke:5px var(--ink);paint-order:stroke}
-/* 3枚（左端・真ん中・右端）で組む板。両端は形を保ち、真ん中だけ伸ばす（fishing と同じ組み方） */
 .tri{box-sizing:border-box;height:var(--h);background-repeat:no-repeat;background-color:transparent;
   background-position:left top,right top,calc(var(--l)*var(--h) - 6px) top;
   background-size:auto 100%,auto 100%,calc(100% - (var(--l) + var(--r))*var(--h) + 12px) 100%;filter:drop-shadow(0 3px 3px rgba(40,20,0,.3))}
@@ -39,117 +38,146 @@ body{display:flex;justify-content:center}
 <div id="game">
 <canvas id="cv"></canvas>
 <svg id="rod-scene" style="position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible"></svg>
+<!-- 糸がかかったたい焼きの位置（fishing の RodAnimator がこれを見て糸を向ける） -->
+<div id="fishing-area" style="position:absolute;inset:0;pointer-events:none;z-index:0"><div class="fx-fish-shadow" id="fishMark" style="position:absolute;width:2px;height:2px;margin:-1px 0 0 -1px"></div></div>
 
 <style>
-#top{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 10px 0;pointer-events:none}
-#streak{--h:46px;display:none;align-items:center;gap:6px;padding:0 30px 0 26px;font-size:18px;white-space:nowrap}
-#streak.on{display:flex}
-#streak img{width:26px}
-#streak.hot b{color:var(--gold)}
-#streakSub{font:800 12px "M PLUS Rounded 1c";color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);margin:4px 0 0 8px}
-#jumboChip{display:none;align-items:center;margin-top:4px;padding:2px 10px;border-radius:14px;background:rgba(74,42,18,.6)}
-#jumboChip.on{display:flex}
-#jumboChip img{width:30px;margin-left:-2px}
-#jumboChip span{font:800 12px "M PLUS Rounded 1c";margin-left:6px}
-.ib{pointer-events:auto;width:54px;height:54px;border:0;background:center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));margin-left:4px;cursor:pointer}
-.ib:active{transform:translateY(2px) scale(.95)}
-.ib:focus-visible{outline:3px solid #fff;border-radius:50%}
-#dexBtn{background-image:url(ui/cover.webp)}
-#sndBtn{background-image:url(ui/icon_sound.webp)}
-#sndBtn.off{filter:grayscale(1) brightness(.8) drop-shadow(0 3px 3px rgba(0,0,0,.35))}
-#msg{--h:58px;position:absolute;left:50%;transform:translateX(-50%);top:58%;z-index:5;display:flex;align-items:center;justify-content:center;padding:0 46px;font-size:19px;white-space:nowrap;pointer-events:none;min-width:200px}
-#msg.hide{opacity:0}
-#msg.blink span{animation:blink 1.2s ease-in-out infinite}
-@keyframes blink{50%{opacity:.45}}
-#bang{position:absolute;left:0;right:0;top:15%;z-index:6;text-align:center;font-size:clamp(46px,16vw,80px);pointer-events:none;opacity:0;-webkit-text-stroke:7px var(--ink)}
-#bang.on{animation:bang .9s ease-out forwards}
+#hud{position:absolute;left:0;right:0;top:0;z-index:5;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 10px 0;pointer-events:none}
+#hud.on{display:flex}
+#hudRow{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px}
+.pl{--h:48px;display:flex;align-items:center;justify-content:center;padding:0 26px;font-size:20px;white-space:nowrap;min-width:110px}
+.pl small{font-size:12px;margin-right:6px}
+#time.low{color:#ff8a7a}
+#combo{margin-top:6px;font-size:22px;opacity:0;transition:opacity .2s}
+#combo.on{opacity:1}
+#combo b{color:var(--gold)}
+#feverTag{margin-top:2px;font-size:16px;color:var(--gold);display:none}
+#feverTag.on{display:block;animation:blink .6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.4}}
+#sndBtn{pointer-events:auto;width:46px;height:46px;border:0;background:url(ui/icon_sound.webp) center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));cursor:pointer;flex:none}
+#sndBtn.off{filter:grayscale(1) brightness(.8)}
+#msg{--h:56px;position:absolute;left:50%;transform:translateX(-50%);top:72%;z-index:5;display:flex;align-items:center;justify-content:center;padding:0 44px;font-size:17px;white-space:nowrap;pointer-events:none;min-width:200px}
+#msg.hide{display:none}
+#bang{position:absolute;left:0;right:0;top:18%;z-index:6;text-align:center;font-size:clamp(44px,15vw,76px);pointer-events:none;opacity:0;-webkit-text-stroke:7px var(--ink)}
+#bang.on{animation:bang 1s ease-out forwards}
 #bang.gold{color:var(--gold)}
 @keyframes bang{0%{opacity:0;transform:scale(2.6)}15%{opacity:1;transform:scale(.9)}25%{transform:scale(1.05)}75%{opacity:1}100%{opacity:0;transform:scale(1)}}
 </style>
-<div id="top">
-  <div>
-    <div id="streak" class="tri plank ol"><img src="ui/icon_star.webp" alt=""><b></b></div>
-    <div id="streakSub"></div>
-    <div id="jumboChip"></div>
+<div id="hud">
+  <div id="hudRow">
+    <div class="tri plank ol pl" id="time"><small>のこり</small><span>90</span></div>
+    <div class="tri plank ol pl" id="score"><small>てんすう</small><span>0</span></div>
+    <button id="sndBtn" aria-label="音"></button>
   </div>
-  <div style="display:flex"><button class="ib" id="dexBtn" aria-label="図鑑"></button><button class="ib" id="sndBtn" aria-label="音"></button></div>
+  <div id="combo" class="dg ol"></div>
+  <div id="feverTag" class="dg ol">入れ食いタイム！</div>
 </div>
 <div id="bang" class="dg ol"></div>
-<div id="msg" class="tri sign ol"><span>タップで投げる</span></div>
+<div id="msg" class="tri sign ol hide"><span></span></div>
 
 <style>
-#gauge{position:absolute;left:0;right:0;top:56%;z-index:8;display:none;flex-direction:column;align-items:center;gap:6px}
+#gauge{position:absolute;left:0;right:0;top:62%;z-index:8;display:none;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
 #gauge.on{display:flex}
-#gauge .t{font-size:24px}
+#gauge .t{font-size:14px}
 #rope{position:relative;width:min(92vw,440px);aspect-ratio:271/64}
-#bar{position:absolute;left:7%;right:7%;top:24%;bottom:24%;border-radius:999px;background:var(--cream);overflow:hidden}
-#zone{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#ff6a5a,#e0303a)}
-#needle{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:var(--ink);border-radius:4px;box-shadow:0 0 0 2px #fff}
+#bar{position:absolute;left:7%;right:7%;top:24%;bottom:24%;border-radius:999px;overflow:hidden;background:linear-gradient(90deg,#9fd0ff 0 14%,#8ee08a 14% 82%,#ff7a6a 82%)}
+#needle{position:absolute;top:0;bottom:0;width:10px;margin-left:-5px;background:var(--ink);border-radius:5px;box-shadow:0 0 0 2px #fff}
 #rope img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rope.danger{animation:shake .15s infinite}
+@keyframes shake{25%{translate:-3px 1px}75%{translate:3px -1px}}
+#dist{width:min(70vw,300px);height:12px;border-radius:6px;background:rgba(74,42,18,.6);overflow:hidden;border:2px solid var(--cream)}
+#distFill{height:100%;width:0;background:linear-gradient(90deg,#ffd54a,#ff9e1b)}
 </style>
-<div id="gauge"><div class="t dg ol">赤で止めろ！</div><div id="rope"><div id="bar"><div id="zone"></div><div id="needle"></div></div><img src="ui/w_gauge_rope.webp" alt=""></div></div>
+<div id="gauge"><div class="t ol">長押しで巻く。糸のはりは緑に</div><div id="rope"><div id="bar"><div id="needle"></div></div><img src="ui/w_gauge_rope.webp" alt=""></div><div id="dist"><div id="distFill"></div></div><div class="t ol">釣り上げまで</div></div>
 
 <style>
-#card{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(10,30,60,.5)}
-#card.on{display:flex}
-#card .rays{position:absolute;width:170vmax;height:170vmax;left:50%;top:44%;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(var(--rc) 0 9deg,transparent 9deg 18deg);opacity:.5;animation:spin 8s linear infinite;-webkit-mask:radial-gradient(circle,#000 8%,transparent 52%);mask:radial-gradient(circle,#000 8%,transparent 52%)}
+#pop{position:absolute;left:0;right:0;top:20%;z-index:12;display:none;flex-direction:column;align-items:center;pointer-events:none}
+#pop.on{display:flex}
+#pop .rays{position:absolute;width:150vmax;height:150vmax;left:50%;top:30%;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(var(--rc) 0 9deg,transparent 9deg 18deg);opacity:0;-webkit-mask:radial-gradient(circle,#000 8%,transparent 45%);mask:radial-gradient(circle,#000 8%,transparent 45%);animation:spin 8s linear infinite}
+#pop.rare .rays{opacity:.55}
 @keyframes spin{to{transform:rotate(360deg)}}
-#cbox{position:relative;width:min(84vw,340px);aspect-ratio:462/414;background:url(ui/frame_memo.webp) center/100% 100% no-repeat;filter:drop-shadow(0 12px 20px rgba(0,0,0,.45));animation:cardIn .5s cubic-bezier(.2,1.6,.4,1);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:13% 12% 11%}
-@keyframes cardIn{0%{transform:scale(.2) rotate(-25deg)}100%{transform:scale(1) rotate(0)}}
-#cstars{display:flex;gap:2px;height:13%}
-#cstars img{height:100%}
-#cimg{flex:1;min-height:0;max-width:100%;aspect-ratio:1;object-fit:contain}
-#cjumbo{flex:1;min-height:0;width:100%;display:none;justify-content:center;align-items:center;overflow:hidden}
-#cjumbo div{display:flex;flex:none;transform-origin:center}
-#cjumbo img{width:60px;flex:none;margin-left:-2px}
-#cnew{position:absolute;right:-6px;top:-6px;background:#ff2b6a;color:#fff;font-size:16px;padding:3px 12px;border-radius:14px;border:3px solid #fff;transform:rotate(8deg);display:none}
-#cnew.on{display:block;animation:nb .6s ease-in-out infinite alternate}
-@keyframes nb{to{transform:rotate(8deg) scale(1.12)}}
-#cname{--h:62px;position:relative;margin-top:-8px;display:flex;align-items:center;justify-content:center;padding:0 46px;font-size:21px;white-space:nowrap;min-width:220px;max-width:96vw}
-#cname.S,#cname.SS{color:var(--gold)}
-#cinfo{position:relative;margin-top:6px;font-size:14px;-webkit-text-stroke:4px var(--ink)}
-#ctap{position:relative;margin-top:14px;font-size:16px;animation:blink 1.2s ease-in-out infinite}
-#card.S #cbox,#card.SS #cbox{animation:cardIn .5s cubic-bezier(.2,1.6,.4,1),glow 1s .5s ease-in-out infinite alternate}
-@keyframes glow{to{filter:drop-shadow(0 12px 20px rgba(0,0,0,.45)) drop-shadow(0 0 26px var(--rc))}}
+#pbox{position:relative;width:min(62vw,240px);aspect-ratio:462/414;background:url(ui/frame_memo.webp) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:13% 12% 11%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4));animation:pIn .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pIn{0%{transform:scale(.2) rotate(-20deg)}100%{transform:scale(1)}}
+#pstars{display:flex;height:14%}#pstars img{height:100%}
+#pimg{flex:1;min-height:0;max-width:100%;aspect-ratio:1;object-fit:contain}
+#pjumbo{flex:1;min-height:0;width:100%;display:none;align-items:center;justify-content:center;overflow:hidden}
+#pjumbo div{display:flex;flex:none}#pjumbo img{width:44px;flex:none;margin-left:-2px}
+#pnew{position:absolute;right:-6px;top:-6px;background:#ff2b6a;color:#fff;font-size:14px;padding:2px 10px;border-radius:12px;border:3px solid #fff;transform:rotate(8deg);display:none}
+#pnew.on{display:block}
+#pname{--h:54px;position:relative;margin-top:-6px;display:flex;align-items:center;padding:0 40px;font-size:17px;white-space:nowrap}
+#ppt{position:relative;font-size:30px;color:var(--gold);-webkit-text-stroke:6px var(--ink)}
 </style>
-<div id="card"><div class="rays"></div>
-  <div id="cbox"><div id="cstars"></div><img id="cimg" alt=""><div id="cjumbo"><div></div></div><div id="cnew" class="dg">NEW!</div></div>
-  <div id="cname" class="tri sign ol"></div>
-  <div id="cinfo" class="ol"></div>
-  <div id="ctap" class="ol">タップでつぎへ</div>
+<div id="pop"><div class="rays"></div>
+  <div id="pbox"><div id="pstars"></div><img id="pimg" alt=""><div id="pjumbo"><div></div></div><div id="pnew" class="dg">NEW!</div></div>
+  <div id="pname" class="tri sign ol"></div><div id="ppt" class="dg ol"></div>
 </div>
 
 <style>
-#dex{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(10,30,60,.55);padding:calc(env(safe-area-inset-top) + 10px) 8px calc(env(safe-area-inset-bottom) + 10px)}
-#dex.on{display:flex}
-#panel{position:relative;height:min(100%,calc(96vw * 878 / 569));aspect-ratio:569/878;max-width:100%;background:url(ui/frame_panel.webp) center/100% 100% no-repeat;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4));display:flex;flex-direction:column;padding:12% 9% 9%;color:var(--ink)}
-#dexHead{text-align:center}
-#dexHead h2{font-size:26px;color:var(--ink)}
-#dexProg{font-weight:800;font-size:13px}
-#dexBar{height:10px;border-radius:6px;background:#ecd7ad;margin:6px 0 4px;overflow:hidden}
+.screen{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(10,30,60,.5);padding:calc(env(safe-area-inset-top) + 10px) 8px calc(env(safe-area-inset-bottom) + 10px)}
+.screen.on{display:flex}
+.panel{position:relative;height:min(100%,calc(96vw * 878 / 569));aspect-ratio:569/878;max-width:100%;background:url(ui/frame_panel.webp) center/100% 100% no-repeat;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4));display:flex;flex-direction:column;align-items:center;padding:12% 10% 10%;color:var(--ink);gap:10px;text-align:center}
+.panel h1{font-size:clamp(30px,9vw,40px);line-height:1.1;color:#e0303a;-webkit-text-stroke:5px #fff;paint-order:stroke}
+.panel h2{font-size:24px;color:var(--ink)}
+.rules{font-weight:800;font-size:14px;line-height:1.6;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;width:100%}
+.rules b{color:#e0303a}
+.big{font-size:clamp(40px,13vw,56px);color:#e0303a;line-height:1}
+.sb{--h:64px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 48px;font-size:20px;min-width:210px;background-color:transparent}
+.sb:active{transform:translateY(3px)}
+.sb:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.lnk{border:0;background:url(ui/cover.webp) left center/36px no-repeat;padding:8px 0 8px 44px;font:800 15px "M PLUS Rounded 1c";color:var(--ink);cursor:pointer;min-height:44px}
+.fishes{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-height:110px;overflow:hidden}
+.fishes img{width:34px}
+.stat{font-weight:800;font-size:14px}
+.nb{display:none;background:#ff2b6a;color:#fff;padding:2px 14px;border-radius:14px;font-size:15px;transform:rotate(-4deg)}
+.nb.on{display:inline-block}
+.spacer{flex:1}
+#dexList{flex:1;min-height:0;overflow-y:auto;width:100%;text-align:left}
+#dexBar{height:10px;width:100%;border-radius:6px;background:#ecd7ad;overflow:hidden}
 #dexFill{height:100%;background:linear-gradient(90deg,#3fb4e8,#2a7fd0)}
-#dexList{flex:1;min-height:0;overflow-y:auto;padding:0 2px 8px}
-.rk{display:flex;align-items:center;gap:6px;margin:12px 0 6px;font-weight:800;font-size:13px}
-.rk .stars{display:flex}
-.rk .stars img{width:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.rk{display:flex;align-items:center;gap:6px;margin:10px 0 6px;font-weight:800;font-size:13px}
+.rk img{width:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
 .dx{text-align:center;font-size:10px;font-weight:800;line-height:1.2}
-.dx .sl{position:relative;aspect-ratio:124/120;background:url(ui/w_slot.webp) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center}
+.dx .sl{aspect-ratio:124/120;background:url(ui/w_slot.webp) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center}
 .dx .sl img{width:76%;height:76%;object-fit:contain}
 .dx .c{color:#b05a1a}
-.foot{margin-top:12px;font-weight:800;font-size:12px;text-align:center}
-#dexClose{position:absolute;right:2%;top:1%;width:52px;height:52px;border:0;background:url(ui/w_btn_close.webp) center/contain no-repeat;cursor:pointer;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
-#dexClose:active{transform:scale(.94)}
+.close{position:absolute;right:2%;top:1%;width:52px;height:52px;border:0;background:url(ui/w_btn_close.webp) center/contain no-repeat;cursor:pointer}
 </style>
-<div id="dex"><div id="panel">
-  <div id="dexHead"><h2 class="dg">たい焼き図鑑</h2><div id="dexProg"></div><div id="dexBar"><div id="dexFill"></div></div></div>
+<div id="title" class="screen on"><div class="panel">
+  <h1 class="dg">たい焼き<br>釣り大会</h1>
+  <img src="../taiyaki-slot/img/t04.png" alt="" style="width:30%">
+  <div class="rules">
+    <b>ねらう</b><span>海を泳ぐたい焼きの近くをタップして投げる</span>
+    <b>やり取り</b><span>長押しで巻く。糸のはりを緑にキープ。はりすぎると切れる、ゆるめすぎると逃げる</span>
+    <b>連続</b><span>続けて釣ると倍率アップ。5匹で入れ食いタイム。こげは釣るとコンボが切れる</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="stat" id="bestLbl"></div>
+  <button class="tri sign sb ol" id="startBtn">大会スタート（90秒）</button>
+  <button class="lnk" data-dex>図鑑</button>
+</div></div>
+
+<div id="result" class="screen"><div class="panel">
+  <h2 class="dg">大会けっか</h2>
+  <div class="big dg" id="resScore">0</div>
+  <div class="nb dg" id="resNew">ベスト更新！</div>
+  <div class="stat" id="resStat"></div>
+  <div class="fishes" id="resFish"></div>
+  <div class="spacer"></div>
+  <button class="tri sign sb ol" id="againBtn">もう一回</button>
+  <button class="lnk" data-dex>図鑑</button>
+</div></div>
+
+<div id="dex" class="screen"><div class="panel">
+  <h2 class="dg">たい焼き図鑑</h2>
+  <div class="stat" id="dexProg"></div><div id="dexBar"><div id="dexFill"></div></div>
   <div id="dexList"></div>
-  <button id="dexClose" aria-label="とじる"></button>
+  <button class="close" id="dexClose" aria-label="とじる"></button>
 </div></div>
 
 <script>
-// fishing の RodAnimator が参照する最低限の状態（竿はたい焼きの竿、大漁モード中は金のたい焼きの竿）
-window.ROD_GRIP_RATIO=.72; // 竿を持つ手の高さ（画面の高さに対する比率）。下に寄りすぎないよう少し上げる
+window.ROD_GRIP_RATIO=.86;
+window.ROD_WATER={x:200,y:300};
 window.GAME_DATA={RODS:[{art:'rod_taiyaki'},{art:'rod_taiyaki_gold'}]};
 window.GameState={rodRankIndex:0,rodStars:0,fever:{isActive:false,type:'sun'},getCurrentSkin:()=>({id:'taiyaki',rodColor:'#c68a4a',bobberColor:'#ff0000'})};
 </script>
@@ -162,25 +190,25 @@ const RANKS=['D','C','B','A','S','SS'];
 const RCOL={D:'#c8d0d8',C:'#7ad87a',B:'#5ab8ff',A:'#c47cff',S:'#ffc23a',SS:'#ff5a8a'};
 const RNAME={D:'ふつう',C:'ちょっとめずらしい',B:'めずらしい',A:'レア',S:'激レア',SS:'ジャンボ'};
 const RSTAR={D:1,C:2,B:3,A:4,S:5,SS:5};
-// 釣れるもの
+const PT={D:10,C:25,B:50,A:100,S:250};
+const POW={D:1,C:1.2,B:1.5,A:1.9,S:2.4,SS:2.8};
+const SIZE={D:54,C:58,B:64,A:70,S:78};
+const SPAWNW={D:44,C:28,B:16,A:8,S:3};
 const F=[
-  ['t00','ふつうのたい焼き','D'],['t01','ぼんやりたい焼き','D'],['t02','にっこりたい焼き','D'],['t09','ぽかんたい焼き','D'],['t12','きょろきょろたい焼き','D'],['t13','しょんぼりたい焼き','D'],['t23','こげたい焼き','D'],
+  ['t00','ふつうのたい焼き','D'],['t01','ぼんやりたい焼き','D'],['t02','にっこりたい焼き','D'],['t09','ぽかんたい焼き','D'],['t12','きょろきょろたい焼き','D'],['t13','しょんぼりたい焼き','D'],
   ['t03','ぷんすかたい焼き','C'],['t04','やったーたい焼き','C'],['t05','ひやあせたい焼き','C'],['t11','ごきげんたい焼き','C'],['t37','おさんぽたい焼き','C'],['t42','すわりたい焼き','C'],['t17','あんこもれたい焼き','C'],
   ['t06','てれてれたい焼き','B'],['t10','びっくりたい焼き','B'],['t14','ぶるぶるたい焼き','B'],['t15','なみだたい焼き','B'],['t28','ふりむきたい焼き','B'],['t36','ひとやすみたい焼き','B'],['t38','はいはいたい焼き','B'],['t18','あんこぽたり','B'],['t19','あんこはねた','B'],
   ['t31','抹茶のんびり','A'],['t24','抹茶はてな','A'],['t39','まるたい焼き','A'],['t40','ばつたい焼き','A'],['t34','ぐるぐるたい焼き','A'],['t35','おおなきたい焼き','A'],['t20','しっぽあんこ','A'],['t41','ぱっくりたい焼き','A'],
   ['t29','抹茶きらり','S'],['t32','さくらすやすや','S'],['t33','さくらてれてれ','S'],['t07','さくらハート','S'],['t08','あまあまハート','S'],['t30','グラサンたい焼き','S'],
 ].map(([id,name,r])=>({id,name,r}));
-const HEAD={id:'t25',name:'ジャンボの頭',r:'SS',part:'head'},BODY={id:'t26',name:'ジャンボの胴',r:'SS',part:'body'},TAIL={id:'t27',name:'ジャンボのしっぽ',r:'SS',part:'tail'};
+const KOGE={id:'t23',name:'こげたい焼き',r:'D',koge:true};
 const JUMBO={id:'jumbo',name:'ジャンボたい焼き',r:'SS'};
-const DEX=[...F,HEAD,JUMBO];
-const BASEW={D:52,C:28,B:13,A:5,S:1.6,SS:.5};
-const HITWIN={D:1100,C:1000,B:900,A:800,S:700,SS:700};
+const DEX=[...F,KOGE,JUMBO];
 const RIMG=new Set(['t11','t12']);
 
-// 保存
-const SV={dex:{},bestStreak:0,maxJumbo:0};
-try{Object.assign(SV,JSON.parse(localStorage.getItem('taiyakiTsuri')||'{}'));}catch(e){}
-const save=()=>{try{localStorage.setItem('taiyakiTsuri',JSON.stringify(SV));}catch(e){}};
+const SV={dex:{},best:0};
+try{Object.assign(SV,JSON.parse(localStorage.getItem('taiyakiTaikai')||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem('taiyakiTaikai',JSON.stringify(SV));}catch(e){}};
 
 // 音
 const Snd={ctx:null,on:true,
@@ -191,165 +219,246 @@ const Snd={ctx:null,on:true,
   plop(){this.tone(260,.15,'sine',.3,0,2.2);this.noise(.12,.1,0,1500);},
   nib(){this.tone(1200,.04,'square',.06);},
   hit(){this.tone(880,.08,'square',.14);this.tone(1320,.12,'square',.14,.08);this.noise(.2,.2,0,1500);},
+  tick(p){this.tone(700+p*4,.025,'square',.035);},
+  thrash(){this.noise(.15,.18,0,900);},
+  snap(){this.noise(.35,.35,0,4000);this.tone(500,.4,'sine',.15,.05,.2);},
   miss(){this.tone(330,.15,'triangle',.1);this.tone(220,.3,'triangle',.1,.12);},
-  reel(){for(let i=0;i<6;i++)this.tone(500+i*90,.05,'square',.05,i*.05);this.noise(.3,.2,.2,2500);},
-  get(r){const n=RANKS.indexOf(r),sc=[523,659,784,1047,1319,1568,2093];for(let i=0;i<=n+1&&i<sc.length;i++)this.tone(sc[i],.16,'triangle',.11,i*.07);if(n>=3){this.tone(60,.5,'sine',.45);[1047,1319,1568,2093].forEach((f,i)=>this.tone(f,.25,'sawtooth',.05,.5+i*.1));}},
-  omen(){this.tone(200,.6,'sawtooth',.1,0,5);},
-  stop(){this.tone(1500,.05,'square',.1);}
+  get(r){const n=RANKS.indexOf(r),sc=[523,659,784,1047,1319,1568,2093];for(let i=0;i<=n+1&&i<sc.length;i++)this.tone(sc[i],.16,'triangle',.11,i*.06);if(n>=3){this.tone(60,.5,'sine',.45);[1047,1319,1568,2093].forEach((f,i)=>this.tone(f,.22,'sawtooth',.05,.4+i*.09));}},
+  koge(){this.tone(140,.4,'sawtooth',.15,0,.4);this.noise(.3,.25,0,500);},
+  whistle(){this.tone(1800,.5,'square',.08,0,.98);this.tone(1800,.5,'square',.08,.55,.98);}
 };
 const BGM={a:new Audio('../taiyaki-slot/sound/bgm.mp3'),f:new Audio('../taiyaki-slot/sound/fever.mp3'),cur:null,
-  play(k){for(const x of [this.a,this.f]){x.loop=true;x.volume=.25;}if(this.cur===this[k]&&!this.cur.paused)return;if(this.cur)this.cur.pause();this.cur=this[k];if(Snd.on){this.cur.currentTime=0;this.cur.play().catch(()=>{});}}};
-$('#sndBtn').addEventListener('click',()=>{Snd.on=!Snd.on;$('#sndBtn').classList.toggle('off',!Snd.on);if(BGM.cur){if(Snd.on)BGM.cur.play().catch(()=>{});else BGM.cur.pause();}});
+  play(k){for(const x of [this.a,this.f]){x.loop=true;x.volume=.25;}if(this.cur===this[k]&&!this.cur.paused)return;if(this.cur)this.cur.pause();this.cur=this[k];if(Snd.on){this.cur.currentTime=0;this.cur.play().catch(()=>{});}},
+  stop(){if(this.cur)this.cur.pause();}};
 
-const IM={};[...F,HEAD,BODY,TAIL].forEach(f=>{const i=new Image();i.src=IMGP+f.id+'.png';IM[f.id]=i;});
+const IM={};[...F,KOGE,{id:'t25'},{id:'t26'},{id:'t27'}].forEach(f=>{const i=new Image();i.src=IMGP+f.id+'.png';IM[f.id]=i;});
 const BG={day:new Image(),eve:new Image()};BG.day.src='ui/bg_port.webp';BG.eve.src='ui/bg_town_evening.webp';
 
-// 画面
 const cv=$('#cv'),ctx=cv.getContext('2d');
-let W=0,H=0,S=1;
-function resize(){const r=$('#game').getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);S=Math.min(W,520)/400;}
+let W=0,H=0,S=1,WT=0,WB=0;
+function resize(){const r=$('#game').getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);S=Math.min(W,520)/400;WT=H*.33;WB=H*.6;}
 const ro=new ResizeObserver(resize);ro.observe($('#game'));resize();
 
-const rnd=(a,b)=>a+Math.random()*(b-a);
-const G={st:'idle',t:0,tm:0,bob:{x:0,y:0,dip:0},fish:null,streak:0,fever:0,head:null,ripples:[],parts:[],shake:0,flash:0,flashCol:'#fff',fly:null,nibLeft:0,gauge:null,feverA:0};
-
 const Rod=window.RodAnimator;
-const REEL_T=.28; // 釣り上げのとき、ウキ（とたい焼き）を竿先まで巻き取る時間
+const REEL_T=.28;
 try{Rod.CONFIG.reelTime=REEL_T;}catch(e){}
-function rod(st,o){try{Rod.setState(st,o);}catch(e){}}
+const rod=(st,o)=>{try{Rod.setState(st,o);}catch(e){}};
 function rodFever(on){GameState.rodRankIndex=on?1:0;GameState.fever.isActive=on;try{Rod.refreshSkin();}catch(e){}}
-function pickFish(){
-  if(G.head!==null&&Math.random()<.5)return G.head>=1&&Math.random()<.25+G.head*.08?TAIL:BODY;
-  const w={...BASEW},boost=Math.min(G.streak,20)*.04+(G.fever?1.2:0);
-  w.D*=Math.max(.25,1-boost*.5);w.C*=1+boost*.2;w.B*=1+boost*.6;w.A*=1+boost*1.2;w.S*=1+boost*1.8;w.SS*=1+boost*1.5;
-  if(G.head!==null)w.SS=0;
-  let r=Math.random()*Object.values(w).reduce((a,b)=>a+b,0),rank='D';for(const k of RANKS){if((r-=w[k])<0){rank=k;break;}}
-  if(rank==='SS')return HEAD;
+
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const fmt=n=>Math.round(n).toLocaleString('ja-JP');
+const G={st:'title',t:0,tm:0,time:90,score:0,combo:0,maxCombo:0,fever:0,fish:[],target:null,bob:{x:0,y:0},ripples:[],parts:[],texts:[],shake:0,flash:0,flashCol:'#fff',hold:false,fight:null,fly:null,caught:[],lastCall:false,noFishT:0};
+$('#sndBtn').addEventListener('click',()=>{Snd.on=!Snd.on;$('#sndBtn').classList.toggle('off',!Snd.on);if(BGM.cur){if(Snd.on&&G.st!=='title'&&G.st!=='end')BGM.cur.play().catch(()=>{});else BGM.cur.pause();}});
+
+// たい焼き
+function pickKind(){
+  const w={...SPAWNW};if(G.fever){w.D*=.4;w.B*=1.6;w.A*=2.2;w.S*=3;}
+  if(!G.fever&&Math.random()<.09)return KOGE;
+  let r=Math.random()*Object.values(w).reduce((a,b)=>a+b,0),rank='D';for(const k of ['D','C','B','A','S']){if((r-=w[k])<0){rank=k;break;}}
   const pool=F.filter(f=>f.r===rank);return pool[Math.floor(Math.random()*pool.length)];
 }
-function setMsg(t,blink=false){const m=$('#msg');m.classList.toggle('hide',!t);if(t)m.firstElementChild.textContent=t;m.classList.toggle('blink',blink);}
+function spawn(onScreen){
+  let k=pickKind(),jumbo=false;
+  if(!G.fish.some(f=>f.jumbo)&&Math.random()<(G.fever?.08:.035)){jumbo=true;k=JUMBO;}
+  const dir=Math.random()<.5?1:-1,size=jumbo?52*S:SIZE[k.r]*S,len=jumbo?2+Math.floor(rnd(0,4)):0;
+  const sp=(jumbo?28:rnd(30,60)*(1+RANKS.indexOf(k.r)*.15))*S;
+  const span=jumbo?size*(len+2):size;
+  G.fish.push({k,jumbo,len,size,dir,sp,ph:rnd(0,6),y:rnd(WT+size*.4,WB-size*.4),x:onScreen?rnd(span,W-span*.2):(dir>0?-span:W+span),st:'swim'});
+}
+const want=()=>G.fever?12:7;
+
+// 入力
+const inWater=y=>y>=WT-10&&y<=WB+30;
+$('#game').addEventListener('pointerdown',e=>{
+  if(e.target.closest('button')||G.st==='title'||G.st==='end')return;
+  Snd.init();
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(G.st==='fight'){G.hold=true;return;}
+  if((G.st==='idle'||G.st==='wait')&&inWater(y))cast(x,y);
+});
+const up=()=>{G.hold=false;};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+
+function msg(t){const m=$('#msg');m.classList.toggle('hide',!t);if(t)m.firstElementChild.textContent=t;}
 function bang(t,gold=false){const b=$('#bang');b.className='dg ol';b.textContent=t;void b.offsetWidth;b.className='dg ol on'+(gold?' gold':'');}
 function ripple(x,y,r,col='rgba(255,255,255,.85)'){G.ripples.push({x,y,r:0,max:r,life:1,col});}
 function burst(x,y,n,cols,spd=240,sz=6){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=rnd(.3,1)*spd*S;G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-100*S,life:rnd(.5,1),col:cols[i%cols.length],sz:rnd(.6,1.3)*sz*S,star:Math.random()<.5});}}
-const stars=(n,sz='')=>Array.from({length:5},(_,i)=>`<img src="ui/${i<n?'icon_star':'icon_star_empty'}.webp" alt=""${sz}>`).join('');
-function updTop(){
-  const s=$('#streak');s.classList.toggle('on',G.streak>0);s.classList.toggle('hot',G.streak>=5);s.querySelector('b').textContent=`${G.streak}れんぞく`;
-  $('#streakSub').textContent=G.streak?(G.fever?'大漁モード！ レアが出やすい':'つづけるほどレアが出やすい'):'';
-  const j=$('#jumboChip');if(G.head!==null){j.classList.add('on');j.innerHTML=`<img src="${IMGP}t25.png" alt="">${Array(Math.min(G.head,6)).fill(`<img src="${IMGP}t26.png" alt="">`).join('')}<span>しっぽを釣れ！</span>`;}else j.classList.remove('on');
+const stars=n=>Array.from({length:5},(_,i)=>`<img src="ui/${i<n?'icon_star':'icon_star_empty'}.webp" alt="">`).join('');
+const mult=()=>1+Math.min(G.combo,15)*.2;
+function hud(){
+  const t=$('#time');t.querySelector('span').textContent=Math.ceil(G.time);t.classList.toggle('low',G.time<=10);
+  $('#score span').textContent=fmt(G.score);
+  const c=$('#combo');c.classList.toggle('on',G.combo>=2);c.innerHTML=`${G.combo}れんぞく <b>×${mult().toFixed(1)}</b>`;
+  $('#feverTag').classList.toggle('on',G.fever>0);
 }
 
-// 操作はタップだけ
-$('#game').addEventListener('pointerdown',e=>{
-  if(e.target.closest('button')||$('#dex').classList.contains('on'))return;
-  Snd.init();if(!BGM.cur)BGM.play('a');
-  ({idle:cast,wait:early,nibble:early,hit:hooked,gauge:stopGauge,card:closeCard}[G.st]||(()=>{}))();
-});
-
-function cast(){G.st='cast';G.tm=0;G.fish=pickFish();G.bob={x:W*rnd(.28,.5),y:H*rnd(.36,.46),dip:0};window.ROD_WATER={x:G.bob.x,y:G.bob.y};rod('casting');Snd.cast();setMsg('');}
-function early(){rod('early');G.st='miss';G.tm=0;Snd.miss();bang('はやすぎ！');setMsg('');resetStreak();}
-function hooked(){if(RANKS.indexOf(G.fish.r)>=3&&!G.fish.part)startGauge();else{rod('strike');catchIt();}}
-function startGauge(){
-  G.st='gauge';const hard=G.fish.r!=='A',w=(hard?24:32)+(G.fever?8:0);
-  G.gauge={pos:0,dir:1,spd:(hard?95:75)*rnd(1,1.2),z0:rnd(15,85-w),w};
-  $('#zone').style.left=G.gauge.z0+'%';$('#zone').style.width=G.gauge.w+'%';
-  $('#gauge').classList.add('on');setMsg('');rod('battle',{matchup:hard?'hard':'even'});
+// 投げる → 寄ってくる → やり取り
+function cast(x,y){
+  if(G.target){G.target.st='swim';G.target=null;}
+  G.bob={x,y:Math.max(WT,Math.min(WB+20,y))};window.ROD_WATER={x:G.bob.x,y:G.bob.y};
+  rod('casting');Snd.cast();G.st='cast';G.tm=0;G.noFishT=0;msg('');
 }
-function stopGauge(){
-  const g=G.gauge;Snd.stop();$('#gauge').classList.remove('on');
-  if(g.pos>=g.z0&&g.pos<=g.z0+g.w)catchIt();
-  else{rod('fail');G.st='miss';G.tm=0;Snd.miss();bang('にげられた…');resetStreak();}
+function landed(){G.st='wait';G.tm=0;rod('waiting');Snd.plop();ripple(G.bob.x,G.bob.y,40*S);burst(G.bob.x,G.bob.y,8,['#fff','#bfefff'],150,4);}
+function startFight(f){
+  G.st='fight';G.tm=0;rod('hit');
+  setTimeout(()=>{if(G.st==='fight')rod('battle',{matchup:f.jumbo?'reckless':RANKS.indexOf(f.k.r)>=3?'hard':'even'});},160);
+  const pow=f.jumbo?POW.SS:POW[f.k.r]*(f.k.koge?.8:1);
+  G.fight={f,pow,ten:45,dist:100,slack:0,thr:rnd(.4,1),sx:f.x,sy:f.y,wob:0};
+  f.st='hooked';Snd.hit();bang('HIT!',f.jumbo||RANKS.indexOf(f.k.r)>=3);G.shake=6;
+  $('#gauge').classList.add('on');msg('');
 }
-function catchIt(){setMsg('');rod('success');G.st='reel';G.tm=0;Snd.reel();G.shake=8;burst(G.bob.x,G.bob.y,24,['#fff','#bfefff','#8fd8ff'],300,6);G.fly={id:G.fish.id,x:G.bob.x,y:G.bob.y,t:0,hang:true};}
-function resetStreak(){G.streak=0;G.fever=0;rodFever(false);if(BGM.cur===BGM.f)BGM.play('a');updTop();}
-
-function showCard(){
-  G.st='card';const f=G.fish;let shown=f,isNew=false,info='',parts=null;
-  G.streak++;SV.bestStreak=Math.max(SV.bestStreak,G.streak);
-  if(G.fever>0)G.fever--;
-  if(G.streak%10===0){G.fever=3;rodFever(true);BGM.play('f');setTimeout(()=>bang('大漁モード！',true),700);}
-  else if(G.fever===0){rodFever(false);if(BGM.cur===BGM.f)BGM.play('a');}
-  if(f.part==='head'){G.head=0;isNew=!SV.dex.t25;SV.dex.t25=(SV.dex.t25||0)+1;info='胴としっぽが釣れるようになった！';}
-  else if(f.part==='body'){G.head++;info=`胴が${G.head}つ。しっぽで完成！`;parts=['t25',...Array(G.head).fill('t26')];}
-  else if(f.part==='tail'){const n=G.head;G.head=null;shown=JUMBO;isNew=!SV.dex.jumbo;SV.dex.jumbo=(SV.dex.jumbo||0)+1;SV.maxJumbo=Math.max(SV.maxJumbo,n);info=`胴${n}つのジャンボ完成！`;parts=['t25',...Array(n).fill('t26'),'t27'];}
-  else{isNew=!SV.dex[f.id];SV.dex[f.id]=(SV.dex[f.id]||0)+1;info=`${RNAME[f.r]}・${SV.dex[f.id]}匹目`;}
-  save();updTop();
-  const c=$('#card');c.className='on '+shown.r;c.style.setProperty('--rc',RCOL[shown.r]);
-  $('#cstars').innerHTML=stars(RSTAR[shown.r]);$('#cnew').classList.toggle('on',isNew);
-  const nm=$('#cname');nm.textContent=shown.name;nm.className='tri sign ol '+shown.r;$('#cinfo').textContent=info;
-  const cj=$('#cjumbo'),ci=$('#cimg');
-  if(parts){ci.style.display='none';cj.style.display='flex';const row=cj.firstElementChild;row.innerHTML=parts.map(p=>`<img src="${IMGP+p}.png" alt="">`).join('');row.style.transform=`scale(${Math.min(1.4,(cj.clientWidth||220)/(parts.length*58))})`;}
-  else{ci.style.display='block';cj.style.display='none';ci.src=IMGP+shown.id+'.png';}
-  Snd.get(shown.r);
-  const rk=RANKS.indexOf(shown.r);
-  if(rk>=3){G.flash=.8;G.flashCol=RCOL[shown.r];G.shake=14;}else if(isNew){G.flash=.35;G.flashCol='#fff';}
+function endFight(){$('#gauge').classList.remove('on');G.hold=false;G.fight=null;msg('');}
+function lose(why){
+  const f=G.fight.f;rod('fail');
+  if(why==='snap'){Snd.snap();bang('ぷつん…');}else{Snd.miss();bang('にげられた…');}
+  f.st='swim';f.dir=f.x<W/2?-1:1;f.sp*=2.5;f.flee=1;
+  G.combo=0;endFight();G.st='idle';G.target=null;feverOff();
 }
-function closeCard(){$('#card').className='';G.st='idle';rod('idle');setMsg('タップで投げる',true);}
+function landFish(){
+  const f=G.fight.f;endFight();
+  window.ROD_WATER={x:f.x,y:f.y};try{Rod.water={x:f.x,y:f.y};Rod.bobber.x=f.x;Rod.bobber.y=f.y;}catch(e){}
+  rod('success');G.fish=G.fish.filter(o=>o!==f);G.target=null;
+  G.st='reel';G.tm=0;G.fly={f,x:f.x,y:f.y};burst(f.x,f.y,20,['#fff','#bfefff'],260,6);
+}
+function scoreFish(f){
+  let pts=0,isNew=false,parts=null;
+  if(f.k.koge){isNew=!SV.dex.t23;SV.dex.t23=(SV.dex.t23||0)+1;G.combo=0;feverOff();Snd.koge();G.shake=10;G.flash=.4;G.flashCol='#000';}
+  else{
+    G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);
+    if(f.jumbo){pts=Math.round((300+f.len*150)*mult());isNew=!SV.dex.jumbo;SV.dex.jumbo=(SV.dex.jumbo||0)+1;parts=['t25',...Array(f.len).fill('t26'),'t27'];}
+    else{pts=Math.round(PT[f.k.r]*mult());isNew=!SV.dex[f.k.id];SV.dex[f.k.id]=(SV.dex[f.k.id]||0)+1;}
+    G.score+=pts;Snd.get(f.k.r);
+    if(G.combo%5===0&&!G.fever)feverOn();
+    if(RANKS.indexOf(f.k.r)>=3){G.flash=.7;G.flashCol=RCOL[f.k.r];G.shake=12;}
+  }
+  save();G.caught.push(f.jumbo?'t25':f.k.id);
+  const p=$('#pop'),rare=RANKS.indexOf(f.k.r)>=3;p.className='on'+(rare?' rare':'');p.style.setProperty('--rc',RCOL[f.k.r]);
+  $('#pstars').innerHTML=stars(RSTAR[f.k.r]);$('#pnew').classList.toggle('on',isNew);
+  $('#pname').textContent=f.k.name;$('#ppt').textContent=f.k.koge?'コンボ終了…':'+'+fmt(pts);
+  const pj=$('#pjumbo'),pi=$('#pimg');
+  if(parts){pi.style.display='none';pj.style.display='flex';const row=pj.firstElementChild;row.innerHTML=parts.map(x=>`<img src="${IMGP+x}.png" alt="">`).join('');row.style.transform=`scale(${Math.min(1.2,(pj.clientWidth||170)/(parts.length*42))})`;}
+  else{pi.style.display='block';pj.style.display='none';pi.src=IMGP+f.k.id+'.png';}
+  G.st='pop';G.tm=0;G.popFor=rare?1.3:.75;
+}
+function feverOn(){G.fever=10;rodFever(true);BGM.play('f');bang('入れ食いタイム！',true);for(let i=0;i<5;i++)spawn(false);}
+function feverOff(){if(!G.fever)return;G.fever=0;rodFever(false);BGM.play('a');}
 
-// 進行
+// 大会
+function start(){
+  Snd.init();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('#hud').classList.add('on');
+  Object.assign(G,{st:'idle',time:90,score:0,combo:0,maxCombo:0,fever:0,fish:[],target:null,ripples:[],parts:[],texts:[],caught:[],lastCall:false,fight:null,hold:false});
+  rodFever(false);rod('idle');for(let i=0;i<want();i++)spawn(true);
+  BGM.play('a');Snd.whistle();bang('スタート！',true);msg('たい焼きの近くをタップ！');hud();
+}
+function finish(){
+  G.st='end';endFight();rod('idle');feverOff();BGM.stop();Snd.whistle();msg('');$('#hud').classList.remove('on');$('#pop').className='';
+  const nb=G.score>SV.best;if(nb)SV.best=G.score;save();
+  $('#resScore').textContent=fmt(G.score);$('#resNew').classList.toggle('on',nb);
+  $('#resStat').innerHTML=`釣った数 ${G.caught.length}匹　最大れんぞく ${G.maxCombo}<br>ベスト ${fmt(SV.best)}`;
+  $('#resFish').innerHTML=G.caught.slice(0,48).map(id=>`<img src="${IMGP+id}.png" alt="">`).join('');
+  setTimeout(()=>$('#result').classList.add('on'),600);
+}
+$('#startBtn').addEventListener('click',start);$('#againBtn').addEventListener('click',start);
+function showBest(){$('#bestLbl').textContent=SV.best?`ベスト ${fmt(SV.best)}`:'';}showBest();
+let dexBack=null;
+document.querySelectorAll('[data-dex]').forEach(b=>b.addEventListener('click',()=>{dexBack=b.closest('.screen');dexBack.classList.remove('on');showDex();}));
+$('#dexClose').addEventListener('click',()=>{$('#dex').classList.remove('on');(dexBack||$('#title')).classList.add('on');showBest();});
+function showDex(){
+  const got=DEX.filter(d=>SV.dex[d.id]).length;
+  $('#dexProg').textContent=`${got} / ${DEX.length} しゅるい`;$('#dexFill').style.width=(got/DEX.length*100)+'%';
+  $('#dexList').innerHTML=RANKS.map(r=>{const list=DEX.filter(d=>d.r===r);if(!list.length)return '';
+    return `<div class="rk"><span>${stars(RSTAR[r])}</span>${RNAME[r]}</div><div class="grid">${list.map(d=>{const n=SV.dex[d.id]||0,src=d.id==='jumbo'?IMGP+'t25.png':IMGP+d.id+'.png';
+      return `<div class="dx"><div class="sl"><img src="${n?src:'ui/unknown.webp'}" alt=""></div><div>${n?d.name:'？？？'}</div><div class="c">${n?n+'匹':''}</div></div>`;}).join('')}</div>`;}).join('');
+  $('#dex').classList.add('on');
+}
+
+// 1フレーム
 function update(dt){
   G.t+=dt;G.tm+=dt;G.shake*=Math.pow(.02,dt);G.flash=Math.max(0,G.flash-dt*1.6);
-  G.feverA+=((G.fever>0?1:0)-G.feverA)*Math.min(1,dt*2);
   for(const r of G.ripples){r.life-=dt*1.1;r.r+=(r.max-r.r)*dt*4;}G.ripples=G.ripples.filter(r=>r.life>0);
   for(const p of G.parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*S*dt;}G.parts=G.parts.filter(p=>p.life>0);
-  const b=G.bob,f=G.fish,rk=f?RANKS.indexOf(f.r):0;
-  if(G.st==='cast'&&G.tm>=.5){G.st='wait';rod('waiting');G.tm=0;Snd.plop();ripple(b.x,b.y,40*S);burst(b.x,b.y,10,['#fff','#bfefff'],160,4);G.waitFor=rnd(.6,1.8);setMsg('……');}
-  else if(G.st==='wait'&&G.tm>=G.waitFor){G.st='nibble';G.tm=0;G.nibLeft=1+Math.floor(Math.random()*3)+(rk>=3?1:0);G.nibT=0;
-    if(rk>=3){Snd.omen();setMsg('なにか大きいのが来た…！');}else setMsg('');}
-  else if(G.st==='nibble'){
-    G.nibT-=dt;
-    if(G.nibT<=0){
-      if(G.nibLeft>0){G.nibLeft--;b.dip=.4;Snd.nib();try{Rod.nibble(.8+rk*.25);}catch(e){}ripple(b.x,b.y,(22+rk*7)*S,rk>=4?'rgba(255,210,63,.95)':'rgba(255,255,255,.85)');G.nibT=rnd(.35,.7);}
-      else{G.st='hit';G.tm=0;rod('hit');Snd.hit();bang('！',rk>=3);ripple(b.x,b.y,(60+rk*12)*S);burst(b.x,b.y,16,['#fff','#bfefff'],220,5);setMsg('いまだ！タップ！');G.shake=6;
-        G.hitWin=(HITWIN[f.r]+(G.fever?200:0))/1000;}
+  const span=f=>f.jumbo?f.size*(f.len+2):f.size;
+  if(G.st==='title'||G.st==='end'){for(const f of G.fish){f.ph+=dt*3;f.x+=f.dir*f.sp*dt;}G.fish=G.fish.filter(f=>f.x>-span(f)*1.2&&f.x<W+span(f)*1.2);while(G.fish.length<7)spawn(false);return;}
+  // 時間（釣れたところを見せている間は止める）
+  if(G.st!=='pop'&&G.st!=='reel'){
+    if(G.fever>0){G.fever-=dt;if(G.fever<=0)feverOff();}
+    G.time=Math.max(0,G.time-dt);
+    if(G.time<=0&&!G.lastCall){G.lastCall=true;if(G.st==='fight')bang('ラスト1匹！',true);}
+    if(G.time<=0&&G.st!=='fight'){finish();return;}
+  }
+  // たい焼きが泳ぐ
+  for(const f of G.fish){
+    f.ph+=dt*3;if(f.st==='hooked')continue;
+    if(f.st==='swim'){f.x+=f.dir*f.sp*dt;f.y+=Math.sin(f.ph)*8*S*dt;}
+    else if(f.st==='come'){const dx=G.bob.x-f.x,dy=G.bob.y+f.size*.2-f.y,d=Math.hypot(dx,dy),v=(f.jumbo?60:110)*S*dt;
+      if(d>4){f.x+=dx/d*Math.min(v,d);f.y+=dy/d*Math.min(v,d);f.dir=dx>0?1:-1;}else{f.st='nib';f.nibs=G.fever?1:1+Math.floor(Math.random()*2);f.nibT=.2;}}
+  }
+  G.fish=G.fish.filter(f=>f.st!=='swim'||(f.x>-span(f)*1.2&&f.x<W+span(f)*1.2));
+  while(G.fish.length<want())spawn(false);
+  // 状態ごと
+  if(G.st==='cast'&&G.tm>=.5)landed();
+  else if(G.st==='wait'){
+    if(!G.target){let best=null,bd=(G.fever?190:120)*S;for(const f of G.fish){if(f.st!=='swim'||f.flee)continue;const d=Math.hypot(f.x-G.bob.x,f.y-G.bob.y);if(d<bd){bd=d;best=f;}}
+      if(best&&G.tm>.25){G.target=best;best.st='come';}else{G.noFishT+=dt;if(G.noFishT>2.2&&G.noFishT-dt<=2.2)msg('近くにいない… 投げ直そう');}}
+    else if(G.target.st==='nib'){const f=G.target;f.nibT-=dt;if(f.nibT<=0){if(f.nibs>0){f.nibs--;f.nibT=rnd(.25,.45);Snd.nib();try{Rod.nibble(1+RANKS.indexOf(f.k.r)*.2);}catch(e){}ripple(G.bob.x,G.bob.y,24*S);}else startFight(f);}}
+  }
+  else if(G.st==='fight'){
+    const fi=G.fight,f=fi.f,p=fi.pow;
+    if(G.hold){fi.ten+=(30+14*p)*dt;fi.dist-=46/(.6+.4*p)*dt*(G.fever?1.4:1);if(Math.random()<dt*14)Snd.tick(fi.ten);}
+    else{fi.ten-=70*dt;fi.dist=Math.min(100,fi.dist+p*7*dt);}
+    fi.thr-=dt;if(fi.thr<=0){fi.thr=rnd(.5,1.3)/Math.sqrt(p);const k=8+10*p;fi.ten+=G.hold?k:k*.4;if(!G.hold)fi.dist=Math.min(100,fi.dist+3*p);fi.wob=1;Snd.thrash();ripple(f.x,f.y,30*S);burst(f.x,f.y,6,['#fff','#bfefff'],180,4);}
+    fi.wob=Math.max(0,fi.wob-dt*3);
+    fi.ten=Math.max(0,Math.min(100,fi.ten));
+    if(fi.ten<12)fi.slack+=dt;else fi.slack=0;
+    if(fi.ten>=100)lose('snap');
+    else if(fi.slack>1.3)lose('slack');
+    else if(fi.dist<=0)landFish();
+    else{
+      const e=1-fi.dist/100,px=W*.62,py=WB+12*S;
+      f.x=fi.sx+(px-fi.sx)*e+Math.sin(G.t*(3+p))*16*S*(1+fi.wob*2);f.y=fi.sy+(py-fi.sy)*e+Math.cos(G.t*4)*5*S;
+      const mk=$('#fishMark');mk.style.left=f.x+'px';mk.style.top=f.y+'px';
+      try{Rod.setGauge(fi.ten/2);}catch(e){}
+      $('#needle').style.left=fi.ten+'%';$('#rope').classList.toggle('danger',fi.ten>82||fi.ten<14);$('#distFill').style.width=(100-fi.dist)+'%';
+      if(Math.random()<dt*6)ripple(f.x,f.y,16*S);
     }
   }
-  else if(G.st==='hit'&&G.tm>=G.hitWin){rod('fail');G.st='miss';G.tm=0;Snd.miss();bang('おそい…');setMsg('');resetStreak();}
-  else if(G.st==='gauge'){const g=G.gauge;g.pos+=g.dir*g.spd*dt;if(g.pos>100){g.pos=100;g.dir=-1;}if(g.pos<0){g.pos=0;g.dir=1;}$('#needle').style.left=g.pos+'%';try{Rod.setGauge(g.pos);}catch(e){}}
-  else if(G.st==='reel'){const fl=G.fly;
-    if(fl.hang){const bb=Rod.bobber||{x:fl.x,y:fl.y};fl.x=bb.x;fl.y=bb.y+30*S;if(G.tm>=REEL_T){fl.hang=false;fl.t0=G.tm;burst(fl.x,fl.y,16,['#ffd54a','#fff'],260,6);Snd.plop();}}
-    else{fl.t=Math.min(1,(G.tm-fl.t0)/.45);if(fl.t>=1)showCard();}}
-  else if(G.st==='miss'&&G.tm>=.9){G.st='idle';rod('idle');setMsg('タップで投げる',true);}
-  if(G.st==='hit')b.dip=Math.min(1,b.dip+dt*4);else b.dip=Math.max(0,b.dip-dt*3);
+  else if(G.st==='reel'){const fl=G.fly;try{fl.x=Rod.bobber.x;fl.y=Rod.bobber.y+28*S;}catch(e){}if(G.tm>=REEL_T+.05){burst(fl.x,fl.y,16,['#ffd54a','#fff'],240,6);scoreFish(fl.f);}}
+  else if(G.st==='pop'&&G.tm>=G.popFor){$('#pop').className='';G.st='idle';rod('idle');if(G.time<=0){finish();return;}msg(G.fever?'どんどん投げろ！':'');}
+  hud();
 }
 
 // 描画
-function img(id,x,y,s,flip,rot=0){const im=IM[id];if(!im||!im.complete||!im.naturalWidth)return;ctx.save();ctx.translate(x,y);ctx.rotate(rot);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore();}
+function img(id,x,y,s,flip,rot=0,a=1){const im=IM[id];if(!im||!im.complete||!im.naturalWidth)return;ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(rot);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore();}
 function cover(im,a=1){if(!im.complete||!im.naturalWidth)return;const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.globalAlpha=a;ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h);ctx.globalAlpha=1;}
 function star(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}ctx.closePath();ctx.fill();}
+let feverA=0;
+function drawFish(f){
+  const a=f.st==='hooked'?1:.85,wob=Math.sin(f.ph*2)*.07;
+  if(f.jumbo){const seg=f.size*.92,dir=f.dir;
+    ctx.save();ctx.globalAlpha=.35+Math.sin(G.t*6)*.12;ctx.fillStyle=RCOL.SS;ctx.beginPath();ctx.ellipse(f.x-dir*seg*(f.len+1)/2,f.y+6*S,seg*(f.len+2)/2,seg*.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    ['t25',...Array(f.len).fill('t26'),'t27'].forEach((p,i)=>img(p,f.x-dir*i*seg,f.y+Math.sin(G.t*4+i*.7)*4*S,f.size,dir>0,0,a));return;}
+  const rk=RANKS.indexOf(f.k.r);
+  ctx.fillStyle='rgba(10,40,80,.25)';ctx.beginPath();ctx.ellipse(f.x,f.y+f.size*.3,f.size*.42,f.size*.12,0,0,Math.PI*2);ctx.fill();
+  if(rk>=2&&!f.k.koge){ctx.save();ctx.globalAlpha=.3+Math.sin(G.t*5+f.ph)*.12;ctx.fillStyle=RCOL[f.k.r];ctx.beginPath();ctx.arc(f.x,f.y,f.size*.55,0,Math.PI*2);ctx.fill();ctx.restore();}
+  const flip=RIMG.has(f.k.id)?f.dir<0:f.dir>0;
+  img(f.k.id,f.x,f.y,f.size,flip,f.st==='hooked'?Math.sin(G.t*20)*.3:wob,a);
+  if(rk>=4&&Math.random()<.15)G.parts.push({x:f.x+rnd(-20,20)*S,y:f.y+rnd(-20,20)*S,vx:0,vy:-20*S,life:.5,col:'#fff',sz:4*S,star:true});
+}
 function draw(){
   ctx.save();if(G.shake>.4)ctx.translate(rnd(-1,1)*G.shake,rnd(-1,1)*G.shake);
   ctx.fillStyle='#2a9be0';ctx.fillRect(-20,-20,W+40,H+40);
-  cover(BG.day);if(G.feverA>.01)cover(BG.eve,G.feverA);
-  // 水面のきらめき
-  ctx.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<10;i++){const a=(Math.sin(G.t*2+i*1.7)+1)/2;if(a<.6)continue;const x=W*((i*.37)%1),y=H*(.36+((i*.23)%1)*.3);ctx.globalAlpha=(a-.6)*2;ctx.fillRect(x-8*S,y,16*S,2*S);}ctx.globalAlpha=1;
-  if(G.fever){ctx.fillStyle='rgba(255,226,110,.8)';for(let i=0;i<16;i++){const x=(i*73+G.t*30)%W,y=H*.32+((i*131)%(H*.4));star(x,y,(4+Math.sin(G.t*5+i)*2)*S);}}
-  // 魚の影（まるい影。大きいほど大物）
-  const b=G.bob,f=G.fish;
-  if(f&&(G.st==='nibble'||G.st==='hit'||G.st==='gauge')){const rk=RANKS.indexOf(f.r),r=(24+rk*8)*S;ctx.fillStyle=`rgba(10,40,80,${.22+rk*.05})`;ctx.beginPath();ctx.ellipse(b.x+Math.sin(G.t*3)*6,b.y+16*S,r,r*.55,0,0,Math.PI*2);ctx.fill();}
+  feverA+=((G.fever>0?1:0)-feverA)*.05;cover(BG.day);if(feverA>.01)cover(BG.eve,feverA);
+  // 水の中を少し暗くして、泳いでいるたい焼きを見やすく
+  const g=ctx.createLinearGradient(0,WT-30*S,0,WB+40*S);g.addColorStop(0,'rgba(10,60,120,0)');g.addColorStop(.2,'rgba(10,60,120,.18)');g.addColorStop(.85,'rgba(10,60,120,.18)');g.addColorStop(1,'rgba(10,60,120,0)');ctx.fillStyle=g;ctx.fillRect(0,WT-30*S,W,WB-WT+70*S);
+  if(G.fever){ctx.fillStyle='rgba(255,226,110,.8)';for(let i=0;i<14;i++){const x=(i*73+G.t*30)%W,y=WT+((i*131)%(WB-WT));star(x,y,(4+Math.sin(G.t*5+i)*2)*S);}}
+  for(const f of G.fish)if(f.st!=='hooked')drawFish(f);
   for(const r of G.ripples){ctx.globalAlpha=Math.max(0,r.life);ctx.strokeStyle=r.col;ctx.lineWidth=3*S;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.35,0,0,Math.PI*2);ctx.stroke();}ctx.globalAlpha=1;
-  // 釣り上げ
-  if(G.st==='reel'&&G.fly){const fl=G.fly;
-    if(fl.hang)img(fl.id,fl.x,fl.y,64*S,RIMG.has(fl.id),Math.sin(G.t*25)*.35);
-    else{const t=fl.t,e=1-(1-t)*(1-t),x=fl.x+(W/2-fl.x)*e,y=fl.y+(H*.42-fl.y)*e-Math.sin(t*Math.PI)*H*.12,s=(64+116*e)*S;img(fl.id,x,y,s,RIMG.has(fl.id),t*Math.PI*2);}}
+  if(G.fight)drawFish(G.fight.f);
+  if(G.st==='reel'&&G.fly){const f=G.fly.f;if(f.jumbo)['t25',...Array(f.len).fill('t26'),'t27'].forEach((p,i)=>img(p,G.fly.x,G.fly.y+i*22*S,48*S,false,Math.PI/2));else img(f.k.id,G.fly.x,G.fly.y,60*S,RIMG.has(f.k.id),Math.sin(G.t*25)*.35);}
   for(const p of G.parts){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;if(p.star)star(p.x,p.y,p.sz);else{ctx.beginPath();ctx.arc(p.x,p.y,p.sz*.6,0,Math.PI*2);ctx.fill();}}ctx.globalAlpha=1;
   ctx.restore();
   if(G.flash>0){ctx.globalAlpha=G.flash;ctx.fillStyle=G.flashCol;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
 }
-
-// 図鑑
-function showDex(){
-  const got=DEX.filter(d=>SV.dex[d.id]).length;
-  $('#dexProg').textContent=`${got} / ${DEX.length} しゅるい`;$('#dexFill').style.width=(got/DEX.length*100)+'%';
-  $('#dexList').innerHTML=RANKS.map(r=>{const list=DEX.filter(d=>d.r===r);
-    return `<div class="rk"><span class="stars">${stars(RSTAR[r])}</span>${RNAME[r]}</div><div class="grid">${list.map(d=>{const n=SV.dex[d.id]||0,src=d.id==='jumbo'?IMGP+'t27.png':IMGP+d.id+'.png';
-      return `<div class="dx"><div class="sl"><img src="${n?src:'ui/unknown.webp'}" alt=""></div><div>${n?d.name:'？？？'}</div><div class="c">${n?n+'匹':''}</div></div>`;}).join('')}</div>`;}).join('')
-    +`<div class="foot">いちばん長いジャンボ：胴 ${SV.maxJumbo}　さいこう連続：${SV.bestStreak}</div>`;
-  $('#dex').classList.add('on');
-}
-$('#dexBtn').addEventListener('click',showDex);
-$('#dexClose').addEventListener('click',()=>$('#dex').classList.remove('on'));
-
-updTop();setMsg('タップで投げる',true);
+for(let i=0;i<7;i++)spawn(true);
 try{Rod.start();}catch(e){}
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop);}
