@@ -426,6 +426,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 .gtag{position:absolute;left:50%;top:-6%;transform:translateX(-50%);font:800 10px "M PLUS Rounded 1c",sans-serif;color:#6d0a1e;background:var(--gold);border-radius:999px;padding:1px 6px;white-space:nowrap;opacity:0;transition:opacity .3s .3s}
 .gtag.dup{background:#ffffffcc}
 .gslot.in .gtag{opacity:1}
+.mold:not(.one) .gtag{font-size:8px;padding:0 4px;top:2%;line-height:1.5}
 .one .gtag{font-size:14px;padding:3px 10px;top:-14%}
 .puff{position:absolute;border-radius:50%;pointer-events:none;filter:blur(6px);opacity:0;animation:puff 1.8s cubic-bezier(.15,.7,.3,1) forwards;z-index:3}
 @keyframes puff{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}45%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - var(--rise,170px))) scale(2.6)}}
@@ -1542,7 +1543,7 @@ addEventListener('keydown',e=>{
 // 焼き器の画像の中で、たい焼きを置く位置（画像の幅・高さに対する%）。本番の絵に差し替えたらここを合わせる
 const GACHA_POS = {
   one:{x:25.7,y:73.2,w:33},
-  ten:{w:15,slots:[67.4,83].flatMap(y=>[18.9,34.5,50.3,66.1,81.8].map(x=>({x,y})))}
+  ten:{w:13,slots:[67.4,83].flatMap(y=>[18.9,34.5,50.3,66.1,81.8].map(x=>({x,y})))}
 };
 const GACHA_PRICE = 2000, GACHA10_PRICE = 18000, TICKET_NEED = 5; // かぶったら焼き券1枚、5枚でガチャ1回
 // レア度：1 ふつう／2 いいね／3 レア／4 超レア／5 激レア（ジャンボのパーツ）。スロットの役に合わせている
@@ -1591,7 +1592,7 @@ function placeMold(mode,instant){
   const m=$('#gMold'), g=$('#gacha'), w=g.clientWidth, h=g.clientHeight;
   let W,L,T;
   if(mode==='one'){ W=w*1.55; L=w/2-W*MOLD_SPOT.one.x/100; T=h*.55-W*2/3*MOLD_SPOT.one.y/100; }
-  else if(mode==='tenZoom'){ W=Math.min(w*1.32,h*.9); L=w/2-W*MOLD_SPOT.tenPlate.x/100; T=h*.47-W*2/3*MOLD_SPOT.tenPlate.y/100; }
+  else if(mode==='tenZoom'){ W=Math.min(w*1.12,h*.9); L=w/2-W*MOLD_SPOT.tenPlate.x/100; T=h*.47-W*2/3*MOLD_SPOT.tenPlate.y/100; }
   else { W=w; L=0; T=h*.75-W*2/3; }
   m.classList.toggle('still',!!instant);
   m.style.width=W+'px'; m.style.left=L+'px'; m.style.top=T+'px';
