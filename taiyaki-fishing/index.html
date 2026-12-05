@@ -57,11 +57,11 @@ body{display:flex;justify-content:center}
 #dexBtn{background-image:url(ui/cover.webp)}
 #sndBtn{background-image:url(ui/icon_sound.webp)}
 #sndBtn.off{filter:grayscale(1) brightness(.8) drop-shadow(0 3px 3px rgba(0,0,0,.35))}
-#msg{--h:58px;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 26px);z-index:5;display:flex;align-items:center;justify-content:center;padding:0 46px;font-size:19px;white-space:nowrap;pointer-events:none;min-width:200px}
+#msg{--h:58px;position:absolute;left:50%;transform:translateX(-50%);top:58%;z-index:5;display:flex;align-items:center;justify-content:center;padding:0 46px;font-size:19px;white-space:nowrap;pointer-events:none;min-width:200px}
 #msg.hide{opacity:0}
 #msg.blink span{animation:blink 1.2s ease-in-out infinite}
 @keyframes blink{50%{opacity:.45}}
-#bang{position:absolute;left:0;right:0;top:22%;z-index:6;text-align:center;font-size:clamp(46px,16vw,80px);pointer-events:none;opacity:0;-webkit-text-stroke:7px var(--ink)}
+#bang{position:absolute;left:0;right:0;top:15%;z-index:6;text-align:center;font-size:clamp(46px,16vw,80px);pointer-events:none;opacity:0;-webkit-text-stroke:7px var(--ink)}
 #bang.on{animation:bang .9s ease-out forwards}
 #bang.gold{color:var(--gold)}
 @keyframes bang{0%{opacity:0;transform:scale(2.6)}15%{opacity:1;transform:scale(.9)}25%{transform:scale(1.05)}75%{opacity:1}100%{opacity:0;transform:scale(1)}}
@@ -78,7 +78,7 @@ body{display:flex;justify-content:center}
 <div id="msg" class="tri sign ol"><span>タップで投げる</span></div>
 
 <style>
-#gauge{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 100px);z-index:8;display:none;flex-direction:column;align-items:center;gap:6px}
+#gauge{position:absolute;left:0;right:0;top:56%;z-index:8;display:none;flex-direction:column;align-items:center;gap:6px}
 #gauge.on{display:flex}
 #gauge .t{font-size:24px}
 #rope{position:relative;width:min(92vw,440px);aspect-ratio:271/64}
@@ -149,6 +149,7 @@ body{display:flex;justify-content:center}
 
 <script>
 // fishing の RodAnimator が参照する最低限の状態（竿はたい焼きの竿、大漁モード中は金のたい焼きの竿）
+window.ROD_GRIP_RATIO=.72; // 竿を持つ手の高さ（画面の高さに対する比率）。下に寄りすぎないよう少し上げる
 window.GAME_DATA={RODS:[{art:'rod_taiyaki'},{art:'rod_taiyaki_gold'}]};
 window.GameState={rodRankIndex:0,rodStars:0,fever:{isActive:false,type:'sun'},getCurrentSkin:()=>({id:'taiyaki',rodColor:'#c68a4a',bobberColor:'#ff0000'})};
 </script>
@@ -244,7 +245,7 @@ $('#game').addEventListener('pointerdown',e=>{
   ({idle:cast,wait:early,nibble:early,hit:hooked,gauge:stopGauge,card:closeCard}[G.st]||(()=>{}))();
 });
 
-function cast(){G.st='cast';G.tm=0;G.fish=pickFish();G.bob={x:W*rnd(.3,.5),y:H*rnd(.46,.6),dip:0};window.ROD_WATER={x:G.bob.x,y:G.bob.y};rod('casting');Snd.cast();setMsg('');}
+function cast(){G.st='cast';G.tm=0;G.fish=pickFish();G.bob={x:W*rnd(.28,.5),y:H*rnd(.36,.46),dip:0};window.ROD_WATER={x:G.bob.x,y:G.bob.y};rod('casting');Snd.cast();setMsg('');}
 function early(){rod('early');G.st='miss';G.tm=0;Snd.miss();bang('はやすぎ！');setMsg('');resetStreak();}
 function hooked(){if(RANKS.indexOf(G.fish.r)>=3&&!G.fish.part)startGauge();else{rod('strike');catchIt();}}
 function startGauge(){

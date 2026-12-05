@@ -1,6 +1,6 @@
 // ========================================
 // RodAnimator - 釣り竿・糸・ウキを1枚のSVGに描く（fishing の js/RodAnimator.js をそのまま持ってきたもの）
-// たい焼き釣り用の変更: 画像の場所を ui/rod/ に、着水点を window.ROD_WATER から取るように
+// たい焼き釣り用の変更: 画像の場所を ui/rod/ に、着水点を window.ROD_WATER、グリップの高さを window.ROD_GRIP_RATIO から取るように
 // ========================================
 // UIManager.updateRodView(state) から setState() で状態名を渡すだけ。
 // 各状態は「竿の角度・しなり・糸のたるみ」の目標値を決め、実際の値はバネで追いかける。
@@ -239,7 +239,7 @@ const RodAnimator = {
 
         const hud = document.querySelector('#fishing-screen .bottom-hud-center');
         const hudRect = hud ? hud.getBoundingClientRect() : null;
-        const hudTop = hudRect && hudRect.top > 0 ? hudRect.top - rect.top : h * 0.88;
+        const hudTop = hudRect && hudRect.top > 0 ? hudRect.top - rect.top : h * (window.ROD_GRIP_RATIO || 0.88);
 
         this.layout = {
             width: w,
