@@ -410,6 +410,12 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 @keyframes puff{0%{opacity:.95;transform:translate(-50%,-50%) scale(.4)}60%{opacity:.85}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - 160px)) scale(2.4)}}
 .gmsg{margin-top:auto;min-height:52px;text-align:center;font-weight:800;font-size:16px;color:#fff;text-shadow:0 2px 4px #000;padding:0 16px;line-height:1.5}
 .gmsg b{color:var(--gold);font-family:"Dela Gothic One"}
+.gticket{display:flex;align-items:center;gap:6px;margin:0 auto 2px;border:2px dashed #ffd9c288;border-radius:12px;padding:5px 14px;background:rgba(40,10,30,.75);color:#ffd9c2;font:800 13px "M PLUS Rounded 1c",sans-serif}
+.gticket img{width:26px}
+.gticket b{font-family:"Dela Gothic One";color:var(--gold);font-size:15px}
+.gticket.ready{border:2px solid #fff;background:linear-gradient(180deg,#fff6b0,#ffd23f 50%,#ff9e1b);color:#6d0a1e;box-shadow:0 0 18px rgba(255,210,63,.9);animation:pulse .9s ease-in-out infinite}
+.gticket.ready b{color:#6d0a1e}
+.gticket:disabled{opacity:.9}
 .gbtns{display:flex;gap:12px;width:100%;max-width:480px;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
 .gbtns button{flex:1;border:none;border-radius:20px;padding:12px 6px;font:800 17px "Dela Gothic One",sans-serif;color:#6d0a1e;background:linear-gradient(180deg,#ffe48a,#ffb020);box-shadow:0 5px 0 #a8560a;display:flex;flex-direction:column;align-items:center;gap:2px}
 .gbtns button.ten{background:linear-gradient(180deg,#ff9ac0,#ff4f8a);color:#fff;box-shadow:0 5px 0 #8a1a45}
@@ -523,7 +529,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
   ハズレるたびに焼き加減ゲージがたまる。満タンになると、何かいいことが起きる。<br><br><b>こげ</b>：こげが3つそろうと、焼き加減ゲージがぐっと進む。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
-  <b>連チャン</b>：当たりが続くほど次が当たりやすくなる。3連チャン以上でフィーバーチャンス。連チャンが続くほど突入しやすい。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>ガチャと図鑑</b>：あんこでたい焼きを焼いて、図鑑に集める。かぶったら、図鑑の焼いた数が増える。10連は「いいね」以上が1匹は入る。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま（1回だけ・リスクなし）。</p>
+  <b>連チャン</b>：当たりが続くほど次が当たりやすくなる。3連チャン以上でフィーバーチャンス。連チャンが続くほど突入しやすい。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>ガチャと図鑑</b>：あんこでたい焼きを焼いて、図鑑に集める。かぶったら焼き券が1枚もらえて、5枚でガチャを1回まわせる。10連は「いいね」以上が1匹は入る。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま（1回だけ・リスクなし）。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
   <div id="moreBox" hidden></div>
   <button class="close" data-close>とじる</button>
@@ -535,6 +541,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
     <button class="gclose" data-gclose aria-label="とじる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="gstage"><div class="mold" id="gMold"><img class="base" id="gMoldImg" src="img/gacha/one-closed.webp" alt=""></div></div>
   <div class="gmsg" id="gMsg">あんこを使って、たい焼きを焼こう</div>
+  <button class="gticket" id="gT"><img src="img/t24.png" alt=""><span id="gTtxt"></span></button>
   <div class="gbtns"><button id="g1">1回焼く<small id="g1p"></small></button><button class="ten" id="g10">10連焼き<small id="g10p"></small></button></div>
 </div>
 <div class="gscreen" id="dex">
@@ -633,10 +640,10 @@ const S = {
   sound: saved.sound ?? true,
   volSe: saved.volSe ?? ((saved.sound===false)?0:70),
   volBgm: saved.volBgm ?? 60,
-  dex: saved.dex ?? {},
+  dex: saved.dex ?? {}, tickets: saved.tickets ?? 0,
   spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now()
 };
-const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,volSe:S.volSe,volBgm:S.volBgm,replay:S.replay,free:S.free,boost:S.boost,dex:S.dex});
+const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,volSe:S.volSe,volBgm:S.volBgm,replay:S.replay,free:S.free,boost:S.boost,dex:S.dex,tickets:S.tickets});
 
 /* ========== サウンド（WebAudio合成） ========== */
 const Snd = {
@@ -918,7 +925,7 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
       +`</table><p>当たりの倍率は、通常時と比べた当たりやすさです。フィーバー継続は、フィーバー中の当たり1回ごとに+${pct(CONT_RATE(1)-CONT_RATE(0))}されます。</p><h3>そのほか</h3><table>`
       +tr('焼き直しでそろう',pct(RESPIN_RATE))+tr('もうひと焼きで焼きたて（2倍）','50%')
       +tr('焼き加減ゲージ満タン','ハズレ 約28回')+GAUGE_REWARDS.map(r=>tr('満タンで「'+r.name.replace('！','')+'」',Math.round(r.w/GAUGE_REWARDS.reduce((a,x)=>a+x.w,0)*100)+'%')).join('')+tr('窯にたまる量',`BETの ${pct(POT_RATE)}`)
-      +'</table><h3>たい焼きガチャ</h3><table>'+[1,2,3,4].map(r=>tr(stars(r)+' '+RARITY_NAME[r],RARITY_W[r]+'%')).join('')+tr('かぶったとき','焼いた数が増える')+'</table><p>フィーバー（ジャンボ・グラサンそろい・フィーバーチャンスのどれか）はおよそ145回に1回、BETに対して戻ってくるあんこは平均しておよそ100%前後です（シミュレーションでの目安）。ゲームの中のあんこは遊びのためのもので、お金や景品とは交換できません。</p>';
+      +'</table><h3>たい焼きガチャ</h3><table>'+[1,2,3,4].map(r=>tr(stars(r)+' '+RARITY_NAME[r],RARITY_W[r]+'%')).join('')+tr('かぶったとき','焼き券1枚')+tr('焼き券'+TICKET_NEED+'枚','ガチャ1回')+'</table><p>フィーバー（ジャンボ・グラサンそろい・フィーバーチャンスのどれか）はおよそ145回に1回、BETに対して戻ってくるあんこは平均しておよそ100%前後です（シミュレーションでの目安）。ゲームの中のあんこは遊びのためのもので、お金や景品とは交換できません。</p>';
     box.hidden=false; $('#moreBtn').textContent='とじる';
   });
 })();
@@ -1501,7 +1508,7 @@ const GACHA_POS = {
   one:{x:25.7,y:73.2,w:33},
   ten:{w:15,slots:[67.4,83].flatMap(y=>[18.9,34.5,50.3,66.1,81.8].map(x=>({x,y})))}
 };
-const GACHA_PRICE = 10000, GACHA10_PRICE = 90000;
+const GACHA_PRICE = 10000, GACHA10_PRICE = 90000, TICKET_NEED = 5; // かぶったら焼き券1枚、5枚でガチャ1回
 // レア度：1 ふつう／2 いいね／3 レア／4 激レア。スロットの役に合わせている
 const DEX_RARITY = {};
 ['t00','t01','t02','t03','t04','t09','t10','t11','t12','t13','t14','t15','t28','t34','t36','t37','t38'].forEach(k=>DEX_RARITY[k]=1);
@@ -1527,6 +1534,9 @@ function gUpdate(){
   $('#gCred').textContent=Math.floor(S.credits).toLocaleString();
   $('#g1p').textContent=fmt(GACHA_PRICE)+'あんこ'; $('#g10p').textContent=fmt(GACHA10_PRICE)+'あんこ';
   $('#g1').disabled=G.busy||S.credits<GACHA_PRICE; $('#g10').disabled=G.busy||S.credits<GACHA10_PRICE;
+  const tk=S.tickets||0, ready=tk>=TICKET_NEED;
+  $('#gT').classList.toggle('ready',ready); $('#gT').disabled=G.busy||!ready;
+  $('#gTtxt').innerHTML=ready?`焼き券で焼く（<b>${tk}</b>枚）`:`焼き券 <b>${tk}</b> / ${TICKET_NEED}`;
 }
 const G={busy:false};
 function openGacha(){
@@ -1549,10 +1559,12 @@ function puffs(mold,color,n){
     mold.appendChild(p); setTimeout(()=>p.remove(),2800);
   }
 }
-async function doGacha(n){
+async function doGacha(n,byTicket=false){
   const price=n>=10?GACHA10_PRICE:GACHA_PRICE;
-  if(G.busy||S.credits<price) return;
-  G.busy=true; S.credits-=price; persist(); gUpdate();
+  if(G.busy) return;
+  if(byTicket){ if((S.tickets||0)<TICKET_NEED) return; G.busy=true; S.tickets-=TICKET_NEED; }
+  else{ if(S.credits<price) return; G.busy=true; S.credits-=price; }
+  persist(); gUpdate();
   const res=gachaRolls(n);
   const top=Math.max(...res.map(k=>DEX_RARITY[k]));
   const m=$('#gMold'), im=$('#gMoldImg');
@@ -1577,11 +1589,11 @@ async function doGacha(n){
   // 中のたい焼き
   const pos=n>=10?GACHA_POS.ten.slots:[GACHA_POS.one];
   const w=n>=10?GACHA_POS.ten.w:GACHA_POS.one.w;
-  let newCnt=0;
+  let newCnt=0, got=0;
   for(let i=0;i<res.length;i++){
     const k=res[i], r=DEX_RARITY[k], isNew=!S.dex[k];
     S.dex[k]=(S.dex[k]||0)+1;
-    if(isNew) newCnt++;
+    if(isNew) newCnt++; else { got++; S.tickets=(S.tickets||0)+1; }
     const sl=document.createElement('div'); sl.className='gslot r'+r;
     sl.style.left=pos[i].x+'%'; sl.style.top=pos[i].y+'%'; sl.style.width=w+'%';
     sl.innerHTML=`<img src="img/${k}.png" alt=""><span class="gtag${isNew?'':' dup'}">${isNew?'NEW':'かぶり'}</span>`;
@@ -1592,10 +1604,10 @@ async function doGacha(n){
   }
   persist(); gUpdate(); updateHud();
   if(n>=10){
-    $('#gMsg').innerHTML=`${newCnt?`新しいたい焼き <b>${newCnt}</b> 匹！`:'ぜんぶ図鑑にいる子だった'}`;
+    $('#gMsg').innerHTML=`${newCnt?`新しいたい焼き <b>${newCnt}</b> 匹！`:'ぜんぶ図鑑にいる子だった'}${got?`<br>かぶりのぶん 焼き券 <b>+${got}</b>`:''}`;
   }else{
     const k=res[0], r=DEX_RARITY[k];
-    $('#gMsg').innerHTML=`<span class="rk${r}">${stars(r)} ${RARITY_NAME[r]}</span>　${dexNo(k)}${DEX_NAME[k]?' '+DEX_NAME[k]:''}<br>${newCnt?'<b>図鑑に登録！</b>':`かぶり　焼いた数 <b>${S.dex[k]}</b>`}`;
+    $('#gMsg').innerHTML=`<span class="rk${r}">${stars(r)} ${RARITY_NAME[r]}</span>　${dexNo(k)}${DEX_NAME[k]?' '+DEX_NAME[k]:''}<br>${newCnt?'<b>図鑑に登録！</b>':`かぶり　焼き券 <b>+1</b>`}`;
   }
   if(top>=4){ rain(24,900); Snd.boom(); }
   G.busy=false; gUpdate();
@@ -1631,6 +1643,7 @@ $('#gachaBtn').addEventListener('click',openGacha);
 $('#dexBtn').addEventListener('click',openDex);
 $('#g1').addEventListener('click',()=>doGacha(1));
 $('#g10').addEventListener('click',()=>doGacha(10));
+$('#gT').addEventListener('click',()=>doGacha(1,true));
 $('#dexDetail').addEventListener('click',()=>$('#dexDetail').classList.remove('show'));
 document.querySelectorAll('[data-gclose]').forEach(b=>b.addEventListener('click',()=>closeG(b.closest('.gscreen').id)));
 
