@@ -65,13 +65,18 @@ header{width:100%;text-align:center;position:relative}
 /* 特殊効果（おまけ）のバー：今かかっている効果を並べる */
 #fxBar{width:100%;display:flex;align-items:center;gap:6px;margin-top:6px;padding:4px 6px;min-height:44px;
   background:linear-gradient(180deg,rgb(var(--t7)),rgb(var(--t8)));border:2px solid #b8862e;border-radius:14px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
-#fxBar.empty{justify-content:center}
-#fxBar .fxNone{font-size:12px;font-weight:800;color:rgb(var(--t14));opacity:.7}
+#fxBar .fx.off{background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+#fxBar .fx.off img{filter:grayscale(1) brightness(.45);animation:none}
+#fxBar .fx.off b{color:rgba(255,255,255,.4)}
 #fxBar .fx{flex:1;min-width:0;display:flex;align-items:center;gap:4px;padding:2px 6px 2px 2px;border-radius:10px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,210,63,.35)}
 #fxBar .fx img{width:30px;height:30px;flex:none;object-fit:contain;animation:bob 1.4s ease-in-out infinite}
 #fxBar .fx div{min-width:0;line-height:1.15}
 #fxBar .fx b{display:block;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fxBar .fx small{font-size:10px;font-weight:800;color:var(--gold)}
+#fxBar .fx{padding:2px 10px 2px 4px}
+#fxBar .fx div{flex:1}
+#fxBar .fx b{font-size:14px}
+#fxBar .fx .left{font-family:"Dela Gothic One";font-size:16px;white-space:nowrap}
 #fxBar.in{animation:fxIn .6s cubic-bezier(.2,1.5,.4,1)}
 @keyframes fxIn{30%{box-shadow:0 0 0 3px #fff,0 0 30px #ffd23f;transform:scale(1.03)}}
 
@@ -554,7 +559,7 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
 
 
 
-  <div id="fxBar" class="empty"></div>
+  <div id="fxBar"></div>
 
   <div id="machine">
     <div class="lamps top" id="lampsTop"></div>
@@ -614,7 +619,7 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
   <b>鉄板がのびる</b>：フィーバー中とのびのびタイムは、リールが5列になる。左から4つそろうと2倍、5つそろうと4倍。ジャンボは胴が長いほど大きく、胴1つにつき100倍。3本目より右でも、つながっていれば「のびる！？」リーチ。<br>
-  <b>おまけ効果</b>：スピンが止まったとき、焼き加減のごほうび、ハッピー・クールの出入り、フィーバー終了のときに、たまに起きる。10回のあいだ、たい焼きが出やすくなる・配当2倍・こげがたまりやすい・フィーバーゲージ2倍・当たりやすい、などの効果が続く。同時に3つまで。フィーバー中は減らない。<br>
+  <b>おまけ効果</b>：スピンが止まったとき、焼き加減のごほうび、ハッピー・クールの出入り、フィーバー終了のときに、たまに起きる。10回のあいだ、たい焼きが出やすくなる・配当2倍・こげがたまりやすい・フィーバーゲージ2倍・当たりやすい、などの効果が続く。効果は1度に1種類で、続いているあいだは次のおまけは起きない。フィーバー中は減らない。<br>
   <b>フィーバーゲージ</b>：当たるとたまり、満タンでフィーバー。大きい当たりほどたくさんたまる。ジャンボとグラサンそろいは一気に満タン。<br>
   <b>焼き加減</b>：リールの左のこげたい焼きが5つたまると、ごほうび（あんこ・フィーバー・当たりやすくなる・ハッピーやクールへの切りかえなど。中身はモードで変わる）。こげが3つそろうと必ず1つ、ハズレでもときどき1つたまる。フィーバー中のこげこげは、フィーバーが2回のびる。<br>
   <b>ハッピースロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
@@ -797,7 +802,7 @@ const S = {
   volBgm: saved.volBgm ?? 60,
   dex: saved.dex ?? {}, tickets: saved.tickets ?? 0,
   mode: ['normal','happy','cool'].includes(saved.mode)?saved.mode:'normal', fg: saved.fg ?? 0, life: saved.life ?? MODE_LIFE,
-  wide: saved.wide ?? 0, lastBet: saved.lastBet ?? 0, fx: Array.isArray(saved.fx)?saved.fx.filter(f=>f&&f.left>0):[],
+  wide: saved.wide ?? 0, lastBet: saved.lastBet ?? 0, fx: Array.isArray(saved.fx)?saved.fx.filter(f=>f&&f.left>0).slice(0,1):[],
   spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now(), spinReach:0
 };
 if(!(S.gauge<=KOGE_MAX)) S.gauge=0;
@@ -1556,7 +1561,7 @@ async function spinInner(){
   // おまけ効果：残りを減らしてから、たまに新しく発生（クールは起きやすい）
   if(fxTurn){
     fxTick();
-    if(!(S.feverTotal>0) && Math.random()<FX_SPIN_RATE*(S.mode==='cool'?2.5:1)) await fxGrant('おまけ発生！');
+    if(!(S.feverTotal>0) && !fxActive() && Math.random()<FX_SPIN_RATE*(S.mode==='cool'?2.5:1)) await fxGrant('おまけ発生！');
   }
   // フィーバーやのびのびタイムが終わっていたら3列にもどす
   await syncReels();
@@ -1820,8 +1825,8 @@ function gaugeRewards(){
     {k:'anko', w:30, img:'t04', name:'あんこプレゼント！'},
     {k:'fever',w:10, img:'t30', name:'フィーバー突入！'},
     {k:'boost',w:25, img:'t06', name:'当たりやすくなる！'},
-    {k:'fx',   w:30, img:'t39', name:'おまけ発生！'},
   ];
+  if(!fxActive()) list.push({k:'fx',w:30,img:'t39',name:'おまけ発生！'});
   // ハッピー中は、もどる・クールは出ない。かわりにハッピーが満タンにもどることがある
   if(S.mode==='happy') list.push({k:'refill',w:30,img:'t08',name:'ハッピー満タン！'});
   if(S.mode==='normal'||S.mode==='cool') list.push({k:'happy',w:15,img:'t07',name:'ハッピースロット！'});
@@ -1892,7 +1897,7 @@ async function changeMode(m){
   }
   await sleep(1500);
   // ハッピー・クールに入ったとき／終わったとき、たまにおまけ
-  if(Math.random()<FX_MODE_RATE) await fxGrant(m==='normal'?'おつかれさまのおまけ！':'おまけ発生！');
+  if(!fxActive() && Math.random()<FX_MODE_RATE) await fxGrant(m==='normal'?'おつかれさまのおまけ！':'おまけ発生！');
   persist();
 }
 
@@ -1921,8 +1926,10 @@ async function endFever(){
 
 /* ========== 特殊効果（おまけ） ==========
    スピンが止まったとき・焼き加減のごほうび・ハッピー／クールの出入り・フィーバー終了で、たまに発生。
-   決まった回数のあいだ続く（フィーバー中は減らない）。同時に3つまで */
-const FX_SPINS = 10, FX_MAX = 3;
+   決まった回数のあいだ続く（フィーバー中は減らない）。
+   効果は1度に1種類だけ。続いているあいだは、次のおまけは起きない */
+const FX_SPINS = 10, FX_MAX = 1;
+function fxActive(){ return S.fx.length>0; }
 const FX_SPIN_RATE = .04;          // スピンが止まったときに発生する割合（クールは2.5倍）
 const FX_MODE_RATE = .5;           // ハッピー・クールに入ったとき／終わったとき
 const FX_SYMS = ['smile','walk','tea','matcha','love'];
@@ -1964,9 +1971,12 @@ const fxName = f=>FX[f.id].name(f.sym), fxImg = f=>FX[f.id].img(f.sym);
 const FX_SHORT = {more:'出やすい',pay:'配当2倍',koge:'こげたまる',fg:'ゲージ2倍',wild:'出やすい',hit:'当たりやすい',cry:'出やすい',heart:'出やすい',wide:'5列'};
 function renderFx(){
   const el=$('#fxBar'); if(!el) return;
-  if(!S.fx.length){ el.className='empty'; el.innerHTML='<span class="fxNone">おまけ効果は、たまに起きる</span>'; return; }
+  // 1枠。効果がないときは灰色のたい焼きと「おまけ効果 なし」
   el.className='';
-  el.innerHTML=S.fx.map(f=>`<div class="fx"><img src="img/${fxImg(f)}.png" alt=""><div><b>${FX_SHORT[f.id]}</b><small>あと${f.left}回</small></div></div>`).join('');
+  const f=S.fx[0];
+  el.innerHTML=f
+    ? `<div class="fx"><img src="img/${fxImg(f)}.png" alt=""><div><b>${fxName(f)}</b></div><small class="left">あと${f.left}回</small></div>`
+    : `<div class="fx off"><img src="img/t00.png" alt=""><div><b>おまけ効果 なし</b></div></div>`;
 }
 // 1回まわすごとに残りを減らす（フィーバー中は減らない）
 function fxTick(){
@@ -1979,6 +1989,7 @@ function fxTick(){
 }
 // 効果を1つ決めて、大きく見せてから付ける
 async function fxGrant(title){
+  if(fxActive()) return;
   const w={}; Object.keys(FX).forEach(k=>w[k]=FX[k].w);
   if(S.mode==='happy') w.heart=1;      // もうハッピーなら、ときめきは出にくく
   if(S.mode==='cool') w.cry=1;
@@ -1997,16 +2008,9 @@ async function fxGrant(title){
   el.insertAdjacentHTML('afterend',`<div class="askNote" style="font-size:16px;font-weight:800">${id==='wide'?`${WIDE_SPINS}回のあいだ5列`:`${FX_SPINS}回のあいだ`}</div>`);
   Snd.win(2); burst(innerWidth/2,innerHeight/2,18); flash('#ffd23f');
   await sleep(1500); p.classList.remove('show'); await sleep(250);
-  if(id==='wide'){ S.wide+=WIDE_SPINS; }
-  else{
-    const same=S.fx.find(x=>x.id===f.id&&x.sym===f.sym);
-    if(same) same.left=FX_SPINS;
-    else{
-      if(S.fx.length>=FX_MAX){ S.fx.sort((a,b)=>b.left-a.left); S.fx.pop(); }
-      S.fx.push(f);
-    }
-    reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1));
-  }
+  if(id==='wide'){ S.wide+=WIDE_SPINS; f.left=WIDE_SPINS; }
+  S.fx=[f];
+  reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1));
   renderFx();
   const bar=$('#fxBar'); bar.classList.remove('in'); void bar.offsetWidth; bar.classList.add('in');
   setMsg(`おまけ：${fxName(f)}`,true);
