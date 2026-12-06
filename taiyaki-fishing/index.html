@@ -81,12 +81,11 @@ body{display:flex;justify-content:center}
 #gauge .t{font-size:14px}
 #rope{position:relative;width:min(92vw,440px);aspect-ratio:271/64}
 #bar{position:absolute;left:7%;right:7%;top:24%;bottom:24%;border-radius:999px;overflow:hidden;background:linear-gradient(90deg,#9fd0ff 0 14%,#8ee08a 14% 82%,#ff7a6a 82%)}
-#needle{position:absolute;top:0;bottom:0;width:10px;margin-left:-5px;background:var(--ink);border-radius:5px;box-shadow:0 0 0 2px #fff}
+#needle{position:absolute;left:0;top:0;bottom:0;width:10px;margin-left:-5px;background:var(--ink);border-radius:5px;box-shadow:0 0 0 2px #fff;will-change:transform}
+#needle.warn{background:#e0303a;box-shadow:0 0 0 2px #fff,0 0 10px 3px #fff}
 #rope img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#rope.danger{animation:shake .15s infinite}
-@keyframes shake{25%{translate:-3px 1px}75%{translate:3px -1px}}
 #dist{width:min(70vw,300px);height:12px;border-radius:6px;background:rgba(74,42,18,.6);overflow:hidden;border:2px solid var(--cream)}
-#distFill{height:100%;width:0;background:linear-gradient(90deg,#ffd54a,#ff9e1b)}
+#distFill{height:100%;width:100%;transform-origin:left;transform:scaleX(0);will-change:transform;background:linear-gradient(90deg,#ffd54a,#ff9e1b)}
 </style>
 <div id="gauge"><div class="t ol">長押しで巻く。糸のはりは緑に</div><div id="rope"><div id="bar"><div id="needle"></div></div><img src="ui/w_gauge_rope.webp" alt=""></div><div id="dist"><div id="distFill"></div></div><div class="t ol">釣り上げまで</div></div>
 
@@ -115,15 +114,17 @@ body{display:flex;justify-content:center}
 <style>
 .screen{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(10,30,60,.5);padding:calc(env(safe-area-inset-top) + 10px) 8px calc(env(safe-area-inset-bottom) + 10px)}
 .screen.on{display:flex}
-.panel{position:relative;height:min(100%,calc(96vw * 878 / 569));aspect-ratio:569/878;max-width:100%;background:url(ui/frame_panel.webp) center/100% 100% no-repeat;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4));display:flex;flex-direction:column;align-items:center;padding:12% 10% 10%;color:var(--ink);gap:10px;text-align:center}
+.panel{position:relative;height:min(100%,calc(96vw * 878 / 569));aspect-ratio:569/878;max-width:100%;background:url(ui/frame_panel.webp) center/100% 100% no-repeat;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4));display:flex;flex-direction:column;align-items:center;padding:12% 10% 10%;color:var(--ink);gap:8px;text-align:center}
 .panel h1{font-size:clamp(30px,9vw,40px);line-height:1.1;color:#e0303a;-webkit-text-stroke:5px #fff;paint-order:stroke}
 .panel h2{font-size:24px;color:var(--ink)}
 .rules{font-weight:800;font-size:14px;line-height:1.6;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;width:100%}
 .rules b{color:#e0303a}
 .big{font-size:clamp(40px,13vw,56px);color:#e0303a;line-height:1}
-.sb{--h:64px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 48px;font-size:20px;min-width:210px;background-color:transparent}
-.sb:active{transform:translateY(3px)}
-.sb:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.gb{width:min(74vw,290px);aspect-ratio:224/72;flex:none;border:0;cursor:pointer;background:url(ui/w_btn_green.webp) center/100% 100% no-repeat;font-family:"Dela Gothic One",sans-serif;font-size:clamp(24px,8vw,32px);color:#fff;-webkit-text-stroke:6px #2f6a10;paint-order:stroke;filter:drop-shadow(0 5px 4px rgba(0,0,0,.3));animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.gb:active{animation:none;transform:translateY(3px) scale(.97)}
+.gb:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:40px}
+.note{font-weight:800;font-size:13px;margin-bottom:-4px}
 .lnk{border:0;background:url(ui/cover.webp) left center/36px no-repeat;padding:8px 0 8px 44px;font:800 15px "M PLUS Rounded 1c";color:var(--ink);cursor:pointer;min-height:44px}
 .fishes{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-height:110px;overflow:hidden}
 .fishes img{width:34px}
@@ -145,7 +146,7 @@ body{display:flex;justify-content:center}
 </style>
 <div id="title" class="screen on"><div class="panel">
   <h1 class="dg">たい焼き<br>釣り大会</h1>
-  <img src="../taiyaki-slot/img/t04.png" alt="" style="width:30%">
+  <img src="../taiyaki-slot/img/t04.png" alt="" style="width:22%">
   <div class="rules">
     <b>ねらう</b><span>海を泳ぐたい焼きの近くをタップして投げる</span>
     <b>やり取り</b><span>長押しで巻く。糸のはりを緑にキープ。はりすぎると切れる、ゆるめすぎると逃げる</span>
@@ -153,7 +154,8 @@ body{display:flex;justify-content:center}
   </div>
   <div class="spacer"></div>
   <div class="stat" id="bestLbl"></div>
-  <button class="tri sign sb ol" id="startBtn">大会スタート（90秒）</button>
+  <div class="note">90秒でどれだけ釣れるか</div>
+  <button class="gb" id="startBtn">はじめる</button>
   <button class="lnk" data-dex>図鑑</button>
 </div></div>
 
@@ -164,7 +166,7 @@ body{display:flex;justify-content:center}
   <div class="stat" id="resStat"></div>
   <div class="fishes" id="resFish"></div>
   <div class="spacer"></div>
-  <button class="tri sign sb ol" id="againBtn">もう一回</button>
+  <button class="gb" id="againBtn">もう一回</button>
   <button class="lnk" data-dex>図鑑</button>
 </div></div>
 
@@ -232,11 +234,11 @@ const BGM={a:new Audio('../taiyaki-slot/sound/bgm.mp3'),f:new Audio('../taiyaki-
   stop(){if(this.cur)this.cur.pause();}};
 
 const IM={};[...F,KOGE,{id:'t25'},{id:'t26'},{id:'t27'}].forEach(f=>{const i=new Image();i.src=IMGP+f.id+'.png';IM[f.id]=i;});
-const BG={day:new Image(),eve:new Image()};BG.day.src='ui/bg_port.webp';BG.eve.src='ui/bg_town_evening.webp';
+const BG={day:new Image(),eve:new Image()};BG.day.src='ui/bg_town.webp';BG.eve.src='ui/bg_town_evening.webp';
 
 const cv=$('#cv'),ctx=cv.getContext('2d');
 let W=0,H=0,S=1,WT=0,WB=0;
-function resize(){const r=$('#game').getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);S=Math.min(W,520)/400;WT=H*.33;WB=H*.6;}
+function resize(){const r=$('#game').getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);S=Math.min(W,520)/400;WT=H*.33;WB=H*.62;}
 const ro=new ResizeObserver(resize);ro.observe($('#game'));resize();
 
 const Rod=window.RodAnimator;
@@ -302,9 +304,9 @@ function startFight(f){
   G.st='fight';G.tm=0;rod('hit');
   setTimeout(()=>{if(G.st==='fight')rod('battle',{matchup:f.jumbo?'reckless':RANKS.indexOf(f.k.r)>=3?'hard':'even'});},160);
   const pow=f.jumbo?POW.SS:POW[f.k.r]*(f.k.koge?.8:1);
-  G.fight={f,pow,ten:45,dist:100,slack:0,thr:rnd(.4,1),sx:f.x,sy:f.y,wob:0};
+  G.fight={f,pow,ten:45,show:45,kick:0,dist:100,distShow:100,slack:0,thr:rnd(.4,1),sx:f.x,sy:f.y,wob:0};
   f.st='hooked';Snd.hit();bang('HIT!',f.jumbo||RANKS.indexOf(f.k.r)>=3);G.shake=6;
-  $('#gauge').classList.add('on');msg('');
+  $('#gauge').classList.add('on');msg('');G.barW=$('#bar').clientWidth;
 }
 function endFight(){$('#gauge').classList.remove('on');G.hold=false;G.fight=null;msg('');}
 function lose(why){
@@ -405,8 +407,9 @@ function update(dt){
     const fi=G.fight,f=fi.f,p=fi.pow;
     if(G.hold){fi.ten+=(30+14*p)*dt;fi.dist-=46/(.6+.4*p)*dt*(G.fever?1.4:1);if(Math.random()<dt*14)Snd.tick(fi.ten);}
     else{fi.ten-=70*dt;fi.dist=Math.min(100,fi.dist+p*7*dt);}
-    fi.thr-=dt;if(fi.thr<=0){fi.thr=rnd(.5,1.3)/Math.sqrt(p);const k=8+10*p;fi.ten+=G.hold?k:k*.4;if(!G.hold)fi.dist=Math.min(100,fi.dist+3*p);fi.wob=1;Snd.thrash();ripple(f.x,f.y,30*S);burst(f.x,f.y,6,['#fff','#bfefff'],180,4);}
+    fi.thr-=dt;if(fi.thr<=0){fi.thr=rnd(.5,1.3)/Math.sqrt(p);const k=8+10*p;fi.kick+=G.hold?k:k*.4;if(!G.hold)fi.dist=Math.min(100,fi.dist+3*p);fi.wob=1;Snd.thrash();ripple(f.x,f.y,30*S);burst(f.x,f.y,6,['#fff','#bfefff'],180,4);}
     fi.wob=Math.max(0,fi.wob-dt*3);
+    {const tr=fi.kick*Math.min(1,dt*9);fi.ten+=tr;fi.kick-=tr;}
     fi.ten=Math.max(0,Math.min(100,fi.ten));
     if(fi.ten<12)fi.slack+=dt;else fi.slack=0;
     if(fi.ten>=100)lose('snap');
@@ -417,7 +420,9 @@ function update(dt){
       f.x=fi.sx+(px-fi.sx)*e+Math.sin(G.t*(3+p))*16*S*(1+fi.wob*2);f.y=fi.sy+(py-fi.sy)*e+Math.cos(G.t*4)*5*S;
       const mk=$('#fishMark');mk.style.left=f.x+'px';mk.style.top=f.y+'px';
       try{Rod.setGauge(fi.ten/2);}catch(e){}
-      $('#needle').style.left=fi.ten+'%';$('#rope').classList.toggle('danger',fi.ten>82||fi.ten<14);$('#distFill').style.width=(100-fi.dist)+'%';
+      fi.show+=(fi.ten-fi.show)*Math.min(1,dt*16);fi.distShow+=(fi.dist-fi.distShow)*Math.min(1,dt*10);
+      const nd=$('#needle');nd.style.transform=`translateX(${(fi.show/100*(G.barW||$('#bar').clientWidth)).toFixed(1)}px)`;nd.classList.toggle('warn',fi.ten>82||fi.ten<14);
+      $('#distFill').style.transform=`scaleX(${((100-fi.distShow)/100).toFixed(3)})`;
       if(Math.random()<dt*6)ripple(f.x,f.y,16*S);
     }
   }
