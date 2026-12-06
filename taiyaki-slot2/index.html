@@ -62,29 +62,18 @@ header{width:100%;text-align:center;position:relative}
 .title img{width:min(38px,9vw)}
 .title .two{font-size:min(36px,8.6vw);margin-left:-2px;background:linear-gradient(180deg,#fff,#ffe58a 40%,#ff5a8a);-webkit-background-clip:text;background-clip:text;color:transparent}
 
-/* お客さんの注文 */
-#order{width:100%;display:flex;align-items:center;gap:8px;margin-top:6px;padding:1px 10px 1px 4px;min-height:44px;
-  background:linear-gradient(180deg,rgb(var(--t7)),rgb(var(--t8)));border:2px solid #b8862e;border-radius:14px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6);position:relative;transition:opacity .3s}
-#order .oi{width:36px;height:36px;flex:none;object-fit:contain;animation:bob 1.4s ease-in-out infinite}
-#order .ob{flex:1;min-width:0}
-#order .ot{font-weight:800;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
-#order .want{display:inline-flex;align-items:center;padding:1px 4px;border-radius:10px;background:var(--cream);box-shadow:inset 0 0 0 2px #b8862e}
-#order .want img{width:24px;height:24px;object-fit:contain}
-#order .times{font-family:"Dela Gothic One";font-size:18px;color:#fff}
-#order .om{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:11px;font-weight:800;color:rgb(var(--t14));white-space:nowrap}
-#order .rw{display:inline-flex;align-items:center;gap:3px;padding:1px 7px 1px 3px;border-radius:999px;background:rgb(var(--t2));color:var(--gold)}
-#order .rw img{width:16px;height:16px}
-#order .op{font-family:"Dela Gothic One";font-size:20px;color:var(--gold);white-space:nowrap;text-shadow:0 0 8px rgba(255,200,60,.6)}
-#order .op small{font-size:13px;color:rgb(var(--t14))}
-#order.empty .oi{opacity:.35;animation:none}
-#order.empty .ot{color:#8fc4ff99}
-#order.in{animation:orderIn .5s cubic-bezier(.2,1.5,.4,1)}
-#order.bump .op{animation:opBump .4s}
-#order.done{animation:orderDone .7s ease-out}
-#order.bye{opacity:.35}
-@keyframes orderIn{from{transform:translateX(30px);opacity:0}}
-@keyframes opBump{40%{transform:scale(1.5)}}
-@keyframes orderDone{30%{box-shadow:0 0 0 4px #fff,0 0 40px #ffd23f;transform:scale(1.04)}}
+/* 特殊効果（おまけ）のバー：今かかっている効果を並べる */
+#fxBar{width:100%;display:flex;align-items:center;gap:6px;margin-top:6px;padding:4px 6px;min-height:44px;
+  background:linear-gradient(180deg,rgb(var(--t7)),rgb(var(--t8)));border:2px solid #b8862e;border-radius:14px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+#fxBar.empty{justify-content:center}
+#fxBar .fxNone{font-size:12px;font-weight:800;color:rgb(var(--t14));opacity:.7}
+#fxBar .fx{flex:1;min-width:0;display:flex;align-items:center;gap:4px;padding:2px 6px 2px 2px;border-radius:10px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,210,63,.35)}
+#fxBar .fx img{width:30px;height:30px;flex:none;object-fit:contain;animation:bob 1.4s ease-in-out infinite}
+#fxBar .fx div{min-width:0;line-height:1.15}
+#fxBar .fx b{display:block;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fxBar .fx small{font-size:10px;font-weight:800;color:var(--gold)}
+#fxBar.in{animation:fxIn .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes fxIn{30%{box-shadow:0 0 0 3px #fff,0 0 30px #ffd23f;transform:scale(1.03)}}
 
 /* 鉄板がのびる（列が増える） */
 .reel.grow,#reelBg div.grow{animation:reelGrow .6s cubic-bezier(.2,1.5,.4,1) both}
@@ -188,6 +177,10 @@ body[data-mode=cool] :is(.c-basic,.c-smile,.c-walk,.c-tea,.c-head,.c-body,.c-tai
 #fgFill{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:6px;background:linear-gradient(0deg,#ffe58a,#ff9e1b,#ff2b8a);transition:height .5s cubic-bezier(.2,1.4,.4,1)}
 #fgIcon{width:26px;height:26px;object-fit:contain;flex:none;filter:grayscale(.7) brightness(.8);transition:filter .3s}
 #fg.near #fgFill{animation:blinkFill .5s infinite alternate}
+#betUp{position:relative}
+#betUp.capUp{animation:capGlow .5s ease-in-out infinite alternate}
+#betUp.capUp::after{content:"上限アップ！";position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:-24px;white-space:nowrap;font-size:12px;font-weight:800;color:#3a1a0a;background:var(--gold);padding:2px 8px;border-radius:999px;box-shadow:0 2px 0 #b8862e;animation:bob 1s ease-in-out infinite}
+@keyframes capGlow{to{box-shadow:0 0 0 3px #ffd23f,0 0 22px #ffd23f}}
 #fgCol.near #fgIcon{filter:none;animation:shiver .12s linear infinite}
 body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b,#ffb21a,#fff23b,#4dff6a,#3bd6ff,#b23bff);animation:blinkFill .3s infinite alternate}
 #machRow{display:flex;gap:6px;align-items:stretch}
@@ -407,7 +400,8 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
 .panel{position:relative;width:100%;max-width:400px;max-height:90%;overflow:auto;background:linear-gradient(180deg,rgb(var(--t12)),rgb(var(--t3)));border:3px solid var(--gold);border-radius:18px;padding:16px;box-shadow:0 0 30px rgba(255,170,40,.5)}
 .panel h2{font-family:"Dela Gothic One";color:var(--gold);text-align:center;font-size:22px;margin-bottom:10px}
 .pay{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px dashed #ffffff22}
-.pay .ic{display:flex}
+.pay .ic{display:flex;flex:none}
+.pay .ic:has(img:nth-child(4)) img{width:27px;height:27px}
 .pay .ic img{width:38px;height:38px;object-fit:contain}
 .pay .nm{flex:1;font-weight:800;font-size:13px}
 .pay .mx{font-family:"Dela Gothic One";color:var(--gold);font-size:17px}
@@ -461,8 +455,15 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
 .gcred img{width:20px}
 .gcred b{font-family:"Dela Gothic One";color:var(--gold);font-size:15px}
 .gclose{width:40px;height:40px;border-radius:50%;border:3px solid var(--gold);background:rgb(var(--t12));color:#fff;display:flex;align-items:center;justify-content:center}
-.gstage{position:absolute;left:0;right:0;bottom:25%;margin:0 auto;width:100%;max-width:480px;display:flex;justify-content:center}
-.mold{position:relative;width:100%;aspect-ratio:3/2}
+.pay .nm small{display:block;font-size:10px;font-weight:700;opacity:.75;white-space:nowrap}
+.gstage{position:absolute;inset:0;pointer-events:none}
+.ghead,.gmsg,.gticket,.gbtns,.dexlist{z-index:2}
+.gscreen{overflow:hidden}
+.mold{position:absolute;aspect-ratio:3/2;transition:left .5s cubic-bezier(.2,1.35,.4,1),top .5s cubic-bezier(.2,1.35,.4,1),width .5s cubic-bezier(.2,1.35,.4,1)}
+.mold.still{transition:none}
+/* 閉じた天然焼き器は、開いたときの下の型と同じ位置にたい焼き部分が来るようにずらす */
+.mold>img.base.shiftOne{transform:translate(-.3%,21.4%)}
+.mold.heat.hard{animation:moldHeat .06s linear infinite}
 .mold>img.base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
 .mold.heat{animation:moldHeat .12s linear infinite}
 .mold.heat::after{content:"";position:absolute;left:10%;right:10%;bottom:6%;height:24%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,120,30,.75),transparent 70%);filter:blur(8px);z-index:-1;animation:fire .3s ease-in-out infinite alternate}
@@ -485,9 +486,11 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
 .gtag{position:absolute;left:50%;top:-6%;transform:translateX(-50%);font:800 10px "M PLUS Rounded 1c",sans-serif;color:rgb(var(--t1));background:var(--gold);border-radius:999px;padding:1px 6px;white-space:nowrap;opacity:0;transition:opacity .3s .3s}
 .gtag.dup{background:#ffffffcc}
 .gslot.in .gtag{opacity:1}
+.mold:not(.one) .gtag{font-size:8px;padding:0 4px;top:2%;line-height:1.5}
 .one .gtag{font-size:14px;padding:3px 10px;top:-14%}
-.puff{position:absolute;border-radius:50%;pointer-events:none;filter:blur(6px);animation:puff 1.8s ease-out forwards}
-@keyframes puff{0%{opacity:.95;transform:translate(-50%,-50%) scale(.4)}60%{opacity:.85}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - 160px)) scale(2.4)}}
+.puff{position:absolute;border-radius:50%;pointer-events:none;filter:blur(6px);opacity:0;animation:puff 1.8s cubic-bezier(.15,.7,.3,1) forwards;z-index:3}
+@keyframes puff{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}45%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - var(--rise,170px))) scale(2.6)}}
+.puff.wisp{filter:blur(4px);animation-duration:1.2s}
 .gmsg{margin-top:auto;min-height:52px;text-align:center;font-weight:800;font-size:16px;color:#fff;text-shadow:0 2px 4px #000;padding:0 16px;line-height:1.5}
 .gmsg b{color:var(--gold);font-family:"Dela Gothic One"}
 .gticket{display:flex;align-items:center;gap:6px;margin:0 auto 2px;border:2px dashed #d6e8ff88;border-radius:12px;padding:5px 14px;background:rgba(var(--t27),.75);color:rgb(var(--t15));font:800 13px "M PLUS Rounded 1c",sans-serif}
@@ -551,9 +554,7 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
 
 
 
-  <div id="order" class="empty"><img class="oi" id="ordImg" src="img/t09.png" alt="">
-    <div class="ob"><div class="ot" id="ordText">お客さんを待っています…</div><div class="om" id="ordMeta"></div></div>
-    <div class="op" id="ordProg"></div></div>
+  <div id="fxBar" class="empty"></div>
 
   <div id="machine">
     <div class="lamps top" id="lampsTop"></div>
@@ -613,11 +614,11 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
   <b>鉄板がのびる</b>：フィーバー中とのびのびタイムは、リールが5列になる。左から4つそろうと2倍、5つそろうと4倍。ジャンボは胴が長いほど大きく、胴1つにつき100倍。3本目より右でも、つながっていれば「のびる！？」リーチ。<br>
-  <b>お客さんの注文</b>：上にお客さんが来て、ほしいたい焼きを見せてくれる。そのたい焼きを決められた回数のうちにそろえると、ごほうびがもらえる。注文中はそのたい焼きが少しそろいやすい。フィーバー中は待ってくれる。<br>
+  <b>おまけ効果</b>：スピンが止まったとき、焼き加減のごほうび、ハッピー・クールの出入り、フィーバー終了のときに、たまに起きる。10回のあいだ、たい焼きが出やすくなる・配当2倍・こげがたまりやすい・フィーバーゲージ2倍・当たりやすい、などの効果が続く。同時に3つまで。フィーバー中は減らない。<br>
   <b>フィーバーゲージ</b>：当たるとたまり、満タンでフィーバー。大きい当たりほどたくさんたまる。ジャンボとグラサンそろいは一気に満タン。<br>
   <b>焼き加減</b>：リールの左のこげたい焼きが5つたまると、ごほうび（あんこ・フィーバー・当たりやすくなる・ハッピーやクールへの切りかえなど。中身はモードで変わる）。こげが3つそろうと必ず1つ、ハズレでもときどき1つたまる。フィーバー中のこげこげは、フィーバーが2回のびる。<br>
   <b>ハッピースロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
-  <b>クールスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多い。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、お客さんの注文のたい焼きがさらにそろいやすい。当たるたびに上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
+  <b>クールスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多い。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たるたびに上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
   <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>ガチャと図鑑</b>：あんこでたい焼きを焼いて、図鑑に集める。かぶったら焼き券が1枚もらえて、5枚でガチャを1回まわせる。10連は「いいね」以上が1匹は入る。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
@@ -677,7 +678,7 @@ const SYM = {
 const REGULAR = ['basic','smile','walk','tea','matcha','love','heart','cry','uttori','pon'];
 /* ========== モード（いつも・ハッピー・クール） ========== */
 // ハッピー：桜色。ハートが多く、うっとりも出る。配当多め、フィーバーゲージがたまりやすい
-// クール：藍色。泣き・へとへと・割れが多い。配当少なめ、ゲージがたまりにくい。お客さんの注文はさらに出やすい
+// クール：藍色。泣き・へとへと・割れが多い。配当少なめ、ゲージがたまりにくい。おまけ効果は起きやすい
 const MODE_W = {
   normal:{heart:.7,cry:.9},
   // ハッピー：ピンクのたい焼きが主役。ふつう・こげは少ない
@@ -708,7 +709,7 @@ const JUMBO_MULT = 100;                  // ジャンボは胴1つにつき ×10
 const BASEW = {basic:6,smile:5,walk:4,tea:3,matcha:2,love:1.5,wild:.6,koge:4};
 // リールの出目の重み。頭は1本目だけ、胴はまん中の列、しっぽは3本目より右
 function reelW(i,n=NR){
-  const w={...BASEW,...MODE_W[S.mode]};
+  const w=fxReelW({...BASEW,...MODE_W[S.mode]});
   if(i===0) w.head=1.2;
   if(i>=1&&i<=n-2) w.body=1.2;
   if(i>=2) w.tail=i===n-1?1.2:.6;
@@ -728,6 +729,10 @@ const LINE_COLORS = ['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b'];
 const BETS = [50,100,150,200,300,500];
 function betAt(i){ if(i<BETS.length) return BETS[i]; const j=i-BETS.length; return [1,2,3,5][j%4]*1000*10**Math.floor(j/4); }
 const curBet = ()=>betAt(S.betIdx);
+// BETの上限：今のあんこ以上になる最初の段まで（あんこが増えると上限も上がる）
+function betCap(){ let i=0; while(betAt(i)<S.credits && i<300) i++; return i; }
+// ごほうびやフィーバーの元になるBET：最後に実際に払ったBET
+const paidBet = ()=>S.lastBet||Math.min(curBet(),Math.max(BETS[0],S.credits));
 // 大きい数は「万」で短く見せる
 const betLabel = n=> n>=10000 ? (n%10000? (n/10000).toFixed(1).replace(/\.0$/,''):n/10000)+'万' : n.toLocaleString();
 const DEFAULT_BET_IDX = 1;               // 最初のBETは100
@@ -792,11 +797,11 @@ const S = {
   volBgm: saved.volBgm ?? 60,
   dex: saved.dex ?? {}, tickets: saved.tickets ?? 0,
   mode: ['normal','happy','cool'].includes(saved.mode)?saved.mode:'normal', fg: saved.fg ?? 0, life: saved.life ?? MODE_LIFE,
-  wide: saved.wide ?? 0, order: saved.order ?? null, orderWait: saved.orderWait ?? 0, orderLast: saved.orderLast ?? '',
+  wide: saved.wide ?? 0, lastBet: saved.lastBet ?? 0, fx: Array.isArray(saved.fx)?saved.fx.filter(f=>f&&f.left>0):[],
   spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now(), spinReach:0
 };
 if(!(S.gauge<=KOGE_MAX)) S.gauge=0;
-const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,volSe:S.volSe,volBgm:S.volBgm,replay:S.replay,free:S.free,boost:S.boost,dex:S.dex,tickets:S.tickets,mode:S.mode,fg:S.fg,life:S.life,wide:S.wide,order:S.order,orderWait:S.orderWait,orderLast:S.orderLast});
+const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,volSe:S.volSe,volBgm:S.volBgm,replay:S.replay,free:S.free,boost:S.boost,dex:S.dex,tickets:S.tickets,lastBet:S.lastBet,mode:S.mode,fg:S.fg,life:S.life,wide:S.wide,fx:S.fx});
 
 /* ========== サウンド（WebAudio合成） ========== */
 const Snd = {
@@ -954,9 +959,8 @@ const FEVER_BOOST = 1.5;
 function lottery(){
   const m=(S.fever>0?FEVER_BOOST:CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)])*(S.boost>0?BOOST_RATE:1)*(S.mode==='happy'?HAPPY_HIT:1);
   let r=Math.random();
-  const want=orderWant(), ob=S.mode==='cool'?ORDER_BOOST_COOL:ORDER_BOOST;
   const odds={...ODDS,...MODE_ODDS[S.mode]};
-  for(const k in odds){ r-=odds[k]*(k==='fake'?1:m)*(k===want?ob:1); if(r<0) return k; }
+  for(const k in odds){ r-=odds[k]*(k==='fake'?1:m*fxOdds(k)); if(r<0) return k; }
   return 'lose';
 }
 // 1本のラインを左から見て、どこまでつながっているか（n列ぶん）
@@ -1020,7 +1024,6 @@ function buildGrid(outcome){
   for(let tries=0;tries<1500;tries++){
     const g=fillRandom();
     if(outcome==='lose'){
-      if(tries===0 && orderWant()==='koge' && Math.random()<ORDER_KOGE*(S.mode==='cool'?2:1)){ const ln=pick(LINES); for(let c=0;c<3;c++) g[c][ln[c]]='koge'; }
       if(!evaluate(g).length && !findReach(g).length && !hasVertical(g)) return g;
     }else if(outcome==='fake'){
       if(Math.random()<.15){ const h=pick(LINES.slice(0,3)); g[0][h[0]]='head'; g[1][h[1]]='body'; }
@@ -1126,9 +1129,14 @@ function updateHud(){
   $('#credits').textContent=Math.floor(S.credits).toLocaleString();
   if(!(S.credits>=0)) S.credits=0;   // あんこは0より下にならない
   $('#bet').textContent=S.fever>0||S.replay||S.free>0?'FREE':betLabel(curBet());
+  // あんこが増えてBETの上限が上がったら、BET UPに「上限アップ！」
+  const cap=betCap();
+  if(S.capSeen==null) S.capSeen=cap;
+  if(cap>S.capSeen){ const u=$('#betUp'); u.classList.remove('capUp'); void u.offsetWidth; u.classList.add('capUp'); clearTimeout(S.capT); S.capT=setTimeout(()=>u.classList.remove('capUp'),4000); }
+  S.capSeen=cap;
   $('#spinBtn span').textContent=(S.replay||S.free>0)&&S.fever<=0?'FREE':'SPIN';
   renderKoge(); renderFG();
-  if(typeof renderOrder==='function') renderOrder();
+  if(typeof renderFx==='function') renderFx();
 }
 function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('hl',!!hl); if(hl){ m.classList.remove('hl'); void m.offsetWidth; m.classList.add('hl'); } }
 
@@ -1138,17 +1146,17 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
   const row=(imgs,nm,mx)=>{ const d=document.createElement('div'); d.className='pay';
     d.innerHTML=`<div class="ic">${imgs.map(k=>`<img src="img/${k}.png" alt="">`).join('')}</div><div class="nm">${nm}</div><div class="mx">${mx}</div>`; list.appendChild(d); };
   row(['t25','t26','t27'],'ジャンボたい焼き',`×${JUMBO_MULT}`);
-  row(['t25','t26','t26','t27'],'ロングジャンボ（5列）','胴1つ×100');
+  row(['t25','t26','t26','t27'],'ロングジャンボ<small>5列のとき</small>','胴1つ×100');
   row(['t30','t30','t30'],'グラサンそろい',`×${SYM.wild.mult}`);
   ['love','matcha','tea','walk','smile','basic'].forEach(k=>row([SYM[k].img,SYM[k].img,SYM[k].img],SYM[k].name,k==='basic'?'リプレイ':'×'+SYM[k].mult));
-  row(['t07','t07','t07'],'ときめき → ハッピースロット',`×${SYM.heart.mult}`);
-  row(['t15','t15','t15'],'しくしく → クールスロット',`×${SYM.cry.mult}`);
-  row(['t32','t32','t32'],'うっとり（ハッピーだけ）',`×${SYM.uttori.mult}`);
-  row(['t33','t33','t33'],'ぽっ（ハッピーだけ）',`×${SYM.pon.mult}`);
-  row(['t21','t22'],'くっついた！（クールだけ）',`×${HALF_PAY}`);
-  row(['t23','t23','t23'],'こげ（こげが1つたまる）','—');
-  row(['t02','t02','t02','t02'],'4つそろい（5列）','×2');
-  row(['t02','t02','t02','t02','t02'],'5つそろい（5列）','×4');
+  row(['t07','t07','t07'],'ときめき<small>ハッピーへ</small>',`×${SYM.heart.mult}`);
+  row(['t15','t15','t15'],'しくしく<small>クールへ</small>',`×${SYM.cry.mult}`);
+  row(['t32','t32','t32'],'うっとり<small>ハッピーだけ</small>',`×${SYM.uttori.mult}`);
+  row(['t33','t33','t33'],'ぽっ<small>ハッピーだけ</small>',`×${SYM.pon.mult}`);
+  row(['t21','t22'],'くっついた！<small>クールだけ</small>',`×${HALF_PAY}`);
+  row(['t23','t23','t23'],'こげ<small>こげが1つたまる</small>','—');
+  row(['t02','t02','t02','t02'],'4つそろい<small>5列のとき</small>','×2');
+  row(['t02','t02','t02','t02','t02'],'5つそろい<small>5列のとき</small>','×4');
   // くわしい確率（設定値から自動で作る）
   const one=p=>'約 1/'+Math.round(1/p).toLocaleString();
   const pct=p=>Math.round(p*100)+'%';
@@ -1417,8 +1425,11 @@ async function spinInner(){
     if(S.credits<=0){ await gameOver(); return; }
   }
   // 足りないときは有り金ぜんぶで回す（当たりもその額が元になる）
-  const allIn=S.fever<=0 && !freeSpin && S.credits<curBet();
-  const bet=allIn?Math.floor(S.credits):curBet();
+  // フィーバー・リプレイ・ただ焼きは、最後に実際に払ったBETで回す
+  const paying=S.fever<=0 && !freeSpin;
+  const allIn=paying && S.credits<curBet();
+  const bet=paying?(allIn?Math.floor(S.credits):curBet()):paidBet();
+  if(paying) S.lastBet=bet;
   if(allIn){ setMsg(`有り金ぜんぶ！ BET ${fmt(bet)}`,true); await sleep(600); }
   if(freeSpin){
     if(S.replay) S.replay=false; else S.free--;
@@ -1430,8 +1441,8 @@ async function spinInner(){
   S.spinning=true; S.idleAt=Date.now(); S.spinReach=0;
   $('#spinBtn').classList.add('busy'); $('#win').textContent='0';
   clearWinMarks(); clearOverlay(); updateHud();
-  // フィーバー中でなければ、お客さんの待ち時間が1回へる
-  const orderTurn=!(S.feverTotal>0);
+  // フィーバー中でなければ、おまけ効果の残りが1回へる（このスピンが終わったら）
+  const fxTurn=!(S.feverTotal>0);
   // のびのびタイム：5列で回す
   const wideSpin=S.wide>0 && !(S.feverTotal>0);
   await syncReels();
@@ -1456,7 +1467,6 @@ async function spinInner(){
 
   // 判定
   let wins=evaluate(grid);
-  // お客さんの注文に使う、この1回のできごと
   const ev={kinds:[],koge:0,replay:false,x:0,chain:0,reach:0,wild:0};
   // リスクとリターン1：リーチはずれのとき、3本目だけ焼き直すか選べる
   if(!wins.length){
@@ -1468,7 +1478,7 @@ async function spinInner(){
     const fv=S.fever>0||S.feverTotal>0;
     const replay=!fv && wins.some(w=>w.kind==='basic');
     const payWins=replay?wins.filter(w=>w.kind!=='basic'):wins;
-    const mult=payWins.reduce((a,w)=>a+w.mult,0);
+    const mult=payWins.reduce((a,w)=>a+w.mult*fxPay(w.kind),0);
     // 2ではフィーバーの配当2倍のかわりに、鉄板が5列にのびる
     // モードで配当が変わる（ハッピー多め・クール少なめ）
     let total=Math.round(bet*mult*MODE_PAY[S.mode]);
@@ -1543,9 +1553,11 @@ async function spinInner(){
     if(S.mode==='happy' && !wins.length && Math.random()<HAPPY_LOSE) await loseLife();
     else if(S.mode==='cool' && wins.length) await loseLife();
   }
-  // お客さんの注文
-  ev.reach=S.spinReach; ev.wild=grid.flat().filter(x=>x==='wild').length;
-  await orderTick(ev,orderTurn);
+  // おまけ効果：残りを減らしてから、たまに新しく発生（クールは起きやすい）
+  if(fxTurn){
+    fxTick();
+    if(!(S.feverTotal>0) && Math.random()<FX_SPIN_RATE*(S.mode==='cool'?2.5:1)) await fxGrant('おまけ発生！');
+  }
   // フィーバーやのびのびタイムが終わっていたら3列にもどす
   await syncReels();
 
@@ -1577,7 +1589,7 @@ async function gameOver(){
   await ask({title:'あんこがなくなった！',
     body:'<div class="broke"><img src="img/t16.png" alt=""></div><div class="askNote">もう焼くあんこがない…</div>',
     buttons:[{k:'re',label:'もう一度さいしょから',cls:'hot'}]});
-  S.credits=START_CREDITS; S.betIdx=DEFAULT_BET_IDX; S.gauge=0; S.chain=0; S.pot=POT_BASE; S.free=0; S.boost=0; S.wide=0; S.fg=0; S.mode='normal'; S.life=MODE_LIFE; applyMode(); renderLamps(); reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1)); S.over=false;
+  S.credits=START_CREDITS; S.betIdx=DEFAULT_BET_IDX; S.gauge=0; S.chain=0; S.pot=POT_BASE; S.free=0; S.boost=0; S.wide=0; S.fg=0; S.fx=[]; renderFx(); S.mode='normal'; S.life=MODE_LIFE; applyMode(); renderLamps(); reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1)); S.over=false;
   updateHud(); updateChain(); persist();
   Snd.win(1); school(14); const {x,y}=reelsCenter(); burst(x,y,20);
   setMsg('あんこ満タン！ さいしょから焼こう',true);
@@ -1749,7 +1761,7 @@ async function addFG(v){
 function fgPoints(mult,replayOnly){
   if(replayOnly) return 1;
   const chainK=1+.15*Math.max(0,Math.min(4,S.chain-1));
-  return Math.round(Math.min(60,mult*2)*MODE_FG[S.mode]*chainK);
+  return Math.round(Math.min(60,mult*2)*MODE_FG[S.mode]*chainK*(fxOn('fg')?2:1));
 }
 // 「突入！」「まだまだ」が交互に光って止まる抽選演出
 // 「突入！」と「まだまだ」が交互に光り、たい焼きも喜ぶ顔・しょんぼり顔に入れ替わる
@@ -1797,7 +1809,7 @@ document.addEventListener('visibilitychange',()=>{ if(!Snd.ctx) return; if(docum
 // ハズレるたびにランダムに進み、ときどき「ぐぐっと」大きく進む
 // ハズレのとき：ときどき、こげが1つたまる
 function gaugeStep(){
-  if(Math.random()<KOGE_RATE){ addKoge(); return true; }
+  if(Math.random()<KOGE_RATE*(fxOn('koge')?2.5:1)){ addKoge(); return true; }
   return false;
 }
 // 満タンのごほうび（どれも得をする）
@@ -1808,6 +1820,7 @@ function gaugeRewards(){
     {k:'anko', w:30, img:'t04', name:'あんこプレゼント！'},
     {k:'fever',w:10, img:'t30', name:'フィーバー突入！'},
     {k:'boost',w:25, img:'t06', name:'当たりやすくなる！'},
+    {k:'fx',   w:30, img:'t39', name:'おまけ発生！'},
   ];
   // ハッピー中は、もどる・クールは出ない。かわりにハッピーが満タンにもどることがある
   if(S.mode==='happy') list.push({k:'refill',w:30,img:'t08',name:'ハッピー満タン！'});
@@ -1818,7 +1831,7 @@ function gaugeRewards(){
 }
 const GAUGE_REWARDS=gaugeRewards(); // くわしい確率の表示用（いつものスロットのとき）
 async function gaugeReward(){
-  const bet=curBet();
+  const bet=paidBet();
   const list=gaugeRewards();
   const w={}; list.forEach(r=>w[r.k]=r.w);
   const key=weighted(w); // 先に1回だけ抽選してから探す
@@ -1837,9 +1850,10 @@ async function gaugeReward(){
   if(hit.k==='boost') sub=`${BOOST_SPINS}回のあいだ当たりやすい`;
   if(hit.k==='fever') sub=`${CHAIN_FEVER_SPINS}回のフィーバー`;
   if(hit.k==='happy') sub='配当が多くて、フィーバーゲージもたまりやすい';
-  if(hit.k==='cool') sub='配当は少なめ。でもお客さんの注文がそろいやすい';
+  if(hit.k==='cool') sub='配当は少なめ。でもおまけ効果が起きやすい';
   if(hit.k==='normal') sub='いつものスロットにもどる';
   if(hit.k==='refill') sub='消えたハッピーがぜんぶもどる';
+  if(hit.k==='fx') sub='特殊効果がひとつ付く';
   el.insertAdjacentHTML('afterend',`<div class="askNote" style="font-size:16px;font-weight:800">${sub}</div>`);
   if(hit.k==='cool'){ Snd.lose(); } else { Snd.win(2); burst(innerWidth/2,innerHeight/2,22); rain(20,900); }
   await sleep(1600); p.classList.remove('show'); await sleep(250);
@@ -1848,6 +1862,7 @@ async function gaugeReward(){
   if(hit.k==='boost'){ S.boost=BOOST_SPINS; setMsg(`あつあつタイム！ ${BOOST_SPINS}回のあいだ当たりやすい`,true); }
   if(hit.k==='fever'){ S.fg=0; await startFever(CHAIN_FEVER_SPINS); }
   if(hit.k==='happy'||hit.k==='cool'||hit.k==='normal') await changeMode(hit.k);
+  if(hit.k==='fx') await fxGrant('焼き加減のおまけ！');
   if(hit.k==='refill'){ S.life=MODE_LIFE; renderLamps(); burst(innerWidth/2,innerHeight/3,16,{img:'t08'}); setMsg('ハッピー満タン！',true); }
   persist();
 }
@@ -1870,12 +1885,14 @@ async function changeMode(m){
   }else if(m==='cool'){
     flash('#8fc4ff'); Snd.lose(); Snd.tone(196,.8,'triangle',.1,.2,.7); cutin('t15','クールスロット…','cool');
     for(let i=0;i<40;i++) spawnDrop(true);
-    setMsg('クールスロット… 注文がそろいやすい',true);
+    setMsg('クールスロット… おまけが起きやすい',true);
   }else{
     flash('#c8ffd8'); Snd.win(1); cutin('t02','いつものスロット','gold'); burst(x,y,16);
     setMsg('いつものスロットにもどった',true);
   }
   await sleep(1500);
+  // ハッピー・クールに入ったとき／終わったとき、たまにおまけ
+  if(Math.random()<FX_MODE_RATE) await fxGrant(m==='normal'?'おつかれさまのおまけ！':'おまけ発生！');
   persist();
 }
 
@@ -1899,98 +1916,109 @@ async function endFever(){
   const am=document.createElement('div'); am.className='winAmount'; am.textContent='合計 +'+total.toLocaleString(); ov.appendChild(am);
   Snd.win(2); rain(40,1500);
   await sleep(2000); [...ov.children].forEach(c=>c.classList.add('out')); await sleep(380); clearOverlay();
+  await fxGrant('フィーバーのおまけ！');
 }
 
-/* ========== お客さんの注文 ========== */
-// 回す目的をつくる。決められた回数のうちにかなえると、ごほうび
-// 注文は「このたい焼きを3つそろえて」をアイコンで見せる。注文中はその絵柄が少し出やすい
-const ORDER_BOOST = 1.5;   // 注文中の絵柄の当たりやすさ
-const ORDER_BOOST_COOL = 2.5; // クールスロットのときは、さらに出やすい
-const ORDER_KOGE = .02;    // こげの注文中、ハズレのときにこげがそろう割合（上のせぶん）
-const ORDER_IMGS=['t09','t10','t14','t28','t31','t32','t33','t34','t40'];
-const ORDERS=[
-  {id:'smile', sym:'smile', need:2, turns:30, rw:{k:'anko',x:3}},
-  {id:'basic', sym:'basic', need:3, turns:25, rw:{k:'free',n:2}},
-  {id:'walk',  sym:'walk',  need:1, turns:30, rw:{k:'anko',x:5}},
-  {id:'tea',   sym:'tea',   need:1, turns:40, rw:{k:'wide',n:3}},
-  {id:'matcha',sym:'matcha',need:1, turns:50, rw:{k:'anko',x:8}},
-  {id:'koge',  sym:'koge',  need:1, turns:35, rw:{k:'boost',n:3}},
-];
-ORDERS.forEach(o=>o.count=e=>o.sym==='koge'?e.koge:e.kinds.filter(k=>k===o.sym).length);
-const ORDER_BY=Object.fromEntries(ORDERS.map(o=>[o.id,o]));
-// いま注文されている絵柄（かなえ終わっていれば なし）
-function orderWant(){ const o=S.order&&ORDER_BY[S.order.id]; return o&&S.order.prog<o.need?o.sym:null; }
-function rwLabel(rw){
-  const bet=curBet();
-  return {anko:()=>`<img src="img/t00.png" alt="">${fmt(rw.x*bet)}`, free:()=>`ただ焼き${rw.n}回`, wide:()=>`のびのび${rw.n}回`,
-    boost:()=>`あつあつ${rw.n}回`, ticket:()=>`<img src="img/t24.png" alt="">焼き券${rw.n}枚`}[rw.k]();
+/* ========== 特殊効果（おまけ） ==========
+   スピンが止まったとき・焼き加減のごほうび・ハッピー／クールの出入り・フィーバー終了で、たまに発生。
+   決まった回数のあいだ続く（フィーバー中は減らない）。同時に3つまで */
+const FX_SPINS = 10, FX_MAX = 3;
+const FX_SPIN_RATE = .04;          // スピンが止まったときに発生する割合（クールは2.5倍）
+const FX_MODE_RATE = .5;           // ハッピー・クールに入ったとき／終わったとき
+const FX_SYMS = ['smile','walk','tea','matcha','love'];
+const FX = {
+  more :{w:20, name:s=>`${SYM[s].name}が出やすい`, img:s=>SYM[s].img, sym:true},
+  pay  :{w:14, name:s=>`${SYM[s].name}の配当2倍`, img:s=>SYM[s].img, sym:true},
+  koge :{w:12, name:()=>'こげがたまりやすい', img:()=>'t23'},
+  fg   :{w:12, name:()=>'フィーバーゲージ2倍', img:()=>'t39'},
+  wild :{w:8,  name:()=>'グラサンが出やすい', img:()=>'t30'},
+  hit  :{w:12, name:()=>'当たりやすい', img:()=>'t06'},
+  cry  :{w:8,  name:()=>'しくしくが出やすい', img:()=>'t15'},
+  heart:{w:10, name:()=>'ときめきが出やすい', img:()=>'t07'},
+  wide :{w:6,  name:()=>'鉄板がのびる', img:()=>'t26', once:true},   // のびのびタイム（5列）を5回
+};
+const fxOn = (id,sym)=>S.fx.some(f=>f.id===id&&(sym==null||f.sym===sym));
+// 抽選の倍率（当たりやすさ）
+function fxOdds(k){
+  let m=1;
+  if(fxOn('hit')) m*=1.4;
+  if(fxOn('more',k)) m*=2;
+  if(k==='wild'&&fxOn('wild')) m*=3;
+  if(k==='cry'&&fxOn('cry')) m*=3;
+  if(k==='heart'&&fxOn('heart')) m*=3;
+  return m;
 }
-function renderOrder(){
-  const el=$('#order'); if(!el) return;
-  const o=S.order&&ORDER_BY[S.order.id];
-  if(!o){
-    el.className='empty'+(el.classList.contains('bye')?' bye':'');
-    $('#ordText').textContent='次のお客さんを待っています…'; $('#ordMeta').innerHTML=''; $('#ordProg').innerHTML='';
-    return;
-  }
-  el.classList.remove('empty','bye');
-  $('#ordImg').src=`img/${S.order.img}.png`;
-  const im=`<img src="img/${SYM[o.sym].img}.png" alt="">`;
-  $('#ordText').innerHTML=`<span class="want">${im}${im}${im}</span><span class="times">×${o.need}</span>`;
-  const fv=S.feverTotal>0;
-  $('#ordMeta').innerHTML=`<span class="left">${fv?'フィーバー中は待ってくれる':`あと${S.order.left}回`}</span><span class="rw">${rwLabel(o.rw)}</span>`;
-  $('#ordProg').innerHTML=`${Math.min(o.need,Math.floor(S.order.prog))}<small> / ${o.need}</small>`;
+// リールの見た目の出やすさ
+function fxReelW(w){
+  S.fx.forEach(f=>{
+    if(f.id==='more') w[f.sym]=(w[f.sym]||0)*2+1;
+    if(f.id==='wild') w.wild=(w.wild||0)*3+.6;
+    if(f.id==='cry')  w.cry=(w.cry||0)*2+1.5;
+    if(f.id==='heart')w.heart=(w.heart||0)*2+1.5;
+  });
+  return w;
 }
-function newOrder(anim=true){
-  const pool=ORDERS.filter(o=>o.id!==S.orderLast);
-  const o=pick(pool);
-  S.order={id:o.id,img:pick(ORDER_IMGS),prog:0,left:o.turns}; S.orderLast=o.id;
-  renderOrder();
-  if(anim){ const el=$('#order'); el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); Snd.tone(988,.08,'triangle',.08); Snd.tone(1319,.12,'triangle',.08,.08); }
+const fxPay = k=>fxOn('pay',k)?2:1;
+const fxName = f=>FX[f.id].name(f.sym), fxImg = f=>FX[f.id].img(f.sym);
+// バーに出す短い名前（アイコンでどのたい焼きか分かる）
+const FX_SHORT = {more:'出やすい',pay:'配当2倍',koge:'こげたまる',fg:'ゲージ2倍',wild:'出やすい',hit:'当たりやすい',cry:'出やすい',heart:'出やすい',wide:'5列'};
+function renderFx(){
+  const el=$('#fxBar'); if(!el) return;
+  if(!S.fx.length){ el.className='empty'; el.innerHTML='<span class="fxNone">おまけ効果は、たまに起きる</span>'; return; }
+  el.className='';
+  el.innerHTML=S.fx.map(f=>`<div class="fx"><img src="img/${fxImg(f)}.png" alt=""><div><b>${FX_SHORT[f.id]}</b><small>あと${f.left}回</small></div></div>`).join('');
 }
-async function orderTick(e,turn){
-  if(!S.order){
-    if(turn && --S.orderWait<=0) newOrder();
-    renderOrder(); return;
-  }
-  const o=ORDER_BY[S.order.id];
-  if(!o){ S.order=null; renderOrder(); return; }
-  const add=o.count(e);
-  if(add>0){
-    S.order.prog=Math.min(o.need,S.order.prog+add);
-    const el=$('#order'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
-  }
-  if(S.order.prog>=o.need){ await orderDone(o); return; }
-  if(turn){
-    S.order.left--;
-    if(S.order.left<=0){
-      // 間に合わなかった：お客さんが帰る
-      const el=$('#order'); el.classList.add('bye');
-      setMsg('お客さんは「また来るね」と帰っていった');
-      S.order=null; S.orderWait=3+Math.floor(Math.random()*4);
+// 1回まわすごとに残りを減らす（フィーバー中は減らない）
+function fxTick(){
+  if(!S.fx.length) return;
+  S.fx.forEach(f=>f.left--);
+  const gone=S.fx.filter(f=>f.left<=0);
+  S.fx=S.fx.filter(f=>f.left>0);
+  if(gone.length){ reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1)); }
+  renderFx();
+}
+// 効果を1つ決めて、大きく見せてから付ける
+async function fxGrant(title){
+  const w={}; Object.keys(FX).forEach(k=>w[k]=FX[k].w);
+  if(S.mode==='happy') w.heart=1;      // もうハッピーなら、ときめきは出にくく
+  if(S.mode==='cool') w.cry=1;
+  const id=weighted(w);
+  const f={id,sym:FX[id].sym?pick(FX_SYMS):null,left:FX_SPINS};
+  // ルーレット
+  const cand=Object.keys(FX).map(k=>({id:k,sym:FX[k].sym?pick(FX_SYMS):null}));
+  const p=$('#ask');
+  p.innerHTML=`<div class="dlg"><div class="askT">${title}</div><img class="roulImg ok" src="img/${fxImg(cand[0])}.png" alt=""><div class="roul rw ok" style="font-size:30px">${fxName(cand[0])}</div></div>`;
+  p.classList.add('show');
+  const im=p.querySelector('.roulImg'), el=p.querySelector('.roul');
+  cutin('t39','おまけ発生！','rainbow'); Snd.yokoku();
+  let iv=55, i=0; const end=performance.now()+1500;
+  while(performance.now()<end){ i=(i+1)%cand.length; im.src=`img/${fxImg(cand[i])}.png`; el.textContent=fxName(cand[i]); Snd.tick(); await sleep(iv); iv*=1.12; }
+  im.src=`img/${fxImg(f)}.png`; el.textContent=fxName(f); im.className='roulImg final ok'; el.className='roul rw final ok'; el.style.fontSize='30px';
+  el.insertAdjacentHTML('afterend',`<div class="askNote" style="font-size:16px;font-weight:800">${id==='wide'?`${WIDE_SPINS}回のあいだ5列`:`${FX_SPINS}回のあいだ`}</div>`);
+  Snd.win(2); burst(innerWidth/2,innerHeight/2,18); flash('#ffd23f');
+  await sleep(1500); p.classList.remove('show'); await sleep(250);
+  if(id==='wide'){ S.wide+=WIDE_SPINS; }
+  else{
+    const same=S.fx.find(x=>x.id===f.id&&x.sym===f.sym);
+    if(same) same.left=FX_SPINS;
+    else{
+      if(S.fx.length>=FX_MAX){ S.fx.sort((a,b)=>b.left-a.left); S.fx.pop(); }
+      S.fx.push(f);
     }
+    reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1));
   }
-  renderOrder();
-}
-async function orderDone(o){
-  const el=$('#order'); renderOrder();
-  el.classList.remove('done'); void el.offsetWidth; el.classList.add('done');
-  cutin(S.order.img,'ご注文ありがとう！','gold'); Snd.win(1); flash('#ffd23f');
-  const b=el.getBoundingClientRect(); burst(b.left+b.width/2,b.top+b.height/2,14);
-  await sleep(1300);
-  const rw=o.rw, bet=curBet();
-  S.order=null; S.orderWait=2+Math.floor(Math.random()*3); renderOrder();
-  if(rw.k==='anko'){ setMsg(`ごほうび +${fmt(rw.x*bet)}あんこ`,true); await countUp(rw.x*bet,800); }
-  if(rw.k==='free'){ S.free+=rw.n; setMsg(`ごほうび ただ焼き${rw.n}回`,true); }
-  if(rw.k==='wide'){ S.wide+=rw.n; setMsg(`ごほうび のびのびタイム${rw.n}回（5列）`,true); }
-  if(rw.k==='boost'){ S.boost+=rw.n; setMsg(`ごほうび あつあつタイム${rw.n}回`,true); }
-  if(rw.k==='ticket'){ S.tickets=(S.tickets||0)+rw.n; setMsg(`ごほうび 焼き券${rw.n}枚`,true); }
-  updateHud(); persist();
+  renderFx();
+  const bar=$('#fxBar'); bar.classList.remove('in'); void bar.offsetWidth; bar.classList.add('in');
+  setMsg(`おまけ：${fxName(f)}`,true);
+  persist();
 }
 
 /* ========== 入力 ========== */
 $('#spinBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!S.spinning) spin(); });
-function changeBet(d){ if(S.spinning||S.fever>0) return; if(S.replay||S.free>0){ setMsg(S.replay?'リプレイ中はBETを変えられないよ':'ただ焼き中はBETを変えられないよ'); return; } Snd.init(); const n=Math.max(0,S.betIdx+d); if(n===S.betIdx){ Snd.lose(); return; } S.betIdx=n; Snd.tick(); updateHud(); persist(); setMsg(`BET ${fmt(curBet())}`+(S.credits<curBet()?'（足りないぶんは有り金で）':'（当たりは BET × 倍率）')); }
+function changeBet(d){ if(S.spinning||S.fever>0) return; if(S.replay||S.free>0){ setMsg(S.replay?'リプレイ中はBETを変えられないよ':'ただ焼き中はBETを変えられないよ'); return; } Snd.init();
+  const cap=betCap();
+  if(d>0 && S.betIdx>=cap){ Snd.lose(); setMsg('いまはここまで。あんこが増えるともっと上げられる'); return; }
+  const n=Math.max(0,S.betIdx+d); if(n===S.betIdx){ Snd.lose(); return; } S.betIdx=n; Snd.tick(); updateHud(); persist(); setMsg(`BET ${fmt(curBet())}`+(S.credits<curBet()?'（足りないぶんは有り金で）':'（当たりは BET × 倍率）')); }
 $('#betDown').addEventListener('click',()=>changeBet(-1));
 $('#betUp').addEventListener('click',()=>changeBet(1));
 $('#payBtn').addEventListener('click',()=>$('#payModal').classList.add('show'));
@@ -2013,7 +2041,7 @@ addEventListener('keydown',e=>{
 // 焼き器の画像の中で、たい焼きを置く位置（画像の幅・高さに対する%）。本番の絵に差し替えたらここを合わせる
 const GACHA_POS = {
   one:{x:25.7,y:73.2,w:33},
-  ten:{w:15,slots:[67.4,83].flatMap(y=>[18.9,34.5,50.3,66.1,81.8].map(x=>({x,y})))}
+  ten:{w:13,slots:[67.4,83].flatMap(y=>[18.9,34.5,50.3,66.1,81.8].map(x=>({x,y})))}
 };
 const GACHA_PRICE = 2000, GACHA10_PRICE = 18000, TICKET_NEED = 5; // かぶったら焼き券1枚、5枚でガチャ1回
 // レア度：1 ふつう／2 いいね／3 レア／4 超レア／5 激レア（ジャンボのパーツ）。スロットの役に合わせている
@@ -2051,53 +2079,77 @@ function openGacha(){
   if(S.spinning) return; Snd.init();
   $('#fx').style.zIndex=45;
   const m=$('#gMold'); m.className='mold'; m.querySelectorAll('.gslot,.puff').forEach(e=>e.remove());
-  $('#gMoldImg').src='img/gacha/one-closed.webp';
+  setMoldImg('img/gacha/one-closed.webp'); G.mode='one';
   $('#gMsg').innerHTML=S.credits<GACHA_PRICE?`あんこが ${fmt(GACHA_PRICE)} たまったら焼けるよ`:'あんこを使って、たい焼きを焼こう';
-  gUpdate(); $('#gacha').classList.add('show');
+  gUpdate(); $('#gacha').classList.add('show'); placeMold('one',true);
 }
 function closeG(id){ if(G.busy) return; $('#'+id).classList.remove('show'); $('#fx').style.zIndex=''; $('#dexDetail').classList.remove('show'); updateHud(); }
-function puffs(mold,color,n){
+// 焼き器の置き方。天然は焼ける部分を画面のまんなかに（持ち手は画面の外へ）、養殖はカウンターの上→結果でまんなかにドーン
+const MOLD_SPOT={one:{x:25.7,y:73.2}, tenPlate:{x:50.3,y:75.2}};
+function placeMold(mode,instant){
+  const m=$('#gMold'), g=$('#gacha'), w=g.clientWidth, h=g.clientHeight;
+  let W,L,T;
+  if(mode==='one'){ W=w*1.55; L=w/2-W*MOLD_SPOT.one.x/100; T=h*.55-W*2/3*MOLD_SPOT.one.y/100; }
+  else if(mode==='tenZoom'){ W=Math.min(w*1.12,h*.9); L=w/2-W*MOLD_SPOT.tenPlate.x/100; T=h*.47-W*2/3*MOLD_SPOT.tenPlate.y/100; }
+  else { W=w; L=0; T=h*.75-W*2/3; }
+  m.classList.toggle('still',!!instant);
+  m.style.width=W+'px'; m.style.left=L+'px'; m.style.top=T+'px';
+  if(instant){ void m.offsetWidth; m.classList.remove('still'); }
+}
+function setMoldImg(src){ const im=$('#gMoldImg'); im.src=src; im.classList.toggle('shiftOne',src.includes('one-closed')); }
+addEventListener('resize',()=>{ if($('#gacha').classList.contains('show')&&!G.busy) placeMold(G.mode||'one',true); });
+// 煙：焼き器の中のたい焼きのあたりから、もくもく上がる
+function puffs(mold,color,n,o={}){
+  const cx=o.x??50, cy=o.y??60, sx=o.sx??12, sy=o.sy??8, sz=o.size??[90,170];
   for(let i=0;i<n;i++){
-    const p=document.createElement('div'); p.className='puff';
-    const s=rand(90,170); p.style.width=p.style.height=s+'px';
-    p.style.left=rand(15,85)+'%'; p.style.top=rand(35,75)+'%';
-    p.style.setProperty('--dx',rand(-60,60)+'px');
+    const p=document.createElement('div'); p.className='puff'+(o.wisp?' wisp':'');
+    const s=rand(sz[0],sz[1]); p.style.width=p.style.height=s+'px';
+    p.style.left=(cx+rand(-sx,sx))+'%'; p.style.top=(cy+rand(-sy,sy))+'%';
+    p.style.setProperty('--dx',rand(-50,50)+'px'); p.style.setProperty('--rise',rand(120,220)+'px');
     p.style.background=`radial-gradient(circle,${color} 0%,${color.replace(/[\d.]+\)$/,'0)')} 70%)`;
-    p.style.animationDelay=rand(0,.35)+'s'; p.style.animationDuration=rand(1.4,2.2)+'s';
-    mold.appendChild(p); setTimeout(()=>p.remove(),2800);
+    p.style.animationDelay=rand(0,o.spread??.18)+'s'; if(!o.wisp) p.style.animationDuration=rand(1.5,2.1)+'s';
+    mold.appendChild(p); setTimeout(()=>p.remove(),2600);
   }
 }
 async function doGacha(n,byTicket=false){
-  const price=n>=10?GACHA10_PRICE:GACHA_PRICE;
+  const price=n>=10?GACHA10_PRICE:GACHA_PRICE, ten=n>=10;
   if(G.busy) return;
   if(byTicket){ if((S.tickets||0)<TICKET_NEED) return; G.busy=true; S.tickets-=TICKET_NEED; }
   else{ if(S.credits<price) return; G.busy=true; S.credits-=price; }
   persist(); gUpdate();
   const res=gachaRolls(n);
   const top=Math.max(...res.map(k=>DEX_RARITY[k]));
-  const m=$('#gMold'), im=$('#gMoldImg');
-  m.className='mold'+(n>=10?'':' one'); m.querySelectorAll('.gslot,.puff').forEach(e=>e.remove());
-  im.src=n>=10?'img/gacha/ten-closed.webp':'img/gacha/one-closed.webp';
-  $('#gMsg').textContent=n>=10?'養殖焼き器で、いっきに焼くよ…':'じゅうじゅう焼いてるよ…';
-  // 焼いてるあいだ：ゆれる・じゅうじゅう
+  const m=$('#gMold');
+  m.className='mold'+(ten?'':' one'); m.querySelectorAll('.gslot,.puff').forEach(e=>e.remove());
+  G.mode=ten?'ten':'one'; placeMold(G.mode,true);
+  setMoldImg(ten?'img/gacha/ten-closed.webp':'img/gacha/one-closed.webp');
+  $('#gMsg').textContent=ten?'養殖焼き器で、いっきに焼くよ…':'じゅうじゅう焼いてるよ…';
+  const spot=ten?{x:50,y:72,sx:30,sy:6}:{x:MOLD_SPOT.one.x,y:MOLD_SPOT.one.y-21,sx:6,sy:4};
+  // 焼いてるあいだ：ゆれる・じゅうじゅう・すきまから湯気
   m.classList.add('heat');
   const sz=setInterval(()=>Snd.noise(.25,.05,0,3500),220);
-  await sleep(n>=10?2000:1500);
-  // レアほど煙の前ぶれが派手に
-  if(top>=3){ Snd.yokoku(); flash(top>=5?'#7dff6a':top>=4?'#e08aff':'#ffd23f'); m.classList.add('heat'); await sleep(700); }
+  const steam=setInterval(()=>puffs(m,'rgba(255,255,255,.55)',2,{...spot,size:[30,60],wisp:true,spread:.1}),260);
+  await sleep(ten?1300:1000);
+  // レアほど前ぶれが派手に
+  if(top>=3){ Snd.yokoku(); flash(top>=5?'#7dff6a':top>=4?'#e08aff':'#ffd23f'); await sleep(700); }
   if(top>=5){ Snd.reach(true); flash('#ff5a8a'); shake(true); await sleep(900); }
-  clearInterval(sz); m.classList.remove('heat');
-  // パカッ
-  im.src=n>=10?'img/gacha/ten-open.webp':'img/gacha/one-open.webp';
+  // 開く直前：ガタガタが速くなって、ためる
+  m.classList.add('hard'); Snd.tone(300,.35,'sawtooth',.05,0,2.2); await sleep(380);
+  clearInterval(sz); clearInterval(steam); m.classList.remove('heat','hard');
+  // パカッ（開いた瞬間に煙がぶわっ）
+  setMoldImg(ten?'img/gacha/ten-open.webp':'img/gacha/one-open.webp');
   m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
-  Snd.tone(180,.12,'square',.2); Snd.tone(520,.1,'triangle',.12,.05); Snd.noise(.6,.12,.02,1500);
-  const smoke={1:'rgba(255,255,255,.9)',2:'rgba(170,225,255,.9)',3:'rgba(255,225,120,.95)',4:'rgba(225,150,255,.95)',5:'rgba(255,160,210,.95)'}[top];
-  puffs(m,smoke,n>=10?22:14);
-  if(top>=5){ puffs(m,'rgba(160,255,200,.9)',10); puffs(m,'rgba(255,230,120,.9)',8); }
-  await sleep(650);
+  Snd.tone(160,.1,'square',.25); Snd.tone(620,.08,'triangle',.14,.03); Snd.noise(.7,.16,0,900);
+  const smoke={1:'rgba(255,255,255,.92)',2:'rgba(185,230,255,.92)',3:'rgba(255,225,120,.95)',4:'rgba(225,150,255,.95)',5:'rgba(255,160,210,.95)'}[top];
+  const cav=ten?{x:50,y:75,sx:30,sy:8}:{x:MOLD_SPOT.one.x,y:MOLD_SPOT.one.y,sx:7,sy:5};
+  puffs(m,smoke,ten?24:16,{...cav,size:ten?[80,150]:[110,190],spread:.12});
+  if(top>=5){ puffs(m,'rgba(160,255,200,.9)',10,cav); puffs(m,'rgba(255,230,120,.9)',8,cav); }
+  // 養殖は、結果が見えるように画面のまんなかへドーン
+  if(ten){ await sleep(220); placeMold('tenZoom'); Snd.boom(); setTimeout(()=>shake(false),380); await sleep(420); }
+  else await sleep(340);  // 煙がいちばん濃いところで、中のたい焼きが見えはじめる
   // 中のたい焼き
-  const pos=n>=10?GACHA_POS.ten.slots:[GACHA_POS.one];
-  const w=n>=10?GACHA_POS.ten.w:GACHA_POS.one.w;
+  const pos=ten?GACHA_POS.ten.slots:[GACHA_POS.one];
+  const w=ten?GACHA_POS.ten.w:GACHA_POS.one.w;
   let newCnt=0, got=0;
   for(let i=0;i<res.length;i++){
     const k=res[i], r=DEX_RARITY[k], isNew=!S.dex[k];
@@ -2109,10 +2161,11 @@ async function doGacha(n,byTicket=false){
     m.appendChild(sl); void sl.offsetWidth; sl.classList.add('in');
     if(r>=3){ const b=sl.getBoundingClientRect(); burst(b.left+b.width/2,b.top+b.height/2,r>=5?20:r>=4?12:6); Snd.win(r>=5?3:r>=4?2:1); }
     else Snd.coin();
-    await sleep(n>=10?(r>=3?420:160):300);
+    if(ten) await sleep(r>=3?380:120);
   }
+  if(!ten) await sleep(250);
   persist(); gUpdate(); updateHud();
-  if(n>=10){
+  if(ten){
     $('#gMsg').innerHTML=`${newCnt?`新しいたい焼き <b>${newCnt}</b> 匹！`:'ぜんぶ図鑑にいる子だった'}${got?`<br>かぶりのぶん 焼き券 <b>+${got}</b>`:''}`;
   }else{
     const k=res[0], r=DEX_RARITY[k];
@@ -2218,8 +2271,7 @@ requestAnimationFrame(loop);
 setInterval(()=>{ if(document.hidden) return; if(S.mode==='happy') spawnPetal(); else if(S.mode==='cool'){ spawnDrop(); if(Math.random()<.5) spawnDrop(); } },420);
 setInterval(()=>{ if(!S.spinning&&Date.now()-S.idleAt>7000&&!document.querySelector('.walker')){ walker(); S.idleAt=Date.now(); } },2000);
 applyMode();
-// はじめてのときは、すぐにお客さんが来ている
-if(!S.order && S.orderWait<=0) newOrder(false);
+renderFx();
 // フィーバーは保存されないので、のびのびタイムが残っていれば5列で始める
 if(wantReels()===5) setReelCount(5,false);
 updateHud(); updateChain();
