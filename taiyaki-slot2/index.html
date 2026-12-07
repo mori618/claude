@@ -400,6 +400,9 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
 @keyframes peekR{0%{transform:translateX(110%) rotate(-8deg)}25%,70%{transform:translateX(18%) rotate(-8deg)}100%{transform:translateX(110%) rotate(-8deg)}}
 @keyframes peekL{0%{transform:translateX(-110%) rotate(8deg)}25%,70%{transform:translateX(-18%) rotate(8deg)}100%{transform:translateX(-110%) rotate(8deg)}}
 .peek .pt{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:13px;background:#fff;color:rgb(var(--t3));border-radius:10px;padding:2px 8px}
+.peek .pt.gold{background:linear-gradient(180deg,#fff6b0,#ffd23f);color:#8a1a0a;box-shadow:0 0 0 2px #fff,0 0 14px #ffd23f}
+.peek .pt.rainbow{background:linear-gradient(90deg,#ff3b3b,#ffb21a,#fff23b,#4dff6a,#3bd6ff,#b23bff);background-size:300% 100%;color:#fff;-webkit-text-stroke:.6px #3a1a5a;animation:chainRainbow 1s linear infinite;box-shadow:0 0 0 2px #fff,0 0 18px #fff}
+.peek.glow img{filter:drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 4px #fff)}
 .walker{position:fixed;bottom:4px;width:64px;z-index:2;pointer-events:none;animation:walk 9s linear forwards}
 .walker img{width:100%;animation:step .35s steps(2) infinite}
 @keyframes walk{from{left:-80px}to{left:calc(100vw + 20px)}}
@@ -1347,13 +1350,51 @@ function jumboParade(){
   d.innerHTML=parts.map((k,i)=>`<img src="img/${k}.png" alt="">`).join('');
   document.body.appendChild(d); setTimeout(()=>d.remove(),3800);
 }
-function peek(kind,text){
+function peek(kind,text,o={}){
   // 画面の端から顔を出す（左右・下・上をランダムに）。左からは反転、上からは逆さまにぶら下がる
-  const side=pick(['l','r','l','r','b','t']);
-  const d=document.createElement('div'); d.className='peek '+side;
+  const side=o.side||pick(['l','r','l','r','b','t']);
+  const d=document.createElement('div'); d.className='peek '+side+(o.glow?' glow':'');
   if(side==='l'||side==='r') d.style.top=rand(30,52)+'%'; else d.style.left=rand(8,innerWidth-118)+'px';
-  d.innerHTML=`<img src="img/${pick(FX_IMGS[kind])}.png" style="width:100%" alt="">${text?`<span class="pt">${text}</span>`:''}`;
+  d.innerHTML=`<img src="img/${o.img||pick(FX_IMGS[kind])}.png" style="width:100%" alt="">${text?`<span class="pt ${o.cls||''}">${text}</span>`:''}`;
   document.body.appendChild(d); setTimeout(()=>d.remove(),2300);
+}
+/* ちょっかい予告：リールが回っているあいだに、端からたい焼きが顔を出す
+   0 ふつう（いつものたい焼き・いつもの言葉。ハズレでもよく出る）
+   1 言葉がいつもと違う（金色のふきだし）
+   2 いつも出ないたい焼き（ジャンボの頭・グラサン・ハートなど。光っている）
+   3 何匹も同時（上下左右から一斉に。七色のふきだし） */
+const PEEK_ODDS = {   // [ふつう, 1, 2, 3] が出る割合
+  lose:[.08,.006,.002,0], fake:[.1,.12,.05,.012],
+  basic:[.12,.02,0,0], smile:[.12,.04,.005,0], walk:[.1,.15,.05,.005], tea:[.08,.2,.1,.03],
+  matcha:[.06,.2,.15,.05], love:[.05,.2,.25,.15], wild:[.04,.15,.3,.25], jumbo:[.03,.1,.3,.4],
+  heart:[.06,.15,.3,.08], cry:[.08,.1,.3,.03], uttori:[.05,.2,.2,.12], pon:[.06,.2,.15,.06],
+};
+const PEEK_WORDS = {
+  normal:['くるくる〜','どうかな？','がんばれ〜','じーっ',''],
+  hot:['…くる','におうぞ…','あつい！','そろう気がする','いまだ！','焼けてる焼けてる'],
+};
+// いつも出ないたい焼き：結果に合わせて選ぶ（ガセのときは強そうなものから）
+function peekRare(outcome){
+  const by={jumbo:['t25','t27'],wild:['t30'],love:['t08','t19'],heart:['t07','t19'],uttori:['t32','t07'],pon:['t33','t07'],cry:['t15','t14'],matcha:['t29','t31']};
+  return pick(by[outcome]||(outcome==='fake'?['t25','t30','t08','t03','t39']:['t03','t39','t04']));
+}
+function peekYokoku(outcome){
+  const odds=PEEK_ODDS[outcome]||PEEK_ODDS.lose;
+  let r=Math.random(), lv=-1;
+  for(let i=3;i>=0;i--){ if(r<odds[i]){ lv=i; break; } r-=odds[i]; }
+  if(lv<0) return 0;
+  if(lv===0){ peek('cheer',pick(PEEK_WORDS.normal)); return 0; }
+  if(lv===1){ peek('cheer',pick(PEEK_WORDS.hot),{cls:'gold'}); Snd.tone(880,.08,'triangle',.06); return 1; }
+  if(lv===2){
+    const n=Math.random()<.4?2:1, sides=['l','r','b','t'].sort(()=>Math.random()-.5);
+    for(let i=0;i<n;i++) setTimeout(()=>peek('cheer',pick(PEEK_WORDS.hot),{img:peekRare(outcome),side:sides[i],cls:'gold',glow:true}),i*180);
+    Snd.tone(988,.1,'triangle',.08); Snd.tone(1319,.14,'triangle',.08,.1); return 2;
+  }
+  // 何匹も同時
+  const n=Math.random()<.5?4:3, sides=['l','r','b','t'].sort(()=>Math.random()-.5);
+  for(let i=0;i<n;i++) peek('cheer',pick(PEEK_WORDS.hot),{img:i===0?peekRare(outcome):pick(FX_IMGS.cheer),side:sides[i],cls:'rainbow',glow:i===0});
+  Snd.yokoku(); flash('#fff');
+  return 3;
 }
 function walker(){
   const d=document.createElement('div'); d.className='walker';
@@ -1542,6 +1583,8 @@ async function spinInner(){
   Snd.lever();
   reels.forEach((r,i)=>setTimeout(()=>r.start(),i*70));
   await yokoku(outcome);
+  // ちょっかい予告（フィーバー中は出さない）
+  if(!(S.fever>0) && peekYokoku(outcome)>=3) await sleep(400);
 
   // 1・2リール、のこりは1本ずつ（つながっていればリーチ）
   await sleep(800); await reels[0].stop(grid[0]);
