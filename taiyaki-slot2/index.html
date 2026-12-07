@@ -182,6 +182,22 @@ body[data-mode=cool] :is(.c-basic,.c-smile,.c-walk,.c-tea,.c-head,.c-body,.c-tai
 #fgFill{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:6px;background:linear-gradient(0deg,#ffe58a,#ff9e1b,#ff2b8a);transition:height .5s cubic-bezier(.2,1.4,.4,1)}
 #fgIcon{width:26px;height:26px;object-fit:contain;flex:none;filter:grayscale(.7) brightness(.8);transition:filter .3s}
 #fg.near #fgFill{animation:blinkFill .5s infinite alternate}
+/* 〜連チャン：機械の右上に出る。続くほど大きく、熱い色に */
+#chainBadge{position:absolute;right:14px;top:-12px;z-index:6;display:flex;align-items:baseline;gap:2px;padding:2px 12px 4px;border-radius:999px;
+  background:linear-gradient(180deg,#fff6b0,#ffd23f 55%,#ff9e1b);box-shadow:0 3px 0 #8a4b0f,0 0 0 3px #fff;transform:rotate(4deg) scale(var(--cs,1));
+  transform-origin:right center;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+#chainBadge b{font-family:"Dela Gothic One";font-size:30px;line-height:1;color:#c8102e;-webkit-text-stroke:1px #fff;paint-order:stroke fill}
+#chainBadge span{font-family:"Dela Gothic One";font-size:14px;color:#5a1a0a}
+#chainBadge.on{opacity:1}
+#chainBadge.pop{animation:chainPop .45s cubic-bezier(.2,1.8,.4,1)}
+#chainBadge.hot{background:linear-gradient(180deg,#ffd0a0,#ff8a3d 50%,#ff3b3b);box-shadow:0 3px 0 #6d0a1e,0 0 0 3px #fff,0 0 24px #ff6a3d}
+#chainBadge.hot b{color:#fff;-webkit-text-stroke:2px #8a0a1e}
+#chainBadge.max{background:linear-gradient(90deg,#ff3b3b,#ffb21a,#fff23b,#4dff6a,#3bd6ff,#b23bff);background-size:300% 100%;animation:chainRainbow 1.2s linear infinite;box-shadow:0 3px 0 #3a1a5a,0 0 0 3px #fff,0 0 30px #fff}
+#chainBadge.max b{color:#fff;-webkit-text-stroke:2px #3a1a5a}
+#chainBadge.max span{color:#fff;-webkit-text-stroke:1px #3a1a5a;paint-order:stroke fill}
+#chainBadge.brk{opacity:0;transform:rotate(30deg) translateY(30px) scale(.6);transition:opacity .6s,transform .6s ease-in}
+@keyframes chainPop{0%{transform:rotate(4deg) scale(calc(var(--cs,1)*1.8))}100%{transform:rotate(4deg) scale(var(--cs,1))}}
+@keyframes chainRainbow{to{background-position:300% 0}}
 #betUp{position:relative}
 #betUp.capUp{animation:capGlow .5s ease-in-out infinite alternate}
 #betUp.capUp::after{content:"上限アップ！";position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:-24px;white-space:nowrap;font-size:12px;font-weight:800;color:#3a1a0a;background:var(--gold);padding:2px 8px;border-radius:999px;box-shadow:0 2px 0 #b8862e;animation:bob 1s ease-in-out infinite}
@@ -563,6 +579,7 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
 
   <div id="machine">
     <div class="lamps top" id="lampsTop"></div>
+    <div id="chainBadge"><b id="chainN">2</b><span>連チャン</span></div>
     <div id="machRow">
     <div id="kogeCol"></div>
     <div id="reelsWrap">
@@ -1495,7 +1512,7 @@ async function spinInner(){
     // 連チャンのランプは当たりが決まった瞬間に点ける
     const inFever=fv;
     if(inFever) S.feverHits++;
-    else { S.chain++; updateChain(true); }
+    else { S.chain++; updateChain(true); chainFx(); }
     ev.kinds=wins.map(w=>w.kind); ev.replay=replay; ev.x=total/bet; ev.chain=S.chain;
     const tier=payWins.length ? await celebrate(payWins,total,mult,potWin) : await celebrateReplay(wins);
     if(replay){ S.replay=true; updateHud(); }
@@ -1726,7 +1743,33 @@ async function doubleUp(amount){
 
 /* ========== 連チャン・フィーバー ========== */
 // 連チャンは画面に出さず、当たりやすさだけに効く。ゲージの表示を更新する
-function updateChain(){ renderFG(); }
+function updateChain(pop){
+  renderFG();
+  const b=$('#chainBadge'); if(!b) return;
+  const show=S.chain>=2 && !(S.fever>0||S.feverTotal>0);
+  if(show){
+    $('#chainN').textContent=S.chain;
+    b.style.setProperty('--cs',Math.min(1.45,1+(S.chain-2)*.1));
+    b.classList.remove('brk'); b.classList.add('on');
+    b.classList.toggle('hot',S.chain>=3&&S.chain<5); b.classList.toggle('max',S.chain>=5);
+    if(pop){ b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  }else if(b.classList.contains('on')){
+    // 連チャンが切れた：バッジが落ちて消える
+    b.classList.remove('on','pop'); b.classList.add('brk');
+    setTimeout(()=>b.classList.remove('brk','hot','max'),700);
+  }
+}
+// 連チャンが続いた瞬間の盛り上げ：音が1段ずつ高く、火花も増える
+function chainFx(){
+  if(S.chain<2) return;
+  const b=$('#chainBadge').getBoundingClientRect();
+  const n=Math.min(40,6+S.chain*5);
+  for(let k=0;k<n;k++) spawnSpark(b.left+b.width/2,b.top+b.height/2,{color:pick(S.chain>=5?['#ff3b3b','#ffb21a','#fff23b','#4dff6a','#3bd6ff','#b23bff']:['#ffd23f','#ff9e1b','#fff','#ff5a3d'])});
+  const base=523.25*Math.pow(2,Math.min(12,(S.chain-2)*2)/12);
+  [0,4,7,12].forEach((st,i)=>Snd.tone(base*Math.pow(2,st/12),.12,'square',.07,i*.06));
+  if(S.chain>=4) flash(S.chain>=5?'#fff':'#ffd23f');
+  if(S.chain>=5) shake(false);
+}
 function renderFG(){
   const p=Math.min(1,S.fg/FG_MAX);
   $('#fgFill').style.height=(p*100)+'%';
