@@ -471,18 +471,37 @@ body[data-mode=normal][data-reel=ichi] #reelBg div,.sprev.reel-ichi span{backgro
 body[data-mode=normal][data-reel=wood] #reelBg div,.sprev.reel-wood span{background:linear-gradient(180deg,rgba(90,45,10,.32),transparent 18%,transparent 82%,rgba(90,45,10,.32)),repeating-linear-gradient(90deg,#efcb93 0 7px,#e4b97c 7px 9px,#f2d19f 9px 18px,#dcae6e 18px 20px)}
 body[data-mode=normal][data-reel=seigai] #reelBg div,.sprev.reel-seigai span{background:linear-gradient(180deg,rgba(90,45,10,.32),transparent 18%,transparent 82%,rgba(90,45,10,.32)),radial-gradient(circle at 50% 100%,#cfe3f2 0 12%,#fff 13% 25%,#cfe3f2 26% 38%,#fff 39% 50%,#9fc4e2 51% 55%,transparent 56%) 0 0/36px 18px,radial-gradient(circle at 50% 100%,#cfe3f2 0 12%,#fff 13% 25%,#cfe3f2 26% 38%,#fff 39% 50%,#9fc4e2 51% 55%,transparent 56%) 18px 9px/36px 18px,#fff}
 body[data-mode=normal][data-reel=night] #reelBg div,.sprev.reel-night span{background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 18%,transparent 82%,rgba(0,0,0,.35)),radial-gradient(#fff 1px,transparent 1.6px) 0 0/23px 29px,radial-gradient(#ffe58a 1.2px,transparent 1.8px) 11px 13px/31px 37px,linear-gradient(180deg,#0b1a3e,#24407e 50%,#0b1a3e)}
-body[data-mode=normal][data-bgskin=yuyake] #bg,.sprev.bg-yuyake span{background:radial-gradient(circle at 50% 105%,rgba(255,210,90,.6),transparent 45%),linear-gradient(180deg,#2e2560 0%,#7a3a78 30%,#d4566a 58%,#ff9a4a 82%,#ffc46a 100%)}
-body[data-mode=normal][data-bgskin=matsuri] #bg,.sprev.bg-matsuri span{background:radial-gradient(circle at 12% 18%,rgba(255,120,60,.9) 0 1.5%,rgba(255,110,60,.28) 4%,transparent 9%),radial-gradient(circle at 35% 14%,rgba(255,90,80,.9) 0 1.5%,rgba(255,90,80,.28) 4%,transparent 9%),radial-gradient(circle at 62% 19%,rgba(255,170,60,.9) 0 1.5%,rgba(255,170,60,.28) 4%,transparent 9%),radial-gradient(circle at 86% 15%,rgba(255,100,70,.9) 0 1.5%,rgba(255,100,70,.28) 4%,transparent 9%),radial-gradient(circle at 50% 100%,rgba(255,140,60,.35),transparent 50%),linear-gradient(180deg,#0e0824,#2a1240 60%,#4a1a3a)}
-body[data-mode=normal][data-bgskin=yuki] #bg,.sprev.bg-yuki span{background:radial-gradient(#fff 1.6px,transparent 2.2px) 0 0/44px 44px,radial-gradient(rgba(255,255,255,.75) 1.1px,transparent 1.6px) 21px 27px/63px 63px,radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.4px) 9px 40px/31px 53px,linear-gradient(180deg,#0b1734,#22396a 70%,#3a5590)}
-body[data-mode=normal][data-bgskin=hanabi] #bg,.sprev.bg-hanabi span{background:radial-gradient(circle at 22% 22%,transparent 0 6%,rgba(255,110,140,.75) 6.3% 6.8%,transparent 7.2% 9%,rgba(255,110,140,.35) 9.3% 9.6%,transparent 10%),radial-gradient(circle at 74% 16%,transparent 0 5%,rgba(255,220,90,.8) 5.3% 5.8%,transparent 6.2% 8%,rgba(255,220,90,.35) 8.3% 8.6%,transparent 9%),radial-gradient(circle at 58% 40%,transparent 0 3%,rgba(110,220,255,.75) 3.3% 3.7%,transparent 4.1%),radial-gradient(circle at 15% 55%,transparent 0 3%,rgba(180,120,255,.7) 3.3% 3.7%,transparent 4.1%),linear-gradient(180deg,#050816,#14183a 70%,#2a2050)}
-body[data-mode=normal][data-bgskin=yuki] #bg{animation:snow 14s linear infinite}
-@keyframes snow{to{background-position:0 440px,21px 657px,9px 570px,0 0}}
 .sprev.reel-def span{background:linear-gradient(180deg,#ffe0a3,#fff6e2 18%,#fff 50%,#fff6e2 82%,#ffe0a3)}
-.sprev.bg-def span{background:radial-gradient(circle at 50% 30%,rgba(var(--t17),.38),transparent 60%),var(--navy)}
+/* 流れ方（背景のたい焼き柄の動き）。タイルは336px */
+@keyframes flowX{to{background-position:-336px 0}}
+@keyframes flowY{to{background-position:0 336px}}
+@keyframes sway{from{transform:translateY(-26px)}to{transform:translateY(26px)}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px)}}
+@keyframes spinBg{to{transform:rotate(360deg)}}
+body[data-flow=yoko]:not(.fever) #bgPattern,.sprev.flow-yoko span{transform:none;animation:flowX 14s linear infinite}
+body[data-flow=tate]:not(.fever) #bgPattern,.sprev.flow-tate span{transform:none;animation:flowY 12s linear infinite}
+body[data-flow=yura]:not(.fever) #bgPattern,.sprev.flow-yura span{transform:none;animation:flowX 18s linear infinite,sway 2.6s ease-in-out infinite alternate}
+body[data-flow=pyon]:not(.fever) #bgPattern,.sprev.flow-pyon span{transform:none;animation:flowX 16s linear infinite,hop .7s ease-out infinite}
+body[data-flow=guru]:not(.fever) #bgPattern{inset:-60%;animation:spinBg 70s linear infinite,bgScroll 18s linear infinite}
+.sprev.flow-guru span{inset:-40%;animation:spinBg 8s linear infinite}
+.sprev.flow-naname span{transform:rotate(-12deg);inset:-30%;animation:bgScroll 18s linear infinite}
+.sprev[class*="flow-"]{background:var(--navy)}
+.sprev[class*="flow-"] span{background-image:var(--swim);background-size:168px 168px;opacity:.9}
+/* 流れるたい焼き：図鑑で集めたものから選ぶ */
+.swimlist{grid-column:1/-1;padding:10px;border-radius:16px;background:rgba(20,10,5,.88);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.swimlist button{aspect-ratio:1/1;border:none;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);padding:6px;position:relative}
+.swimlist button img{width:100%;height:100%;object-fit:contain}
+.swimlist button.on{background:rgba(255,210,63,.25);box-shadow:inset 0 0 0 3px var(--gold)}
+.swimlist button.on::after{content:attr(data-n);position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#3a1a0a;font:800 12px/20px sans-serif}
+.swimlist button:disabled img{filter:brightness(0) opacity(.35)}
+.swimhead{grid-column:1/-1;display:flex;gap:8px;align-items:center;color:#fff;font-weight:800;font-size:13px;padding:8px 10px;border-radius:14px;background:rgba(20,10,5,.88)}
+.swimhead button{margin-left:auto;white-space:nowrap;flex:none;height:36px;padding:0 14px;border:none;border-radius:999px;font:800 13px "Dela Gothic One",sans-serif;color:#fff;background:rgb(var(--t0))}
+.swimprev{grid-column:1/-1;position:relative;height:120px;border-radius:14px;overflow:hidden;background:var(--navy);box-shadow:inset 0 0 0 3px #8a4b0f}
+.swimprev span{position:absolute;inset:-30%;background-image:var(--swim);background-size:168px 168px;opacity:.9;transform:rotate(-12deg);animation:bgScroll 18s linear infinite}
 /* 着せ替えショップ */
 #shop{align-items:center}
 .stabs{display:flex;gap:8px;width:100%;max-width:480px;padding:4px 16px 8px}
-.stab{flex:1;height:44px;border:none;border-radius:999px;font:800 15px "Dela Gothic One",sans-serif;color:#fff;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.stab{flex:1;height:44px;border:none;border-radius:999px;font:800 13px "Dela Gothic One",sans-serif;white-space:nowrap;padding:0 4px;color:#fff;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
 .stab.on{color:rgb(var(--t1));background:linear-gradient(180deg,#fff6b0,#ffd23f 55%,#ff9e1b);box-shadow:0 3px 0 #8a4b0f}
 .slist{flex:1;width:100%;max-width:480px;overflow-y:auto;padding:4px 16px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
 .sitem{background:rgba(20,10,5,.62);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
@@ -685,7 +704,7 @@ body[data-mode=normal][data-bgskin=yuki] #bg{animation:snow 14s linear infinite}
   <b>ハッピースロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
   <b>クールスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多い。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たるたびに上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
-  <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>図鑑</b>：リールでそろえたたい焼きが載る。リールに出ないたい焼きは、できごと（5連チャン・焼き増し完走など）で会える。はじめて載ったら、ボーナスあんこ。<br><b>着せ替え</b>：あんこでリールの背景や画面の背景を買って、切りかえられる。いつものスロットのときに反映。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
+  <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>図鑑</b>：リールでそろえたたい焼きが載る。リールに出ないたい焼きは、できごと（5連チャン・焼き増し完走など）で会える。はじめて載ったら、ボーナスあんこ。<br><b>着せ替え</b>：あんこでリールの背景や、背景に流れるたい焼きの流れ方を買って、切りかえられる。流れるたい焼きは、図鑑で会えたたい焼きから4つまで選べる。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
   <div id="moreBox" hidden></div>
   <button class="close" data-close>とじる</button>
@@ -695,9 +714,9 @@ body[data-mode=normal][data-bgskin=yuki] #bg{animation:snow 14s linear infinite}
 <div class="gscreen" id="shop">
   <div class="ghead"><div class="gtitle">屋台の着せ替え</div><div class="gcred"><img src="img/t00.png" alt=""><b id="shopCred">0</b></div>
     <button class="gclose" data-gclose aria-label="とじる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="stabs"><button class="stab on" data-tab="reel">リールの背景</button><button class="stab" data-tab="bg">画面の背景</button></div>
+  <div class="stabs"><button class="stab on" data-tab="reel">リールの背景</button><button class="stab" data-tab="swim">流れるたい焼き</button><button class="stab" data-tab="flow">流れ方</button></div>
   <div class="slist" id="shopList"></div>
-  <div class="snote">着せ替えは、いつものスロットのときに反映されます</div>
+  <div class="snote">リールの背景は、いつものスロットのときに反映されます</div>
 </div>
 <div class="gscreen" id="dex">
   <div class="ghead"><div class="gtitle">たい焼き図鑑</div><div class="dexprog"><b id="dexHave">0</b> / <span id="dexAll">0</span></div>
@@ -861,7 +880,7 @@ const S = {
   volBgm: saved.volBgm ?? 60,
   dex: saved.dex ?? {}, tickets: saved.tickets ?? 0,
   mode: ['normal','happy','cool'].includes(saved.mode)?saved.mode:'normal', fg: saved.fg ?? 0, life: saved.life ?? MODE_LIFE,
-  wide: saved.wide ?? 0, skins: saved.skins ?? {owned:[],reel:'def',bg:'def'}, lastBet: saved.lastBet ?? 0, fx: Array.isArray(saved.fx)?saved.fx.filter(f=>f&&f.left>0).slice(0,1):[],
+  wide: saved.wide ?? 0, skins: Object.assign({owned:[],reel:'def',flow:'naname',swim:[]},saved.skins||{}), lastBet: saved.lastBet ?? 0, fx: Array.isArray(saved.fx)?saved.fx.filter(f=>f&&f.left>0).slice(0,1):[],
   spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now(), spinReach:0
 };
 if(!(S.gauge<=KOGE_MAX)) S.gauge=0;
@@ -2226,20 +2245,40 @@ const SKINS = {
     {id:'seigai',name:'青海波',     price:25000},
     {id:'night', name:'夜空',       price:50000},
   ],
-  bg:[
-    {id:'def',    name:'いつもの',     price:0},
-    {id:'yuyake', name:'夕焼けの屋台', price:5000},
-    {id:'matsuri',name:'夜祭り',       price:10000},
-    {id:'yuki',   name:'雪の夜',       price:20000},
-    {id:'hanabi', name:'花火',         price:40000},
+  // 背景に流れるたい焼きの「流れ方」
+  flow:[
+    {id:'naname',name:'ななめ',     price:0},
+    {id:'yoko',  name:'よこ',       price:3000},
+    {id:'tate',  name:'たて',       price:6000},
+    {id:'yura',  name:'ゆらゆら',   price:10000},
+    {id:'pyon',  name:'ぴょんぴょん',price:20000},
+    {id:'guru',  name:'ぐるぐる',   price:40000},
   ]
 };
-const skinOwned = (kind,id)=>id==='def'||S.skins.owned.includes(kind+':'+id);
-function applySkins(){ document.body.dataset.reel=S.skins.reel; document.body.dataset.bgskin=S.skins.bg; }
+const SWIM_MAX = 4;   // 流れるたい焼きは図鑑で集めたものから4つまで
+// 流れるたい焼きの柄を作る（336pxのタイルに4匹、ずらして並べる）。いつものは元の柄
+const swimCache={};
+function swimTile(keys){
+  if(!keys.length) return Promise.resolve('img/bg-pattern.png');
+  const id=keys.join(','); if(swimCache[id]) return Promise.resolve(swimCache[id]);
+  return Promise.all(keys.map(k=>new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=`img/${k}.png`; }))).then(ims=>{
+    const c=document.createElement('canvas'); c.width=c.height=336; const x=c.getContext('2d');
+    const spots=[[22,38],[188,24],[106,196],[274,196]];
+    spots.forEach(([sx,sy],i)=>{ const im=ims[i%ims.length]; if(!im) return; const w=110, h=w*im.height/im.width;
+      [[0,0],[-336,0]].forEach(([ox,oy])=>x.drawImage(im,sx+ox,sy+oy,w,h)); });
+    return swimCache[id]=c.toDataURL('image/png');
+  });
+}
+const skinOwned = (kind,id)=>{ const it=(SKINS[kind]||[]).find(x=>x.id===id); return (it&&it.price===0)||S.skins.owned.includes(kind+':'+id); };
+function applySkins(){
+  document.body.dataset.reel=S.skins.reel; document.body.dataset.flow=S.skins.flow;
+  swimTile(S.skins.swim).then(u=>{ $('#bgPattern').style.backgroundImage=`url(${u})`; document.documentElement.style.setProperty('--swim',`url(${u})`); });
+}
 let shopTab='reel';
 function renderShop(){
   $('#shopCred').textContent=Math.floor(S.credits).toLocaleString();
   document.querySelectorAll('.stab').forEach(b=>b.classList.toggle('on',b.dataset.tab===shopTab));
+  if(shopTab==='swim'){ renderSwim(); return; }
   const cur=S.skins[shopTab];
   $('#shopList').innerHTML=SKINS[shopTab].map(it=>{
     const own=skinOwned(shopTab,it.id), using=cur===it.id;
@@ -2248,6 +2287,22 @@ function renderShop(){
     return `<div class="sitem${using?' using':''}"><div class="sprev ${shopTab}-${it.id}"><span></span></div><div class="sname">${it.name}</div>${btn}</div>`;
   }).join('');
   $('#shopList').querySelectorAll('button.sb').forEach(b=>b.addEventListener('click',()=>shopAct(b.dataset.id)));
+}
+// 流れるたい焼き：図鑑で会えたたい焼きを選ぶ（タップで入れたり外したり）
+function renderSwim(){
+  const sel=S.skins.swim;
+  const keys=DEX_KEYS.filter(k=>!['t25','t26','t27'].includes(k));
+  $('#shopList').innerHTML=`<div class="swimprev"><span></span></div>
+    <div class="swimhead"><span>図鑑のたい焼きから選ぶ <b style="color:var(--gold)">${sel.length} / ${SWIM_MAX}</b></span><button id="swimReset">いつもの柄</button></div>
+    <div class="swimlist">${keys.map(k=>{ const have=S.dex[k], n=sel.indexOf(k);
+      return `<button data-k="${k}" ${have?'':'disabled'} class="${n>=0?'on':''}" data-n="${n+1}"><img src="img/${k}.png" alt=""></button>`; }).join('')}</div>`;
+  $('#swimReset').addEventListener('click',()=>{ S.skins.swim=[]; Snd.tick(); applySkins(); persist(); renderSwim(); });
+  $('#shopList').querySelectorAll('.swimlist button').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.k, i=S.skins.swim.indexOf(k);
+    if(i>=0) S.skins.swim.splice(i,1);
+    else { if(S.skins.swim.length>=SWIM_MAX){ Snd.lose(); setMsg(`選べるのは${SWIM_MAX}つまで`); return; } S.skins.swim.push(k); }
+    Snd.tick(); applySkins(); persist(); renderSwim();
+  }));
 }
 function shopAct(id){
   const it=SKINS[shopTab].find(x=>x.id===id); if(!it) return;
