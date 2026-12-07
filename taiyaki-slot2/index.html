@@ -776,7 +776,7 @@ const MODE_W = {
   cool  :{basic:3,smile:2,walk:1.8,tea:1.4,matcha:1,love:.5,cry:3.5,tired:4,halfH:3,halfT:3,heart:.3,koge:3}
 };
 const MODE_ODDS = {
-  normal:{heart:.004,cry:.006},
+  normal:{heart:.002,cry:.006},
   happy :{heart:.009,cry:.0015,uttori:.004,pon:.006},
   cool  :{heart:.0035,cry:.009}
 };
@@ -793,7 +793,7 @@ const MODE_SUB = {normal:'TAIYAKI FEVER',happy:'HAPPY SLOT',cool:'COOL SLOT'};
 const FG_MAX = 100;
 /* 焼き加減：こげたい焼きアイコンが5つたまると、ごほうび */
 const HALF_PAY = 1;   // くっついた！1組につき BET×1 のあんこ
-const KOGE_MAX = 5, KOGE_RATE = .15;              // ハズレのとき、ときどき1つたまる
+const KOGE_MAX = 5, KOGE_RATE = .05;              // ハズレのとき、ときどき1つたまる
 const JUMBO_MULT = 100;                  // ジャンボは胴1つにつき ×100（5列なら胴3つで ×300）
 const BASEW = {basic:6,smile:5,walk:4,tea:3,matcha:2,love:1.5,wild:.6,koge:4};
 // リールの出目の重み。頭は1本目だけ、胴はまん中の列、しっぽは3本目より右
@@ -830,7 +830,7 @@ const KOGE_FEVER_ADD = 2; // フィーバー中にこげが3つそろうと、�
 const GAUGE_MAX = 60;                    // ハズレ1回で1〜3（ときどき5〜8）進む。平均で約28回のハズレで満タン
 const GAUGE_BIG_RATE = .08;
 const KOGE_GAUGE = 20;                     // こげが3つそろうと焼き加減ゲージが20進む
-const GAUGE_ANKO_MIN = 5, GAUGE_ANKO_MAX = 15; // あんこプレゼント：BETの5〜15倍
+const GAUGE_ANKO_MIN = 2, GAUGE_ANKO_MAX = 5; // あんこプレゼント：BETの2〜5倍
 const FREE_SPINS = 5;                            // ただ焼き：5回あんこを使わずに回せる
 const BOOST_SPINS = 5, BOOST_RATE = 2;         // あつあつタイム：5回のあいだ当たりやすさ2倍
 const POT_BASE = 1500, POT_RATE = .05;  // 窯：BETの5%がたまり、ジャンボで総取り
@@ -845,7 +845,7 @@ const CONT_RATE = h => Math.min(.7,.3+.05*h);
 const CONT_SPINS = 5;
 const DU_MAX = 5;                        // もうひと焼きの最大段数
 // もうひと焼きは毎回ではなく「さらにチャンス！」としてたまに出る（大きい当たりほど出やすい）
-const DU_CHANCE = m => m>=4 ? .35 : .15;
+const DU_CHANCE = m => m>=4 ? .2 : .08;
 
 // 演出用の画像
 const FX_IMGS = {
@@ -1041,7 +1041,7 @@ class Reel{
 // 予告が出る確率（抽選結果ごと）。予告が出たときの約7割が当たり、予告は約40回に1回になるよう調整
 const YOKOKU_ODDS = {jumbo:.85,wild:.7,love:.6,matcha:.45,tea:.35,walk:.2,smile:.06,basic:.02,fake:.08,lose:.0035};
 // 1回あたりの当選確率（通常時）。fakeは「リーチはずれ」
-const ODDS = {jumbo:.0013,wild:.001,love:.0009,matcha:.0025,tea:.005,walk:.012,smile:.07,basic:.15,fake:.06};
+const ODDS = {jumbo:.001,wild:.001,love:.0009,matcha:.0025,tea:.005,walk:.012,smile:.07,basic:.15,fake:.06};
 // フィーバー中は当選確率を上げる（配当2倍のかわりに5列）
 const FEVER_BOOST = 1.5;
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
@@ -1398,7 +1398,8 @@ function peekYokoku(outcome){
   if(lv<0) return 0;
   if(lv===0){ peek('cheer',pick(PEEK_WORDS.normal)); return 0; }
   if(lv===1){ peek('cheer',pick(PEEK_WORDS.hot),{cls:'gold'}); Snd.tone(880,.08,'triangle',.06); return 1; }
-  if(lv===2 && (outcome==='jumbo'||(outcome==='fake'&&Math.random()<.25))){ jumboCross(); return 2; }
+  // ジャンボが横切ったら確定（ガセでは横切らない）
+  if(lv===2 && outcome==='jumbo'){ jumboCross(); return 2; }
   if(lv===2){
     const n=Math.random()<.4?2:1, sides=['l','r','b','t'].sort(()=>Math.random()-.5);
     for(let i=0;i<n;i++) setTimeout(()=>peek('cheer',pick(PEEK_WORDS.hot),{img:peekRare(outcome),side:sides[i],cls:'gold',glow:true}),i*180);
@@ -1941,7 +1942,7 @@ async function addFG(v){
 function fgPoints(mult,replayOnly){
   if(replayOnly) return 1;
   const chainK=1+.15*Math.max(0,Math.min(4,S.chain-1));
-  return Math.round(Math.min(60,mult*2)*MODE_FG[S.mode]*chainK*(fxOn('fg')?2:1));
+  return Math.round(Math.min(30,mult*.6)*MODE_FG[S.mode]*chainK*(fxOn('fg')?2:1));
 }
 // 「突入！」「まだまだ」が交互に光って止まる抽選演出
 // 「突入！」と「まだまだ」が交互に光り、たい焼きも喜ぶ顔・しょんぼり顔に入れ替わる
@@ -2005,7 +2006,7 @@ function gaugeRewards(){
   if(!fxActive()) list.push({k:'fx',w:30,img:'t39',name:'おまけ発生！'});
   // ハッピー中は、もどる・クールは出ない。かわりにハッピーが満タンにもどることがある
   if(S.mode==='happy') list.push({k:'refill',w:30,img:'t08',name:'ハッピー満タン！'});
-  if(S.mode==='normal'||S.mode==='cool') list.push({k:'happy',w:15,img:'t07',name:'ハッピースロット！'});
+  if(S.mode==='normal'||S.mode==='cool') list.push({k:'happy',w:6,img:'t07',name:'ハッピースロット！'});
   if(S.mode==='normal') list.push({k:'cool', w:12,img:'t15',name:'クールスロット…'});
   if(S.mode==='cool')   list.push({k:'normal',w:45,img:'t02',name:'いつものスロット'});
   return list;
@@ -2111,7 +2112,7 @@ async function endFever(){
    効果は1度に1種類だけ。続いているあいだは、次のおまけは起きない */
 const FX_SPINS = 10, FX_MAX = 1;
 function fxActive(){ return S.fx.length>0; }
-const FX_SPIN_RATE = .04;          // スピンが止まったときに発生する割合（クールは2.5倍）
+const FX_SPIN_RATE = .02;          // スピンが止まったときに発生する割合（クールは2.5倍）
 const FX_MODE_RATE = .5;           // ハッピー・クールに入ったとき／終わったとき
 const FX_SYMS = ['smile','walk','tea','matcha','love'];
 const FX = {
