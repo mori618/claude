@@ -383,6 +383,9 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
 .jumbo{position:fixed;top:40%;left:100%;z-index:24;display:flex;pointer-events:none;height:130px;animation:jumboSwim 3.6s linear forwards}
 .jumbo img{height:130px;width:130px;margin-left:-1px;animation:jWave .5s ease-in-out infinite alternate}
 @keyframes jumboSwim{to{transform:translateX(calc(-100vw - 100%))}}
+/* ジャンボ予告：リールの前をジャンボたい焼きが横切る */
+.jumbo.cross{z-index:30;height:150px;animation:jumboSwim 2.4s cubic-bezier(.35,.1,.65,.9) forwards;filter:drop-shadow(0 0 18px rgba(255,210,63,.9)) drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.jumbo.cross img{height:150px;width:150px}
 @keyframes jWave{from{transform:translateY(-10px)}to{transform:translateY(10px)}}
 
 /* ちょっかい役 */
@@ -1343,6 +1346,16 @@ function cutin(img,text,cls=''){
   d.innerHTML=`<img src="img/${img}.png" alt=""><div class="ct">${text}</div>`;
   document.body.appendChild(d); setTimeout(()=>d.remove(),1700);
 }
+// ジャンボ予告：リールの高さを、頭から入ってしっぽまで横切る
+function jumboCross(){
+  const d=document.createElement('div'); d.className='jumbo cross';
+  const n=Math.ceil(innerWidth/150)+1;
+  d.innerHTML=['t25'].concat(Array(n).fill('t26'),['t27']).map(k=>`<img src="img/${k}.png" alt="">`).join('');
+  const {r}=reelsCenter(); d.style.top=(r.top+r.height/2-75)+'px';
+  document.body.appendChild(d); setTimeout(()=>d.remove(),2600);
+  Snd.yokoku(); Snd.noise(.6,.08,0,600); flash('#ffd23f'); shake(false);
+  setMsg('ジャンボが横切った…！',true);
+}
 function jumboParade(){
   const d=document.createElement('div'); d.className='jumbo';
   const n=Math.ceil(innerWidth/130)+3;
@@ -1375,8 +1388,8 @@ const PEEK_WORDS = {
 };
 // いつも出ないたい焼き：結果に合わせて選ぶ（ガセのときは強そうなものから）
 function peekRare(outcome){
-  const by={jumbo:['t25','t27'],wild:['t30'],love:['t08','t19'],heart:['t07','t19'],uttori:['t32','t07'],pon:['t33','t07'],cry:['t15','t14'],matcha:['t29','t31']};
-  return pick(by[outcome]||(outcome==='fake'?['t25','t30','t08','t03','t39']:['t03','t39','t04']));
+  const by={jumbo:['t26'],wild:['t30'],love:['t08','t19'],heart:['t07','t19'],uttori:['t32','t07'],pon:['t33','t07'],cry:['t15','t14'],matcha:['t29','t31']};
+  return pick(by[outcome]||(outcome==='fake'?['t30','t08','t03','t39']:['t03','t39','t04']));
 }
 function peekYokoku(outcome){
   const odds=PEEK_ODDS[outcome]||PEEK_ODDS.lose;
@@ -1385,6 +1398,7 @@ function peekYokoku(outcome){
   if(lv<0) return 0;
   if(lv===0){ peek('cheer',pick(PEEK_WORDS.normal)); return 0; }
   if(lv===1){ peek('cheer',pick(PEEK_WORDS.hot),{cls:'gold'}); Snd.tone(880,.08,'triangle',.06); return 1; }
+  if(lv===2 && (outcome==='jumbo'||(outcome==='fake'&&Math.random()<.25))){ jumboCross(); return 2; }
   if(lv===2){
     const n=Math.random()<.4?2:1, sides=['l','r','b','t'].sort(()=>Math.random()-.5);
     for(let i=0;i<n;i++) setTimeout(()=>peek('cheer',pick(PEEK_WORDS.hot),{img:peekRare(outcome),side:sides[i],cls:'gold',glow:true}),i*180);
@@ -1582,9 +1596,10 @@ async function spinInner(){
 
   Snd.lever();
   reels.forEach((r,i)=>setTimeout(()=>r.start(),i*70));
-  await yokoku(outcome);
-  // ちょっかい予告（フィーバー中は出さない）
-  if(!(S.fever>0) && peekYokoku(outcome)>=3) await sleep(400);
+  // ちょっかい予告（フィーバー中は出さない）。ジャンボが横切ったときは、ほかの予告は出さない
+  { const lv=!(S.fever>0)?peekYokoku(outcome):0;
+    if(lv>=2 && document.querySelector('.jumbo.cross')) await sleep(1500);
+    else { await yokoku(outcome); if(lv>=3) await sleep(400); } }
 
   // 1・2リール、のこりは1本ずつ（つながっていればリーチ）
   await sleep(800); await reels[0].stop(grid[0]);
