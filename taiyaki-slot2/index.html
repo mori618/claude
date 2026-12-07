@@ -1876,21 +1876,20 @@ async function doubleUp(amount){
 
 /* ========== 連チャン・フィーバー ========== */
 // 連チャンは画面に出さず、当たりやすさだけに効く。ゲージの表示を更新する
+// 〜連チャンのバッジは、当たった瞬間（うまい！などが出ているあいだ）だけ出して、すぐ消す
+let chainHideT=0;
 function updateChain(pop){
   renderFG();
   const b=$('#chainBadge'); if(!b) return;
-  const show=S.chain>=2 && !(S.fever>0||S.feverTotal>0);
-  if(show){
-    $('#chainN').textContent=S.chain;
-    b.style.setProperty('--cs',Math.min(1.45,1+(S.chain-2)*.1));
-    b.classList.remove('brk'); b.classList.add('on');
-    b.classList.toggle('hot',S.chain>=3&&S.chain<5); b.classList.toggle('max',S.chain>=5);
-    if(pop){ b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
-  }else if(b.classList.contains('on')){
-    // 連チャンが切れた：バッジが落ちて消える
-    b.classList.remove('on','pop'); b.classList.add('brk');
-    setTimeout(()=>b.classList.remove('brk','hot','max'),700);
-  }
+  const show=pop && S.chain>=2 && !(S.fever>0||S.feverTotal>0);
+  if(!show){ if(!chainHideT) b.classList.remove('on','pop'); return; }
+  $('#chainN').textContent=S.chain;
+  b.style.setProperty('--cs',Math.min(1.45,1+(S.chain-2)*.1));
+  b.classList.remove('brk'); b.classList.add('on');
+  b.classList.toggle('hot',S.chain>=3&&S.chain<5); b.classList.toggle('max',S.chain>=5);
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  clearTimeout(chainHideT);
+  chainHideT=setTimeout(()=>{ b.classList.remove('on','pop'); chainHideT=0; },2200);
 }
 // 連チャンが続いた瞬間の盛り上げ：音が1段ずつ高く、火花も増える
 function chainFx(){
