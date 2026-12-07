@@ -152,7 +152,7 @@ body{display:flex;justify-content:center}
   <h1 class="dg">たい焼き<br>釣り大会</h1>
   <img src="../taiyaki-slot/img/t04.png" alt="" style="width:22%">
   <div class="rules">
-    <b>ねらう</b><span>海を泳ぐたい焼きの影の近くをタップして投げる。大きい影ほどレア、煙が出ている影はこげ</span>
+    <b>ねらう</b><span>影の近くをタップして投げる。大きい影ほどレア、煙はこげ。「？」はまだ図鑑にいないたい焼き</span>
     <b>やり取り</b><span>長押しで巻く。たい焼きがあばれたら指を離す。あばれ中に巻き続けると糸が切れる</span>
     <b>連続</b><span>続けて釣ると倍率アップ。5匹で入れ食いタイム。こげは釣るとコンボが切れる</span>
   </div>
@@ -467,14 +467,19 @@ function img(id,x,y,s,flip,rot=0,a=1){const im=IM[id];if(!im||!im.complete||!im.
 function cover(k,a=1){const c=BAKED[k];if(!c){bakeBG();return;}ctx.globalAlpha=a;ctx.drawImage(c,0,0,W,H);ctx.globalAlpha=1;}
 function star(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}ctx.closePath();ctx.fill();}
 let feverA=0;
+function qmark(x,y){const b=Math.sin(G.t*4+x*.05)*3*S;ctx.save();ctx.translate(x,y+b);ctx.fillStyle='#fff8e7';ctx.strokeStyle='#4a2a12';ctx.lineWidth=2.5*S;ctx.beginPath();ctx.arc(0,0,11*S,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#e0303a';ctx.font=`900 ${14*S}px "M PLUS Rounded 1c"`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('？',0,1*S);ctx.restore();}
 function drawFish(f){
   const hooked=f.st==='hooked',wob=hooked?Math.sin(G.t*20)*.3:Math.sin(f.ph*2)*.07;
   if(f.jumbo){const seg=f.size*.92,dir=f.dir;
-    ['t25',...Array(f.len).fill('t26'),'t27'].forEach((p,i)=>shadow(p,f.x-dir*i*seg,f.y+Math.sin(G.t*4+i*.7)*4*S,f.size,dir>0,0,.62));
+    const jk=!!SV.dex.jumbo;
+    ['t25',...Array(f.len).fill('t26'),'t27'].forEach((p,i)=>{const yy=f.y+Math.sin(G.t*4+i*.7)*4*S;shadow(p,f.x-dir*i*seg,yy,f.size,dir>0,0,.62);if(jk&&!hooked)img(p,f.x-dir*i*seg,yy,f.size,dir>0,0,.32);});
+    if(!jk&&!hooked)qmark(f.x,f.y-f.size*.55);
     if(Math.random()<.25)G.parts.push({x:f.x-dir*rnd(0,seg*(f.len+1)),y:f.y+rnd(-15,15)*S,vx:0,vy:-25*S,life:.6,col:Math.random()<.5?'#ffd54a':'#fff',sz:5*S,star:true,fl:1});
     return;}
   const rk=RANKS.indexOf(f.k.r),flip=RIMG.has(f.k.id)?f.dir<0:f.dir>0;
   shadow(f.k.id,f.x,f.y,f.size,flip,wob,.5+rk*.04);
+  // 図鑑にいるたい焼きは影の中にうっすら姿が見える。まだのたい焼きは「？」が付く
+  if(!hooked){if(SV.dex[f.k.id])img(f.k.id,f.x,f.y,f.size,flip,wob,.32);else qmark(f.x,f.y-f.size*.55);}
   // 見分けるヒント：こげは煙が出る、レアはきらっと光る
   if(f.k.koge&&Math.random()<.18)G.parts.push({x:f.x+rnd(-10,10)*S,y:f.y-f.size*.3,vx:rnd(-8,8)*S,vy:-35*S,life:.9,col:'rgba(90,90,90,.55)',sz:7*S,star:false,fl:1});
   if(rk>=3&&Math.random()<(rk>=4?.22:.08))G.parts.push({x:f.x+rnd(-.4,.4)*f.size,y:f.y+rnd(-.3,.3)*f.size,vx:0,vy:-15*S,life:.45,col:rk>=4?'#ffe27a':'#fff',sz:(rk>=4?6:4)*S,star:true,fl:1});
