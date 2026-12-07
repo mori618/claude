@@ -124,7 +124,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #reelsWrap{position:relative;border-radius:14px;padding:8px;background:linear-gradient(180deg,#ffe8a8,#d9922a);box-shadow:inset 0 0 0 3px #8a4b0f}
 #reels{display:flex;gap:6px;position:relative;z-index:2}
 #reelBg{position:absolute;inset:8px;display:flex;gap:6px;z-index:0;pointer-events:none}
-/* ハッピー：桜色のリール。クール：水色のリールに雨すじ（たい焼きの色は変えない）
+/* ハッピー：桜色のリール。クール：水色のリールに雨すじ（たい焼きの色は変えない） */
 body[data-mode=happy] #reelBg div{background:radial-gradient(circle at 30% 20%,rgba(255,150,190,.35) 0 3px,transparent 4px) 0 0/22px 22px,linear-gradient(180deg,#ffb9d2 0%,#ffe6ef 18%,#fff6fa 50%,#ffe6ef 82%,#ffb9d2 100%)}
 body[data-mode=cool] #reelBg div{background:repeating-linear-gradient(100deg,transparent 0 14px,rgba(70,120,200,.13) 14px 16px),linear-gradient(180deg,#9fc0ea 0%,#d8e8fb 18%,#f0f6ff 50%,#d8e8fb 82%,#9fc0ea 100%)}
 #reelBg div{flex:none;width:var(--cellw,var(--cell));height:calc(var(--cell)*3);border-radius:10px;
@@ -708,7 +708,7 @@ body[data-flow=guru]:not(.fever) #bgPattern{inset:-60%;animation:spinBg 70s line
   <b>フィーバーゲージ</b>：当たるとたまり、満タンでフィーバー。大きい当たりほどたくさんたまる。ジャンボとグラサンそろいは一気に満タン。<br>
   <b>焼き加減</b>：リールの左のこげたい焼きが5つたまると、ごほうび（あんこ・フィーバー・当たりやすくなる・ハッピーやクールへの切りかえなど。中身はモードで変わる）。こげが3つそろうと必ず1つ、ハズレでもときどき1つたまる。フィーバー中のこげこげは、フィーバーが2回のびる。<br>
   <b>ハッピースロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
-  <b>クールスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多い。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たるたびに上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
+  <b>クールスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多く、ふつう・にっこり・おさんぽ・ひとやすみは元気のない子に入れかわる（役と配当は同じ）。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たるたびに上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
   <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>図鑑</b>：リールでそろえたたい焼きが載る。リールに出ないたい焼きは、できごと（5連チャン・焼き増し完走など）で会える。はじめて載ったら、ボーナスあんこ。<br><b>着せ替え</b>：あんこでリールの背景や、背景に流れるたい焼きの流れ方を買って、切りかえられる。流れるたい焼きは、図鑑で会えたたい焼きから4つまで選べる。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
@@ -780,6 +780,9 @@ const MODE_ODDS = {
   happy :{heart:.009,cry:.0015,uttori:.004,pon:.006},
   cool  :{heart:.0035,cry:.009}
 };
+// クールのときは、基本のたい焼きが元気のない子に入れかわる（役と配当は同じ）
+const MODE_IMG = {cool:{basic:'t13',smile:'t05',walk:'t35',tea:'t16'}};
+const symImg = k=>(MODE_IMG[S.mode]&&MODE_IMG[S.mode][k])||SYM[k].img;
 const MODE_PAY = {normal:1,happy:1.3,cool:.7};     // 配当の倍率
 const MODE_FG  = {normal:1,happy:1.5,cool:.55};    // フィーバーゲージのたまりやすさ
 const HAPPY_HIT = 1.3;     // ハッピー中は当たりやすさも上がる
@@ -986,7 +989,7 @@ class Reel{
     this.strip.innerHTML='';
     for(const s of syms){
       const c=document.createElement('div'); c.className='cell c-'+s;
-      const im=document.createElement('img'); im.src=`img/${SYM[s].img}.png`; im.alt=''; c.appendChild(im);
+      const im=document.createElement('img'); im.src=`img/${symImg(s)}.png`; im.alt=''; c.appendChild(im);
       if(s==='wild'){ const t=document.createElement('span'); t.className='tag'; t.textContent='WILD'; c.appendChild(t); }
       if(s==='head'||s==='body'||s==='tail'){ const t=document.createElement('span'); t.className='tag j'; t.textContent={head:'頭',body:'胴',tail:'しっぽ'}[s]; c.appendChild(t); }
       this.strip.appendChild(c);
@@ -2156,8 +2159,8 @@ const FX_SPIN_RATE = .02;          // スピンが止まったときに発生す
 const FX_MODE_RATE = .5;           // ハッピー・クールに入ったとき／終わったとき
 const FX_SYMS = ['smile','walk','tea','matcha','love'];
 const FX = {
-  more :{w:20, name:s=>`${SYM[s].name}が出やすい`, img:s=>SYM[s].img, sym:true},
-  pay  :{w:14, name:s=>`${SYM[s].name}の配当2倍`, img:s=>SYM[s].img, sym:true},
+  more :{w:20, name:s=>`${SYM[s].name}が出やすい`, img:s=>symImg(s), sym:true},
+  pay  :{w:14, name:s=>`${SYM[s].name}の配当2倍`, img:s=>symImg(s), sym:true},
   koge :{w:12, name:()=>'こげがたまりやすい', img:()=>'t23'},
   fg   :{w:12, name:()=>'フィーバーゲージ2倍', img:()=>'t39'},
   wild :{w:8,  name:()=>'グラサンが出やすい', img:()=>'t30'},
@@ -2329,7 +2332,7 @@ function dexNext(){
 const dexEvent = k=>{ if(DEX_EVENT[k]) dexAdd(k); };
 // 当たりで載せる：そろえたたい焼き。ジャンボは頭・胴・しっぽまとめて
 function dexWins(wins){
-  wins.forEach(w=>{ if(w.kind==='jumbo'){ dexAdd('t25'); dexAdd('t26'); dexAdd('t27'); } else dexAdd(SYM[w.kind].img); });
+  wins.forEach(w=>{ if(w.kind==='jumbo'){ dexAdd('t25'); dexAdd('t26'); dexAdd('t27'); } else dexAdd(symImg(w.kind)); });
 }
 
 /* ===== 着せ替え =====
