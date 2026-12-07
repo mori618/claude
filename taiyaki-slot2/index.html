@@ -81,6 +81,10 @@ header{width:100%;text-align:center;position:relative}
 @keyframes fxIn{30%{box-shadow:0 0 0 3px #fff,0 0 30px #ffd23f;transform:scale(1.03)}}
 
 /* 鉄板がのびる（列が増える） */
+.reel.shrink,#reelBg div.shrink{animation:reelShrink .6s ease-in forwards}
+@keyframes reelShrink{30%{transform:scaleY(1.06)}100%{transform:scaleY(0) translateY(30px);opacity:0}}
+.reel.settle{animation:reelSettle .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes reelSettle{0%{transform:scaleX(.92)}100%{transform:none}}
 .reel.grow,#reelBg div.grow{animation:reelGrow .6s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes reelGrow{from{transform:scaleY(.1) translateY(-40px);opacity:0}}
 .sub{font-family:"Dela Gothic One";font-size:11px;letter-spacing:6px;color:rgb(var(--t14));margin-top:2px}
@@ -1107,9 +1111,15 @@ function reachAt(g,i,hot){
 const findReach=g=>reachAt(g,2,false);
 const hotReach=g=>reachAt(g,2,true);
 // 3本目より右で、ねらったライン以外がつながっていないか
-function cleanAfter(g,li){ for(let i=3;i<NR;i++){ if(reachAt(g,i,false).some(x=>x.li!==li)) return false; } return true; }
+function cleanAfter(g,li){ const ok=[].concat(li); for(let i=3;i<NR;i++){ if(reachAt(g,i,false).some(x=>!ok.includes(x.li))) return false; } return true; }
+// 5列のときは、ときどき何本ものラインが同時にそろう（増えるぶんは小さめの役）
+// 当たりのうち 2本同時 約22%・3本 約5%・4本 約1.5%
+const MULTI_ODDS = [[3,.015],[2,.05],[1,.22]];   // [増える本数, 割合]
+const DOUBLE_SYM = {smile:5,walk:3,tea:1.5,matcha:.5};
 // 抽選結果どおりの盤面を作る。ねらった役以外の当たり・リーチは出さない
 function buildGrid(outcome){
+  let extra=0;
+  if(NR===5 && !['lose','fake','wild'].includes(outcome)){ const r=Math.random(); let acc=0; for(const [n,p] of MULTI_ODDS){ acc+=p; if(r<acc){ extra=n; break; } } }
   for(let tries=0;tries<1500;tries++){
     const g=fillRandom();
     if(outcome==='lose'){
@@ -1125,6 +1135,29 @@ function buildGrid(outcome){
       if(outcome==='jumbo'){ g[0][ln[0]]='head'; for(let c=1;c<len-1;c++) g[c][ln[c]]='body'; g[len-1][ln[len-1]]='tail'; }
       else if(outcome==='wild'){ for(let c=0;c<len;c++) g[c][ln[c]]='wild'; if(len<NR) g[len][ln[len]]='koge'; }
       else { for(let c=0;c<len;c++) g[c][ln[c]]=outcome; if(Math.random()<.2){ const r=Math.floor(Math.random()*len); g[r][ln[r]]='wild'; } }
+      // 何本も同時：見つかりにくいときは本数を減らしていく
+      let ex=Math.max(0,extra-Math.floor(tries/300));
+      if(ex===3 && outcome==='jumbo') ex=2;
+      if(ex===3){
+        // 4本同時：横3本＋ななめ1本。まんなかと右下にグラサンが入ってつながる
+        const g4=fillRandom(); let B=weighted(DOUBLE_SYM), C=weighted(DOUBLE_SYM);
+        if(B===outcome) B=outcome==='smile'?'walk':'smile'; if(C===outcome||C===B) C=[outcome,B].includes('tea')?'matcha':'tea';
+        for(let c=0;c<3;c++){ g4[c][0]=outcome; g4[c][1]=B; g4[c][2]=C; }
+        g4[1][1]='wild'; g4[2][2]='wild';
+        const w=evaluate(g4);
+        if(w.length===4 && w.some(x=>x.li===3&&x.kind===outcome) && w.filter(x=>x.kind===outcome).length===2
+          && cleanAfter(g4,[0,1,2,3]) && !hasVertical(g4)) return g4;
+        continue;
+      }
+      if(ex>0){
+        const others=LINES.map((_,i)=>i).filter(i=>i!==li).sort(()=>Math.random()-.5).slice(0,ex);
+        const want=others.map(i=>{ let sy=weighted(DOUBLE_SYM); if(sy===outcome) sy=outcome==='smile'?'walk':'smile'; return {li:i,kind:sy,len:+weighted({3:6,4:3,5:1})}; });
+        want.forEach(x=>{ for(let c=0;c<x.len;c++) g[c][LINES[x.li][c]]=x.kind; });
+        const w=evaluate(g), a=w.find(x=>x.li===li), ok=[li,...others];
+        if(w.length===1+ex && a && a.len===len && a.kind===outcome && want.every(x=>w.some(y=>y.li===x.li&&y.kind===x.kind&&y.len===x.len))
+          && findReach(g).every(x=>ok.includes(x.li)) && cleanAfter(g,ok) && !hasVertical(g)) return g;
+        continue;
+      }
       const w=evaluate(g);
       if(w.length===1 && w[0].li===li && w[0].len===len && findReach(g).every(x=>x.li===li) && cleanAfter(g,li) && !hasVertical(g)) return g;
     }
@@ -1164,7 +1197,18 @@ async function syncReels(){
     cutin('t26','鉄板がのびた！','gold');
     await sleep(1100);
   }else{
+    // 鉄板がちぢむ：右の2列がしぼんで湯気になって消え、残った3列がはねる
+    const extra=reels.slice(3).map(r=>r.el).concat([...$('#reelBg').children].slice(3));
+    extra.forEach(e=>e.classList.add('shrink'));
+    const rr=$('#reelsWrap').getBoundingClientRect();
+    for(let k=0;k<22;k++) spawnSpark(rr.right-rr.width*.2+rand(-30,30),rr.top+rr.height*rand(.1,.9),{color:pick(['#ffffff','#f3e3c3','#d8d8d8'])});
+    Snd.tone(523,.15,'triangle',.08); Snd.tone(392,.2,'triangle',.08,.12); Snd.tone(262,.35,'triangle',.08,.26); Snd.noise(.5,.06,0,900);
+    setMsg('鉄板がもとにもどった');
+    await sleep(650);
     setReelCount(3,false); flash('#fff');
+    reels.forEach(r=>{ r.el.classList.remove('settle'); void r.el.offsetWidth; r.el.classList.add('settle'); });
+    cutin('t26','鉄板がもどった');
+    await sleep(700);
   }
 }
 
