@@ -1047,7 +1047,7 @@ const YOKOKU_ODDS = {jumbo:.85,wild:.7,love:.6,matcha:.45,tea:.35,walk:.2,smile:
 // 1回あたりの当選確率（通常時）。fakeは「リーチはずれ」
 const ODDS = {jumbo:.001,wild:.001,love:.0009,matcha:.0025,tea:.005,walk:.012,smile:.07,basic:.15,fake:.06};
 // フィーバー中は当選確率を上げる（配当2倍のかわりに5列）
-const FEVER_BOOST = 1.5;
+const FEVER_BOOST = 1.1;
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
 function lottery(){
   const m=(S.fever>0?FEVER_BOOST:CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)])*(S.boost>0?BOOST_RATE:1)*(S.mode==='happy'?HAPPY_HIT:1);
@@ -1983,9 +1983,10 @@ async function addFG(v){
 }
 // 当たりから、ゲージにたまる量を決める（大きい当たりほど多い。連チャン中は少し多め）
 function fgPoints(mult,replayOnly){
-  if(replayOnly) return 1;
+  // 小さい当たりでも目に見えて進むように、当たりごとに2＋倍率×0.9（上限35）。リプレイは1
   const chainK=1+.15*Math.max(0,Math.min(4,S.chain-1));
-  return Math.round(Math.min(30,mult*.6)*MODE_FG[S.mode]*chainK*(fxOn('fg')?2:1));
+  const base=replayOnly?1:Math.min(35,2+mult*.9);
+  return Math.round(base*MODE_FG[S.mode]*chainK*(fxOn('fg')?2:1));
 }
 // 「突入！」「まだまだ」が交互に光って止まる抽選演出
 // 「突入！」と「まだまだ」が交互に光り、たい焼きも喜ぶ顔・しょんぼり顔に入れ替わる
