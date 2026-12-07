@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a1633">
+<title>たい焼きスロット2</title>
+<link rel="icon" href="img/t00.png">
+<link rel="apple-touch-icon" href="img/t00.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* 基調の色：いつもは緑、ハッピーは桜、クールは藍 */
+:root{--t0:47,175,115;--t1:19,84,57;--t2:41,124,84;--t3:14,47,32;--t4:75,215,147;--t5:64,200,136;--t6:31,103,69;--t7:33,110,73;--t8:16,57,38;--t9:53,145,100;--t10:29,97,64;--t11:10,38,26;--t12:30,98,66;--t13:33,87,61;--t14:154,244,186;--t15:218,251,231;--t16:165,211,187;--t17:88,236,164;--t18:107,238,161;--t19:97,238,166;--t20:80,236,154;--t21:34,118,78;--t22:12,48,32;--t23:44,156,105;--t24:6,26,18;--t25:12,42,29;--t26:9,33,23;--t27:15,55,37}
+body[data-mode=happy]{--t0:221,94,132;--t1:136,23,51;--t2:187,53,94;--t3:84,21,39;--t4:240,163,188;--t5:228,140,167;--t6:160,39,76;--t7:169,43,82;--t8:98,22,45;--t9:200,83,121;--t10:153,37,74;--t11:74,14,31;--t12:153,39,74;--t13:137,44,73;--t14:254,240,247;--t15:254,240,247;--t16:250,244,246;--t17:252,196,214;--t18:253,221,235;--t19:253,208,224;--t20:251,184,208;--t21:180,43,85;--t22:86,18,36;--t23:213,72,112;--t24:56,11,22;--t25:78,18,33;--t26:66,14,28;--t27:96,21,42}
+body[data-mode=cool]{--t0:31,79,191;--t1:11,31,92;--t2:31,63,134;--t3:10,22,51;--t4:58,114,232;--t5:47,99,217;--t6:22,49,112;--t7:24,54,119;--t8:11,26,62;--t9:42,79,156;--t10:20,48,106;--t11:6,16,42;--t12:22,48,106;--t13:26,47,94;--t14:143,196,255;--t15:214,232,255;--t16:159,179,217;--t17:70,130,255;--t18:90,160,255;--t19:80,140,255;--t20:60,130,255;--t21:24,56,128;--t22:8,20,52;--t23:30,70,170;--t24:4,10,28;--t25:8,18,46;--t26:6,14,36;--t27:10,24,60}
+
+:root{
+  --cell:96px;
+  --gold:#ffd23f; --gold2:#ff9e1b; --cream:#fff6e2; --navy:rgb(var(--t3));
+}
+/* テーマで変わる色は body で決める（モードの切りかえが下まで届くように） */
+body{--red:rgb(var(--t0)); --deep:rgb(var(--t1)); --anko:rgb(var(--t2)); --navy:rgb(var(--t3))}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--navy);font-family:"M PLUS Rounded 1c",sans-serif;color:#fff;touch-action:manipulation}
+body{display:flex;justify-content:center}
+
+/* 背景：たい焼きの流れる柄 */
+#bg{position:fixed;inset:-20%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 30%,rgba(var(--t17),.38),transparent 60%),
+    radial-gradient(circle at 10% 90%,rgba(255,90,150,.22),transparent 50%),
+    radial-gradient(circle at 90% 80%,rgba(255,210,63,.2),transparent 50%),
+    var(--navy)}
+#bgPattern{position:fixed;inset:-200px;z-index:0;pointer-events:none;opacity:.13;
+  background-image:url(img/bg-pattern.png);background-size:168px 168px;background-repeat:repeat;
+  animation:bgScroll 18s linear infinite;transform:rotate(-12deg)}
+@keyframes bgScroll{from{background-position:0 0}to{background-position:168px 168px}}
+body.fever #bgPattern{opacity:.35;animation:bgScroll 4s linear infinite,hue 2s linear infinite}
+body.fever #bg{animation:hue 3s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+
+#app{position:relative;z-index:1;width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 8px);gap:6px}
+#app.shake{animation:shake .45s}
+#app.shakeBig{animation:shakeBig .8s}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
+@keyframes shakeBig{0%,100%{transform:translate(0) rotate(0)}10%{transform:translate(-14px,8px) rotate(-1.5deg)}25%{transform:translate(12px,-10px) rotate(1.5deg)}40%{transform:translate(-10px,6px) rotate(-1deg)}55%{transform:translate(8px,-6px) rotate(1deg)}70%{transform:translate(-5px,3px)}85%{transform:translate(3px,-2px)}}
+
+/* タイトル */
+header{width:100%;text-align:center;position:relative}
+.title{font-family:"Dela Gothic One",sans-serif;font-size:30px;line-height:1.1;letter-spacing:2px;
+  background:linear-gradient(180deg,#fffbe0 0%,var(--gold) 45%,var(--gold2) 60%,#ffe58a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 var(--deep)) drop-shadow(0 0 10px rgba(255,160,40,.7));
+  display:flex;align-items:center;justify-content:center;gap:6px}
+.title img{width:38px;filter:none;animation:bob 1.2s ease-in-out infinite}
+.title img:last-child{transform:scaleX(-1);animation-delay:.6s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.title{white-space:nowrap;font-size:min(30px,7vw)}
+.title img{width:min(38px,9vw)}
+.title .two{font-size:min(36px,8.6vw);margin-left:-2px;background:linear-gradient(180deg,#fff,#ffe58a 40%,#ff5a8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* 特殊効果（おまけ）のバー：今かかっている効果を並べる */
+#fxBar{width:100%;display:flex;align-items:center;gap:6px;margin-top:6px;padding:4px 6px;min-height:44px;
+  background:linear-gradient(180deg,rgb(var(--t7)),rgb(var(--t8)));border:2px solid #b8862e;border-radius:14px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+#fxBar .fx.off{background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+#fxBar .fx.off img{filter:grayscale(1) brightness(.45);animation:none}
+#fxBar .fx.off b{color:rgba(255,255,255,.4)}
+#fxBar .fx{flex:1;min-width:0;display:flex;align-items:center;gap:4px;padding:2px 6px 2px 2px;border-radius:10px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,210,63,.35)}
+#fxBar .fx img{width:30px;height:30px;flex:none;object-fit:contain;animation:bob 1.4s ease-in-out infinite}
+#fxBar .fx div{min-width:0;line-height:1.15}
+#fxBar .fx b{display:block;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fxBar .fx small{font-size:10px;font-weight:800;color:var(--gold)}
+#fxBar .fx{padding:2px 10px 2px 4px}
+#fxBar .fx div{flex:1}
+#fxBar .fx b{font-size:14px}
+#fxBar .fx .left{font-family:"Dela Gothic One";font-size:16px;white-space:nowrap}
+#fxBar.in{animation:fxIn .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes fxIn{30%{box-shadow:0 0 0 3px #fff,0 0 30px #ffd23f;transform:scale(1.03)}}
+
+/* 鉄板がのびる（列が増える） */
+.reel.grow,#reelBg div.grow{animation:reelGrow .6s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes reelGrow{from{transform:scaleY(.1) translateY(-40px);opacity:0}}
+.sub{font-family:"Dela Gothic One";font-size:11px;letter-spacing:6px;color:rgb(var(--t14));margin-top:2px}
+body.fever .sub{color:#fff;animation:blink .3s steps(2) infinite}
+
+/* 情報バー */
+#info{width:100%;display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:6px}
+.box{background:linear-gradient(180deg,rgb(var(--t6)),rgb(var(--t3)));border:2px solid #b8862e;border-radius:10px;padding:3px 8px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.box .lb{font-size:10px;color:rgb(var(--t14));font-weight:800;letter-spacing:1px;display:flex;align-items:center;gap:3px}
+.box .lb img{width:16px}
+.box .v{font-family:"Dela Gothic One";font-size:20px;color:var(--gold);text-align:right;line-height:1.15;text-shadow:0 0 8px rgba(255,200,60,.6)}
+#winBox .v{color:#ff6b8b;text-shadow:0 0 8px rgba(255,80,120,.7)}
+#winBox.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.12)}}
+
+/* 筐体 */
+#machine{position:relative;margin:8px 0 6px;padding:14px 12px 12px;border-radius:22px;
+  background:linear-gradient(180deg,rgb(var(--t4)) 0%,var(--red) 40%,var(--deep) 100%);
+  box-shadow:0 0 0 4px var(--gold),0 0 0 7px #8a4b0f,0 0 30px rgba(var(--t18),.55),0 12px 30px rgba(0,0,0,.6)}
+body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
+@keyframes feverGlow{from{box-shadow:0 0 0 4px var(--gold),0 0 0 7px #8a4b0f,0 0 30px rgba(var(--t18),.6)}to{box-shadow:0 0 0 4px #fff,0 0 0 7px #ff2b8a,0 0 60px rgba(255,60,200,.9)}}
+.lamps{position:absolute;left:14px;right:14px;height:20px;display:flex;justify-content:space-between;pointer-events:none}
+.lamps.top{top:-12px}.lamps.bot{bottom:-12px}
+.lamps img{width:22px;height:22px;filter:brightness(.9) saturate(.85)}
+.lamps.mode{left:30px;right:30px;height:26px}.lamps.mode.top{top:-14px}.lamps.mode.bot{bottom:-14px}
+.lamps.mode img{width:28px;height:28px;filter:drop-shadow(0 0 6px rgba(255,255,255,.7))}
+.lamps img.off{filter:grayscale(1) brightness(.3)!important;opacity:.55;animation:none!important}
+.lamps img.drop{animation:lampDrop .6s ease-in forwards!important}
+@keyframes lampDrop{30%{transform:scale(1.5)}100%{transform:translateY(16px) scale(.6) rotate(40deg);opacity:.2}}
+/* ランプは大事な時（当たり・リーチ・フィーバー・あつあつタイム）だけ点滅 */
+#machine.hot .lamps img,#machine.reach .lamps img,#machine.boost .lamps img,body.fever .lamps img{animation:lamp .5s steps(1) infinite}
+.lamps img:nth-child(odd){animation-delay:.6s}
+@keyframes lamp{0%{filter:brightness(1.25) drop-shadow(0 0 6px #ffd23f)}50%{filter:brightness(.55) saturate(.6)}}
+#machine.hot .lamps img,body.fever #machine.hot .lamps img{animation-duration:.18s}
+#machine.reach .lamps img{animation-duration:.3s}
+
+#reelsWrap{position:relative;border-radius:14px;padding:8px;background:linear-gradient(180deg,#ffe8a8,#d9922a);box-shadow:inset 0 0 0 3px #8a4b0f}
+#reels{display:flex;gap:6px;position:relative;z-index:2}
+#reelBg{position:absolute;inset:8px;display:flex;gap:6px;z-index:0;pointer-events:none}
+/* ハッピー：桜色のリールに、オレンジのたい焼きもピンクに焼ける
+   クール：水色のリールに雨すじ、たい焼きも青く冷める */
+body[data-mode=happy] #reelBg div{background:radial-gradient(circle at 30% 20%,rgba(255,150,190,.35) 0 3px,transparent 4px) 0 0/22px 22px,linear-gradient(180deg,#ffb9d2 0%,#ffe6ef 18%,#fff6fa 50%,#ffe6ef 82%,#ffb9d2 100%)}
+body[data-mode=cool] #reelBg div{background:repeating-linear-gradient(100deg,transparent 0 14px,rgba(70,120,200,.13) 14px 16px),linear-gradient(180deg,#9fc0ea 0%,#d8e8fb 18%,#f0f6ff 50%,#d8e8fb 82%,#9fc0ea 100%)}
+.cell img{transition:filter .4s}
+body[data-mode=happy] :is(.c-basic,.c-smile,.c-walk,.c-tea,.c-head,.c-body,.c-tail) img{filter:hue-rotate(-50deg) saturate(.9) brightness(1.12)}
+body[data-mode=cool] :is(.c-basic,.c-smile,.c-walk,.c-tea,.c-head,.c-body,.c-tail) img{filter:hue-rotate(180deg) saturate(.75) brightness(1.02)}
+#reelBg div{flex:none;width:var(--cellw,var(--cell));height:calc(var(--cell)*3);border-radius:10px;
+  background:linear-gradient(180deg,#f3dcb0 0%,var(--cream) 18%,#fffdf6 50%,var(--cream) 82%,#f3dcb0 100%)}
+.reel{position:relative;width:var(--cellw,var(--cell));height:calc(var(--cell)*3);overflow:hidden;border-radius:10px}
+.reel::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:10px;
+  box-shadow:inset 0 14px 14px -8px rgba(60,20,0,.45),inset 0 -14px 14px -8px rgba(60,20,0,.45)}
+.strip{position:absolute;left:0;top:0;width:100%;will-change:transform}
+.strip.blur{filter:blur(1.4px)}
+.cell{height:var(--cell);display:flex;align-items:center;justify-content:center;position:relative}
+.cell img{width:86%;height:86%;object-fit:contain;pointer-events:none}
+.cell.c-head img,.cell.c-body img,.cell.c-tail img{width:100%;height:100%}
+.cell .tag{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-family:"Dela Gothic One";font-size:calc(var(--cellw,var(--cell))*.13);
+  color:#fff;background:#111;border-radius:6px;padding:0 5px;letter-spacing:1px;line-height:1.35;white-space:nowrap}
+.cell .tag.j{background:var(--red)}
+.cell.win{animation:winCell .5s ease-in-out infinite alternate;z-index:2}
+.cell.win img{filter:drop-shadow(0 0 8px #ffd23f) drop-shadow(0 0 4px #fff)}
+@keyframes winCell{from{transform:scale(1)}to{transform:scale(1.14) rotate(-4deg)}}
+.cell.dim{opacity:.3;transition:opacity .2s}
+.cell.reachGlow img{filter:drop-shadow(0 0 10px #ff2b2b) drop-shadow(0 0 4px #fff);animation:bob .4s infinite}
+#lineSvg{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visible}
+#lineSvg polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:6;stroke-dasharray:14 8;animation:dash .5s linear infinite;filter:drop-shadow(0 0 4px #fff)}
+@keyframes dash{to{stroke-dashoffset:-22}}
+
+/* リーチ */
+#machine.reach{animation:reachPulse .35s ease-in-out infinite alternate}
+@keyframes reachPulse{from{box-shadow:0 0 0 4px var(--gold),0 0 0 7px #8a4b0f,0 0 20px rgba(255,0,0,.6)}to{box-shadow:0 0 0 4px #fff,0 0 0 7px #ff0000,0 0 60px rgba(255,0,0,1)}}
+#reachBanner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;
+  font-family:"Dela Gothic One";font-size:46px;white-space:nowrap;color:#fff;opacity:0;
+  -webkit-text-stroke:3px #c8102e;paint-order:stroke fill;text-shadow:0 0 18px #ff2b2b,0 4px 0 #5a0a14}
+#reachBanner.on{animation:reachIn 1.6s ease-out forwards}
+#reachBanner.jumbo{color:var(--gold);-webkit-text-stroke:3px rgb(var(--t1));font-size:38px}
+@keyframes reachIn{0%{opacity:0;transform:translate(-50%,-50%) scale(3)}15%{opacity:1;transform:translate(-50%,-50%) scale(.9)}25%{transform:translate(-50%,-50%) scale(1.05)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+
+/* ゲージ */
+#gaugeRow{width:100%;display:flex;align-items:center;gap:6px;margin-top:8px}
+#gaugeRow .gl{font-size:11px;font-weight:800;color:rgb(var(--t14));white-space:nowrap}
+#gauge{flex:1;margin-left:10px;height:16px;border-radius:10px;background:rgb(var(--t11));border:2px solid #b8862e;position:relative;overflow:visible}
+#gaugeFill{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#ffe9b8,#f7b545,#c56a12,#7a3b06);transition:width .4s}
+#gaugeIcon{position:absolute;top:50%;width:30px;transform:translate(-50%,-55%);transition:left .4s;left:0}
+#gauge.full #gaugeFill{animation:blinkFill .25s infinite alternate}
+#gauge.near #gaugeFill{animation:blinkFill .6s infinite alternate}
+#gauge.near #gaugeIcon{animation:shiver .12s linear infinite}
+#machine.boost .lamps img{animation-duration:.25s}
+.roul.rw{font-size:34px}
+.rwRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 6px}
+.rwCard{padding:6px 2px 4px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);transition:transform .08s,box-shadow .08s,background .08s}
+.rwCard img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto}
+.rwCard span{display:block;white-space:nowrap;font-size:10px;font-weight:800;color:rgb(var(--t15));line-height:1.2;margin-top:2px}
+.rwCard.on{background:rgba(255,210,63,.22);box-shadow:inset 0 0 0 3px var(--gold),0 0 16px rgba(255,210,63,.7);transform:scale(1.08)}
+.rwCard.final{animation:pulse .5s ease-in-out infinite}
+@keyframes blinkFill{to{filter:brightness(1.6)}}
+
+#fg{flex:1;width:14px;border-radius:8px;background:rgb(var(--t11));border:2px solid #b8862e;position:relative;overflow:hidden}
+#fgFill{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:6px;background:linear-gradient(0deg,#ffe58a,#ff9e1b,#ff2b8a);transition:height .5s cubic-bezier(.2,1.4,.4,1)}
+#fgIcon{width:26px;height:26px;object-fit:contain;flex:none;filter:grayscale(.7) brightness(.8);transition:filter .3s}
+#fg.near #fgFill{animation:blinkFill .5s infinite alternate}
+/* 〜連チャン：機械の右上に出る。続くほど大きく、熱い色に */
+#chainBadge{position:absolute;right:14px;top:-12px;z-index:6;display:flex;align-items:baseline;gap:2px;padding:2px 12px 4px;border-radius:999px;
+  background:linear-gradient(180deg,#fff6b0,#ffd23f 55%,#ff9e1b);box-shadow:0 3px 0 #8a4b0f,0 0 0 3px #fff;transform:rotate(4deg) scale(var(--cs,1));
+  transform-origin:right center;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+#chainBadge b{font-family:"Dela Gothic One";font-size:30px;line-height:1;color:#c8102e;-webkit-text-stroke:1px #fff;paint-order:stroke fill}
+#chainBadge span{font-family:"Dela Gothic One";font-size:14px;color:#5a1a0a}
+#chainBadge.on{opacity:1}
+#chainBadge.pop{animation:chainPop .45s cubic-bezier(.2,1.8,.4,1)}
+#chainBadge.hot{background:linear-gradient(180deg,#ffd0a0,#ff8a3d 50%,#ff3b3b);box-shadow:0 3px 0 #6d0a1e,0 0 0 3px #fff,0 0 24px #ff6a3d}
+#chainBadge.hot b{color:#fff;-webkit-text-stroke:2px #8a0a1e}
+#chainBadge.max{background:linear-gradient(90deg,#ff3b3b,#ffb21a,#fff23b,#4dff6a,#3bd6ff,#b23bff);background-size:300% 100%;animation:chainRainbow 1.2s linear infinite;box-shadow:0 3px 0 #3a1a5a,0 0 0 3px #fff,0 0 30px #fff}
+#chainBadge.max b{color:#fff;-webkit-text-stroke:2px #3a1a5a}
+#chainBadge.max span{color:#fff;-webkit-text-stroke:1px #3a1a5a;paint-order:stroke fill}
+#chainBadge.brk{opacity:0;transform:rotate(30deg) translateY(30px) scale(.6);transition:opacity .6s,transform .6s ease-in}
+@keyframes chainPop{0%{transform:rotate(4deg) scale(calc(var(--cs,1)*1.8))}100%{transform:rotate(4deg) scale(var(--cs,1))}}
+@keyframes chainRainbow{to{background-position:300% 0}}
+#betUp{position:relative}
+#betUp.capUp{animation:capGlow .5s ease-in-out infinite alternate}
+#betUp.capUp::after{content:"上限アップ！";position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:-24px;white-space:nowrap;font-size:12px;font-weight:800;color:#3a1a0a;background:var(--gold);padding:2px 8px;border-radius:999px;box-shadow:0 2px 0 #b8862e;animation:bob 1s ease-in-out infinite}
+@keyframes capGlow{to{box-shadow:0 0 0 3px #ffd23f,0 0 22px #ffd23f}}
+#fgCol.near #fgIcon{filter:none;animation:shiver .12s linear infinite}
+body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b,#ffb21a,#fff23b,#4dff6a,#3bd6ff,#b23bff);animation:blinkFill .3s infinite alternate}
+#machRow{display:flex;gap:6px;align-items:stretch}
+#kogeCol,#fgCol{width:30px;flex:none;display:flex;align-items:center;padding:6px 0;border-radius:12px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+#kogeCol{flex-direction:column-reverse;justify-content:space-around}
+#fgCol{flex-direction:column;gap:4px}
+#kogeCol img{width:26px;height:26px;object-fit:contain;filter:grayscale(1) brightness(.35);transition:filter .3s,transform .3s}
+#kogeCol img.on{filter:none;transform:scale(1.08)}
+#kogeCol img.pop{animation:lampPop .5s cubic-bezier(.2,1.8,.4,1)}
+#kogeCol.full img{animation:shiver .15s linear infinite}
+#chainRow{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:-2px}
+#chainRow .gl{font-size:11px;font-weight:800;color:rgb(var(--t14));white-space:nowrap}
+#chainLamps{display:flex;gap:2px}
+#chainLamps img{width:26px;height:26px;filter:grayscale(1) brightness(.45);transition:filter .2s,transform .2s}
+#chainLamps img.on{filter:drop-shadow(0 0 6px #ff8a00);animation:bob .5s ease-in-out infinite}
+#chainLamps img.on:nth-child(even){animation-delay:.25s}
+#chainLamps img.on.pop{animation:lampPop .5s cubic-bezier(.2,1.8,.4,1),bob .5s .5s ease-in-out infinite;filter:drop-shadow(0 0 10px #ffd23f) brightness(1.2)}
+@keyframes lampPop{0%{transform:scale(.4)}60%{transform:scale(1.6)}100%{transform:scale(1)}}
+.roulRow{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin:-4px 0 4px}
+.roulRow img{width:40px;height:40px;object-fit:contain;animation:bob .6s ease-in-out infinite}
+.roulImg{display:block;width:120px;height:120px;margin:4px auto -8px;object-fit:contain}
+.roulImg.ok{filter:drop-shadow(0 0 14px rgba(255,210,63,.8))}
+.roulImg.ng{filter:grayscale(.5) brightness(.75)}
+.roulImg.final.ok{filter:drop-shadow(0 0 22px #ffd23f);animation:jump .4s ease-in-out infinite alternate}
+.roulImg.final.ng{filter:grayscale(.6) brightness(.7);animation:droop 1s ease-out forwards}
+@keyframes jump{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-16px) rotate(6deg) scale(1.08)}}
+@keyframes droop{to{transform:translateY(8px) rotate(-10deg) scale(.92)}}
+.roul{margin:16px 0 4px;text-align:center;font-family:"Dela Gothic One";font-size:60px;line-height:1.2;-webkit-text-stroke:2px rgb(var(--t3));paint-order:stroke fill}
+.roul.ok{color:var(--gold);text-shadow:0 0 18px #ff9e1b}.roul.ng{color:rgb(var(--t16))}
+.roul.final{animation:bigIn .4s cubic-bezier(.2,1.6,.4,1)}
+.roul.final.ok{color:#fff;text-shadow:0 0 24px #ffd23f,0 0 40px #ff2b8a}
+#msg{width:100%;min-height:22px;text-align:center;font-weight:800;font-size:14px;color:#fff;text-shadow:0 2px 0 #000}
+#msg.hl{color:var(--gold);animation:blink .4s steps(2) 4}
+@keyframes blink{50%{opacity:.25}}
+
+/* 操作 */
+#controls{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.sideBtn{flex:1;height:52px;border:none;border-radius:14px;font-family:"Dela Gothic One";font-size:13px;color:#fff;
+  background:linear-gradient(180deg,rgb(var(--t9)),rgb(var(--t10)));box-shadow:0 4px 0 rgb(var(--t11));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.sideBtn .ud{display:flex;align-items:center;gap:3px;font-size:16px;letter-spacing:1px}
+.sideBtn small{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:10px;color:rgb(var(--t14))}
+.sideBtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgb(var(--t11))}
+.sideBtn.active{background:linear-gradient(180deg,#ffb02a,#d26a00);box-shadow:0 4px 0 #6a3300,0 0 12px rgba(255,170,40,.8)}
+#spinBtn{width:104px;height:104px;flex:none;border-radius:50%;border:none;position:relative;
+  background:radial-gradient(circle at 50% 35%,#ffe58a,#ffb21a 55%,#d26a00);
+  box-shadow:0 6px 0 #7a3b06,0 0 0 4px #fff3,0 0 24px rgba(255,170,40,.9);display:flex;align-items:center;justify-content:center}
+#spinBtn img{width:78%;transition:transform .2s;pointer-events:none}
+#spinBtn span{position:absolute;bottom:10px;font-family:"Dela Gothic One";font-size:14px;color:rgb(var(--t1));letter-spacing:2px;text-shadow:0 1px 0 #fff8}
+#spinBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #7a3b06,0 0 20px rgba(255,170,40,.9)}
+#spinBtn.busy{filter:grayscale(.5) brightness(.8)}
+#spinBtn.gold{background:radial-gradient(circle at 50% 35%,#fff,#ffd23f 45%,#ff2b8a);animation:spinGold .3s infinite alternate}
+@keyframes spinGold{to{box-shadow:0 6px 0 #7a3b06,0 0 40px #ff2b8a,0 0 0 6px #fff}}
+#spinBtn.rainbow{animation:hue .6s linear infinite}
+#footer{display:flex;gap:6px;font-size:11px;font-weight:800}
+#footer button{background:none;border:none;color:rgb(var(--t14));font:inherit;display:flex;align-items:center;gap:4px;padding:4px 6px}
+#footer svg{width:16px;height:16px}
+
+
+/* 窯 */
+
+/* 選択ダイアログ：画面中央に大きく出す */
+#ask{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(circle at 50% 45%,rgba(var(--t23),.5),rgba(var(--t24),.88) 70%);
+  opacity:0;pointer-events:none;transition:opacity .2s;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#ask::before{content:"";position:absolute;left:50%;top:45%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,210,63,.13) 0 9deg,transparent 9deg 22deg);animation:rays 14s linear infinite;
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%)}
+@keyframes rays{to{transform:rotate(360deg)}}
+#ask.show{opacity:1;pointer-events:auto}
+.dlg{position:relative;width:min(400px,100%);padding:26px 22px 22px;border-radius:30px;text-align:center;
+  background:linear-gradient(160deg,rgba(var(--t21),.97),rgba(var(--t22),.97));
+  box-shadow:0 0 0 2px rgba(255,210,63,.85),0 0 0 8px rgba(255,210,63,.14),0 0 70px rgba(255,140,40,.55),0 30px 80px rgba(0,0,0,.6);
+  transform:scale(.4);opacity:0}
+#ask.show .dlg{animation:dlgIn .45s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes dlgIn{from{transform:scale(.4) rotate(-6deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.dlg::before{content:"";position:absolute;inset:-3px;padding:3px;border-radius:33px;pointer-events:none;
+  background:conic-gradient(from var(--a,0deg),#ffd23f,#ff2b8a,#3bd6ff,#7dff6a,#ffd23f);animation:spinA 3s linear infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spinA{to{--a:360deg}}
+.askT{font-family:"Dela Gothic One";font-size:30px;line-height:1.15;margin-bottom:14px;
+  background:linear-gradient(180deg,#fff,#fff3a8 40%,var(--gold) 60%,#ff9e1b);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgb(var(--t1))) drop-shadow(0 0 14px rgba(255,160,40,.7))}
+.askRow{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:10px 16px;border-radius:16px;
+  background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font-weight:800;font-size:14px;color:rgb(var(--t15))}
+.askRow b{font-family:"Dela Gothic One";font-size:26px;color:#fff}
+.askRow b.g{color:var(--gold);text-shadow:0 0 12px rgba(255,200,60,.6)}.askRow b.r{color:#ff6b8b}
+.gain{margin-top:4px;padding:14px 12px 12px;border-radius:20px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.gain small{display:block;font-size:13px;font-weight:800;color:rgb(var(--t15));margin-bottom:2px}
+.gain .gv{white-space:nowrap}
+.gain b{font-family:"Dela Gothic One";font-size:min(46px,11.5vw);line-height:1.1;color:var(--gold);text-shadow:0 0 18px rgba(255,190,40,.7)}
+.gain span{font-weight:800;font-size:15px;color:rgb(var(--t15));margin-left:4px}
+.deal{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:999px;font-family:"Dela Gothic One";font-size:15px;color:rgb(var(--t1));
+  background:linear-gradient(180deg,#fff6b0,#ffd23f);box-shadow:0 0 16px rgba(255,210,63,.8);animation:pulse .7s ease-in-out infinite}
+.broke img{width:180px;height:180px;object-fit:contain;filter:drop-shadow(0 0 16px rgba(80,120,255,.5));animation:wobble .5s ease-in-out infinite alternate}
+.askNote{font-size:13px;color:rgb(var(--t15));margin-top:10px}
+.askIcons{display:flex;justify-content:center;margin:-4px 0 6px}
+.askIcons img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,210,63,.6));animation:bob 1s ease-in-out infinite}
+.askIcons img:nth-child(2){animation-delay:.15s}.askIcons img:nth-child(3){animation-delay:.3s}
+/* ジャンボは頭・胴・しっぽを1匹として、まとめて光らせて揺らす（つなぎ目を出さない） */
+.askIcons.jset{gap:0;filter:drop-shadow(0 0 10px rgba(255,210,63,.6));animation:bob 1s ease-in-out infinite}
+.askIcons.jset img{filter:none;animation:none;margin:0 -.5px}
+.askBtns{display:flex;gap:12px;margin-top:18px}
+.askBtn{flex:1;min-height:62px;padding:6px 8px;line-height:1.2;border:none;border-radius:999px;font-family:"Dela Gothic One";font-size:18px;color:#fff;letter-spacing:1px;
+  background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);transition:transform .1s}
+.askBtn .price{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:2px;font:800 12px "M PLUS Rounded 1c",sans-serif;letter-spacing:0;opacity:.85}
+.askBtn .price img{width:16px;height:16px}
+.askBtn.hot{color:rgb(var(--t1));background:linear-gradient(180deg,#fff6b0,#ffd23f 45%,#ff9e1b);box-shadow:0 6px 0 #a34a00,0 0 30px rgba(255,190,40,.9);animation:pulse .9s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.askBtn:active{transform:scale(.95)}
+.askBtns.cards{justify-content:center;gap:20px}
+.askBtn.card{flex:none;width:140px;height:176px;display:flex;align-items:center;justify-content:center;border-radius:24px;
+  background:repeating-linear-gradient(45deg,rgb(var(--t0)) 0 14px,rgb(var(--t5)) 14px 28px);box-shadow:0 0 0 4px var(--gold),0 8px 0 rgb(var(--t1)),0 0 30px rgba(var(--t19),.6);animation:bob 1s infinite}
+.askBtn.card:nth-child(2){animation-delay:.5s}
+.askBtn.card img{width:118px;height:118px;object-fit:contain}
+.askBtn.card.flip{animation:flip .35s ease-out both;background:var(--cream)}
+.askBtn.card.flip:not(.picked){opacity:.45}
+.askBtn.card.picked{box-shadow:0 0 0 5px #fff,0 0 40px #ffd23f}
+@keyframes flip{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ladder{display:flex;gap:5px;margin-bottom:6px}
+.ladder span{flex:1;font-family:"Dela Gothic One";font-size:12px;padding:7px 0;border-radius:999px;background:rgba(255,255,255,.08);color:rgb(var(--t16))}
+.ladder span.done{background:linear-gradient(180deg,#ffd23f,#ff9e1b);color:rgb(var(--t1))}
+.ladder span.next{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold);animation:blink .6s steps(2) infinite}
+
+/* 演出レイヤー */
+#fx{position:fixed;inset:0;z-index:20;pointer-events:none}
+#flash{position:fixed;inset:0;z-index:21;pointer-events:none;background:#fff;opacity:0}
+#flash.go{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+#overlay{position:fixed;inset:0;z-index:22;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.bigText{font-family:"Dela Gothic One";text-align:center;line-height:1.05;white-space:nowrap;
+  background:linear-gradient(180deg,#fff 0%,#fff6b0 30%,var(--gold) 55%,#ff8a00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 rgb(var(--t1))) drop-shadow(0 0 3px rgb(var(--t1))) drop-shadow(0 0 20px rgba(255,120,0,.9));
+  animation:bigIn .6s cubic-bezier(.2,1.6,.4,1) both}
+.bigText.t1{font-size:min(48px,12vw)}.bigText.t2{font-size:min(56px,13vw)}.bigText.t3{font-size:min(56px,10.5vw)}.bigText.t4{font-size:min(70px,16vw)}
+.bigText.t3,.bigText.t4{animation:bigIn .6s cubic-bezier(.2,1.6,.4,1) both,wobble .25s .6s ease-in-out infinite alternate}
+.bigText.rainbow{background:linear-gradient(90deg,#ff3b3b,#ffb21a,#fff23b,#4dff6a,#3bd6ff,#b23bff,#ff3b9a);-webkit-background-clip:text;background-clip:text;background-size:200% 100%;animation:bigIn .6s cubic-bezier(.2,1.6,.4,1) both,rainbowMove 1s linear infinite,wobble .25s .6s ease-in-out infinite alternate}
+@keyframes rainbowMove{to{background-position:200% 0}}
+@keyframes bigIn{0%{transform:scale(4) rotate(-10deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes wobble{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.06) rotate(3deg)}}
+.winAmount{font-family:"Dela Gothic One";font-size:34px;color:#fff;margin-top:8px;-webkit-text-stroke:2px rgb(var(--t1));paint-order:stroke fill;text-shadow:0 0 12px #ff8a00;animation:bigIn .5s .15s both}
+.out{animation:fadeOut .4s forwards!important}
+@keyframes fadeOut{to{opacity:0;transform:scale(1.4)}}
+/* 大当たりのパカッ：まるごと → 頭側としっぽ側の2枚に分かれて左右に開く */
+.eaterBox{position:relative;width:216px;height:140px;margin-bottom:-4px;animation:bigIn .5s both}
+.eaterBox img{position:absolute;top:0;width:140px;height:140px;object-fit:contain}
+.eaterBox .whole{left:38px}
+.eaterBox .half{opacity:0}
+.eaterBox .half.l{left:0}.eaterBox .half.r{left:74px}
+.eaterBox.shiver .whole{animation:shiver .08s linear infinite}
+.eaterBox.open .whole{opacity:0}
+.eaterBox.open .half{opacity:1}
+.eaterBox.open .half.l{animation:openL .45s cubic-bezier(.2,1.6,.4,1) forwards}
+.eaterBox.open .half.r{animation:openR .45s cubic-bezier(.2,1.6,.4,1) forwards}
+.eaterBox.open{animation:jump .4s .45s ease-in-out infinite alternate}
+@keyframes openL{from{transform:translateX(0) rotate(0)}to{transform:translateX(-30px) rotate(-14deg)}}
+@keyframes openR{from{transform:translateX(0) rotate(0)}to{transform:translateX(30px) rotate(14deg)}}
+@keyframes shiver{0%{transform:translate(-2px,0) rotate(-2deg)}50%{transform:translate(2px,-1px) rotate(2deg)}100%{transform:translate(-2px,0) rotate(-2deg)}}
+@keyframes openPop{0%{transform:scale(.7)}60%{transform:scale(1.35)}100%{transform:scale(1.15)}}
+.eater{width:150px;height:150px;object-fit:contain;margin-bottom:-6px;animation:bigIn .5s both}
+.paku{position:absolute;font-family:"Dela Gothic One";font-size:30px;color:#fff;-webkit-text-stroke:2px #c8102e;paint-order:stroke fill;animation:paku .6s ease-out forwards}
+@keyframes paku{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:translateY(-40px) scale(1);opacity:0}}
+
+/* カットイン */
+.cutin{position:fixed;left:0;right:0;top:50%;height:150px;transform:translateY(-50%) skewY(-6deg);z-index:23;pointer-events:none;overflow:hidden;
+  background:repeating-linear-gradient(90deg,rgb(var(--t0)) 0 24px,rgb(var(--t5)) 24px 48px);box-shadow:0 0 0 5px var(--gold),0 0 40px rgba(var(--t20),.9);
+  animation:cutBand 1.4s ease-in-out forwards}
+.cutin.happy{background:repeating-linear-gradient(90deg,#ff8ab4 0 24px,#ffc2d8 24px 48px);box-shadow:0 0 0 5px #fff,0 0 60px #ff5a9a}
+.cutin.cool{background:repeating-linear-gradient(90deg,#2a5ab8 0 24px,#3d74d6 24px 48px);box-shadow:0 0 0 5px #bfe0ff,0 0 60px #3b8bff}
+.cutin.gold{background:repeating-linear-gradient(90deg,#ffb21a 0 24px,#ffd23f 24px 48px);box-shadow:0 0 0 5px #fff,0 0 60px #ff2b8a}
+.cutin.rainbow{animation:cutBand 1.6s ease-in-out forwards,hue .5s linear infinite}
+.cutin img{position:absolute;height:150px;top:0;animation:cutImg 1.4s ease-out forwards}
+.cutin .ct{position:absolute;right:16px;top:50%;transform:translateY(-50%) skewY(6deg);font-family:"Dela Gothic One";font-size:36px;color:#fff;-webkit-text-stroke:3px rgb(var(--t3));paint-order:stroke fill;animation:cutTxt 1.4s ease-out forwards;white-space:nowrap}
+@keyframes cutBand{0%{transform:translateY(-50%) skewY(-6deg) scaleY(0)}12%{transform:translateY(-50%) skewY(-6deg) scaleY(1)}85%{transform:translateY(-50%) skewY(-6deg) scaleY(1);opacity:1}100%{transform:translateY(-50%) skewY(-6deg) scaleY(0);opacity:0}}
+@keyframes cutImg{0%{left:110%}20%{left:4%}80%{left:8%}100%{left:-60%}}
+@keyframes cutTxt{0%{opacity:0;transform:translateY(-50%) skewY(6deg) translateX(-100px)}25%{opacity:1;transform:translateY(-50%) skewY(6deg) translateX(0)}85%{opacity:1}100%{opacity:0}}
+
+/* ジャンボたい焼き */
+.jumbo{position:fixed;top:40%;left:100%;z-index:24;display:flex;pointer-events:none;height:130px;animation:jumboSwim 3.6s linear forwards}
+.jumbo img{height:130px;width:130px;margin-left:-1px;animation:jWave .5s ease-in-out infinite alternate}
+@keyframes jumboSwim{to{transform:translateX(calc(-100vw - 100%))}}
+@keyframes jWave{from{transform:translateY(-10px)}to{transform:translateY(10px)}}
+
+/* ちょっかい役 */
+.peek{position:fixed;width:110px;z-index:15;pointer-events:none}
+.peek.r{right:0;animation:peekR 2.2s ease-in-out forwards}
+.peek.l{left:0;animation:peekL 2.2s ease-in-out forwards}
+.peek.l img{transform:scaleX(-1)}
+.peek.l .pt{left:72%}.peek.r .pt{left:28%}
+.peek.b{bottom:0;animation:peekB 2.2s ease-in-out forwards}
+.peek.t{top:0;animation:peekT 2.2s ease-in-out forwards}
+.peek.t img{transform:rotate(180deg)}
+.peek.t .pt{top:auto;bottom:-14px}
+@keyframes peekB{0%{transform:translateY(110%)}25%,70%{transform:translateY(18%)}100%{transform:translateY(110%)}}
+@keyframes peekT{0%{transform:translateY(-110%)}25%,70%{transform:translateY(-18%)}100%{transform:translateY(-110%)}}
+@keyframes peekR{0%{transform:translateX(110%) rotate(-8deg)}25%,70%{transform:translateX(18%) rotate(-8deg)}100%{transform:translateX(110%) rotate(-8deg)}}
+@keyframes peekL{0%{transform:translateX(-110%) rotate(8deg)}25%,70%{transform:translateX(-18%) rotate(8deg)}100%{transform:translateX(-110%) rotate(8deg)}}
+.peek .pt{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:13px;background:#fff;color:rgb(var(--t3));border-radius:10px;padding:2px 8px}
+.walker{position:fixed;bottom:4px;width:64px;z-index:2;pointer-events:none;animation:walk 9s linear forwards}
+.walker img{width:100%;animation:step .35s steps(2) infinite}
+@keyframes walk{from{left:-80px}to{left:calc(100vw + 20px)}}
+@keyframes step{50%{transform:translateY(-4px) rotate(-4deg)}}
+
+/* モーダル */
+.modal{position:fixed;inset:0;z-index:40;background:rgba(var(--t24),.84);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.vol{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px dashed #ffffff22;font-weight:800;font-size:15px}
+.vol span{width:64px}
+.vol b{width:40px;text-align:right;font-family:"Dela Gothic One";color:var(--gold)}
+.vol input{flex:1;-webkit-appearance:none;appearance:none;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--gold) var(--p,50%),rgb(var(--t13)) var(--p,50%));outline:none}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6b0,#ffb21a);box-shadow:0 2px 6px rgba(0,0,0,.5);border:2px solid #fff}
+.vol input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#ffd23f;border:2px solid #fff}
+.panel .x{position:absolute;top:-16px;right:-12px;z-index:2;width:40px;height:40px;border:3px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgb(var(--t12));color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.panel.hasx{overflow:visible;display:flex;flex-direction:column;padding:0}
+.panel.hasx .pbody{overflow-y:auto;min-height:0;padding:16px;border-radius:15px;overscroll-behavior:contain}
+.panel .x:active{transform:scale(.92)}
+.panel{position:relative;width:100%;max-width:400px;max-height:90%;overflow:auto;background:linear-gradient(180deg,rgb(var(--t12)),rgb(var(--t3)));border:3px solid var(--gold);border-radius:18px;padding:16px;box-shadow:0 0 30px rgba(255,170,40,.5)}
+.panel h2{font-family:"Dela Gothic One";color:var(--gold);text-align:center;font-size:22px;margin-bottom:10px}
+.pay{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px dashed #ffffff22}
+.pay .ic{display:flex;flex:none}
+.pay .ic:has(img:nth-child(4)) img{width:27px;height:27px}
+.pay .ic img{width:38px;height:38px;object-fit:contain}
+.pay .nm{flex:1;font-weight:800;font-size:13px}
+.pay .mx{font-family:"Dela Gothic One";color:var(--gold);font-size:17px}
+.panel p{font-size:12px;line-height:1.6;color:rgb(var(--t15));margin-top:10px}
+.panel .more{display:block;width:100%;margin-top:12px;padding:10px;border:none;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);color:rgb(var(--t15));font:800 13px "M PLUS Rounded 1c",sans-serif}
+#moreBox{margin-top:10px;font-size:12px;color:rgb(var(--t15))}
+#moreBox table{width:100%;border-collapse:collapse;margin-bottom:10px}
+#moreBox th,#moreBox td{padding:5px 6px;border-bottom:1px dashed #ffffff22;text-align:left;font-weight:800}
+#moreBox td:last-child{text-align:right;font-family:"Dela Gothic One";color:var(--gold);white-space:nowrap}
+#moreBox h3{font-family:"Dela Gothic One";font-size:14px;color:var(--gold);margin:8px 0 4px}
+#moreBox p{margin-top:4px;font-size:11px;line-height:1.6}
+.panel .close{display:block;margin:14px auto 0;padding:10px 40px;border:none;border-radius:20px;background:var(--gold);color:rgb(var(--t1));font-family:"Dela Gothic One";font-size:16px}
+
+/* スプラッシュ */
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(circle at 50% 40%,rgb(var(--t5)),rgb(var(--t1)) 60%,rgb(var(--t3)))}
+#splash .ring{position:relative;width:260px;height:260px}
+#splash .ring img{position:absolute;width:70px;left:50%;top:50%;margin:-35px}
+#splash .center{width:150px!important;margin:-75px!important;animation:bob 1s ease-in-out infinite}
+#splash .st{font-family:"Dela Gothic One";font-size:40px;background:linear-gradient(180deg,#fff,var(--gold) 50%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgb(var(--t1)))}
+#splash{cursor:pointer;overflow:hidden}
+#splash>*:not(#sea){position:relative;z-index:1}
+/* タイトル画面の背景：いろいろなたい焼きが泳ぐ */
+#sea{position:absolute;inset:0;z-index:0;pointer-events:none}
+#sea .fish{position:absolute;left:0;will-change:transform;animation:swimL linear infinite}
+#sea .fish.r{animation-name:swimR}
+#sea .fish img{display:block;width:100%;animation:wave ease-in-out infinite alternate}
+#sea .fish.r img{transform:scaleX(-1)}
+@keyframes swimL{from{transform:translateX(110vw)}to{transform:translateX(calc(-100% - 5vw))}}
+@keyframes swimR{from{transform:translateX(calc(-100% - 5vw))}to{transform:translateX(110vw)}}
+#sea .fish .jb{display:flex;animation:jbSwim 2.6s ease-in-out infinite alternate}
+#sea .fish .jb img{flex:none;margin-left:-1px;animation:none}
+/* ジャンボは体がずれないよう、全体でゆったり上下にうねる */
+@keyframes jbSwim{from{translate:0 -12px;rotate:-1.5deg}to{translate:0 12px;rotate:1.5deg}}
+#sea .fish.r .jb{scale:-1 1}
+#sea .fish.r .jb img{transform:none}
+@keyframes wave{from{translate:0 -10px;rotate:-6deg}to{translate:0 10px;rotate:6deg}}
+#splash button{padding:14px 40px;border:none;border-radius:30px;background:linear-gradient(180deg,#ffe58a,#ffb21a);color:rgb(var(--t1));font-family:"Dela Gothic One";font-size:22px;box-shadow:0 6px 0 #7a3b06,0 0 30px rgba(255,200,60,.8);animation:bob 1s infinite}
+#splash.hide{animation:fadeOut .5s forwards;pointer-events:none}
+#orbit{animation:orbit 10s linear infinite;position:absolute;inset:0}
+@keyframes orbit{to{transform:rotate(360deg)}}
+#orbit img{animation:orbit 10s linear infinite reverse}
+/* ===== 着せ替え（いつものスロットのときだけ） ===== */
+body[data-mode=normal][data-reel=washi] #reelBg div,.sprev.reel-washi span{background:linear-gradient(180deg,rgba(90,45,10,.32),transparent 18%,transparent 82%,rgba(90,45,10,.32)),radial-gradient(rgba(150,110,60,.14) 1px,transparent 1.6px) 0 0/7px 7px,radial-gradient(rgba(150,110,60,.1) 1px,transparent 1.6px) 3px 4px/11px 11px,#fbf3e2}
+body[data-mode=normal][data-reel=ichi] #reelBg div,.sprev.reel-ichi span{background:linear-gradient(180deg,rgba(90,45,10,.32),transparent 18%,transparent 82%,rgba(90,45,10,.32)),conic-gradient(#f1dcb4 25%,#fffaf0 0 50%,#f1dcb4 0 75%,#fffaf0 0) 0 0/26px 26px}
+body[data-mode=normal][data-reel=wood] #reelBg div,.sprev.reel-wood span{background:linear-gradient(180deg,rgba(90,45,10,.32),transparent 18%,transparent 82%,rgba(90,45,10,.32)),repeating-linear-gradient(90deg,#efcb93 0 7px,#e4b97c 7px 9px,#f2d19f 9px 18px,#dcae6e 18px 20px)}
+body[data-mode=normal][data-reel=seigai] #reelBg div,.sprev.reel-seigai span{background:linear-gradient(180deg,rgba(90,45,10,.32),transparent 18%,transparent 82%,rgba(90,45,10,.32)),radial-gradient(circle at 50% 100%,#cfe3f2 0 12%,#fff 13% 25%,#cfe3f2 26% 38%,#fff 39% 50%,#9fc4e2 51% 55%,transparent 56%) 0 0/36px 18px,radial-gradient(circle at 50% 100%,#cfe3f2 0 12%,#fff 13% 25%,#cfe3f2 26% 38%,#fff 39% 50%,#9fc4e2 51% 55%,transparent 56%) 18px 9px/36px 18px,#fff}
+body[data-mode=normal][data-reel=night] #reelBg div,.sprev.reel-night span{background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 18%,transparent 82%,rgba(0,0,0,.35)),radial-gradient(#fff 1px,transparent 1.6px) 0 0/23px 29px,radial-gradient(#ffe58a 1.2px,transparent 1.8px) 11px 13px/31px 37px,linear-gradient(180deg,#0b1a3e,#24407e 50%,#0b1a3e)}
+.sprev.reel-def span{background:linear-gradient(180deg,#ffe0a3,#fff6e2 18%,#fff 50%,#fff6e2 82%,#ffe0a3)}
+/* 流れ方（背景のたい焼き柄の動き）。タイルは336px */
+@keyframes flowX{to{background-position:-336px 0}}
+@keyframes flowY{to{background-position:0 336px}}
+@keyframes sway{from{transform:translateY(-26px)}to{transform:translateY(26px)}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px)}}
+@keyframes spinBg{to{transform:rotate(360deg)}}
+body[data-flow=yoko]:not(.fever) #bgPattern,.sprev.flow-yoko span{transform:none;animation:flowX 14s linear infinite}
+body[data-flow=tate]:not(.fever) #bgPattern,.sprev.flow-tate span{transform:none;animation:flowY 12s linear infinite}
+body[data-flow=yura]:not(.fever) #bgPattern,.sprev.flow-yura span{transform:none;animation:flowX 18s linear infinite,sway 2.6s ease-in-out infinite alternate}
+body[data-flow=pyon]:not(.fever) #bgPattern,.sprev.flow-pyon span{transform:none;animation:flowX 16s linear infinite,hop .7s ease-out infinite}
+body[data-flow=guru]:not(.fever) #bgPattern{inset:-60%;animation:spinBg 70s linear infinite,bgScroll 18s linear infinite}
+.sprev.flow-guru span{inset:-40%;animation:spinBg 8s linear infinite}
+.sprev.flow-naname span{transform:rotate(-12deg);inset:-30%;animation:bgScroll 18s linear infinite}
+.sprev[class*="flow-"]{background:var(--navy)}
+.sprev[class*="flow-"] span{background-image:var(--swim);background-size:168px 168px;opacity:.9}
+/* 流れるたい焼き：図鑑で集めたものから選ぶ */
+.swimlist{grid-column:1/-1;padding:10px;border-radius:16px;background:rgba(20,10,5,.88);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.swimlist button{aspect-ratio:1/1;border:none;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);padding:6px;position:relative}
+.swimlist button img{width:100%;height:100%;object-fit:contain}
+.swimlist button.on{background:rgba(255,210,63,.25);box-shadow:inset 0 0 0 3px var(--gold)}
+.swimlist button.on::after{content:attr(data-n);position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#3a1a0a;font:800 12px/20px sans-serif}
+.swimlist button:disabled img{filter:brightness(0) opacity(.35)}
+.swimhead{grid-column:1/-1;display:flex;gap:8px;align-items:center;color:#fff;font-weight:800;font-size:13px;padding:8px 10px;border-radius:14px;background:rgba(20,10,5,.88)}
+.swimhead button{margin-left:auto;white-space:nowrap;flex:none;height:36px;padding:0 14px;border:none;border-radius:999px;font:800 13px "Dela Gothic One",sans-serif;color:#fff;background:rgb(var(--t0))}
+.swimprev{grid-column:1/-1;position:relative;height:120px;border-radius:14px;overflow:hidden;background:var(--navy);box-shadow:inset 0 0 0 3px #8a4b0f}
+.swimprev span{position:absolute;inset:-30%;background-image:var(--swim);background-size:168px 168px;opacity:.9;transform:rotate(-12deg);animation:bgScroll 18s linear infinite}
+/* 着せ替えショップ */
+#shop{align-items:center}
+.stabs{display:flex;gap:8px;width:100%;max-width:480px;padding:4px 16px 8px}
+.stab{flex:1;height:44px;border:none;border-radius:999px;font:800 13px "Dela Gothic One",sans-serif;white-space:nowrap;padding:0 4px;color:#fff;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.stab.on{color:rgb(var(--t1));background:linear-gradient(180deg,#fff6b0,#ffd23f 55%,#ff9e1b);box-shadow:0 3px 0 #8a4b0f}
+.slist{flex:1;width:100%;max-width:480px;overflow-y:auto;padding:4px 16px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.sitem{background:rgba(20,10,5,.62);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.sitem.using{box-shadow:inset 0 0 0 3px var(--gold),0 0 16px rgba(255,210,63,.5)}
+.sprev{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 3px #8a4b0f}
+.sprev span{position:absolute;inset:0}
+.sprev.reel span::after,.sprev[class*="reel-"]::after{content:"";position:absolute;left:18%;right:18%;top:22%;bottom:22%;background:url(img/t02.png) center/contain no-repeat}
+.sname{font-weight:800;font-size:15px;color:#fff;text-align:center}
+.sb{height:40px;border:none;border-radius:999px;font:800 15px "Dela Gothic One",sans-serif;display:flex;align-items:center;justify-content:center;gap:4px}
+.sb img{width:20px}
+.sb.buy{color:rgb(var(--t1));background:linear-gradient(180deg,#fff6b0,#ffd23f 55%,#ff9e1b);box-shadow:0 3px 0 #8a4b0f}
+.sb.buy:disabled{filter:grayscale(1) brightness(.6)}
+.sb.use{color:#fff;background:rgb(var(--t0));box-shadow:0 3px 0 rgb(var(--t1))}
+.sb.using{color:var(--gold);background:rgba(255,255,255,.08)}
+.snote{padding:6px 16px calc(12px + env(safe-area-inset-bottom));font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
+/* 図鑑にのった！ */
+#dexToast{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top));margin:0 auto;width:max-content;max-width:92vw;z-index:60;display:flex;align-items:center;gap:8px;
+  padding:6px 14px 6px 8px;border-radius:18px;background:linear-gradient(180deg,#fff6e2,#ffe0a3);box-shadow:0 0 0 3px var(--gold),0 6px 20px rgba(0,0,0,.5);
+  transform:translateY(-140%);transition:transform .45s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
+#dexToast.show{transform:none}
+#dexToast img{width:48px;height:48px;object-fit:contain}
+#dexToast small{display:block;font-size:11px;font-weight:800;color:#8a4b0f}
+#dexToast b{font-family:"Dela Gothic One";font-size:18px;color:#3a1a0a}
+#dexToast .bn{font-family:"Dela Gothic One";font-size:18px;color:#c8102e;margin-left:6px}
+/* ===== 図鑑 ===== */
+.gscreen{position:fixed;inset:0;margin:0 auto;max-width:calc(100vh*2/3);z-index:42;display:none;flex-direction:column;align-items:center;background:rgb(var(--t8)) url(img/gacha/shop-bg.webp) center/cover no-repeat;box-shadow:0 0 0 100vmax rgba(var(--t24),.92)}
+.gscreen.show{display:flex}
+.gscreen::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--t26),.45),transparent 14%,transparent 72%,rgba(var(--t26),.55));pointer-events:none}
+.gscreen>*{position:relative}
+.ghead{width:100%;max-width:480px;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 8px;background:linear-gradient(180deg,rgba(var(--t25),.92),rgba(var(--t25),.6) 75%,transparent)}
+.gtitle{font-family:"Dela Gothic One";color:var(--gold);font-size:22px;text-shadow:0 2px 0 rgb(var(--t1)),0 0 10px rgba(0,0,0,.6)}
+.gcred{font-weight:800;font-size:13px;color:rgb(var(--t15));background:rgba(var(--t26),.7);border:2px solid #ffffff22;border-radius:999px;padding:4px 12px;display:flex;align-items:center;gap:4px}
+.gcred img{width:20px}
+.gcred b{font-family:"Dela Gothic One";color:var(--gold);font-size:15px}
+.gclose{width:40px;height:40px;border-radius:50%;border:3px solid var(--gold);background:rgb(var(--t12));color:#fff;display:flex;align-items:center;justify-content:center}
+.pay .nm small{display:block;font-size:10px;font-weight:700;opacity:.75;white-space:nowrap}
+.gstage{position:absolute;inset:0;pointer-events:none}
+.ghead,.gmsg,.gticket,.gbtns,.dexlist{z-index:2}
+.gscreen{overflow:hidden}
+.mold{position:absolute;aspect-ratio:3/2;transition:left .5s cubic-bezier(.2,1.35,.4,1),top .5s cubic-bezier(.2,1.35,.4,1),width .5s cubic-bezier(.2,1.35,.4,1)}
+.mold.still{transition:none}
+/* 閉じた天然焼き器は、開いたときの下の型と同じ位置にたい焼き部分が来るようにずらす */
+.mold>img.base.shiftOne{transform:translate(-.3%,21.4%)}
+.mold.heat.hard{animation:moldHeat .06s linear infinite}
+.mold>img.base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.mold.heat{animation:moldHeat .12s linear infinite}
+.mold.heat::after{content:"";position:absolute;left:10%;right:10%;bottom:6%;height:24%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,120,30,.75),transparent 70%);filter:blur(8px);z-index:-1;animation:fire .3s ease-in-out infinite alternate}
+@keyframes moldHeat{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(2px,1px)}}
+@keyframes fire{from{opacity:.6}to{opacity:1}}
+.mold.pop>img.base{animation:moldPop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes moldPop{0%{transform:scale(.9)}100%{transform:scale(1)}}
+.gslot{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+.gslot img{width:100%;height:auto;opacity:0;transform:scale(.3)}
+.gslot.in img{animation:fishIn .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes fishIn{to{opacity:1;transform:scale(1)}}
+.gslot.r2::before,.gslot.r3::before,.gslot.r4::before,.gslot.r5::before{content:"";position:absolute;inset:-25%;border-radius:50%;opacity:0;animation:glowIn .6s .15s forwards}
+.gslot.r2::before{background:radial-gradient(circle,rgba(90,200,255,.8),transparent 65%)}
+.gslot.r3::before{background:radial-gradient(circle,rgba(255,210,60,.95),transparent 65%)}
+.gslot.r4::before{background:radial-gradient(circle,rgba(220,120,255,.95),rgba(255,90,160,.5) 45%,transparent 68%)}
+.gslot.r5::before{background:conic-gradient(from 0deg,#ff5a8a,#ffd23f,#7dff6a,#5ad6ff,#c77dff,#ff5a8a);filter:blur(10px);-webkit-mask:radial-gradient(circle,#000 30%,transparent 68%);mask:radial-gradient(circle,#000 30%,transparent 68%)}
+.gslot.r5.in::before{animation:glowIn .6s .15s forwards,spinGlow 2.5s linear infinite}
+@keyframes glowIn{to{opacity:1}}
+@keyframes spinGlow{to{transform:rotate(360deg)}}
+.gtag{position:absolute;left:50%;top:-6%;transform:translateX(-50%);font:800 10px "M PLUS Rounded 1c",sans-serif;color:rgb(var(--t1));background:var(--gold);border-radius:999px;padding:1px 6px;white-space:nowrap;opacity:0;transition:opacity .3s .3s}
+.gtag.dup{background:#ffffffcc}
+.gslot.in .gtag{opacity:1}
+.mold:not(.one) .gtag{font-size:8px;padding:0 4px;top:2%;line-height:1.5}
+.one .gtag{font-size:14px;padding:3px 10px;top:-14%}
+.puff{position:absolute;border-radius:50%;pointer-events:none;filter:blur(6px);opacity:0;animation:puff 1.8s cubic-bezier(.15,.7,.3,1) forwards;z-index:3}
+@keyframes puff{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}45%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - var(--rise,170px))) scale(2.6)}}
+.puff.wisp{filter:blur(4px);animation-duration:1.2s}
+.gmsg{margin-top:auto;min-height:52px;text-align:center;font-weight:800;font-size:16px;color:#fff;text-shadow:0 2px 4px #000;padding:0 16px;line-height:1.5}
+.gmsg b{color:var(--gold);font-family:"Dela Gothic One"}
+.gticket{display:flex;align-items:center;gap:6px;margin:0 auto 2px;border:2px dashed #d6e8ff88;border-radius:12px;padding:5px 14px;background:rgba(var(--t27),.75);color:rgb(var(--t15));font:800 13px "M PLUS Rounded 1c",sans-serif}
+.gticket img{width:26px}
+.gticket b{font-family:"Dela Gothic One";color:var(--gold);font-size:15px}
+.gticket.ready{border:2px solid #fff;background:linear-gradient(180deg,#fff6b0,#ffd23f 50%,#ff9e1b);color:rgb(var(--t1));box-shadow:0 0 18px rgba(255,210,63,.9);animation:pulse .9s ease-in-out infinite}
+.gticket.ready b{color:rgb(var(--t1))}
+.gticket:disabled{opacity:.9}
+.gbtns{display:flex;gap:12px;width:100%;max-width:480px;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
+.gbtns button{flex:1;border:none;border-radius:20px;padding:12px 6px;font:800 17px "Dela Gothic One",sans-serif;color:rgb(var(--t1));background:linear-gradient(180deg,#ffe48a,#ffb020);box-shadow:0 5px 0 #a8560a;display:flex;flex-direction:column;align-items:center;gap:2px}
+.gbtns button.ten{background:linear-gradient(180deg,#ff9ac0,#ff4f8a);color:#fff;box-shadow:0 5px 0 #8a1a45}
+.gbtns button small{font:800 11px "M PLUS Rounded 1c",sans-serif;opacity:.85}
+.gbtns button:disabled{filter:grayscale(.8) brightness(.7)}
+.gbtns button:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #a8560a}
+/* 図鑑 */
+#dex{background:#e9b26a url(img/gacha/counter.webp) center top/100% auto repeat-y}
+#dex::before{display:none}
+.dexlist{flex:1;min-height:0;width:100%;max-width:480px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 10px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:26px}
+.plate{position:relative;width:100%;aspect-ratio:1200/383;flex:none;background:url(img/gacha/plate.webp) center/contain no-repeat;filter:drop-shadow(0 8px 8px rgba(80,30,0,.35))}
+.plate .pl{position:absolute;left:9%;top:-13%;font:800 11px "M PLUS Rounded 1c",sans-serif;color:#5a2a0a;background:rgba(255,240,215,.85);border-radius:999px;padding:1px 8px}
+.dexnav{margin-top:auto;display:flex;align-items:center;gap:18px;padding:4px 0 calc(18px + env(safe-area-inset-bottom))}
+.dexnav button{width:52px;height:52px;border-radius:50%;border:3px solid var(--gold);background:rgb(var(--t12));color:#fff;display:flex;align-items:center;justify-content:center}
+.dexnav button:disabled{opacity:.35}
+.dexnav span{font-family:"Dela Gothic One";color:#fff;font-size:18px;min-width:64px;text-align:center;text-shadow:0 2px 4px #000}
+.dexprog{font-weight:800;color:rgb(var(--t15));font-size:14px;text-shadow:0 2px 4px #000}
+.dexprog b{font-family:"Dela Gothic One";color:var(--gold);font-size:18px}
+.dslot{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;border:none;background:none;padding:0}
+.dslot img{width:100%;height:auto}
+.dslot.none img{opacity:0}
+.dslot .cnt{position:absolute;right:-4%;bottom:-6%;font:800 10px "M PLUS Rounded 1c",sans-serif;background:#000a;color:#fff;border-radius:999px;padding:0 5px}
+.dslot .no{position:absolute;left:50%;top:-10%;transform:translateX(-50%);font:800 9px "M PLUS Rounded 1c",sans-serif;color:rgb(var(--t15));text-shadow:0 1px 2px #000}
+#dexDetail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,4,20,.75);z-index:3}
+#dexDetail.show{display:flex}
+#dexDetail .card{width:78%;max-width:320px;background:linear-gradient(180deg,rgb(var(--t12)),rgb(var(--t3)));border:3px solid var(--gold);border-radius:20px;padding:18px;text-align:center}
+#dexDetail img{width:70%;filter:drop-shadow(0 6px 10px #0008)}
+#dexDetail .dn{font-family:"Dela Gothic One";color:var(--gold);font-size:20px;margin-top:6px}
+#dexDetail .dr{font-weight:800;font-size:15px;margin-top:2px}
+#dexDetail img.none{display:none}
+#dexDetail .dq{display:none;width:120px;height:120px;margin:10px auto;border-radius:50%;border:3px dashed #d6e8ff66;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:56px;color:#d6e8ff88}
+#dexDetail .dq.show{display:flex}
+#dexDetail .dh{font-size:11px;color:#d6e8ffaa;margin-top:10px}
+#dexDetail .dc{font-weight:800;font-size:13px;color:rgb(var(--t15));margin-top:4px}
+.rk1{color:#e8dccb}.rk2{color:#5ad6ff}.rk3{color:var(--gold)}.rk4{color:#e08aff}.rk5{background:linear-gradient(90deg,#ff5a8a,#ffd23f,#7dff6a,#5ad6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="dexToast"></div>
+<div id="bgPattern"></div>
+
+<div id="app">
+  <header>
+    <div class="title"><img src="img/t04.png" alt="">たい焼きスロット<span class="two">2</span><img src="img/t04.png" alt=""></div>
+    <div class="sub" id="sub">TAIYAKI FEVER</div>
+  </header>
+
+  <div id="info">
+    <div class="box"><div class="lb"><img src="img/t00.png" alt="">あんこ</div><div class="v" id="credits">1300</div></div>
+    <div class="box" id="winBox"><div class="lb">WIN</div><div class="v" id="win">0</div></div>
+    <div class="box"><div class="lb">BET</div><div class="v" id="bet">100</div></div>
+  </div>
+
+
+
+  <div id="fxBar"></div>
+
+  <div id="machine">
+    <div class="lamps top" id="lampsTop"></div>
+    <div id="chainBadge"><b id="chainN">2</b><span>連チャン</span></div>
+    <div id="machRow">
+    <div id="kogeCol"></div>
+    <div id="reelsWrap">
+      <div id="reelBg"><div></div><div></div><div></div></div>
+      <div id="reels"></div>
+      <svg id="lineSvg"></svg>
+      <div id="reachBanner">リーチ</div>
+    </div>
+    <div id="fgCol"><img id="fgIcon" src="img/t30.png" alt=""><div id="fg"><div id="fgFill"></div></div></div>
+    </div>
+    <div class="lamps bot" id="lampsBot"></div>
+  </div>
+
+
+
+
+  <div id="msg">SPINでたい焼きを焼こう</div>
+
+
+  <div id="controls">
+    <button class="sideBtn" id="betDown"><small>BET</small><span class="ud"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>DOWN</span></button>
+    <button id="spinBtn"><img src="img/t00.png" alt=""><span>SPIN</span></button>
+    <button class="sideBtn" id="betUp"><small>BET</small><span class="ud"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>UP</span></button>
+  </div>
+
+  <div id="footer">
+    <button id="payBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>配当表</button>
+    <button id="sndBtn"><svg id="sndIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span id="sndTxt">音量</span></button>
+    <button id="shopBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .8-2 2v.5M12 10.5 3 17h18z"/></svg>着せ替え</button>
+    <button id="dexBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6"/></svg>図鑑</button>
+  </div>
+</div>
+
+<div id="ask"></div>
+<canvas id="fx"></canvas>
+<div id="flash"></div>
+<div id="overlay"></div>
+
+<div class="modal" id="volModal"><div class="panel hasx">
+  <button class="x" data-close aria-label="とじる"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="pbody">
+  <h2>音量</h2>
+  <label class="vol"><span>効果音</span><input type="range" id="volSe" min="0" max="100" step="5"><b id="volSeV"></b></label>
+  <label class="vol"><span>BGM</span><input type="range" id="volBgm" min="0" max="100" step="5"><b id="volBgmV"></b></label>
+  <p>0にすると音が消えます。BGMは通常時とフィーバー中の音楽です。</p>
+  <button class="close" data-close>とじる</button>
+</div>
+</div></div>
+<div class="modal" id="payModal"><div class="panel hasx">
+  <button class="x" data-close aria-label="とじる"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="pbody">
+  <h2>配当表</h2>
+  <div id="payList"></div>
+  <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
+  左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
+  <b>鉄板がのびる</b>：フィーバー中とのびのびタイムは、リールが5列になる。左から4つそろうと2倍、5つそろうと4倍。ジャンボは胴が長いほど大きく、胴1つにつき100倍。3本目より右でも、つながっていれば「のびる！？」リーチ。<br>
+  <b>おまけ効果</b>：スピンが止まったとき、焼き加減のごほうび、ハッピー・クールの出入り、フィーバー終了のときに、たまに起きる。10回のあいだ、たい焼きが出やすくなる・配当2倍・こげがたまりやすい・フィーバーゲージ2倍・当たりやすい、などの効果が続く。効果は1度に1種類で、続いているあいだは次のおまけは起きない。フィーバー中は減らない。<br>
+  <b>フィーバーゲージ</b>：当たるとたまり、満タンでフィーバー。大きい当たりほどたくさんたまる。ジャンボとグラサンそろいは一気に満タン。<br>
+  <b>焼き加減</b>：リールの左のこげたい焼きが5つたまると、ごほうび（あんこ・フィーバー・当たりやすくなる・ハッピーやクールへの切りかえなど。中身はモードで変わる）。こげが3つそろうと必ず1つ、ハズレでもときどき1つたまる。フィーバー中のこげこげは、フィーバーが2回のびる。<br>
+  <b>ハッピースロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
+  <b>クールスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多い。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たるたびに上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
+  <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
+  <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>図鑑</b>：リールでそろえたたい焼きが載る。リールに出ないたい焼きは、できごと（5連チャン・焼き増し完走など）で会える。はじめて載ったら、ボーナスあんこ。<br><b>着せ替え</b>：あんこでリールの背景や、背景に流れるたい焼きの流れ方を買って、切りかえられる。流れるたい焼きは、図鑑で会えたたい焼きから4つまで選べる。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
+  <button class="more" id="moreBtn">くわしい確率を見る</button>
+  <div id="moreBox" hidden></div>
+  <button class="close" data-close>とじる</button>
+</div>
+</div></div>
+
+<div class="gscreen" id="shop">
+  <div class="ghead"><div class="gtitle">屋台の着せ替え</div><div class="gcred"><img src="img/t00.png" alt=""><b id="shopCred">0</b></div>
+    <button class="gclose" data-gclose aria-label="とじる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="stabs"><button class="stab on" data-tab="reel">リールの背景</button><button class="stab" data-tab="swim">流れるたい焼き</button><button class="stab" data-tab="flow">流れ方</button></div>
+  <div class="slist" id="shopList"></div>
+  <div class="snote">リールの背景は、いつものスロットのときに反映されます</div>
+</div>
+<div class="gscreen" id="dex">
+  <div class="ghead"><div class="gtitle">たい焼き図鑑</div><div class="dexprog"><b id="dexHave">0</b> / <span id="dexAll">0</span></div>
+    <button class="gclose" data-gclose aria-label="とじる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dexlist" id="dexList"></div>
+  <div id="dexDetail"><div class="card"><img id="ddImg" src="img/t00.png" alt=""><div class="dq" id="ddQ">？</div><div class="dn" id="ddNo"></div><div class="dr" id="ddR"></div><div class="dc" id="ddC"></div><div class="dh">タップでとじる</div></div></div>
+</div>
+
+<div id="splash">
+  <div id="sea"></div>
+  <div class="ring">
+    <div id="orbit"></div>
+    <img class="center" src="img/t04.png" alt="">
+  </div>
+  <div class="st">たい焼きスロット2</div>
+  <button id="startBtn">タップでスタート</button>
+</div>
+
+<script>
+'use strict';
+/* ========== データ ========== */
+const SYM = {
+  basic :{img:'t00',name:'ふつう',mult:1},
+  smile :{img:'t02',name:'にっこり',mult:2},
+  walk  :{img:'t37',name:'おさんぽ',mult:4},
+  tea   :{img:'t36',name:'ひとやすみ',mult:8},
+  matcha:{img:'t29',name:'抹茶きらり',mult:15},
+  love  :{img:'t08',name:'あまあま',mult:40},
+  wild  :{img:'t30',name:'グラサン（WILD）',mult:50},
+  koge  :{img:'t23',name:'こげ',mult:0},
+  // 2で追加：そろうとモードが変わる
+  heart :{img:'t07',name:'ときめき',mult:5},       // ハッピースロットへ
+  cry   :{img:'t15',name:'しくしく',mult:2},       // クールスロットへ
+  uttori:{img:'t32',name:'うっとり',mult:25},      // ハッピースロットにだけ出る
+  tired :{img:'t14',name:'へとへと',mult:0},       // クールスロットで増えるハズレ
+  crack :{img:'t41',name:'ぱっかり',mult:0},       // （いまは使っていない）
+  pon   :{img:'t33',name:'ぽっ',mult:10},          // ハッピースロットにだけ出る
+  halfH :{img:'t21',name:'半分（頭）',mult:0},     // クール：頭の半分のすぐ右にしっぽの半分で「くっついた！」
+  halfT :{img:'t22',name:'半分（しっぽ）',mult:0},
+  head  :{img:'t25'}, body:{img:'t26'}, tail:{img:'t27'}
+};
+const REGULAR = ['basic','smile','walk','tea','matcha','love','heart','cry','uttori','pon'];
+/* ========== モード（いつも・ハッピー・クール） ========== */
+// ハッピー：桜色。ハートが多く、うっとりも出る。配当多め、フィーバーゲージがたまりやすい
+// クール：藍色。泣き・へとへと・割れが多い。配当少なめ、ゲージがたまりにくい。おまけ効果は起きやすい
+const MODE_W = {
+  normal:{heart:.7,cry:.9},
+  // ハッピー：ピンクのたい焼きが主役。ふつう・こげは少ない
+  happy :{basic:2.5,smile:3,walk:2.5,tea:2,love:3,heart:3.5,uttori:2,pon:2.5,koge:1.5,cry:.2},
+  // クール：泣き・へとへと・半分が主役。いい絵柄は少ない
+  cool  :{basic:3,smile:2,walk:1.8,tea:1.4,matcha:1,love:.5,cry:3.5,tired:4,halfH:3,halfT:3,heart:.3,koge:3}
+};
+const MODE_ODDS = {
+  normal:{heart:.004,cry:.006},
+  happy :{heart:.009,cry:.0015,uttori:.004,pon:.006},
+  cool  :{heart:.0035,cry:.009}
+};
+const MODE_PAY = {normal:1,happy:1.3,cool:.7};     // 配当の倍率
+const MODE_FG  = {normal:1,happy:1.5,cool:.55};    // フィーバーゲージのたまりやすさ
+const HAPPY_HIT = 1.3;     // ハッピー中は当たりやすさも上がる
+/* モードの残り：上下のランプが5セット。ハッピーはハズレのときに、ときどき1セット消える。クールは当たるたびに1セット消える。
+   全部消えたら、いつものスロットにもどる */
+const MODE_LIFE = 5, HAPPY_LOSE = .3;
+const LAMP_IMGS = {happy:['t07','t08','t32','t33','t07'], cool:['t15','t14','t13','t05','t15']};
+const MODE_NAME = {normal:'いつものスロット',happy:'ハッピースロット',cool:'クールスロット'};
+const MODE_SUB = {normal:'TAIYAKI FEVER',happy:'HAPPY SLOT',cool:'COOL SLOT'};
+/* フィーバーゲージ：当たるとたまり、満タンでフィーバー */
+const FG_MAX = 100;
+/* 焼き加減：こげたい焼きアイコンが5つたまると、ごほうび */
+const HALF_PAY = 1;   // くっついた！1組につき BET×1 のあんこ
+const KOGE_MAX = 5, KOGE_RATE = .15;              // ハズレのとき、ときどき1つたまる
+const JUMBO_MULT = 100;                  // ジャンボは胴1つにつき ×100（5列なら胴3つで ×300）
+const BASEW = {basic:6,smile:5,walk:4,tea:3,matcha:2,love:1.5,wild:.6,koge:4};
+// リールの出目の重み。頭は1本目だけ、胴はまん中の列、しっぽは3本目より右
+function reelW(i,n=NR){
+  const w=fxReelW({...BASEW,...MODE_W[S.mode]});
+  if(i===0) w.head=1.2;
+  if(i>=1&&i<=n-2) w.body=1.2;
+  if(i>=2) w.tail=i===n-1?1.2:.6;
+  return w;
+}
+// 2の目玉：鉄板がのびる。ふだんは3列、フィーバーとのびのびタイムは5列
+let NR = 3;
+const linesFor = n => n===5
+  ? [[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2]]
+  : [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
+let LINES = linesFor(3);
+const LEN_MUL = {3:1,4:2,5:4};           // 左から4つそろいで×2、5つそろいで×4
+const LEN_W = {3:5,4:3.5,5:1.5};         // 5列のとき、当たりが何列そろうか
+const WIDE_SPINS = 5;                    // のびのびタイム：5回のあいだ5列
+const LINE_COLORS = ['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b'];
+// BETは上限なし：50,100,150,200,300,500 のあとは 1000,2000,3000,5000,1万,2万…と続く
+const BETS = [50,100,150,200,300,500];
+function betAt(i){ if(i<BETS.length) return BETS[i]; const j=i-BETS.length; return [1,2,3,5][j%4]*1000*10**Math.floor(j/4); }
+const curBet = ()=>betAt(S.betIdx);
+// BETの上限：今のあんこ以上になる最初の段まで（あんこが増えると上限も上がる）
+function betCap(){ let i=0; while(betAt(i)<S.credits && i<300) i++; return i; }
+// ごほうびやフィーバーの元になるBET：最後に実際に払ったBET
+const paidBet = ()=>S.lastBet||Math.min(curBet(),Math.max(BETS[0],S.credits));
+// 大きい数は「万」で短く見せる
+const betLabel = n=> n>=10000 ? (n%10000? (n/10000).toFixed(1).replace(/\.0$/,''):n/10000)+'万' : n.toLocaleString();
+const DEFAULT_BET_IDX = 1;               // 最初のBETは100
+const START_CREDITS = 1300;            // 最初のあんこ（BET100で15回までに尽きる人が約3割）
+const KOGE_FEVER_ADD = 2; // フィーバー中にこげが3つそろうと、フィーバーがこの回数のびる
+const GAUGE_MAX = 60;                    // ハズレ1回で1〜3（ときどき5〜8）進む。平均で約28回のハズレで満タン
+const GAUGE_BIG_RATE = .08;
+const KOGE_GAUGE = 20;                     // こげが3つそろうと焼き加減ゲージが20進む
+const GAUGE_ANKO_MIN = 5, GAUGE_ANKO_MAX = 15; // あんこプレゼント：BETの5〜15倍
+const FREE_SPINS = 5;                            // ただ焼き：5回あんこを使わずに回せる
+const BOOST_SPINS = 5, BOOST_RATE = 2;         // あつあつタイム：5回のあいだ当たりやすさ2倍
+const POT_BASE = 1500, POT_RATE = .05;  // 窯：BETの5%がたまり、ジャンボで総取り
+const RESPIN_RATE = .3;                 // 焼き直し：成功率30%（費用は当たり額に応じて毎回変わる）
+// 連チャン：当たりが続くほど次が当たりやすく、3連以上でフィーバーチャンス
+const CHAIN_BOOST = [1,1.25,1.5,1.75,2];
+const CHAIN_START = 3;
+const CHAIN_FEVER_RATE = c => c>=5 ? 1 : c===4 ? .5 : .3;
+const CHAIN_FEVER_SPINS = 5;
+// フィーバー継続：フィーバー中の当たりが多いほど継続しやすい
+const CONT_RATE = h => Math.min(.7,.3+.05*h);
+const CONT_SPINS = 5;
+const DU_MAX = 5;                        // もうひと焼きの最大段数
+// もうひと焼きは毎回ではなく「さらにチャンス！」としてたまに出る（大きい当たりほど出やすい）
+const DU_CHANCE = m => m>=4 ? .35 : .15;
+
+// 演出用の画像
+const FX_IMGS = {
+  cheer:['t04','t11','t12','t07','t08','t02','t28'],
+  all:['t00','t01','t02','t03','t04','t06','t07','t08','t09','t10','t11','t12','t13','t14','t24','t28','t29','t30','t31','t32','t33','t34','t36','t37','t38','t39','t40'],
+  surprise:['t03','t10','t28','t09'],
+  sad:['t05','t15','t13','t31','t24'],
+  crumbs:['t42','t16']
+};
+// たい焼きの絵はほとんど左向き。右を向いている絵だけここに入れる
+const RIGHT_FACING = new Set(['t11','t12']);
+const IMG = {};
+function loadImg(k){ if(IMG[k]) return IMG[k]; const im=new Image(); im.src=`img/${k}.png`; IMG[k]=im; return im; }
+for(let i=0;i<=42;i++){ loadImg('t'+String(i).padStart(2,'0')); }
+
+/* ========== 便利 ========== */
+const $ = s=>document.querySelector(s);
+const rand = (a,b)=>a+Math.random()*(b-a);
+const pick = a=>a[Math.floor(Math.random()*a.length)];
+const sleep = ms=>new Promise(r=>setTimeout(r,ms));
+function weighted(w){ let t=0; for(const k in w) t+=w[k]; let r=Math.random()*t; for(const k in w){ r-=w[k]; if(r<=0) return k; } return Object.keys(w)[0]; }
+
+/* ========== 保存 ========== */
+const store = {
+  // 無印の保存データとまざらないよう、別の名前で保存する
+  load(){ try{ return JSON.parse(localStorage.getItem('taiyakiSlotII')||'{}'); }catch(e){ return {}; } },
+  save(d){ try{ localStorage.setItem('taiyakiSlotII',JSON.stringify(d)); }catch(e){} }
+};
+const saved = store.load();
+const S = {
+  credits: saved.credits ?? START_CREDITS,
+  betIdx: saved.betIdx ?? DEFAULT_BET_IDX,
+  gauge: saved.gauge ?? 0,
+  pot: saved.pot ?? POT_BASE,
+  chain:0, feverHits:0, replay:saved.replay??false, free:saved.free??0, boost:saved.boost??0,
+  sound: saved.sound ?? true,
+  volSe: saved.volSe ?? ((saved.sound===false)?0:70),
+  volBgm: saved.volBgm ?? 60,
+  dex: saved.dex ?? {}, tickets: saved.tickets ?? 0,
+  mode: ['normal','happy','cool'].includes(saved.mode)?saved.mode:'normal', fg: saved.fg ?? 0, life: saved.life ?? MODE_LIFE,
+  wide: saved.wide ?? 0, skins: Object.assign({owned:[],reel:'def',flow:'naname',swim:[]},saved.skins||{}), lastBet: saved.lastBet ?? 0, fx: Array.isArray(saved.fx)?saved.fx.filter(f=>f&&f.left>0).slice(0,1):[],
+  spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now(), spinReach:0
+};
+if(!(S.gauge<=KOGE_MAX)) S.gauge=0;
+const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,volSe:S.volSe,volBgm:S.volBgm,replay:S.replay,free:S.free,boost:S.boost,dex:S.dex,tickets:S.tickets,skins:S.skins,lastBet:S.lastBet,mode:S.mode,fg:S.fg,life:S.life,wide:S.wide,fx:S.fx});
+
+/* ========== サウンド（WebAudio合成） ========== */
+const Snd = {
+  ctx:null, master:null,
+  // iPhone はマナーモードだと Web Audio が鳴らないので、再生用の音として扱ってもらう
+  unlock(){
+    try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+    if(this.ctx && this.ctx.state!=='running') this.ctx.resume().catch(()=>{});
+    if(!this.silent){
+      // 無音の短い音を audio 要素で鳴らすと、iPhone で音が出る状態になる
+      const a=document.createElement('audio'); a.setAttribute('playsinline',''); a.volume=0.01;
+      a.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+      this.silent=a;
+    }
+    this.silent.play().catch(()=>{});
+  },
+  init(){ this.unlock(); if(this.ctx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    this.ctx=new AC(); this.master=this.ctx.createGain(); this.master.connect(this.ctx.destination);
+    this.bgm=this.ctx.createGain(); this.bgm.connect(this.ctx.destination); this.applyVolume();
+    if(this.ctx.state!=='running') this.ctx.resume().catch(()=>{}); },
+  // 音量（0〜100）を反映。効果音は最大0.7、BGMは最大0.6
+  applyVolume(){ if(!this.ctx) return; this.master.gain.value=S.volSe/100*.7; this.bgm.gain.value=S.volBgm/100*.6; },
+  tone(f,d,type='square',vol=.15,t0=0,slide=0,dest){
+    if(!this.ctx||(dest?S.volBgm:S.volSe)<=0) return; const c=this.ctx,t=c.currentTime+t0;
+    const o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(dest||this.master); o.start(t); o.stop(t+d+.02);
+  },
+  noise(d,vol=.2,t0=0,hp=800,dest){
+    if(!this.ctx||(dest?S.volBgm:S.volSe)<=0) return; const c=this.ctx,t=c.currentTime+t0;
+    const b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0); for(let i=0;i<a.length;i++) a[i]=Math.random()*2-1;
+    const s=c.createBufferSource(); s.buffer=b; const f=c.createBiquadFilter(); f.type='highpass'; f.frequency.value=hp;
+    const g=c.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    s.connect(f); f.connect(g); g.connect(dest||this.master); s.start(t);
+  },
+  lever(){ this.tone(220,.08,'square',.12); this.tone(660,.12,'square',.08,.04); },
+  stop(){ this.tone(140,.14,'sine',.35,0,.5); this.noise(.05,.15,0,2000); },
+  tick(){ this.tone(1400+Math.random()*200,.03,'square',.05); },
+  coin(){ this.tone(1800,.06,'triangle',.12); this.tone(2400,.08,'triangle',.08,.04); },
+  yokoku(){ this.tone(200,.5,'sawtooth',.14,0,6); this.tone(300,.5,'square',.06,.05,5); },
+  boom(){ this.tone(90,.6,'sine',.5,0,.3); this.noise(.4,.3,0,200); },
+  heart(){ this.tone(70,.15,'sine',.5); this.tone(60,.15,'sine',.45,.2); },
+  reach(jumbo){ for(let i=0;i<8;i++) this.tone(400+i*80,.1,'square',.07,i*.06); if(jumbo) for(let i=0;i<8;i++) this.tone(800+i*120,.12,'sawtooth',.06,.5+i*.06); },
+  win(tier){
+    const scale=[523,659,784,1047,1319,1568,2093];
+    const n=[3,4,6,7,7][tier]||3;
+    for(let i=0;i<n;i++) this.tone(scale[i],.18,'square',.1,i*.08);
+    if(tier>=2){ for(let i=0;i<n;i++) this.tone(scale[i]*1.5,.22,'triangle',.08,.5+i*.07); this.noise(.3,.12,0,3000); }
+    if(tier>=3){ const m=[784,784,784,1047,988,1047,1319,1568]; m.forEach((f,i)=>this.tone(f,.2,'sawtooth',.07,1.1+i*.13)); }
+  },
+  lose(){ this.tone(330,.12,'triangle',.08); this.tone(262,.18,'triangle',.08,.1); },
+  paku(){ this.noise(.06,.3,0,600); this.tone(500,.05,'square',.1); },
+  // BGM：通常時とフィーバー中の2曲。読み込みが終わる前に頼まれたら、終わったら流す
+  bufs:{}, cur:null, want:null,
+  loadBgm(){
+    if(this.loading||!this.ctx) return; this.loading=true;
+    [['main','sound/bgm.mp3'],['fever','sound/fever.mp3']].forEach(([k,url])=>{
+      fetch(url).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>this.ctx.decodeAudioData(a,ok,ng)))
+        .then(b=>{ this.bufs[k]=b; if(this.want===k && (!this.cur||this.cur.k!==k)) this.playBgm(k,true); })
+        .catch(e=>console.warn('BGM',k,e));
+    });
+  },
+  playBgm(k,force){
+    this.want=k;
+    if(!this.ctx||!this.bufs[k]) return;
+    if(this.cur && this.cur.k===k && !force) return;
+    const c=this.ctx, t=c.currentTime;
+    if(this.cur){ const o=this.cur; o.g.gain.setTargetAtTime(0,t,.25); setTimeout(()=>{ try{o.src.stop()}catch(e){} },1500); }
+    const src=c.createBufferSource(), g=c.createGain();
+    src.buffer=this.bufs[k]; src.loop=true;
+    g.gain.setValueAtTime(0,t); g.gain.setTargetAtTime(1,t,.3);
+    src.connect(g); g.connect(this.bgm); src.start();
+    this.cur={k,src,g};
+  }
+};
+
+/* ========== リール ========== */
+let CELL = 96;
+class Reel{
+  constructor(idx,host){
+    this.idx=idx;
+    this.el=document.createElement('div'); this.el.className='reel';
+    this.strip=document.createElement('div'); this.strip.className='strip';
+    this.el.appendChild(this.strip); host.appendChild(this.el);
+    this.state='idle'; this.i=1; this.v=0; this.vTarget=0;
+    const init=[this.rnd(),this.rnd(),this.rnd(),this.rnd(),this.rnd()];
+    this.setStrip(init,1);
+  }
+  rnd(){ return weighted(reelW(this.idx)); }
+  setStrip(syms,i){
+    this.syms=syms; this.i=i;
+    this.strip.innerHTML='';
+    for(const s of syms){
+      const c=document.createElement('div'); c.className='cell c-'+s;
+      const im=document.createElement('img'); im.src=`img/${SYM[s].img}.png`; im.alt=''; c.appendChild(im);
+      if(s==='wild'){ const t=document.createElement('span'); t.className='tag'; t.textContent='WILD'; c.appendChild(t); }
+      if(s==='head'||s==='body'||s==='tail'){ const t=document.createElement('span'); t.className='tag j'; t.textContent={head:'頭',body:'胴',tail:'しっぽ'}[s]; c.appendChild(t); }
+      this.strip.appendChild(c);
+    }
+    this.render();
+  }
+  render(){ this.strip.style.transform=`translate3d(0,${-this.i*CELL}px,0)`; }
+  visibleCell(row){ return this.strip.children[1+row]; }
+  start(){
+    // いま見えている3つ＋ランダムでループ帯をつくる
+    const cur=this.syms.slice(1,4);
+    const L=24, base=cur.concat(Array.from({length:L-3},()=>this.rnd()));
+    this.loopLen=L;
+    this.setStrip(base.concat(base.slice(0,4)),0);
+    this.state='kick'; this.kickT=0; this.v=0; this.vTarget=24;
+  }
+  update(dt){
+    if(this.state==='kick'){
+      this.kickT+=dt; this.i=Math.sin(Math.min(1,this.kickT/.12)*Math.PI)*.18;
+      if(this.kickT>=.12){ this.state='spin'; this.i=0; this.v=8; this.strip.classList.add('blur'); }
+      this.render();
+    }else if(this.state==='spin'){
+      this.v+=(this.vTarget-this.v)*Math.min(1,dt*6);
+      this.i-=this.v*dt; while(this.i<0) this.i+=this.loopLen;
+      this.strip.classList.toggle('blur',this.v>12);
+      this.render();
+    }else if(this.state==='stopping'){
+      this.t+=dt; const p=Math.min(1,this.t/this.dur);
+      const s=1.3, q=p-1, e=1+(s+1)*q*q*q+s*q*q; // easeOutBack
+      this.i=this.target+(this.from-this.target)*(1-e);
+      if(p>.5) this.strip.classList.remove('blur');
+      this.render();
+      if(p>=1){ this.state='idle'; this.i=this.target; this.render(); Snd.stop(); this.resolve&&this.resolve(); }
+    }
+  }
+  stop(result,dur=.42){
+    return new Promise(res=>{
+      // ループ中の位置から、[予備1]+[結果3]+[つなぎk]+[いまの4] に組み直してブレーキ
+      if(this.state==='kick'){ this.state='spin'; this.i=0; }
+      const fi=Math.floor(this.i), frac=this.i-fi;
+      const snap=this.syms.slice(fi,fi+4);
+      const k=Math.max(1,Math.round(this.v*dur/4.3-3));
+      const mid=Array.from({length:k},()=>this.rnd());
+      const strip=[this.rnd()].concat(result,mid,snap);
+      this.setStrip(strip,1+3+k+frac);
+      this.from=this.i; this.target=1; this.t=0; this.dur=dur; this.state='stopping'; this.resolve=res;
+    });
+  }
+}
+
+/* ========== 抽選と盤面 ========== */
+// 予告が出る確率（抽選結果ごと）。予告が出たときの約7割が当たり、予告は約40回に1回になるよう調整
+const YOKOKU_ODDS = {jumbo:.85,wild:.7,love:.6,matcha:.45,tea:.35,walk:.2,smile:.06,basic:.02,fake:.08,lose:.0035};
+// 1回あたりの当選確率（通常時）。fakeは「リーチはずれ」
+const ODDS = {jumbo:.0013,wild:.001,love:.0009,matcha:.0025,tea:.005,walk:.012,smile:.07,basic:.15,fake:.06};
+// フィーバー中は当選確率を上げる（配当2倍のかわりに5列）
+const FEVER_BOOST = 1.5;
+// 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
+function lottery(){
+  const m=(S.fever>0?FEVER_BOOST:CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)])*(S.boost>0?BOOST_RATE:1)*(S.mode==='happy'?HAPPY_HIT:1);
+  let r=Math.random();
+  const odds={...ODDS,...MODE_ODDS[S.mode]};
+  for(const k in odds){ r-=odds[k]*(k==='fake'?1:m*fxOdds(k)); if(r<0) return k; }
+  return 'lose';
+}
+// 1本のラインを左から見て、どこまでつながっているか（n列ぶん）
+function lineRun(g,ln,n=g.length){
+  const s=c=>g[c][ln[c]];
+  if(s(0)==='head'){
+    let k=1; while(k<n&&s(k)==='body') k++;
+    const done=k<n&&s(k)==='tail';
+    return {jumbo:true,bodies:k-1,len:done?k+1:k,done};
+  }
+  let base=null,L=0;
+  for(let c=0;c<n;c++){
+    const v=s(c);
+    if(v==='wild'){ L++; continue; }
+    if(base===null&&REGULAR.includes(v)){ base=v; L++; continue; }
+    if(v===base){ L++; continue; }
+    break;
+  }
+  return {jumbo:false,base:base||'wild',len:L};
+}
+const cellsOf=(ln,len)=>Array.from({length:len},(_,c)=>[c,ln[c]]);
+function evaluate(g){
+  const wins=[];
+  LINES.forEach((ln,li)=>{
+    const r=lineRun(g,ln);
+    if(r.jumbo){
+      // ジャンボは横一列だけ。胴が長いほど大きい
+      if(r.done&&li<3&&r.bodies>=1) wins.push({li,kind:'jumbo',mult:JUMBO_MULT*r.bodies,bodies:r.bodies,len:r.len,cells:cellsOf(ln,r.len)});
+      return;
+    }
+    if(r.len>=3){
+      const m=r.base==='wild'?SYM.wild.mult:SYM[r.base].mult;
+      wins.push({li,kind:r.base,mult:m*LEN_MUL[r.len],len:r.len,cells:cellsOf(ln,r.len)});
+    }
+  });
+  return wins;
+}
+// 1本のリールに同じたい焼きが縦に3つ並んでいるか
+function hasVertical(g){ return g.some(col=>col[0]===col[1]&&col[1]===col[2]); }
+// こげが左から3つそろったライン
+function kogeLines(g){ return LINES.map((ln,li)=>({li,cells:cellsOf(ln,3)})).filter(x=>x.cells.every(([r,row])=>g[r][row]==='koge')); }
+function fillRandom(){ return Array.from({length:NR},(_,r)=>[0,1,2].map(()=>weighted(reelW(r)))); }
+// i本目を止める前に、左のi本がぜんぶつながっているライン（＝i本目でリーチ）
+// hot：演出するリーチ（おさんぽ以上・グラサン・ジャンボ）だけ
+const HOT=['walk','tea','matcha','love','wild','heart','uttori','pon'];
+function reachAt(g,i,hot){
+  const res=[];
+  LINES.forEach((ln,li)=>{
+    const r=lineRun(g,ln,i);
+    if(r.jumbo){ if(li<3&&!r.done&&r.bodies===i-1) res.push({li,jumbo:true}); return; }
+    if(r.len===i&&(!hot||HOT.includes(r.base))) res.push({li});
+  });
+  return res;
+}
+const findReach=g=>reachAt(g,2,false);
+const hotReach=g=>reachAt(g,2,true);
+// 3本目より右で、ねらったライン以外がつながっていないか
+function cleanAfter(g,li){ for(let i=3;i<NR;i++){ if(reachAt(g,i,false).some(x=>x.li!==li)) return false; } return true; }
+// 抽選結果どおりの盤面を作る。ねらった役以外の当たり・リーチは出さない
+function buildGrid(outcome){
+  for(let tries=0;tries<1500;tries++){
+    const g=fillRandom();
+    if(outcome==='lose'){
+      if(!evaluate(g).length && !findReach(g).length && !hasVertical(g)) return g;
+    }else if(outcome==='fake'){
+      if(Math.random()<.15){ const h=pick(LINES.slice(0,3)); g[0][h[0]]='head'; g[1][h[1]]='body'; }
+      else { const ln=pick(LINES), s=pick(HOT.slice(0,4)); g[0][ln[0]]=s; g[1][ln[1]]=s; }
+      if(!evaluate(g).length && findReach(g).length===1 && cleanAfter(g,-1) && !hasVertical(g)) return g;
+    }else{
+      const ln=outcome==='jumbo'?pick(LINES.slice(0,3)):pick(LINES);
+      const li=LINES.indexOf(ln);
+      const len=NR===5?+weighted(LEN_W):3;
+      if(outcome==='jumbo'){ g[0][ln[0]]='head'; for(let c=1;c<len-1;c++) g[c][ln[c]]='body'; g[len-1][ln[len-1]]='tail'; }
+      else if(outcome==='wild'){ for(let c=0;c<len;c++) g[c][ln[c]]='wild'; if(len<NR) g[len][ln[len]]='koge'; }
+      else { for(let c=0;c<len;c++) g[c][ln[c]]=outcome; if(Math.random()<.2){ const r=Math.floor(Math.random()*len); g[r][ln[r]]='wild'; } }
+      const w=evaluate(g);
+      if(w.length===1 && w[0].li===li && w[0].len===len && findReach(g).every(x=>x.li===li) && cleanAfter(g,li) && !hasVertical(g)) return g;
+    }
+  }
+  buildGrid.fails=(buildGrid.fails||0)+1;
+  // 見つからなかったときの安全策（ふつうは来ない）
+  const safe=Array.from({length:NR},(_,c)=>[['koge','smile','walk'],['smile','walk','koge'],['walk','koge','smile']][c%3].slice());
+  return outcome==='lose'||outcome==='fake' ? safe : buildGrid(outcome);
+}
+
+/* ========== 画面 ========== */
+const reelsHost=$('#reels');
+const reels=[0,1,2].map(i=>new Reel(i,reelsHost));
+
+// 列の数を変える（3列⇔5列）。増えるときは鉄板がのびる演出つき
+function setReelCount(n,anim){
+  if(n===NR && reels.length===n) return false;
+  NR=n; LINES=linesFor(n);
+  while(reels.length>n){ reels.pop().el.remove(); }
+  while(reels.length<n){ const r=new Reel(reels.length,reelsHost); if(anim) r.el.classList.add('grow'); reels.push(r); }
+  // 出目の重みが列ごとに変わるので、見えている絵も入れ直す
+  reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1));
+  const bg=$('#reelBg'); while(bg.children.length>n) bg.lastChild.remove();
+  while(bg.children.length<n){ const d=document.createElement('div'); if(anim) d.className='grow'; bg.appendChild(d); }
+  setTimeout(()=>document.querySelectorAll('.grow').forEach(e=>e.classList.remove('grow')),800);
+  layout();
+  return true;
+}
+const wantReels=()=>(S.fever>0||S.feverTotal>0||S.wide>0)?5:3;
+async function syncReels(){
+  const n=wantReels();
+  if(n===NR) return;
+  if(n===5){
+    flash('#ffd23f'); Snd.boom(); shake(false);
+    setReelCount(5,true); dexEvent('t40');
+    const {x,y}=reelsCenter(); burst(x,y,16);
+    cutin('t26','鉄板がのびた！','gold');
+    await sleep(1100);
+  }else{
+    setReelCount(3,false); flash('#fff');
+  }
+}
+
+function layout(){
+  const vw=Math.min(innerWidth,480), vh=innerHeight;
+  // 無印と同じ大きさ・場所。5列のときは横はばだけ細くして、高さは3列と同じにする
+  // 左右に焼き加減とフィーバーゲージの列（30px＋すき間6px ずつ）。無印のマスより大きくはしない
+  const muji=Math.min((vw-20-24-16-12)/3,(vh-405)/3,130);
+  const cell3=Math.floor(Math.max(64,Math.min((vw-60-72-12)/3,(vh-400)/3,muji)));
+  const W=NR===5?Math.floor(Math.max(44,(vw-60-72-24)/5)):cell3;
+  CELL=cell3;
+  document.documentElement.style.setProperty('--cell',CELL+'px');
+  document.documentElement.style.setProperty('--cellw',W+'px');
+  reels.forEach(r=>r.render());
+  const sb=$('#spinBtn'); const sz=Math.max(84,Math.min(110,vh*.13)); sb.style.width=sb.style.height=sz+'px';
+}
+addEventListener('resize',layout); layout();
+
+// ランプ
+// いつもは9こずつのにぎやかなランプ。ハッピー・クールのときは、残りを表す5セット（上下で1セット）になる
+function renderLamps(){
+  ['#lampsTop','#lampsBot'].forEach((sel,j)=>{
+    const host=$(sel); host.innerHTML='';
+    host.classList.toggle('mode',S.mode!=='normal');
+    if(S.mode==='normal'){
+      const ks=['t00','t02','t08','t29','t30','t07','t11','t12','t04'];
+      ks.forEach((k,i)=>{ const im=document.createElement('img'); im.src=`img/${ks[(i+j*3)%ks.length]}.png`; im.alt=''; im.style.animationDelay=(i%2? .6:0)+(i*.02)+'s'; host.appendChild(im); });
+    }else{
+      LAMP_IMGS[S.mode].forEach((k,i)=>{ const im=document.createElement('img'); im.src=`img/${k}.png`; im.alt=''; if(i>=S.life) im.classList.add('off'); host.appendChild(im); });
+    }
+  });
+}
+renderLamps();
+// 1セット消す。全部消えたら、いつものスロットへ
+async function loseLife(){
+  if(S.life<=0) return;
+  S.life--;
+  const i=S.life;
+  ['#lampsTop','#lampsBot'].forEach(sel=>{ const im=$(sel).children[i]; if(!im) return;
+    const b=im.getBoundingClientRect();
+    for(let k=0;k<10;k++) spawnSpark(b.left+b.width/2,b.top+b.height/2,{color:S.mode==='happy'?pick(['#ffc2d8','#ff7aa8','#fff']):pick(['#9fd0ff','#3b8bff','#fff'])});
+    im.classList.add('drop'); setTimeout(()=>{ im.classList.remove('drop'); im.classList.add('off'); },600); });
+  if(S.mode==='happy'){ Snd.tone(660,.15,'triangle',.08); Snd.tone(440,.25,'triangle',.08,.12); setMsg(S.life?`ハッピーが1つ消えた… 残り${S.life}`:'ハッピーがぜんぶ消えた…'); }
+  else { Snd.tone(523,.1,'square',.08); Snd.tone(784,.16,'square',.08,.08); setMsg(S.life?`クールのランプが1つ消えた！ 残り${S.life}`:'クールのランプがぜんぶ消えた！',true); }
+  await sleep(700);
+  if(S.life<=0){ await sleep(300); await changeMode('normal'); }
+  persist();
+}
+
+function updateHud(){
+  $('#credits').textContent=Math.floor(S.credits).toLocaleString();
+  if(!(S.credits>=0)) S.credits=0;   // あんこは0より下にならない
+  $('#bet').textContent=S.fever>0||S.replay||S.free>0?'FREE':betLabel(curBet());
+  // あんこが増えてBETの上限が上がったら、BET UPに「上限アップ！」
+  const cap=betCap();
+  if(S.capSeen==null) S.capSeen=cap;
+  if(cap>S.capSeen){ const u=$('#betUp'); u.classList.remove('capUp'); void u.offsetWidth; u.classList.add('capUp'); clearTimeout(S.capT); S.capT=setTimeout(()=>u.classList.remove('capUp'),4000); }
+  S.capSeen=cap;
+  $('#spinBtn span').textContent=(S.replay||S.free>0)&&S.fever<=0?'FREE':'SPIN';
+  renderKoge(); renderFG();
+  if(typeof renderFx==='function') renderFx();
+}
+function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('hl',!!hl); if(hl){ m.classList.remove('hl'); void m.offsetWidth; m.classList.add('hl'); } }
+
+// 配当表
+(function(){
+  const list=$('#payList');
+  const row=(imgs,nm,mx)=>{ const d=document.createElement('div'); d.className='pay';
+    d.innerHTML=`<div class="ic">${imgs.map(k=>`<img src="img/${k}.png" alt="">`).join('')}</div><div class="nm">${nm}</div><div class="mx">${mx}</div>`; list.appendChild(d); };
+  row(['t25','t26','t27'],'ジャンボたい焼き',`×${JUMBO_MULT}`);
+  row(['t25','t26','t26','t27'],'ロングジャンボ<small>5列のとき</small>','胴1つ×100');
+  row(['t30','t30','t30'],'グラサンそろい',`×${SYM.wild.mult}`);
+  ['love','matcha','tea','walk','smile','basic'].forEach(k=>row([SYM[k].img,SYM[k].img,SYM[k].img],SYM[k].name,k==='basic'?'リプレイ':'×'+SYM[k].mult));
+  row(['t07','t07','t07'],'ときめき<small>ハッピーへ</small>',`×${SYM.heart.mult}`);
+  row(['t15','t15','t15'],'しくしく<small>クールへ</small>',`×${SYM.cry.mult}`);
+  row(['t32','t32','t32'],'うっとり<small>ハッピーだけ</small>',`×${SYM.uttori.mult}`);
+  row(['t33','t33','t33'],'ぽっ<small>ハッピーだけ</small>',`×${SYM.pon.mult}`);
+  row(['t21','t22'],'くっついた！<small>クールだけ</small>',`×${HALF_PAY}`);
+  row(['t23','t23','t23'],'こげ<small>こげが1つたまる</small>','—');
+  row(['t02','t02','t02','t02'],'4つそろい<small>5列のとき</small>','×2');
+  row(['t02','t02','t02','t02','t02'],'5つそろい<small>5列のとき</small>','×4');
+  // くわしい確率（設定値から自動で作る）
+  const one=p=>'約 1/'+Math.round(1/p).toLocaleString();
+  const pct=p=>Math.round(p*100)+'%';
+  const tr=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
+  const names={jumbo:'ジャンボたい焼き',wild:'グラサンそろい',love:SYM.love.name,matcha:SYM.matcha.name,tea:SYM.tea.name,walk:SYM.walk.name,smile:SYM.smile.name,basic:'ふつう（リプレイ）'};
+  const win=Object.keys(names).reduce((a,k)=>a+ODDS[k],0);
+  $('#moreBtn').addEventListener('click',()=>{
+    const box=$('#moreBox');
+    if(!box.hidden){ box.hidden=true; $('#moreBtn').textContent='くわしい確率を見る'; return; }
+    box.innerHTML=
+      '<h3>1回ごとの当たりやすさ（通常時）</h3><table>'+Object.keys(names).map(k=>tr(names[k],one(ODDS[k]))).join('')+tr('なにかしらの当たり',one(win))+'</table>'
+      +'<h3>連チャン・フィーバー</h3><table>'
+      +[1,2,3,4].map(c=>tr(`${c}連チャン中`,'当たり '+CHAIN_BOOST[c]+'倍')).join('')
+      +tr('フィーバーゲージ','当たるとたまる・満タンで突入')
+      +tr('フィーバー中','当たり '+FEVER_BOOST+'倍・5列')
+      +tr('フィーバー継続',`${pct(CONT_RATE(0))}〜${pct(CONT_RATE(99))}`)
+      +`</table><p>当たりの倍率は、通常時と比べた当たりやすさです。フィーバー継続は、フィーバー中の当たり1回ごとに+${pct(CONT_RATE(1)-CONT_RATE(0))}されます。</p><h3>そのほか</h3><table>`
+      +tr('焼き直しでそろう',pct(RESPIN_RATE))+tr('もうひと焼きで焼きたて（2倍）','50%')
+      +tr('こげがたまる','こげこげで1つ・ハズレでときどき1つ')+GAUGE_REWARDS.map(r=>tr('満タンで「'+r.name.replace('！','')+'」',Math.round(r.w/GAUGE_REWARDS.reduce((a,x)=>a+x.w,0)*100)+'%')).join('')+tr('窯にたまる量',`BETの ${pct(POT_RATE)}`)
+      +'</table><p>2では数値を調整中のため、戻ってくるあんこの目安はまだ出していません。ゲームの中のあんこは遊びのためのもので、お金や景品とは交換できません。</p>';
+    box.hidden=false; $('#moreBtn').textContent='とじる';
+  });
+})();
+
+/* ========== 演出エンジン（canvas） ========== */
+const cv=$('#fx'), cx=cv.getContext('2d');
+let DPR=1;
+function resizeCv(){ DPR=Math.min(2,devicePixelRatio||1); cv.width=innerWidth*DPR; cv.height=innerHeight*DPR; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; }
+addEventListener('resize',resizeCv); resizeCv();
+const parts=[];
+function spawnTaiyaki(x,y,o={}){
+  parts.push({type:'img',img:loadImg(o.img||pick(FX_IMGS.all)),x,y,vx:o.vx??rand(-6,6),vy:o.vy??rand(-16,-6),g:o.g??.45,
+    rot:rand(0,6.28),vr:rand(-.2,.2),size:o.size??rand(38,72),life:o.life??rand(2.2,3.4),age:0,bounce:1});
+}
+function spawnSpark(x,y,o={}){
+  parts.push({type:'spark',x,y,vx:rand(-8,8),vy:rand(-12,2),g:.25,size:rand(3,7),life:rand(.6,1.2),age:0,
+    color:o.color||pick(['#ffd23f','#fff','#ff9e1b','#ff5a8a','#fff6b0'])});
+}
+function spawnSwim(y,o={}){
+  const dir=o.dir||-1, key=o.img||pick(FX_IMGS.all);
+  parts.push({type:'swim',key,img:loadImg(key),x:dir<0?innerWidth+80:-80,y,base:y,vx:dir*rand(6,11),
+    size:o.size??rand(50,90),age:0,life:5,ph:rand(0,6),dir});
+}
+// ハッピー：桜の花びらが舞う／クール：しずくが落ちる
+function spawnPetal(burstNow){
+  parts.push({type:'petal',x:rand(-20,innerWidth+20),y:burstNow?rand(-innerHeight*.6,0):-20,vx:rand(-.6,.6),vy:rand(.8,1.8),size:rand(6,11),
+    rot:rand(0,6.28),vr:rand(-.05,.05),age:0,life:9,ph:rand(0,6),color:pick(['#ffc2d8','#ff9ec0','#ffe0ec','#ff7aa8'])});
+}
+function spawnDrop(burstNow){
+  parts.push({type:'drop',x:rand(0,innerWidth),y:burstNow?rand(-innerHeight*.6,0):-20,vx:0,vy:rand(5,9),size:rand(3,6),age:0,life:4});
+}
+function burst(x,y,n,o={}){ for(let i=0;i<n;i++) spawnTaiyaki(x,y,{...o,vx:rand(-9,9),vy:rand(-18,-5)}); for(let i=0;i<n*2;i++) spawnSpark(x,y); }
+function rain(n,ms,o={}){ let c=0; const iv=setInterval(()=>{ for(let k=0;k<3&&c<n;k++,c++) spawnTaiyaki(rand(0,innerWidth),-60,{vx:rand(-2,2),vy:rand(0,4),g:.3,size:rand(40,80),life:4,...o}); if(c>=n) clearInterval(iv); },ms/(n/3)); }
+function school(n){ for(let i=0;i<n;i++) setTimeout(()=>spawnSwim(rand(innerHeight*.1,innerHeight*.85),{size:rand(50,100)}),i*55); }
+function drawFx(dt){
+  cx.setTransform(DPR,0,0,DPR,0,0); cx.clearRect(0,0,innerWidth,innerHeight);
+  const k=dt*60;
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i]; p.age+=dt;
+    if(p.age>p.life){ parts.splice(i,1); continue; }
+    const fade=Math.min(1,(p.life-p.age)/.4);
+    if(p.type==='img'){
+      p.vy+=p.g*k; p.x+=p.vx*k; p.y+=p.vy*k; p.rot+=p.vr*k;
+      if(p.y>innerHeight-p.size/2&&p.bounce>0&&p.vy>0){ p.vy*=-.55; p.bounce--; }
+      if(!p.img.complete) continue;
+      cx.save(); cx.globalAlpha=fade; cx.translate(p.x,p.y); cx.rotate(p.rot); cx.drawImage(p.img,-p.size/2,-p.size/2,p.size,p.size); cx.restore();
+    }else if(p.type==='spark'){
+      p.vy+=p.g*k; p.x+=p.vx*k; p.y+=p.vy*k;
+      cx.globalAlpha=fade; cx.fillStyle=p.color; cx.beginPath();
+      const s=p.size; cx.moveTo(p.x,p.y-s*2); cx.lineTo(p.x+s*.5,p.y-s*.5); cx.lineTo(p.x+s*2,p.y); cx.lineTo(p.x+s*.5,p.y+s*.5);
+      cx.lineTo(p.x,p.y+s*2); cx.lineTo(p.x-s*.5,p.y+s*.5); cx.lineTo(p.x-s*2,p.y); cx.lineTo(p.x-s*.5,p.y-s*.5); cx.fill(); cx.globalAlpha=1;
+    }else if(p.type==='petal'){
+      p.x+=(p.vx+Math.sin(p.age*2+p.ph)*.7)*k; p.y+=p.vy*k; p.rot+=p.vr*k;
+      if(p.y>innerHeight+20){ parts.splice(i,1); continue; }
+      cx.save(); cx.globalAlpha=fade*.9; cx.translate(p.x,p.y); cx.rotate(p.rot); cx.fillStyle=p.color;
+      cx.beginPath(); cx.ellipse(0,0,p.size,p.size*.55,0,0,6.283); cx.fill(); cx.restore();
+    }else if(p.type==='drop'){
+      p.y+=p.vy*k;
+      if(p.y>innerHeight+20){ parts.splice(i,1); continue; }
+      cx.save(); cx.globalAlpha=fade*.55; cx.fillStyle='#9fd0ff'; cx.translate(p.x,p.y);
+      cx.beginPath(); cx.moveTo(0,-p.size*2.4); cx.quadraticCurveTo(p.size,0,0,p.size); cx.quadraticCurveTo(-p.size,0,0,-p.size*2.4); cx.fill(); cx.restore();
+    }else if(p.type==='swim'){
+      p.x+=p.vx*k; p.y=p.base+Math.sin(p.age*6+p.ph)*14;
+      if((p.dir<0&&p.x<-120)||(p.dir>0&&p.x>innerWidth+120)){ parts.splice(i,1); continue; }
+      if(!p.img.complete) continue;
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(Math.sin(p.age*6+p.ph)*.15); if((p.dir>0)!==RIGHT_FACING.has(p.key)) cx.scale(-1,1);
+      cx.drawImage(p.img,-p.size/2,-p.size/2,p.size,p.size); cx.restore();
+    }
+  }
+}
+
+/* ========== 演出（DOM） ========== */
+function flash(color='#fff'){ const f=$('#flash'); f.style.background=color; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+function shake(big){ const a=$('#app'); a.classList.remove('shake','shakeBig'); void a.offsetWidth; a.classList.add(big?'shakeBig':'shake'); }
+function reelsCenter(){ const r=$('#reelsWrap').getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,r}; }
+function cutin(img,text,cls=''){
+  const d=document.createElement('div'); d.className='cutin '+cls;
+  d.innerHTML=`<img src="img/${img}.png" alt=""><div class="ct">${text}</div>`;
+  document.body.appendChild(d); setTimeout(()=>d.remove(),1700);
+}
+function jumboParade(){
+  const d=document.createElement('div'); d.className='jumbo';
+  const n=Math.ceil(innerWidth/130)+3;
+  const parts=['t25'].concat(Array(n).fill('t26'),['t27']);
+  d.innerHTML=parts.map((k,i)=>`<img src="img/${k}.png" alt="">`).join('');
+  document.body.appendChild(d); setTimeout(()=>d.remove(),3800);
+}
+function peek(kind,text){
+  // 画面の端から顔を出す（左右・下・上をランダムに）。左からは反転、上からは逆さまにぶら下がる
+  const side=pick(['l','r','l','r','b','t']);
+  const d=document.createElement('div'); d.className='peek '+side;
+  if(side==='l'||side==='r') d.style.top=rand(30,52)+'%'; else d.style.left=rand(8,innerWidth-118)+'px';
+  d.innerHTML=`<img src="img/${pick(FX_IMGS[kind])}.png" style="width:100%" alt="">${text?`<span class="pt">${text}</span>`:''}`;
+  document.body.appendChild(d); setTimeout(()=>d.remove(),2300);
+}
+function walker(){
+  const d=document.createElement('div'); d.className='walker';
+  d.innerHTML=`<img src="img/${pick(['t37','t38'])}.png" alt="">`;
+  // 絵は左向きなので、左から右へ歩くときは反転して顔を進む方向に向ける（反転は外側の箱にかける）
+  if(Math.random()<.5) d.style.animationDirection='reverse'; else d.style.transform='scaleX(-1)';
+  document.body.appendChild(d); setTimeout(()=>d.remove(),9200);
+}
+function clearOverlay(){ $('#overlay').innerHTML=''; }
+
+// 予告演出
+async function yokoku(outcome){
+  const strength=YOKOKU_ODDS[outcome]??0;
+  if(Math.random()>strength) return;
+  const big=['jumbo','wild','love'].includes(outcome)||(outcome==='fake'&&Math.random()<.3);
+  Snd.yokoku(); flash(big?'#ffd23f':'#fff');
+  if(big&&Math.random()<.6){
+    school(26); setMsg('たい焼きの群れが来た…！',true);
+    if(outcome==='jumbo'&&Math.random()<.6) $('#spinBtn').classList.add('rainbow');
+    else $('#spinBtn').classList.add('gold');
+  }else{
+    const t=pick(['なにか焼けそう…','ん？','あつあつの予感','いいにおい…']);
+    cutin(pick(FX_IMGS.surprise),t,big?'gold':'');
+    setMsg(t,true);
+  }
+  await sleep(900);
+}
+
+/* ========== 当たり演出 ========== */
+function drawLines(wins){
+  const svg=$('#lineSvg'), wrap=$('#reelsWrap').getBoundingClientRect();
+  svg.setAttribute('viewBox',`0 0 ${wrap.width} ${wrap.height}`);
+  svg.innerHTML='';
+  wins.forEach(w=>{
+    const pts=w.cells.map(([r,row])=>{ const b=reels[r].el.getBoundingClientRect(); return [b.left-wrap.left+b.width/2, b.top-wrap.top+CELL*(row+.5)]; });
+    const first=pts[0], last=pts[pts.length-1];
+    const pl=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+    pl.setAttribute('points',[[first[0]-CELL*.6,first[1]],...pts,[last[0]+CELL*.6,last[1]]].map(p=>p.join(',')).join(' '));
+    pl.setAttribute('stroke',LINE_COLORS[w.li]); svg.appendChild(pl);
+  });
+}
+function clearWinMarks(){
+  $('#lineSvg').innerHTML='';
+  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('win','dim','reachGlow'));
+}
+function countUp(amount,ms){
+  return new Promise(res=>{
+    const start=S.credits, t0=performance.now(); let lastTick=0;
+    const wb=$('#winBox');
+    function f(now){
+      const p=Math.min(1,(now-t0)/ms);
+      S.credits=start+Math.round(amount*p); $('#win').textContent=Math.round(amount*p).toLocaleString();
+      updateHud();
+      if(now-lastTick>60){ Snd.coin(); lastTick=now; wb.classList.remove('pop'); void wb.offsetWidth; wb.classList.add('pop'); }
+      if(p<1) requestAnimationFrame(f); else res();
+    }
+    requestAnimationFrame(f);
+  });
+}
+// リプレイの当たり：控えめに喜ぶ
+async function celebrateReplay(wins){
+  drawLines(wins);
+  const cells=new Set(wins.flatMap(w=>w.cells.map(c=>c.join(','))));
+  reels.forEach((r,ri)=>[0,1,2].forEach(row=>r.visibleCell(row).classList.add(cells.has(ri+','+row)?'win':'dim')));
+  Snd.tone(784,.1,'square',.08); Snd.tone(1047,.16,'square',.08,.08);
+  const {x,y}=reelsCenter(); burst(x,y,5,{size:36});
+  const ov=$('#overlay'); ov.innerHTML='<div class="bigText t1">リプレイ</div><div class="winAmount" style="font-size:22px">次の1回は無料</div>';
+  await sleep(900); [...ov.children].forEach(c=>c.classList.add('out')); await sleep(300); clearOverlay();
+  return 0;
+}
+async function celebrate(wins,total,mult,potWin=0){
+  const isJumbo=wins.some(w=>w.kind==='jumbo');
+  const tier = isJumbo?4 : mult>=30?3 : mult>=10?2 : mult>=3?1 : 0;
+  drawLines(wins);
+  const winCells=new Set(wins.flatMap(w=>w.cells.map(c=>c.join(','))));
+  reels.forEach((r,ri)=>[0,1,2].forEach(row=>{ const c=r.visibleCell(row); c.classList.add(winCells.has(ri+','+row)?'win':'dim'); }));
+  $('#machine').classList.add('hot');
+  const {x,y}=reelsCenter();
+  Snd.win(tier);
+  const ov=$('#overlay'); ov.innerHTML='';
+  const label=['うまい！','あつあつ！','大当たり！！','超・大当たり！！！','ジャンボたい焼き'][tier];
+  const jb=isJumbo?Math.max(...wins.filter(w=>w.kind==='jumbo').map(w=>w.bodies)):0;
+  const jName=jb>=3?'超ロング<br>ジャンボ':jb===2?'ロング<br>ジャンボ':'ジャンボ<br>たい焼き';
+  const longest=Math.max(...wins.map(w=>w.len||3));
+  if(tier>=2){ flash(tier>=3?'#ffd23f':'#fff'); shake(tier>=3); }
+  if(tier===4){
+    Snd.boom(); flash('#ff2b8a'); jumboParade(); school(30);
+    setTimeout(()=>{ rain(120,2500); burst(x,y,40); },900);
+    setTimeout(()=>{ Snd.boom(); shake(true); },1800);
+  }else if(tier===3){ burst(x,y,40); rain(60,2000); school(14); }
+  else if(tier===2){ burst(x,y,26); rain(24,1200); }
+  else if(tier===1){ burst(x,y,14); }
+  else { burst(x,y,7,{size:40}); }
+
+  const bt=document.createElement('div'); bt.className=`bigText t${Math.max(1,tier)}`+(tier>=3?' rainbow':''); if(tier===4) bt.innerHTML=jName; else bt.textContent=label;
+  const eater = tier>=2 ? document.createElement('div') : null;
+  if(eater){ eater.className='eaterBox'; eater.innerHTML='<img class="whole" src="img/t00.png" alt=""><img class="half l" src="img/t21.png" alt=""><img class="half r" src="img/t22.png" alt="">'; ov.appendChild(eater); }
+  ov.appendChild(bt);
+  const am=document.createElement('div'); am.className='winAmount'; am.textContent='+'+total.toLocaleString(); ov.appendChild(am);
+  if(isJumbo&&jb>=2){ const lw=document.createElement('div'); lw.className='winAmount'; lw.style.fontSize='22px'; lw.textContent=`胴 ${jb}つ × ${JUMBO_MULT}`; ov.appendChild(lw); }
+  else if(longest>=4){ const lw=document.createElement('div'); lw.className='winAmount'; lw.style.fontSize='22px'; lw.textContent=`${longest}つそろい ×${LEN_MUL[longest]}`; ov.appendChild(lw); }
+  if(potWin){ const pw=document.createElement('div'); pw.className='winAmount'; pw.style.fontSize='22px'; pw.textContent='窯のあんこ +'+potWin.toLocaleString(); ov.appendChild(pw); }
+  setMsg(isJumbo?`${jName.replace('<br>','')}降臨！`+(S.feverTotal>0?'':' フィーバー突入！'):`${label} +${total.toLocaleString()}`,true);
+
+  const ms=[700,1000,1600,2400,3200][tier];
+  // 大きめの当たりでは、たい焼きがぷるぷる震えて「パカッ」と割れ、湯気とあんこが飛び出す
+  if(eater){
+    eater.classList.add('shiver');
+    const pop=(t,i)=>{ const pk=document.createElement('div'); pk.className='paku'; pk.textContent=t;
+      pk.style.left=(innerWidth/2+rand(10,60))+'px'; pk.style.top=(innerHeight/2-130)+'px'; document.body.appendChild(pk); setTimeout(()=>pk.remove(),700); };
+    setTimeout(()=>{
+      // 頭側としっぽ側の2枚に切り替えて、左右にパカッと開く
+      eater.classList.remove('shiver'); eater.classList.add('open');
+      Snd.paku(); Snd.tone(900,.12,'triangle',.12); flash('#fff6d0'); pop('パカッ！');
+      const cy=innerHeight/2-90;
+      for(let k=0;k<16;k++) spawnSpark(innerWidth/2,cy,{color:pick(['#8a2a3a','#a8323f','#6d1a28'])});
+      for(let k=0;k<12;k++) spawnSpark(innerWidth/2,cy,{color:pick(['#ffffff','#fff6d0'])});
+    },ms*.35);
+    setTimeout(()=>{ pop(pick(['ほかほか！','あつあつ！','つぶあん！'])); Snd.coin(); },ms*.7);
+  }
+
+
+  await countUp(total,ms);
+  await sleep(tier>=3?900:400);
+  [...ov.children].forEach(c=>c.classList.add('out'));
+  await sleep(380); clearOverlay();
+  $('#machine').classList.remove('hot');
+  return tier;
+}
+
+/* ========== スピン ========== */
+
+async function spin(){
+  if(S.spinning) return;
+  try{ await spinInner(); }
+  catch(e){ console.error(e); setMsg('ちょっと焦げたみたい… もう一度SPINしてね'); }
+  finally{
+    if(!S.over && (S.spinning||document.querySelector('#ask.show'))){
+      $('#ask').classList.remove('show'); clearOverlay();
+      $('#machine').classList.remove('reach','hot'); $('#reachBanner').classList.remove('on');
+      reels.forEach(r=>{ if(r.state!=='idle'){ r.state='idle'; r.strip.classList.remove('blur'); r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1); } });
+    }
+    S.spinning=false; $('#spinBtn').classList.remove('busy','gold','rainbow');
+    updateHud(); updateChain(); persist();
+  }
+}
+async function spinInner(){
+  Snd.init();
+  const freeSpin=S.fever<=0 && (S.replay||S.free>0);
+  const freeTicket=freeSpin && !S.replay;
+  if(S.fever<=0 && !freeSpin){
+    if(S.credits<=0){ await gameOver(); return; }
+  }
+  // 足りないときは有り金ぜんぶで回す（当たりもその額が元になる）
+  // フィーバー・リプレイ・ただ焼きは、最後に実際に払ったBETで回す
+  const paying=S.fever<=0 && !freeSpin;
+  const allIn=paying && S.credits<curBet();
+  const bet=paying?(allIn?Math.floor(S.credits):curBet()):paidBet();
+  if(paying) S.lastBet=bet;
+  dexEvent('t01'); if(paying && bet>=10000) dexEvent('t09');
+  if(allIn){ setMsg(`有り金ぜんぶ！ BET ${fmt(bet)}`,true); await sleep(600); }
+  if(freeSpin){
+    if(S.replay) S.replay=false; else S.free--;
+  }else if(S.fever<=0){
+    S.credits-=bet; S.pot+=Math.ceil(bet*POT_RATE);
+  }else{
+    S.fever--; $('#sub').textContent=`FEVER 残り ${S.fever} 回`;
+  }
+  S.spinning=true; S.idleAt=Date.now(); S.spinReach=0;
+  $('#spinBtn').classList.add('busy'); $('#win').textContent='0';
+  clearWinMarks(); clearOverlay(); updateHud();
+  // フィーバー中でなければ、おまけ効果の残りが1回へる（このスピンが終わったら）
+  const fxTurn=!(S.feverTotal>0);
+  // のびのびタイム：5列で回す
+  const wideSpin=S.wide>0 && !(S.feverTotal>0);
+  await syncReels();
+  if(wideSpin){ S.wide--; }
+
+  const modeAtStart=S.mode;
+  const outcome=lottery();
+  const grid=buildGrid(outcome);
+  const boosting=S.boost>0; if(boosting) S.boost--;
+  $('#machine').classList.toggle('boost',boosting);
+  setMsg(S.fever>0?'フィーバー中！ 長くそろえ！':wideSpin?`のびのびタイム 残り${S.wide}回`:freeTicket?`ただ焼き 残り${S.free}回`:freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:'くるくる…',freeSpin||boosting);
+
+  Snd.lever();
+  reels.forEach((r,i)=>setTimeout(()=>r.start(),i*70));
+  await yokoku(outcome);
+
+  // 1・2リール、のこりは1本ずつ（つながっていればリーチ）
+  await sleep(800); await reels[0].stop(grid[0]);
+  await sleep(NR===5?300:380); await reels[1].stop(grid[1]);
+  for(let i=2;i<NR;i++) await reachAndStop(grid,i);
+  $('#spinBtn').classList.remove('gold','rainbow');
+
+  // 判定
+  let wins=evaluate(grid);
+  const ev={kinds:[],koge:0,replay:false,x:0,chain:0,reach:0,wild:0};
+  // リスクとリターン1：リーチはずれのとき、3本目だけ焼き直すか選べる
+  if(!wins.length){
+    const reach=hotReach(grid);
+    if(NR===3 && reach.length && await offerRespin(grid,reach,bet)) wins=evaluate(grid);
+  }
+  if(wins.length){
+    // 「ふつう」がそろったらリプレイ（次の1回が無料）。フィーバー中は今までどおり配当
+    const fv=S.fever>0||S.feverTotal>0;
+    const replay=!fv && wins.some(w=>w.kind==='basic');
+    const payWins=replay?wins.filter(w=>w.kind!=='basic'):wins;
+    const mult=payWins.reduce((a,w)=>a+w.mult*fxPay(w.kind),0);
+    // 2ではフィーバーの配当2倍のかわりに、鉄板が5列にのびる
+    // モードで配当が変わる（ハッピー多め・クール少なめ）
+    let total=Math.round(bet*mult*MODE_PAY[S.mode]);
+    const hasJ=wins.some(w=>w.kind==='jumbo'), hasW=wins.some(w=>w.kind==='wild');
+    let potWin=0;
+    if(hasJ){ potWin=S.pot; total+=potWin; S.pot=POT_BASE; }
+    if(S.feverTotal>0) S.feverTotal+=total;
+    S.lastWin=total;
+    // 連チャンのランプは当たりが決まった瞬間に点ける
+    const inFever=fv;
+    if(inFever) S.feverHits++;
+    else { S.chain++; updateChain(true); chainFx(); if(S.chain>=3) dexEvent('t11'); if(S.chain>=5) dexEvent('t03'); }
+    ev.kinds=wins.map(w=>w.kind); ev.replay=replay; ev.x=total/bet; ev.chain=S.chain;
+    const tier=payWins.length ? await celebrate(payWins,total,mult,potWin) : await celebrateReplay(wins);
+    // 図鑑：そろえたたい焼き、大当たり・5つそろい・窯の総取り
+    dexWins(wins);
+    if(mult>=40) dexEvent('t04');
+    if(wins.some(w=>w.len===5)) dexEvent('t31');
+    if(potWin) dexEvent('t18');
+    if(replay){ S.replay=true; updateHud(); }
+    if(!inFever && S.chain>=2) setMsg(`${S.chain}連チャン！`,true);
+    // ときめき→ハッピースロット、しくしく→クールスロット
+    const toMode=wins.some(w=>w.kind==='heart')&&S.mode!=='happy'?'happy':wins.some(w=>w.kind==='cry')&&S.mode!=='cool'?'cool':null;
+    // フィーバーゲージ：ジャンボ・グラサンそろいは一気に満タン
+    const fevered=!inFever && await addFG(hasJ||hasW?FG_MAX:fgPoints(mult,!payWins.length));
+    if(toMode) await changeMode(toMode);
+    if(fevered){ S.chain=0; await startFever(hasJ?10:5); }
+    else if(inFever && (hasJ||hasW)){ await startFever(hasJ?10:5); }
+    // リスクとリターン2：当たりを賭けて、もうひと焼き
+    else if(!inFever && S.fever<=0 && total>0 && Math.random()<DU_CHANCE(mult)){
+      cutin('t04','さらにチャンス！','gold'); Snd.yokoku(); flash('#ffd23f'); await sleep(1300);
+      await doubleUp(total);
+    }
+    else if(tier<2 && total>0 && Math.random()<.5) peek('cheer');
+    if(replay) setMsg(S.chain>=2?`${S.chain}連チャン！ リプレイで次は無料`:'リプレイ！ 次の1回は無料',true);
+  }else{
+    const notFever=!(S.fever>0||S.feverTotal>0);
+    const koge=kogeLines(grid);
+    let bigBake=false;
+    ev.koge=koge.length;
+    if(S.spinReach>0) dexEvent('t10');
+    if(koge.length){
+      dexAdd('t23');
+      // こげが3つそろった：焼き加減ゲージがぐっと進む
+      drawLines(koge.map(k=>({...k,li:k.li})));
+      document.querySelectorAll('#lineSvg polyline').forEach(pl=>pl.setAttribute('stroke','#3a1a0a'));
+      const kc=new Set(koge.flatMap(k=>k.cells.map(c=>c.join(','))));
+      reels.forEach((r,ri)=>[0,1,2].forEach(row=>{ if(kc.has(ri+','+row)) r.visibleCell(row).classList.add('win'); }));
+      if(notFever){
+        // こげこげ：焼き加減のこげアイコンが必ず1つたまる
+        cutin('t23','こげこげ！'); Snd.boom(); shake(false);
+        addKoge();
+      }else{
+        // フィーバー中のこげこげ：フィーバーが延長される
+        const add=KOGE_FEVER_ADD*koge.length;
+        cutin('t23',`こげこげ延長！ +${add}回`,'gold'); Snd.boom(); Snd.win(1); shake(false); flash('#ff9e1b');
+        S.fever+=add; $('#sub').textContent=`FEVER 残り ${S.fever} 回`;
+        const sb=$('#sub').getBoundingClientRect(); for(let k=0;k<24;k++) spawnSpark(sb.left+sb.width/2,sb.top+sb.height/2,{color:pick(['#3a1a0a','#ff9e1b','#ffd23f'])});
+      }
+      await sleep(1500);
+    }else{
+      bigBake = notFever && S.gauge<KOGE_MAX && gaugeStep(); // フィーバー中は焼き加減を進めない
+    }
+    Snd.lose();
+    if(S.chain>=2 && S.fever<=0 && !S.feverTotal) setTimeout(()=>setMsg(`${S.chain}連チャンでストップ…`),900);
+    S.chain=0; updateChain();
+    if(outcome==='fake'){ peek('sad','おしい…'); setMsg('おしい…！'); }
+    else { if(Math.random()<.18 && !koge.length) peek('sad'); setMsg(koge.length?(notFever?'こげこげ！ こげが1つたまった':`こげこげ延長！ フィーバー残り ${S.fever} 回`):bigBake?'こげが1つたまった！':S.gauge===KOGE_MAX-1?'もうすぐ焼き上がり…':'ハズレ… もう一回焼こう', bigBake); }
+  }
+
+  // フィーバー終了
+  if(S.feverTotal>0 && S.fever<=0){ if(!(await feverContinue())) await endFever(); }
+  // 焼き加減ゲージが満タンなら、ごほうび
+  if(S.gauge>=KOGE_MAX && S.fever<=0 && !S.feverTotal) await gaugeReward();
+  // クール：頭の半分のすぐ右にしっぽの半分 →「くっついた！」で小さなあんこ
+  await checkHalves(grid,bet);
+  // ハッピー：ハズレのときにときどき1セット消える／クール：当たるたびに1セット消える（フィーバー中は消えない）
+  if(S.mode===modeAtStart && !(S.feverTotal>0)){
+    if(S.mode==='happy' && !wins.length && Math.random()<HAPPY_LOSE) await loseLife();
+    else if(S.mode==='cool' && wins.length) await loseLife();
+  }
+  // おまけ効果：残りを減らしてから、たまに新しく発生（クールは起きやすい）
+  if(fxTurn){
+    fxTick();
+    if(!(S.feverTotal>0) && !fxActive() && Math.random()<FX_SPIN_RATE*(S.mode==='cool'?2.5:1)) await fxGrant('おまけ発生！');
+  }
+  // フィーバーやのびのびタイムが終わっていたら3列にもどす
+  await syncReels();
+
+  updateHud(); persist();
+  S.spinning=false; $('#spinBtn').classList.remove('busy');
+  if(S.fever<=0 && !S.feverTotal && !S.replay && !(S.free>0) && S.credits<=0){ await sleep(500); await gameOver(); }
+}
+
+async function checkHalves(grid,bet){
+  const pairs=[];
+  for(let c=0;c<grid.length-1;c++) for(let r=0;r<3;r++) if(grid[c][r]==='halfH'&&grid[c+1][r]==='halfT') pairs.push([c,r]);
+  if(!pairs.length) return;
+  pairs.forEach(([c,r])=>{ [c,c+1].forEach(cc=>reels[cc].visibleCell(r).classList.add('win')); });
+  const amt=bet*HALF_PAY*pairs.length;
+  const b=reels[pairs[0][0]].visibleCell(pairs[0][1]).getBoundingClientRect();
+  burst(b.right,b.top+b.height/2,8,{img:'t00',size:40});
+  Snd.paku(); Snd.coin();
+  setMsg(`くっついた！ +${fmt(amt)}あんこ`,true);
+  dexAdd('t21'); dexAdd('t22'); dexEvent('t17');
+  if(S.feverTotal>0) S.feverTotal+=amt;
+  await countUp(amt,500);
+  await sleep(400);
+}
+
+/* あんこがなくなったとき */
+async function gameOver(){
+  if(S.over && document.querySelector('#ask.show')) return; // 表示中なら二重に出さない（消えていたら出し直す）
+  S.over=true;
+  dexEvent('t13');
+  Snd.lose(); Snd.tone(330,.5,'triangle',.12,.25,.35); Snd.tone(220,.8,'triangle',.12,.7,.5); shake(false);
+  await ask({title:'あんこがなくなった！',
+    body:'<div class="broke"><img src="img/t16.png" alt=""></div><div class="askNote">もう焼くあんこがない…</div>',
+    buttons:[{k:'re',label:'もう一度さいしょから',cls:'hot'}]});
+  S.credits=START_CREDITS; S.betIdx=DEFAULT_BET_IDX; S.gauge=0; S.chain=0; S.pot=POT_BASE; S.free=0; S.boost=0; S.wide=0; S.fg=0; S.fx=[]; renderFx(); S.mode='normal'; S.life=MODE_LIFE; applyMode(); renderLamps(); reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1)); S.over=false;
+  updateHud(); updateChain(); persist();
+  Snd.win(1); school(14); const {x,y}=reelsCenter(); burst(x,y,20);
+  setMsg('あんこ満タン！ さいしょから焼こう',true);
+}
+
+/* ========== リーチ演出つきで3本目を止める ========== */
+async function reachAndStop(grid,i){
+  const reach=reachAt(grid,i,true);
+  if(!reach.length){ await sleep(NR===5?260:380); await reels[i].stop(grid[i]); return; }
+  const jumbo=reach.some(r=>r.jumbo);
+  if(i===2) S.spinReach++;
+  const m=$('#machine'); m.classList.add('reach');
+  reach.forEach(rc=>{ const ln=LINES[rc.li]; for(let c=0;c<i;c++) reels[c].visibleCell(ln[c]).classList.add('reachGlow'); });
+  // 3本目より右は「のびる」リーチ（もうそろっている当たりがさらに長くなるか）
+  const ext=i>=3;
+  if(ext) dexEvent('t28');
+  const rb=$('#reachBanner');
+  rb.textContent=ext?(jumbo?'まだのびる！？':'のびる！？'):(jumbo?'ジャンボリーチ！':'リーチ！');
+  rb.className=jumbo?'jumbo':''; void rb.offsetWidth; rb.classList.add('on');
+  Snd.reach(jumbo); flash(jumbo?'#ffd23f':ext?'#ff9e1b':'#ff4040'); shake(ext&&i===NR-1);
+  if(jumbo) school(ext?10+i*4:18);
+  reels[i].vTarget=7;
+  const hb=setInterval(()=>Snd.heart(),ext?420:520);
+  await sleep(jumbo?(ext?1800+i*200:2600):(ext?1200:1600));
+  clearInterval(hb);
+  await reels[i].stop(grid[i],jumbo?1.1:.8);
+  m.classList.remove('reach'); rb.classList.remove('on');
+  document.querySelectorAll('.reachGlow').forEach(c=>c.classList.remove('reachGlow'));
+}
+
+/* ========== 選択パネル ========== */
+function ask({title,body='',buttons,cards=false}){
+  return new Promise(res=>{
+    const p=$('#ask');
+    p.innerHTML=`<div class="dlg"><div class="askT">${title}</div>${body}<div class="askBtns${cards?' cards':''}"></div></div>`;
+    const bx=p.querySelector('.askBtns');
+    buttons.forEach(b=>{
+      const e=document.createElement('button'); e.className='askBtn '+(b.cls||''); e.innerHTML=b.label;
+      e.addEventListener('click',()=>{ Snd.tick(); p.classList.remove('show'); res(b.k); });
+      bx.appendChild(e);
+    });
+    p.classList.add('show');
+  });
+}
+const row=(l,v,c='')=>`<div class="askRow"><span>${l}</span><b class="${c}">${v}</b></div>`;
+const fmt=n=>Math.round(n).toLocaleString();
+
+/* 焼き直し：BET×2で3本目だけ回し直す。成功率は明示 */
+async function offerRespin(grid,reach,bet){
+  const feverMul=1;
+  const baseOf=r=>{ const ln=LINES[r.li]; return [grid[0][ln[0]],grid[1][ln[1]]].find(s=>s!=='wild')||'wild'; };
+  const val=r=> r.jumbo ? JUMBO_MULT*bet*feverMul+S.pot : SYM[baseOf(r)].mult*bet*feverMul;
+  const best=reach.slice().sort((x,y)=>val(y)-val(x))[0];
+  const gain=val(best);
+  // 費用は毎回ゆらぐ。安い時に勝負するかどうかがプレイヤーの判断になる
+  const k=rand(.6,1.4);
+  const cost=Math.max(bet,Math.round(gain*RESPIN_RATE*k/bet)*bet);
+  if(S.credits<cost) return false;
+  const icon=best.jumbo?['t25','t26','t27']:[SYM[baseOf(best)].img,SYM[baseOf(best)].img,'t24'];
+  const ans=await ask({
+    title:'おしい！ あと1つ！',
+    body:`<div class="askIcons${best.jumbo?' jset':''}">${icon.map(i=>`<img src="img/${i}.png" alt="">`).join('')}</div>`
+      +`<div class="gain"><small>3本目だけ焼き直して、そろえば</small><span class="gv"><b style="${fmt(gain).length>8?'font-size:min(36px,9vw)':''}">+${fmt(gain)}</b><span>あんこ</span></span></div>`
+      +(k<.85?'<div class="deal">お買い得！</div>':''),
+    buttons:[{k:'no',label:'やめとく'},{k:'yes',label:`焼き直す！<small class="price"><img src="img/t00.png" alt="">${fmt(cost)}あんこ</small>`,cls:'hot'}]
+  });
+  if(ans!=='yes') return false;
+  S.credits-=cost; updateHud();
+  const success=Math.random()<RESPIN_RATE;
+  const ln=LINES[best.li]; let col;
+  for(let t=0;t<300;t++){
+    col=[0,1,2].map(()=>weighted(reelW(2)));
+    if(success) col[ln[2]]=best.jumbo?'tail':baseOf(best);
+    const w=evaluate([grid[0],grid[1],col]);
+    if(success ? w.some(x=>x.li===best.li) : w.length===0) break;
+  }
+  grid[2]=col;
+  setMsg('焼き直し！',true); Snd.lever();
+  reels[2].start(); await sleep(450);
+  await reachAndStop(grid,2);
+  return true;
+}
+
+/* もうひと焼き＋焼き増し
+   1回目はリスクなし（焼きたてなら2倍、こげてもそのまま）。
+   焼きたてを引いたら「焼き増し」：さらに倍をねらえるが、こげると増えたぶんがなくなる（最大3段・8倍） */
+const DU_STAGES = 3;
+async function pickCard(title,body){
+  const ch=await ask({title,body,buttons:[{k:0,label:'<img src="img/t24.png" alt="">',cls:'card'},{k:1,label:'<img src="img/t24.png" alt="">',cls:'card'}],cards:true});
+  const win=Math.random()<.5;
+  const p=$('#ask');
+  const face=i=>(i===ch)===win?'t04':'t23';
+  return {win,show:(t,note)=>{
+    p.innerHTML=`<div class="dlg"><div class="askT">${t}</div><div class="askBtns cards">${[0,1].map(i=>`<div class="askBtn card flip${i===ch?' picked':''}"><img src="img/${face(i)}.png" alt=""></div>`).join('')}</div><div class="askNote" style="font-size:15px;font-weight:800">${note}</div></div>`;
+    p.classList.add('show');
+  }};
+}
+async function doubleUp(amount){
+  const base=amount; let cur=amount;
+  for(let stage=1;stage<=DU_STAGES;stage++){
+    const next=cur*2;
+    if(stage>1){
+      // 焼き増しするか、持ち帰るか
+      const ans=await ask({title:`焼き増し ${stage}段目`,
+        body:`<div class="askIcons">${Array(stage).fill('<img src="img/t04.png" alt="">').join('')}</div>`
+          +`<div class="gain"><small>焼きたてなら</small><span class="gv"><b>${fmt(next)}</b><span>あんこ</span></span></div>`
+          +`<div class="askNote" style="font-size:14px;font-weight:800">こげたら ${fmt(base)} あんこにもどる</div>`,
+        buttons:[{k:'no',label:`持ち帰る<small class="price"><img src="img/t00.png" alt="">${fmt(cur)}</small>`},{k:'yes',label:'焼き増す！',cls:'hot'}]});
+      if(ans!=='yes'){ setMsg(`${fmt(cur)} あんこを持ち帰った`,true); Snd.coin(); break; }
+    }
+    const r=await pickCard(stage===1?'もうひと焼き！':`焼き増し ${stage}段目`,
+      stage===1?`<div class="askNote" style="font-size:15px;font-weight:800;margin:-4px 0 2px">焼きたてを引いたら <b style="color:var(--gold)">${fmt(next)}</b> あんこ<br>こげても ${fmt(cur)} あんこはそのまま</div>`
+               :`<div class="askNote" style="font-size:15px;font-weight:800;margin:-4px 0 2px">焼きたてで <b style="color:var(--gold)">${fmt(next)}</b> あんこ</div>`);
+    if(r.win){
+      S.credits+=next-cur; cur=next;
+      r.show('焼きたて！',`${stage===1?'獲得が2倍':'さらに2倍'}の ${fmt(cur)} あんこに！`);
+      Snd.win(Math.min(3,stage+1)); burst(innerWidth/2,innerHeight-160,14+stage*8); flash('#ffd23f'); if(stage>=2) shake(stage>=3);
+      $('#win').textContent=fmt(cur); setMsg(`焼きたて！ ${fmt(cur)}`,true);
+      updateHud(); await sleep(1400); $('#ask').classList.remove('show'); await sleep(250);
+      if(stage===1) dexEvent('t20');
+      if(stage===DU_STAGES){ cutin('t39','焼き増し完走！','rainbow'); rain(40,1200); await sleep(1400); dexEvent('t39'); }
+    }else{
+      dexEvent(stage===1?'t16':'t35');
+      if(stage===1){ r.show('こげた…',`${fmt(cur)} あんこはそのまま`); setMsg(`こげた… でも ${fmt(cur)} はそのまま`); }
+      else { S.credits=Math.max(0,S.credits-(cur-base)); r.show('こげた…',`${fmt(base)} あんこにもどった`); $('#win').textContent=fmt(base); setMsg(`こげた… ${fmt(base)} にもどった`); shake(false); }
+      Snd.lose(); updateHud(); await sleep(1500); $('#ask').classList.remove('show'); await sleep(250);
+      break;
+    }
+  }
+  persist();
+}
+
+/* ========== 連チャン・フィーバー ========== */
+// 連チャンは画面に出さず、当たりやすさだけに効く。ゲージの表示を更新する
+function updateChain(pop){
+  renderFG();
+  const b=$('#chainBadge'); if(!b) return;
+  const show=S.chain>=2 && !(S.fever>0||S.feverTotal>0);
+  if(show){
+    $('#chainN').textContent=S.chain;
+    b.style.setProperty('--cs',Math.min(1.45,1+(S.chain-2)*.1));
+    b.classList.remove('brk'); b.classList.add('on');
+    b.classList.toggle('hot',S.chain>=3&&S.chain<5); b.classList.toggle('max',S.chain>=5);
+    if(pop){ b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  }else if(b.classList.contains('on')){
+    // 連チャンが切れた：バッジが落ちて消える
+    b.classList.remove('on','pop'); b.classList.add('brk');
+    setTimeout(()=>b.classList.remove('brk','hot','max'),700);
+  }
+}
+// 連チャンが続いた瞬間の盛り上げ：音が1段ずつ高く、火花も増える
+function chainFx(){
+  if(S.chain<2) return;
+  const b=$('#chainBadge').getBoundingClientRect();
+  const n=Math.min(40,6+S.chain*5);
+  for(let k=0;k<n;k++) spawnSpark(b.left+b.width/2,b.top+b.height/2,{color:pick(S.chain>=5?['#ff3b3b','#ffb21a','#fff23b','#4dff6a','#3bd6ff','#b23bff']:['#ffd23f','#ff9e1b','#fff','#ff5a3d'])});
+  const base=523.25*Math.pow(2,Math.min(12,(S.chain-2)*2)/12);
+  [0,4,7,12].forEach((st,i)=>Snd.tone(base*Math.pow(2,st/12),.12,'square',.07,i*.06));
+  if(S.chain>=4) flash(S.chain>=5?'#fff':'#ffd23f');
+  if(S.chain>=5) shake(false);
+}
+function renderFG(){
+  const p=Math.min(1,S.fg/FG_MAX);
+  $('#fgFill').style.height=(p*100)+'%';
+  $('#fgCol').classList.toggle('near',p>=.7&&p<1);
+}
+// 焼き加減：左の縦の列に、こげたい焼きアイコンを下から積む
+const kogeCol=$('#kogeCol');
+for(let i=0;i<KOGE_MAX;i++){ const im=document.createElement('img'); im.src='img/t23.png'; im.alt=''; kogeCol.appendChild(im); }
+function renderKoge(pop){
+  kogeCol.querySelectorAll('img').forEach((im,i)=>{
+    im.classList.toggle('on',i<S.gauge);
+    if(pop && i===S.gauge-1){ im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop'); }
+  });
+  kogeCol.classList.toggle('full',S.gauge>=KOGE_MAX);
+}
+// こげを1つ足す（演出つき）
+function addKoge(){
+  if(S.gauge>=KOGE_MAX) return;
+  S.gauge++; renderKoge(true);
+  const im=kogeCol.querySelectorAll('img')[S.gauge-1].getBoundingClientRect();
+  for(let k=0;k<12;k++) spawnSpark(im.left+im.width/2,im.top+im.height/2,{color:pick(['#3a1a0a','#6d3a12','#ff9e1b','#ffd23f'])});
+  Snd.tone(300,.12,'square',.1); Snd.noise(.15,.12,0,1200);
+}
+// フィーバーゲージを足す。満タンになったら true
+async function addFG(v){
+  if(v<=0) return false;
+  S.fg=Math.min(FG_MAX,S.fg+v); renderFG();
+  const b=$('#fg').getBoundingClientRect(), y=b.bottom-b.height*Math.min(1,S.fg/FG_MAX);
+  for(let k=0;k<Math.min(24,6+v/3);k++) spawnSpark(b.left+b.width/2,y,{color:pick(['#ffd23f','#ff9e1b','#ff5a8a','#fff'])});
+  if(S.fg>=FG_MAX){
+    cutin('t30','フィーバーゲージMAX！','rainbow'); Snd.reach(true); flash('#ffd23f'); await sleep(1400);
+    S.fg=0; return true;
+  }
+  return false;
+}
+// 当たりから、ゲージにたまる量を決める（大きい当たりほど多い。連チャン中は少し多め）
+function fgPoints(mult,replayOnly){
+  if(replayOnly) return 1;
+  const chainK=1+.15*Math.max(0,Math.min(4,S.chain-1));
+  return Math.round(Math.min(60,mult*2)*MODE_FG[S.mode]*chainK*(fxOn('fg')?2:1));
+}
+// 「突入！」「まだまだ」が交互に光って止まる抽選演出
+// 「突入！」と「まだまだ」が交互に光り、たい焼きも喜ぶ顔・しょんぼり顔に入れ替わる
+async function roulette(title,rate,okText,ngText,icons=[]){
+  const p=$('#ask'), win=Math.random()<rate;
+  const OK_IMG='t04', NG_IMG='t05';
+  const row=icons.length?`<div class="roulRow">${icons.map((k,i)=>`<img src="img/${k}.png" style="animation-delay:${i*.1}s" alt="">`).join('')}</div>`:'';
+  p.innerHTML=`<div class="dlg"><div class="askT">${title}</div>${row}<img class="roulImg ok" src="img/${OK_IMG}.png" alt=""><div class="roul">${okText}</div></div>`;
+  p.classList.add('show');
+  const el=p.querySelector('.roul'), im=p.querySelector('.roulImg'); let iv=55, flip=false; const end=performance.now()+1900;
+  while(performance.now()<end){ flip=!flip; el.textContent=flip?okText:ngText; el.className='roul '+(flip?'ok':'ng'); im.src=`img/${flip?OK_IMG:NG_IMG}.png`; im.className='roulImg '+(flip?'ok':'ng'); Snd.tick(); await sleep(iv); iv*=1.13; }
+  el.textContent=win?okText:ngText; el.className='roul final '+(win?'ok':'ng');
+  im.src=`img/${win?'t11':'t13'}.png`; im.className='roulImg final '+(win?'ok':'ng');
+  if(win){ Snd.win(2); flash('#ffd23f'); burst(innerWidth/2,innerHeight-150,18); } else { Snd.lose(); }
+  await sleep(1100); p.classList.remove('show'); await sleep(250);
+  return win;
+}
+async function feverChance(){
+  cutin('t06',`${S.chain}連チャン！`,'gold'); Snd.yokoku(); await sleep(1000);
+  const ok=await roulette('フィーバーチャンス',CHAIN_FEVER_RATE(S.chain),'突入！','まだまだ',Array(S.chain).fill('t06'));
+  if(ok){ S.chain=0; await startFever(CHAIN_FEVER_SPINS); }
+  else setMsg('まだまだ！ 連チャンを続けて突入率アップ',true);
+  updateChain();
+  return ok;
+}
+async function feverContinue(){
+  const rate=CONT_RATE(S.feverHits);
+  const ok=await roulette('継続チャレンジ',rate,'継続！','終了',Array(Math.min(S.feverHits,7)).fill('t08'));
+  if(!ok) return false;
+  dexEvent('t42');
+  S.fever+=CONT_SPINS; S.feverHits=0;
+  $('#sub').textContent=`FEVER 残り ${S.fever} 回`;
+  cutin('t39',`フィーバー継続！ ＋${CONT_SPINS}回`,'rainbow'); school(16); rain(40,1200);
+  setMsg('フィーバー継続！',true); await sleep(1500);
+  return true;
+}
+let beatIv=null;
+// フィーバーに入ったらフィーバーのBGM、終わったら通常のBGMに切り替える
+function beatOn(){ Snd.playBgm('fever'); }
+function beatOff(){ Snd.playBgm('main'); }
+// ほかのタブに移ったらビートを止め、戻ったらフィーバー中なら再開
+// ほかのタブに移ったら音を止め、戻ったら再開
+document.addEventListener('visibilitychange',()=>{ if(!Snd.ctx) return; if(document.hidden) Snd.ctx.suspend().catch(()=>{}); else Snd.ctx.resume().catch(()=>{}); });
+
+/* ========== 焼き加減ゲージ ========== */
+// ハズレるたびにランダムに進み、ときどき「ぐぐっと」大きく進む
+// ハズレのとき：ときどき、こげが1つたまる
+function gaugeStep(){
+  if(Math.random()<KOGE_RATE*(fxOn('koge')?2.5:1)){ addKoge(); return true; }
+  return false;
+}
+// 満タンのごほうび（どれも得をする）
+// 焼き加減（こげ5つ）のごほうび。いまのモードによって中身が変わる
+// ハッピー・クールのときは「いつものスロットにもどる」が出やすい
+function gaugeRewards(){
+  const list=[
+    {k:'anko', w:30, img:'t04', name:'あんこプレゼント！'},
+    {k:'fever',w:10, img:'t30', name:'フィーバー突入！'},
+    {k:'boost',w:25, img:'t06', name:'当たりやすくなる！'},
+  ];
+  if(!fxActive()) list.push({k:'fx',w:30,img:'t39',name:'おまけ発生！'});
+  // ハッピー中は、もどる・クールは出ない。かわりにハッピーが満タンにもどることがある
+  if(S.mode==='happy') list.push({k:'refill',w:30,img:'t08',name:'ハッピー満タン！'});
+  if(S.mode==='normal'||S.mode==='cool') list.push({k:'happy',w:15,img:'t07',name:'ハッピースロット！'});
+  if(S.mode==='normal') list.push({k:'cool', w:12,img:'t15',name:'クールスロット…'});
+  if(S.mode==='cool')   list.push({k:'normal',w:45,img:'t02',name:'いつものスロット'});
+  return list;
+}
+const GAUGE_REWARDS=gaugeRewards(); // くわしい確率の表示用（いつものスロットのとき）
+async function gaugeReward(){
+  const bet=paidBet();
+  const list=gaugeRewards();
+  const w={}; list.forEach(r=>w[r.k]=r.w);
+  const key=weighted(w); // 先に1回だけ抽選してから探す
+  const hit=list.find(r=>r.k===key)||list[0];
+  cutin('t23','焼き上がり！','gold'); Snd.yokoku(); flash('#ffd23f'); await sleep(1100);
+  dexEvent('t41');
+  // ごほうびの絵と名前がくるくる入れ替わって止まる
+  const p=$('#ask');
+  p.innerHTML=`<div class="dlg"><div class="askT">焼き上がり！</div><img class="roulImg ok" src="img/${list[0].img}.png" alt=""><div class="roul rw ok">${list[0].name}</div></div>`;
+  p.classList.add('show');
+  const im=p.querySelector('.roulImg'), el=p.querySelector('.roul');
+  let iv=60, i=0; const end=performance.now()+2000;
+  while(performance.now()<end){ i=(i+1)%list.length; im.src=`img/${list[i].img}.png`; el.textContent=list[i].name; Snd.tick(); await sleep(iv); iv*=1.12; }
+  im.src=`img/${hit.img}.png`; el.textContent=hit.name; im.className='roulImg final ok'; el.className='roul rw final ok';
+  let sub='';
+  if(hit.k==='anko') sub=`+${fmt(bet*(GAUGE_ANKO_MIN+Math.floor(Math.random()*(GAUGE_ANKO_MAX-GAUGE_ANKO_MIN+1))))}あんこ`;
+  if(hit.k==='boost') sub=`${BOOST_SPINS}回のあいだ当たりやすい`;
+  if(hit.k==='fever') sub=`${CHAIN_FEVER_SPINS}回のフィーバー`;
+  if(hit.k==='happy') sub='配当が多くて、フィーバーゲージもたまりやすい';
+  if(hit.k==='cool') sub='配当は少なめ。でもおまけ効果が起きやすい';
+  if(hit.k==='normal') sub='いつものスロットにもどる';
+  if(hit.k==='refill') sub='消えたハッピーがぜんぶもどる';
+  if(hit.k==='fx') sub='特殊効果がひとつ付く';
+  el.insertAdjacentHTML('afterend',`<div class="askNote" style="font-size:16px;font-weight:800">${sub}</div>`);
+  if(hit.k==='cool'){ Snd.lose(); } else { Snd.win(2); burst(innerWidth/2,innerHeight/2,22); rain(20,900); }
+  await sleep(1600); p.classList.remove('show'); await sleep(250);
+  S.gauge=0; updateHud();
+  if(hit.k==='anko'){ const amt=parseInt(sub.replace(/[^0-9]/g,''),10); setMsg(`あんこプレゼント ${sub}`,true); await countUp(amt,900); }
+  if(hit.k==='boost'){ dexEvent('t06'); S.boost=BOOST_SPINS; setMsg(`あつあつタイム！ ${BOOST_SPINS}回のあいだ当たりやすい`,true); }
+  if(hit.k==='fever'){ S.fg=0; await startFever(CHAIN_FEVER_SPINS); }
+  if(hit.k==='happy'||hit.k==='cool'||hit.k==='normal') await changeMode(hit.k);
+  if(hit.k==='fx') await fxGrant('焼き加減のおまけ！');
+  if(hit.k==='refill'){ dexEvent('t19'); S.life=MODE_LIFE; renderLamps(); burst(innerWidth/2,innerHeight/3,16,{img:'t08'}); setMsg('ハッピー満タン！',true); }
+  persist();
+}
+
+/* ========== モードの切りかえ ========== */
+function applyMode(){
+  document.body.dataset.mode=S.mode;
+  if(!(S.fever>0||S.feverTotal>0)) $('#sub').textContent=MODE_SUB[S.mode];
+}
+async function changeMode(m){
+  if(m===S.mode) return;
+  if(S.mode==='cool' && m==='normal') dexEvent('t14');
+  if(m==='happy') dexEvent('t12'); if(m==='cool') dexEvent('t05');
+  S.mode=m; S.life=MODE_LIFE; applyMode(); renderLamps();
+  // 出目の重みが変わるので、見えている絵も入れ直す
+  reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1));
+  const {x,y}=reelsCenter();
+  if(m==='happy'){
+    flash('#ffc2d8'); Snd.win(2); cutin('t08','ハッピースロット！','happy');
+    rain(50,1400,{img:pick(['t07','t08','t32','t33'])}); for(let i=0;i<40;i++) spawnPetal(true);
+    setMsg('ハッピースロット！ 配当アップ',true);
+  }else if(m==='cool'){
+    flash('#8fc4ff'); Snd.lose(); Snd.tone(196,.8,'triangle',.1,.2,.7); cutin('t15','クールスロット…','cool');
+    for(let i=0;i<40;i++) spawnDrop(true);
+    setMsg('クールスロット… おまけが起きやすい',true);
+  }else{
+    flash('#c8ffd8'); Snd.win(1); cutin('t02','いつものスロット','gold'); burst(x,y,16);
+    setMsg('いつものスロットにもどった',true);
+  }
+  await sleep(1500);
+  // ハッピー・クールに入ったとき／終わったとき、たまにおまけ
+  if(!fxActive() && Math.random()<FX_MODE_RATE) await fxGrant(m==='normal'?'おつかれさまのおまけ！':'おまけ発生！');
+  persist();
+}
+
+async function startFever(n){
+  if(!S.feverTotal) dexEvent('t38');
+  S.fever+=n; if(!S.feverTotal){ S.feverTotal=1; S.feverHits=0; } // 1は開始の目印（終了時に引く）
+  document.body.classList.add('fever'); $('#sub').textContent=`FEVER 残り ${S.fever} 回`;
+  updateChain();
+  flash('#ff2b8a'); shake(true); Snd.boom(); Snd.reach(true);
+  const ov=$('#overlay'); ov.innerHTML='<div class="bigText t4 rainbow">たい焼き<br>フィーバー</div><div class="winAmount">鉄板5列 × '+n+'回</div>';
+  school(24); rain(50,1400);
+  setMsg(`たい焼きフィーバー突入！ 鉄板5列×${n}回`,true);
+  await sleep(1900); [...ov.children].forEach(c=>c.classList.add('out')); await sleep(380); clearOverlay();
+  beatOn();
+  await syncReels();
+}
+async function endFever(){
+  const total=S.feverTotal-1; S.feverTotal=0; S.feverHits=0; beatOff();
+  dexEvent('t34');
+  document.body.classList.remove('fever'); updateChain(); $('#sub').textContent=MODE_SUB[S.mode];
+  const ov=$('#overlay'); ov.innerHTML='';
+  const bt=document.createElement('div'); bt.className='bigText t2'; bt.textContent='フィーバー終了'; ov.appendChild(bt);
+  const am=document.createElement('div'); am.className='winAmount'; am.textContent='合計 +'+total.toLocaleString(); ov.appendChild(am);
+  Snd.win(2); rain(40,1500);
+  await sleep(2000); [...ov.children].forEach(c=>c.classList.add('out')); await sleep(380); clearOverlay();
+  await fxGrant('フィーバーのおまけ！');
+}
+
+/* ========== 特殊効果（おまけ） ==========
+   スピンが止まったとき・焼き加減のごほうび・ハッピー／クールの出入り・フィーバー終了で、たまに発生。
+   決まった回数のあいだ続く（フィーバー中は減らない）。
+   効果は1度に1種類だけ。続いているあいだは、次のおまけは起きない */
+const FX_SPINS = 10, FX_MAX = 1;
+function fxActive(){ return S.fx.length>0; }
+const FX_SPIN_RATE = .04;          // スピンが止まったときに発生する割合（クールは2.5倍）
+const FX_MODE_RATE = .5;           // ハッピー・クールに入ったとき／終わったとき
+const FX_SYMS = ['smile','walk','tea','matcha','love'];
+const FX = {
+  more :{w:20, name:s=>`${SYM[s].name}が出やすい`, img:s=>SYM[s].img, sym:true},
+  pay  :{w:14, name:s=>`${SYM[s].name}の配当2倍`, img:s=>SYM[s].img, sym:true},
+  koge :{w:12, name:()=>'こげがたまりやすい', img:()=>'t23'},
+  fg   :{w:12, name:()=>'フィーバーゲージ2倍', img:()=>'t39'},
+  wild :{w:8,  name:()=>'グラサンが出やすい', img:()=>'t30'},
+  hit  :{w:12, name:()=>'当たりやすい', img:()=>'t06'},
+  cry  :{w:8,  name:()=>'しくしくが出やすい', img:()=>'t15'},
+  heart:{w:10, name:()=>'ときめきが出やすい', img:()=>'t07'},
+  wide :{w:6,  name:()=>'鉄板がのびる', img:()=>'t26', once:true},   // のびのびタイム（5列）を5回
+};
+const fxOn = (id,sym)=>S.fx.some(f=>f.id===id&&(sym==null||f.sym===sym));
+// 抽選の倍率（当たりやすさ）
+function fxOdds(k){
+  let m=1;
+  if(fxOn('hit')) m*=1.4;
+  if(fxOn('more',k)) m*=2;
+  if(k==='wild'&&fxOn('wild')) m*=3;
+  if(k==='cry'&&fxOn('cry')) m*=3;
+  if(k==='heart'&&fxOn('heart')) m*=3;
+  return m;
+}
+// リールの見た目の出やすさ
+function fxReelW(w){
+  S.fx.forEach(f=>{
+    if(f.id==='more') w[f.sym]=(w[f.sym]||0)*2+1;
+    if(f.id==='wild') w.wild=(w.wild||0)*3+.6;
+    if(f.id==='cry')  w.cry=(w.cry||0)*2+1.5;
+    if(f.id==='heart')w.heart=(w.heart||0)*2+1.5;
+  });
+  return w;
+}
+const fxPay = k=>fxOn('pay',k)?2:1;
+const fxName = f=>FX[f.id].name(f.sym), fxImg = f=>FX[f.id].img(f.sym);
+// バーに出す短い名前（アイコンでどのたい焼きか分かる）
+const FX_SHORT = {more:'出やすい',pay:'配当2倍',koge:'こげたまる',fg:'ゲージ2倍',wild:'出やすい',hit:'当たりやすい',cry:'出やすい',heart:'出やすい',wide:'5列'};
+function renderFx(){
+  const el=$('#fxBar'); if(!el) return;
+  // 1枠。効果がないときは灰色のたい焼きと「おまけ効果 なし」
+  el.className='';
+  const f=S.fx[0];
+  el.innerHTML=f
+    ? `<div class="fx"><img src="img/${fxImg(f)}.png" alt=""><div><b>${fxName(f)}</b></div><small class="left">あと${f.left}回</small></div>`
+    : `<div class="fx off"><img src="img/t00.png" alt=""><div><b>おまけ効果 なし</b></div></div>`;
+}
+// 1回まわすごとに残りを減らす（フィーバー中は減らない）
+function fxTick(){
+  if(!S.fx.length) return;
+  S.fx.forEach(f=>f.left--);
+  const gone=S.fx.filter(f=>f.left<=0);
+  S.fx=S.fx.filter(f=>f.left>0);
+  if(gone.length){ reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1)); }
+  renderFx();
+}
+// 効果を1つ決めて、大きく見せてから付ける
+async function fxGrant(title){
+  if(fxActive()) return;
+  const w={}; Object.keys(FX).forEach(k=>w[k]=FX[k].w);
+  if(S.mode==='happy') w.heart=1;      // もうハッピーなら、ときめきは出にくく
+  if(S.mode==='cool') w.cry=1;
+  const id=weighted(w);
+  const f={id,sym:FX[id].sym?pick(FX_SYMS):null,left:FX_SPINS};
+  // ルーレット
+  const cand=Object.keys(FX).map(k=>({id:k,sym:FX[k].sym?pick(FX_SYMS):null}));
+  const p=$('#ask');
+  p.innerHTML=`<div class="dlg"><div class="askT">${title}</div><img class="roulImg ok" src="img/${fxImg(cand[0])}.png" alt=""><div class="roul rw ok" style="font-size:30px">${fxName(cand[0])}</div></div>`;
+  p.classList.add('show');
+  const im=p.querySelector('.roulImg'), el=p.querySelector('.roul');
+  cutin('t39','おまけ発生！','rainbow'); Snd.yokoku();
+  let iv=55, i=0; const end=performance.now()+1500;
+  while(performance.now()<end){ i=(i+1)%cand.length; im.src=`img/${fxImg(cand[i])}.png`; el.textContent=fxName(cand[i]); Snd.tick(); await sleep(iv); iv*=1.12; }
+  im.src=`img/${fxImg(f)}.png`; el.textContent=fxName(f); im.className='roulImg final ok'; el.className='roul rw final ok'; el.style.fontSize='30px';
+  el.insertAdjacentHTML('afterend',`<div class="askNote" style="font-size:16px;font-weight:800">${id==='wide'?`${WIDE_SPINS}回のあいだ5列`:`${FX_SPINS}回のあいだ`}</div>`);
+  Snd.win(2); burst(innerWidth/2,innerHeight/2,18); flash('#ffd23f');
+  await sleep(1500); p.classList.remove('show'); await sleep(250);
+  if(id==='wide'){ S.wide+=WIDE_SPINS; f.left=WIDE_SPINS; }
+  S.fx=[f];
+  reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1));
+  renderFx();
+  const bar=$('#fxBar'); bar.classList.remove('in'); void bar.offsetWidth; bar.classList.add('in');
+  setMsg(`おまけ：${fxName(f)}`,true);
+  dexEvent('t24');
+  persist();
+}
+
+/* ========== 入力 ========== */
+$('#spinBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!S.spinning) spin(); });
+function changeBet(d){ if(S.spinning||S.fever>0) return; if(S.replay||S.free>0){ setMsg(S.replay?'リプレイ中はBETを変えられないよ':'ただ焼き中はBETを変えられないよ'); return; } Snd.init();
+  const cap=betCap();
+  if(d>0 && S.betIdx>=cap){ Snd.lose(); setMsg('いまはここまで。あんこが増えるともっと上げられる'); return; }
+  const n=Math.max(0,S.betIdx+d); if(n===S.betIdx){ Snd.lose(); return; } S.betIdx=n; Snd.tick(); updateHud(); persist(); setMsg(`BET ${fmt(curBet())}`+(S.credits<curBet()?'（足りないぶんは有り金で）':'（当たりは BET × 倍率）')); }
+$('#betDown').addEventListener('click',()=>changeBet(-1));
+$('#betUp').addEventListener('click',()=>changeBet(1));
+$('#payBtn').addEventListener('click',()=>$('#payModal').classList.add('show'));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.modal').classList.remove('show')));
+function updSnd(){
+  $('#sndIcon').style.opacity=(S.volSe||S.volBgm)?1:.4;
+  [['volSe','volSeV'],['volBgm','volBgmV']].forEach(([k,v])=>{ const el=$('#'+k); el.value=S[k]; el.style.setProperty('--p',S[k]+'%'); $('#'+v).textContent=S[k]; });
+}
+$('#sndBtn').addEventListener('click',()=>{ Snd.init(); updSnd(); $('#volModal').classList.add('show'); });
+['volSe','volBgm'].forEach(k=>$('#'+k).addEventListener('input',e=>{
+  S[k]=+e.target.value; S.sound=S.volSe>0; Snd.init(); Snd.applyVolume(); updSnd(); persist();
+  if(k==='volSe') Snd.coin(); else if(!Snd.cur){ Snd.loadBgm(); Snd.playBgm('main'); }
+}));
+updSnd();
+addEventListener('keydown',e=>{
+  if(e.code==='Space'){ e.preventDefault(); if(!S.spinning) spin(); }
+});
+
+/* ========== たい焼きガチャ・図鑑 ========== */
+// 焼き器の画像の中で、たい焼きを置く位置（画像の幅・高さに対する%）。本番の絵に差し替えたらここを合わせる
+const GACHA_POS = {
+  one:{x:25.7,y:73.2,w:33},
+  ten:{w:13,slots:[67.4,83].flatMap(y=>[18.9,34.5,50.3,66.1,81.8].map(x=>({x,y})))}
+};
+const GACHA_PRICE = 2000, GACHA10_PRICE = 18000, TICKET_NEED = 5; // かぶったら焼き券1枚、5枚でガチャ1回
+// レア度：1 ふつう／2 いいね／3 レア／4 超レア／5 激レア（ジャンボのパーツ）。スロットの役に合わせている
+const DEX_RARITY = {};
+['t00','t01','t02','t03','t04','t09','t10','t11','t12','t13','t14','t15','t28','t34','t36','t37','t38'].forEach(k=>DEX_RARITY[k]=1);
+['t07','t24','t29','t31','t32','t33','t05','t06','t23','t39','t40'].forEach(k=>DEX_RARITY[k]=2);
+['t16','t17','t18','t19','t20','t35','t41','t42'].forEach(k=>DEX_RARITY[k]=3);
+['t08','t30','t21','t22'].forEach(k=>DEX_RARITY[k]=4);
+['t25','t26','t27'].forEach(k=>DEX_RARITY[k]=5);
+const RARITY_W = {1:52,2:28,3:15,4:4,5:1};
+const RARITY_NAME = {1:'ふつう',2:'いいね',3:'レア',4:'超レア',5:'激レア'};
+const DEX_KEYS = Object.keys(DEX_RARITY).sort();
+const DEX_NAME = {}; Object.values(SYM).forEach(s=>{ if(s.name) DEX_NAME[s.img]=s.name.replace('（WILD）',''); });
+Object.assign(DEX_NAME,{t25:'ジャンボの頭',t26:'ジャンボの胴',t27:'ジャンボのしっぽ'});
+const dexNo = k=>'No.'+String(DEX_KEYS.indexOf(k)+1).padStart(2,'0');
+const stars = r=>'★'.repeat(r)+'☆'.repeat(5-r);
+
+const G={busy:false};
+function closeG(id){ $('#'+id).classList.remove('show'); $('#fx').style.zIndex=''; $('#dexDetail').classList.remove('show'); }
+
+/* ===== 図鑑に載せる =====
+   リールに出るたい焼き：そろえると載る。リールに出ないたい焼き：できごとで会える。
+   はじめて載ったら、レア度に応じたボーナスあんこ */
+const DEX_BONUS = {1:300,2:600,3:1500,4:3000,5:5000};
+// できごとで会えるたい焼き（図鑑のヒントにも使う）
+const DEX_EVENT = {
+  t01:'はじめて回す', t11:'3連チャン', t03:'5連チャン', t04:'×40以上の大当たり',
+  t28:'「のびる！？」リーチ', t10:'リーチがはずれる', t31:'5つそろい', t18:'窯のあんこを総取り',
+  t38:'フィーバーに入る', t42:'フィーバー継続', t34:'フィーバーが終わる',
+  t20:'もうひと焼きで焼きたて', t16:'もうひと焼きでこげる', t35:'焼き増しでこげる', t39:'焼き増し完走',
+  t41:'焼き上がり（こげ5つ）', t06:'あつあつタイム',
+  t12:'ハッピースロットに入る', t19:'ハッピー満タン', t05:'クールスロットに入る', t14:'クールスロットをぬける',
+  t17:'くっついた！', t24:'おまけ効果がつく', t40:'鉄板がのびる', t09:'BET 1万以上で回す', t13:'あんこがなくなる',
+};
+Object.assign(DEX_NAME,{t01:'はじめまして',t03:'びっくり',t04:'きらきら',t05:'うとうと',t06:'あつあつ',t09:'ぐるぐる',t10:'がーん',t11:'わーい',t12:'るんるん',t13:'しょんぼり',
+  t16:'ぐしゃっ',t17:'ぱくっ',t18:'たらーり',t19:'はーと漏れ',t20:'ちらっ',t24:'はてな',t28:'どきっ',t31:'じとっ',t34:'くらくら',t35:'しくじり',t38:'てくてく',t39:'まる',t40:'たす',t41:'ぱっかり',t42:'あんこ座り'});
+// 図鑑のトースト（画面上にぽんと出る。続けて来たら順番に）
+const dexQ=[]; let dexShowing=false;
+function dexAdd(k){
+  if(!k) return;
+  const isNew=!S.dex[k];
+  S.dex[k]=(S.dex[k]||0)+1;
+  if(!isNew) return;
+  const bonus=DEX_BONUS[DEX_RARITY[k]||1];
+  S.credits+=bonus; updateHud(); persist();
+  dexQ.push({k,bonus}); if(!dexShowing) dexNext();
+}
+function dexNext(){
+  const it=dexQ.shift(); if(!it){ dexShowing=false; return; }
+  dexShowing=true;
+  const t=$('#dexToast');
+  t.innerHTML=`<img src="img/${it.k}.png" alt=""><div><small>図鑑にのった！ ${dexNo(it.k)}</small><b>${DEX_NAME[it.k]||''}</b></div><span class="bn">+${fmt(it.bonus)}</span>`;
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  Snd.tone(1047,.1,'triangle',.08); Snd.tone(1568,.18,'triangle',.08,.09); Snd.coin();
+  const b=t.getBoundingClientRect(); burst(b.left+30,b.top+b.height/2,10,{img:it.k,size:30});
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(dexNext,350); },2300);
+}
+const dexEvent = k=>{ if(DEX_EVENT[k]) dexAdd(k); };
+// 当たりで載せる：そろえたたい焼き。ジャンボは頭・胴・しっぽまとめて
+function dexWins(wins){
+  wins.forEach(w=>{ if(w.kind==='jumbo'){ dexAdd('t25'); dexAdd('t26'); dexAdd('t27'); } else dexAdd(SYM[w.kind].img); });
+}
+
+/* ===== 着せ替え =====
+   リールの背景と画面の背景。あんこで買って、いつでも切りかえられる。
+   いつものスロットのときだけ反映（ハッピー・クールはそのモードの見た目） */
+const SKINS = {
+  reel:[
+    {id:'def',   name:'いつもの',   price:0},
+    {id:'washi', name:'和紙',       price:3000},
+    {id:'ichi',  name:'市松',       price:6000},
+    {id:'wood',  name:'木目',       price:12000},
+    {id:'seigai',name:'青海波',     price:25000},
+    {id:'night', name:'夜空',       price:50000},
+  ],
+  // 背景に流れるたい焼きの「流れ方」
+  flow:[
+    {id:'naname',name:'ななめ',     price:0},
+    {id:'yoko',  name:'よこ',       price:3000},
+    {id:'tate',  name:'たて',       price:6000},
+    {id:'yura',  name:'ゆらゆら',   price:10000},
+    {id:'pyon',  name:'ぴょんぴょん',price:20000},
+    {id:'guru',  name:'ぐるぐる',   price:40000},
+  ]
+};
+const SWIM_MAX = 4;   // 流れるたい焼きは図鑑で集めたものから4つまで
+// 流れるたい焼きの柄を作る（336pxのタイルに4匹、ずらして並べる）。いつものは元の柄
+const swimCache={};
+function swimTile(keys){
+  if(!keys.length) return Promise.resolve('img/bg-pattern.png');
+  const id=keys.join(','); if(swimCache[id]) return Promise.resolve(swimCache[id]);
+  return Promise.all(keys.map(k=>new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=`img/${k}.png`; }))).then(ims=>{
+    const c=document.createElement('canvas'); c.width=c.height=336; const x=c.getContext('2d');
+    const spots=[[22,38],[188,24],[106,196],[274,196]];
+    spots.forEach(([sx,sy],i)=>{ const im=ims[i%ims.length]; if(!im) return; const w=110, h=w*im.height/im.width;
+      [[0,0],[-336,0]].forEach(([ox,oy])=>x.drawImage(im,sx+ox,sy+oy,w,h)); });
+    return swimCache[id]=c.toDataURL('image/png');
+  });
+}
+const skinOwned = (kind,id)=>{ const it=(SKINS[kind]||[]).find(x=>x.id===id); return (it&&it.price===0)||S.skins.owned.includes(kind+':'+id); };
+function applySkins(){
+  document.body.dataset.reel=S.skins.reel; document.body.dataset.flow=S.skins.flow;
+  swimTile(S.skins.swim).then(u=>{ $('#bgPattern').style.backgroundImage=`url(${u})`; document.documentElement.style.setProperty('--swim',`url(${u})`); });
+}
+let shopTab='reel';
+function renderShop(){
+  $('#shopCred').textContent=Math.floor(S.credits).toLocaleString();
+  document.querySelectorAll('.stab').forEach(b=>b.classList.toggle('on',b.dataset.tab===shopTab));
+  if(shopTab==='swim'){ renderSwim(); return; }
+  const cur=S.skins[shopTab];
+  $('#shopList').innerHTML=SKINS[shopTab].map(it=>{
+    const own=skinOwned(shopTab,it.id), using=cur===it.id;
+    const btn=using?'<span class="sb using">使用中</span>':own?`<button class="sb use" data-id="${it.id}">使う</button>`
+      :`<button class="sb buy" data-id="${it.id}" ${S.credits<it.price?'disabled':''}><img src="img/t00.png" alt="">${fmt(it.price)}</button>`;
+    return `<div class="sitem${using?' using':''}"><div class="sprev ${shopTab}-${it.id}"><span></span></div><div class="sname">${it.name}</div>${btn}</div>`;
+  }).join('');
+  $('#shopList').querySelectorAll('button.sb').forEach(b=>b.addEventListener('click',()=>shopAct(b.dataset.id)));
+}
+// 流れるたい焼き：図鑑で会えたたい焼きを選ぶ（タップで入れたり外したり）
+function renderSwim(){
+  const sel=S.skins.swim;
+  const keys=DEX_KEYS.filter(k=>!['t25','t26','t27'].includes(k));
+  $('#shopList').innerHTML=`<div class="swimprev"><span></span></div>
+    <div class="swimhead"><span>図鑑のたい焼きから選ぶ <b style="color:var(--gold)">${sel.length} / ${SWIM_MAX}</b></span><button id="swimReset">いつもの柄</button></div>
+    <div class="swimlist">${keys.map(k=>{ const have=S.dex[k], n=sel.indexOf(k);
+      return `<button data-k="${k}" ${have?'':'disabled'} class="${n>=0?'on':''}" data-n="${n+1}"><img src="img/${k}.png" alt=""></button>`; }).join('')}</div>`;
+  $('#swimReset').addEventListener('click',()=>{ S.skins.swim=[]; Snd.tick(); applySkins(); persist(); renderSwim(); });
+  $('#shopList').querySelectorAll('.swimlist button').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.k, i=S.skins.swim.indexOf(k);
+    if(i>=0) S.skins.swim.splice(i,1);
+    else { if(S.skins.swim.length>=SWIM_MAX){ Snd.lose(); setMsg(`選べるのは${SWIM_MAX}つまで`); return; } S.skins.swim.push(k); }
+    Snd.tick(); applySkins(); persist(); renderSwim();
+  }));
+}
+function shopAct(id){
+  const it=SKINS[shopTab].find(x=>x.id===id); if(!it) return;
+  if(!skinOwned(shopTab,id)){
+    if(S.credits<it.price){ Snd.lose(); return; }
+    S.credits-=it.price; S.skins.owned.push(shopTab+':'+id);
+    Snd.win(1); burst(innerWidth/2,innerHeight/2,16);
+  }else Snd.tick();
+  S.skins[shopTab]=id; applySkins(); updateHud(); persist(); renderShop();
+}
+function openShop(){ if(S.spinning) return; Snd.init(); renderShop(); $('#shop').classList.add('show'); }
+document.querySelectorAll('.stab').forEach(b=>b.addEventListener('click',()=>{ shopTab=b.dataset.tab; Snd.tick(); renderShop(); }));
+
+// 図鑑：養殖焼き器の鉄板（下側）を上から見た絵を縦に並べ、10匹ずつ入れる。上下にスクロールして見る
+const PLATE_SLOTS=[29.8,69.9].flatMap(y=>[16.8,33.6,50,66.4,83.2].map(x=>({x,y}))), PLATE_W=15.5;
+function openDex(){ if(S.spinning) return; Snd.init(); renderDex(); $('#dexList').scrollTop=0; $('#dex').classList.add('show'); }
+function showDexDetail(k){
+  const r=DEX_RARITY[k], have=S.dex[k]||0; Snd.tick();
+  $('#ddImg').src=`img/${k}.png`; $('#ddImg').classList.toggle('none',!have); $('#ddQ').classList.toggle('show',!have); $('#ddNo').textContent=dexNo(k)+(have?(DEX_NAME[k]?' '+DEX_NAME[k]:''):' ？？？');
+  $('#ddR').className='dr rk'+r; $('#ddR').textContent=stars(r)+' '+RARITY_NAME[r];
+  $('#ddC').textContent=have?`会えた数 ${have}`:(DEX_EVENT[k]?`ヒント：${DEX_EVENT[k]}で会える`:'ヒント：リールでそろえると会える'); $('#dexDetail').classList.add('show');
+}
+function renderDex(){
+  const list=$('#dexList'); list.innerHTML='';
+  for(let p=0;p*10<DEX_KEYS.length;p++){
+    const pl=document.createElement('div'); pl.className='plate';
+    const keys=DEX_KEYS.slice(p*10,p*10+10);
+    pl.innerHTML=`<span class="pl">${dexNo(keys[0])} 〜 ${dexNo(keys[keys.length-1])}</span>`;
+    keys.forEach((k,i)=>{
+      const pos=PLATE_SLOTS[i], have=S.dex[k]||0;
+      const b=document.createElement('button'); b.className='dslot'+(have?'':' none');
+      b.style.left=pos.x+'%'; b.style.top=pos.y+'%'; b.style.width=PLATE_W+'%';
+      b.innerHTML=`<img src="img/${k}.png" alt="">${have>1?`<span class="cnt">×${have}</span>`:''}`;
+      b.addEventListener('click',()=>showDexDetail(k));
+      pl.appendChild(b);
+    });
+    list.appendChild(pl);
+  }
+  $('#dexHave').textContent=DEX_KEYS.filter(k=>S.dex[k]).length; $('#dexAll').textContent=DEX_KEYS.length;
+}
+$('#shopBtn').addEventListener('click',openShop);
+$('#dexBtn').addEventListener('click',openDex);
+$('#dexDetail').addEventListener('click',()=>$('#dexDetail').classList.remove('show'));
+document.querySelectorAll('[data-gclose]').forEach(b=>b.addEventListener('click',()=>closeG(b.closest('.gscreen').id)));
+
+// スプラッシュ
+(function(){
+  // 背景を泳ぐたい焼き：全43種類から、種類ごとにちがう出やすさで選ぶ（絵は左向きなので右へ泳ぐときは反転）
+  const SEA_W={};
+  ['t00','t01','t02','t03','t04','t09','t10','t11','t12','t13','t14','t15','t28','t34','t36','t37','t38'].forEach(k=>SEA_W[k]=10); // よく出る
+  ['t07','t08','t24','t29','t30','t31','t32','t33'].forEach(k=>SEA_W[k]=6);   // ときどき
+  ['t05','t06','t23','t39','t40'].forEach(k=>SEA_W[k]=4);                     // たまに
+  ['t16','t17','t18','t19','t20','t21','t22','t35','t41','t42'].forEach(k=>SEA_W[k]=1.5); // レア
+  SEA_W.jumbo=1.2;      // レア：頭・胴・しっぽがつながったジャンボ（胴1〜3）
+  SEA_W.jumboLong=.35;  // とてもレア：胴がずらっと長いジャンボ（胴6〜12）
+  const sea=$('#sea');
+  // 1匹ぶんの中身を作る。ジャンボは頭・胴・しっぽをつなげて、つなぎ目ごとにずらして波打たせる
+  function dressFish(f,size,baseDur){
+    const k=weighted(SEA_W);
+    if(k==='jumbo'||k==='jumboLong'){
+      const n=k==='jumbo'?1+Math.floor(Math.random()*3):6+Math.floor(Math.random()*7);
+      const parts=['t25'].concat(Array(n).fill('t26'),['t27']);
+      f.innerHTML=`<div class="jb">${parts.map(p=>`<img src="img/${p}.png" alt="" style="width:${size}px">`).join('')}</div>`;
+      f.style.width=(size*parts.length)+'px';
+      f.style.animationDuration=(baseDur*(1+parts.length*.12))+'s';
+    }else{
+      const flip=f.classList.contains('r')!==RIGHT_FACING.has(k); // 進む方向に顔を向ける
+      f.innerHTML=`<img src="img/${k}.png" alt="" style="animation-duration:${rand(.8,1.6)}s;transform:${flip?'scaleX(-1)':'none'}">`;
+      f.style.width=size+'px';
+      f.style.animationDuration=baseDur+'s';
+    }
+  }
+  for(let i=0;i<18;i++){
+    const f=document.createElement('div'), right=Math.random()<.4, depth=Math.random();
+    const size=40+depth*70, dur=22-depth*12;
+    f.className='fish'+(right?' r':'');
+    f.style.cssText=`top:${rand(2,92)}%;animation-delay:${-rand(0,dur)}s;filter:brightness(${.55+depth*.45}) saturate(${.7+depth*.3})`;
+    dressFish(f,size,dur);
+    // 泳ぎきるたびに、別のたい焼きに入れ替わる
+    f.addEventListener('animationiteration',e=>{ if(e.target!==f) return; dressFish(f,size,dur); f.style.top=rand(2,92)+'%'; });
+    sea.appendChild(f);
+  }
+  const orb=$('#orbit'); const ks=['t02','t08','t29','t30','t37','t11','t36','t12'];
+  ks.forEach((k,i)=>{ const a=i/ks.length*Math.PI*2; const im=document.createElement('img'); im.src=`img/${k}.png`; im.alt='';
+    im.style.left=`calc(50% + ${Math.cos(a)*100}px)`; im.style.top=`calc(50% + ${Math.sin(a)*100}px)`; orb.appendChild(im); });
+  let started=false;
+  $('#splash').addEventListener('click',()=>{
+    if(started) return; started=true;
+    Snd.init(); Snd.loadBgm(); Snd.playBgm('main'); Snd.win(1); $('#splash').classList.add('hide'); setTimeout(()=>$('#splash').remove(),600);
+    school(16); const {x,y}=reelsCenter(); burst(x,y,20);
+    if(S.credits<=0 && !S.replay && !(S.free>0)) setTimeout(gameOver,900);
+  });
+})();
+
+/* ========== ループ ========== */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  reels.forEach(r=>r.update(dt));
+  drawFx(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+// モードのふんいき：ハッピーは花びら、クールはしずく
+setInterval(()=>{ if(document.hidden) return; if(S.mode==='happy') spawnPetal(); else if(S.mode==='cool'){ spawnDrop(); if(Math.random()<.5) spawnDrop(); } },420);
+setInterval(()=>{ if(!S.spinning&&Date.now()-S.idleAt>7000&&!document.querySelector('.walker')){ walker(); S.idleAt=Date.now(); } },2000);
+applyMode(); applySkins();
+renderFx();
+// フィーバーは保存されないので、のびのびタイムが残っていれば5列で始める
+if(wantReels()===5) setReelCount(5,false);
+updateHud(); updateChain();
+</script>
+</body>
+</html>
