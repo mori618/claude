@@ -984,6 +984,8 @@ class Reel{
     this.setStrip(init,1);
   }
   rnd(){ return weighted(reelW(this.idx)); }
+  // 出目はそのままで、絵だけ今のモードのものにする
+  refresh(){ this.strip.querySelectorAll('.cell').forEach(c=>{ const k=[...c.classList].find(x=>x.startsWith('c-')); if(k&&SYM[k.slice(2)]) c.querySelector('img').src=`img/${symImg(k.slice(2))}.png`; }); }
   setStrip(syms,i){
     this.syms=syms; this.i=i;
     this.strip.innerHTML='';
@@ -1177,14 +1179,14 @@ function setReelCount(n,anim){
   NR=n; LINES=linesFor(n);
   while(reels.length>n){ reels.pop().el.remove(); }
   while(reels.length<n){ const r=new Reel(reels.length,reelsHost); if(anim) r.el.classList.add('grow'); reels.push(r); }
-  // 出目の重みが列ごとに変わるので、見えている絵も入れ直す
-  reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1));
+  // 見えている出目はそのまま（重みの変化は次に回したときから）
   const bg=$('#reelBg'); while(bg.children.length>n) bg.lastChild.remove();
   while(bg.children.length<n){ const d=document.createElement('div'); if(anim) d.className='grow'; bg.appendChild(d); }
   setTimeout(()=>document.querySelectorAll('.grow').forEach(e=>e.classList.remove('grow')),800);
   layout();
   return true;
 }
+function refreshImgs(){ reels.forEach(r=>r.refresh()); }
 const wantReels=()=>(S.fever>0||S.feverTotal>0||S.wide>0)?5:3;
 async function syncReels(){
   const n=wantReels();
@@ -2103,8 +2105,8 @@ async function changeMode(m){
   if(S.mode==='cool' && m==='normal') dexEvent('t14');
   if(m==='happy') dexEvent('t12'); if(m==='cool') dexEvent('t05');
   S.mode=m; S.life=MODE_LIFE; applyMode(); renderLamps();
-  // 出目の重みが変わるので、見えている絵も入れ直す
-  reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1));
+  // 見えている出目はそのまま。クールで見た目が入れかわるたい焼きだけ絵を差しかえる
+  refreshImgs();
   const {x,y}=reelsCenter();
   if(m==='happy'){
     flash('#ffc2d8'); Snd.win(2); cutin('t08','ハッピースロット！','happy');
@@ -2209,7 +2211,7 @@ function fxTick(){
   S.fx.forEach(f=>f.left--);
   const gone=S.fx.filter(f=>f.left<=0);
   S.fx=S.fx.filter(f=>f.left>0);
-  if(gone.length){ reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1)); }
+
   renderFx();
 }
 // 効果を1つ決めて、大きく見せてから付ける
@@ -2235,7 +2237,6 @@ async function fxGrant(title){
   await sleep(1500); p.classList.remove('show'); await sleep(250);
   if(id==='wide'){ S.wide+=WIDE_SPINS; f.left=WIDE_SPINS; }
   S.fx=[f];
-  reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1));
   renderFx();
   const bar=$('#fxBar'); bar.classList.remove('in'); void bar.offsetWidth; bar.classList.add('in');
   setMsg(`おまけ：${fxName(f)}`,true);
