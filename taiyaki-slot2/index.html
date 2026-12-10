@@ -380,6 +380,10 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
 @keyframes cutTxt{0%{opacity:0;transform:translateY(-50%) skewY(6deg) translateX(-100px)}25%{opacity:1;transform:translateY(-50%) skewY(6deg) translateX(0)}85%{opacity:1}100%{opacity:0}}
 
 /* ジャンボたい焼き */
+.jstretch{position:fixed;z-index:26;pointer-events:none;display:flex;align-items:center;overflow:visible}
+.jstretch .jb{display:flex;align-items:center;width:0;overflow:hidden;transition:width 1.5s cubic-bezier(.3,.1,.3,1)}
+.jstretch img{flex:none;object-fit:contain;filter:drop-shadow(0 0 12px rgba(255,210,63,.95)) drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+.jstretch.gone{transition:opacity .4s;opacity:0}
 .jumbo{position:fixed;top:40%;left:100%;z-index:24;display:flex;pointer-events:none;height:130px;animation:jumboSwim 3.6s linear forwards}
 .jumbo img{height:130px;width:130px;margin-left:-1px;animation:jWave .5s ease-in-out infinite alternate}
 @keyframes jumboSwim{to{transform:translateX(calc(-100vw - 100%))}}
@@ -521,6 +525,9 @@ body[data-flow=guru]:not(.fever) #bgPattern{inset:-60%;animation:spinBg 70s line
 .sb.buy{color:rgb(var(--t1));background:linear-gradient(180deg,#fff6b0,#ffd23f 55%,#ff9e1b);box-shadow:0 3px 0 #8a4b0f}
 .sb.buy:disabled{filter:grayscale(1) brightness(.6)}
 .sb.use{color:#fff;background:rgb(var(--t0));box-shadow:0 3px 0 rgb(var(--t1))}
+.sb.lock{color:#fff;background:rgba(0,0,0,.4);font-size:13px}
+.dexgoal{width:100%;max-width:480px;padding:0 16px 6px;font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;text-align:center}
+.dexgoal b{color:var(--gold)}
 .sb.using{color:var(--gold);background:rgba(255,255,255,.08)}
 .snote{padding:6px 16px calc(12px + env(safe-area-inset-bottom));font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
 /* 図鑑にのった！ */
@@ -532,6 +539,10 @@ body[data-flow=guru]:not(.fever) #bgPattern{inset:-60%;animation:spinBg 70s line
 #dexToast small{display:block;font-size:11px;font-weight:800;color:#8a4b0f}
 #dexToast b{font-family:"Dela Gothic One";font-size:18px;color:#3a1a0a}
 #dexToast .bn{font-family:"Dela Gothic One";font-size:18px;color:#c8102e;margin-left:6px}
+body[data-mode=normal][data-reel=sakura] #reelBg div,.sprev.reel-sakura span{background:linear-gradient(180deg,rgba(90,45,10,.32),transparent 18%,transparent 82%,rgba(90,45,10,.32)),radial-gradient(circle at 30% 30%,#ffb3cf 0 4px,transparent 5px) 0 0/26px 26px,radial-gradient(circle at 70% 70%,#ff8fb6 0 3px,transparent 4px) 0 0/34px 34px,#fff0f6}
+body[data-mode=normal][data-reel=kin] #reelBg div,.sprev.reel-kin span{background:linear-gradient(180deg,rgba(90,45,10,.32),transparent 18%,transparent 82%,rgba(90,45,10,.32)),linear-gradient(115deg,transparent 30%,rgba(255,255,255,.7) 45%,transparent 60%) 0 0/200% 100%,linear-gradient(180deg,#ffe58a,#ffd23f 50%,#e0a21b)}
+body[data-mode=normal][data-reel=anko] #reelBg div,.sprev.reel-anko span{background:linear-gradient(180deg,rgba(90,45,10,.32),transparent 18%,transparent 82%,rgba(90,45,10,.32)),radial-gradient(circle,#7a2a3e 0 3px,transparent 4px) 0 0/18px 18px,radial-gradient(circle,#5a1e2e 0 2px,transparent 3px) 9px 9px/18px 18px,#f6e3d0}
+body[data-mode=normal][data-reel=niji] #reelBg div,.sprev.reel-niji span{background:linear-gradient(180deg,rgba(90,45,10,.32),transparent 18%,transparent 82%,rgba(90,45,10,.32)),linear-gradient(180deg,#ffd6d6,#fff1c9,#e2ffd6,#d6f3ff,#e9d6ff)}
 /* ===== 図鑑 ===== */
 .gscreen{position:fixed;inset:0;margin:0 auto;max-width:calc(100vh*2/3);z-index:42;display:none;flex-direction:column;align-items:center;background:rgb(var(--t8)) url(img/gacha/shop-bg.webp) center/cover no-repeat;box-shadow:0 0 0 100vmax rgba(var(--t24),.92)}
 .gscreen.show{display:flex}
@@ -710,7 +721,7 @@ body[data-flow=guru]:not(.fever) #bgPattern{inset:-60%;animation:spinBg 70s line
   <b>ハッピースロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
   <b>クールスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多く、ふつう・にっこり・おさんぽ・ひとやすみは元気のない子に入れかわる（役と配当は同じ）。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たるたびに上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
-  <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>図鑑</b>：リールでそろえたたい焼きが載る。リールに出ないたい焼きは、できごと（5連チャン・焼き増し完走など）で会える。はじめて載ったら、ボーナスあんこ。<br><b>着せ替え</b>：あんこでリールの背景や、背景に流れるたい焼きの流れ方を買って、切りかえられる。流れるたい焼きは、図鑑で会えたたい焼きから4つまで選べる。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
+  <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>図鑑</b>：リールでそろえたたい焼きが載る。リールに出ないたい焼きは、できごと（5連チャン・焼き増し完走など）で会える。はじめて載ったら、ボーナスあんこ。10・20・30種類とコンプリートで、ごほうびのリール背景がもらえる。<br><b>着せ替え</b>：あんこでリールの背景や、背景に流れるたい焼きの流れ方を買って、切りかえられる。流れるたい焼きは、図鑑で会えたたい焼きから4つまで選べる。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
   <div id="moreBox" hidden></div>
   <button class="close" data-close>とじる</button>
@@ -727,6 +738,7 @@ body[data-flow=guru]:not(.fever) #bgPattern{inset:-60%;animation:spinBg 70s line
 <div class="gscreen" id="dex">
   <div class="ghead"><div class="gtitle">たい焼き図鑑</div><div class="dexprog"><b id="dexHave">0</b> / <span id="dexAll">0</span></div>
     <button class="gclose" data-gclose aria-label="とじる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dexgoal" id="dexGoal"></div>
   <div class="dexlist" id="dexList"></div>
   <div id="dexDetail"><div class="card"><img id="ddImg" src="img/t00.png" alt=""><div class="dq" id="ddQ">？</div><div class="dn" id="ddNo"></div><div class="dr" id="ddR"></div><div class="dc" id="ddC"></div><div class="dh">タップでとじる</div></div></div>
 </div>
@@ -1047,7 +1059,7 @@ class Reel{
 const YOKOKU_ODDS = {jumbo:.85,wild:.7,love:.6,matcha:.45,tea:.35,walk:.2,smile:.06,basic:.02,fake:.08,lose:.0035};
 // 1回あたりの当選確率（通常時）。fakeは「リーチはずれ」
 const ODDS = {jumbo:.001,wild:.001,love:.0008,matcha:.0022,tea:.0045,walk:.011,smile:.06,basic:.14,fake:.06};
-// フィーバー中は当選確率を上げる（配当2倍のかわりに5列）
+// フィーバー中の当選確率（配当は2倍）
 const FEVER_BOOST = 1.0;
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
 function lottery(){
@@ -1399,6 +1411,27 @@ function jumboCross(){
   Snd.yokoku(); Snd.noise(.6,.08,0,600); flash('#ffd23f'); shake(false);
   setMsg('ジャンボが横切った…！',true);
 }
+// ジャンボがそろったとき：胴がのびて、リールの外、画面の右はしまで出ていく
+async function jumboStretch(wins){
+  const w=wins.find(x=>x.kind==='jumbo'); if(!w) return;
+  const row=w.cells[1][1];
+  const c1=reels[1].visibleCell(row).getBoundingClientRect();
+  const h=c1.height*.92, step=h*.82;
+  const d=document.createElement('div'); d.className='jstretch';
+  d.style.left=(c1.left+c1.width*.1)+'px'; d.style.top=(c1.top+c1.height/2-h/2)+'px'; d.style.height=h+'px';
+  const n=Math.ceil((innerWidth-c1.left)/step)+2;
+  d.innerHTML=`<div class="jb">${Array(n).fill(`<img src="img/t26.png" alt="" style="width:${step}px;height:${h}px">`).join('')}<img src="img/t27.png" alt="" style="width:${h}px;height:${h}px"></div>`;
+  document.body.appendChild(d);
+  // しっぽのセルはかくして、胴が押し出していくように見せる
+  const tail=reels[2].visibleCell(w.cells[2][1]); tail.style.visibility='hidden';
+  Snd.noise(1.4,.1,0,500);
+  requestAnimationFrame(()=>{ d.querySelector('.jb').style.width=(innerWidth-c1.left+h*1.2)+'px'; });
+  for(let k=0;k<6;k++) setTimeout(()=>{ Snd.tone(392*Math.pow(2,k/6),.1,'square',.07); shake(false); },k*230);
+  await sleep(1700);
+  flash('#ffd23f'); setMsg('ジャンボがのびた！',true);
+  await sleep(500);
+  d.classList.add('gone'); setTimeout(()=>{ d.remove(); tail.style.visibility=''; },450);
+}
 function jumboParade(){
   const d=document.createElement('div'); d.className='jumbo';
   const n=Math.ceil(innerWidth/130)+3;
@@ -1531,6 +1564,7 @@ async function celebrate(wins,total,mult,potWin=0){
   reels.forEach((r,ri)=>[0,1,2].forEach(row=>{ const c=r.visibleCell(row); c.classList.add(winCells.has(ri+','+row)?'win':'dim'); }));
   $('#machine').classList.add('hot');
   const {x,y}=reelsCenter();
+  if(tier===4) await jumboStretch(wins);
   Snd.win(tier);
   const ov=$('#overlay'); ov.innerHTML='';
   const label=['うまい！','あつあつ！','大当たり！！','超・大当たり！！！','ジャンボたい焼き'][tier];
@@ -1636,7 +1670,7 @@ async function spinInner(){
   const grid=buildGrid(outcome);
   const boosting=S.boost>0; if(boosting) S.boost--;
   $('#machine').classList.toggle('boost',boosting);
-  setMsg(S.fever>0?'フィーバー中！ 長くそろえ！':wideSpin?`のびのびタイム 残り${S.wide}回`:freeTicket?`ただ焼き 残り${S.free}回`:freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:'くるくる…',freeSpin||boosting);
+  setMsg(S.fever>0?'フィーバー中！ 配当2倍':wideSpin?`のびのびタイム 残り${S.wide}回`:freeTicket?`ただ焼き 残り${S.free}回`:freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:'くるくる…',freeSpin||boosting);
 
   Snd.lever();
   reels.forEach((r,i)=>setTimeout(()=>r.start(),i*70));
@@ -1800,7 +1834,7 @@ async function reachAndStop(grid,i){
   reach.forEach(rc=>{ const ln=LINES[rc.li]; for(let c=0;c<i;c++) reels[c].visibleCell(ln[c]).classList.add('reachGlow'); });
   // 3本目より右は「のびる」リーチ（もうそろっている当たりがさらに長くなるか）
   const ext=i>=3;
-  if(ext) dexEvent('t28');
+  if(jumbo) dexEvent('t28');
   const rb=$('#reachBanner');
   rb.textContent=ext?(jumbo?'まだのびる！？':'のびる！？'):(jumbo?'ジャンボリーチ！':'リーチ！');
   rb.className=jumbo?'jumbo':''; void rb.offsetWidth; rb.classList.add('on');
@@ -2296,8 +2330,8 @@ function closeG(id){ $('#'+id).classList.remove('show'); $('#fx').style.zIndex='
 const DEX_BONUS = {1:300,2:600,3:1500,4:3000,5:5000};
 // できごとで会えるたい焼き（図鑑のヒントにも使う）
 const DEX_EVENT = {
-  t01:'はじめて回す', t11:'3連チャン', t03:'5連チャン', t04:'×40以上の大当たり',
-  t28:'「のびる！？」リーチ', t10:'リーチがはずれる', t31:'3本同時にそろう', t18:'窯のあんこを総取り',
+  t01:'回す', t11:'3連チャン', t03:'5連チャン', t04:'×40以上の大当たり',
+  t28:'ジャンボリーチ', t10:'リーチがはずれる', t31:'3本同時にそろう', t18:'窯のあんこを総取り',
   t38:'フィーバーに入る', t42:'フィーバー継続', t34:'フィーバーが終わる',
   t20:'もうひと焼きで焼きたて', t16:'もうひと焼きでこげる', t35:'焼き増しでこげる', t39:'焼き増し完走',
   t41:'焼き上がり（こげ5つ）', t06:'あつあつタイム',
@@ -2316,11 +2350,19 @@ function dexAdd(k){
   const bonus=DEX_BONUS[DEX_RARITY[k]||1];
   S.credits+=bonus; updateHud(); persist();
   dexQ.push({k,bonus}); if(!dexShowing) dexNext();
+  dexGoalCheck();
 }
 function dexNext(){
   const it=dexQ.shift(); if(!it){ dexShowing=false; return; }
   dexShowing=true;
   const t=$('#dexToast');
+  if(it.goal){
+    t.innerHTML=`<div class="sprev reel-${it.goal.id}" style="width:48px;height:48px;flex:none"><span></span></div><div><small>図鑑${it.goal.n===43?'コンプリート':it.goal.n+'種類'}のごほうび</small><b>リール「${it.goal.name}」</b></div>`;
+    t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+    Snd.win(3); burst(innerWidth/2,80,24); flash('#ffd23f');
+    setTimeout(()=>{ t.classList.remove('show'); setTimeout(dexNext,350); },3200);
+    return;
+  }
   t.innerHTML=`<img src="img/${it.k}.png" alt=""><div><small>図鑑にのった！ ${dexNo(it.k)}</small><b>${DEX_NAME[it.k]||''}</b></div><span class="bn">+${fmt(it.bonus)}</span>`;
   t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
   Snd.tone(1047,.1,'triangle',.08); Snd.tone(1568,.18,'triangle',.08,.09); Snd.coin();
@@ -2344,6 +2386,11 @@ const SKINS = {
     {id:'wood',  name:'木目',       price:12000},
     {id:'seigai',name:'青海波',     price:25000},
     {id:'night', name:'夜空',       price:50000},
+    // 図鑑のごほうび（買えない）
+    {id:'sakura',name:'桜吹雪',     dex:10},
+    {id:'kin',   name:'金の鉄板',   dex:20},
+    {id:'anko',  name:'あんこ畑',   dex:30},
+    {id:'niji',  name:'七色',       dex:43},
   ],
   // 背景に流れるたい焼きの「流れ方」
   flow:[
@@ -2370,6 +2417,18 @@ function swimTile(keys){
   });
 }
 const skinOwned = (kind,id)=>{ const it=(SKINS[kind]||[]).find(x=>x.id===id); return (it&&it.price===0)||S.skins.owned.includes(kind+':'+id); };
+const dexCount = ()=>DEX_KEYS.filter(k=>S.dex[k]).length;
+const DEX_GOALS = SKINS.reel.filter(x=>x.dex).map(x=>({n:x.dex,id:x.id,name:x.name}));
+// 図鑑の数がごほうびに届いたら、リールの背景をもらう
+function dexGoalCheck(){
+  DEX_GOALS.forEach(g=>{
+    if(dexCount()>=g.n && !S.skins.owned.includes('reel:'+g.id)){
+      S.skins.owned.push('reel:'+g.id); persist();
+      dexQ.push({goal:g}); if(!dexShowing) dexNext();
+    }
+  });
+}
+function dexNextGoal(){ const c=dexCount(); return DEX_GOALS.find(g=>c<g.n); }
 function applySkins(){
   document.body.dataset.reel=S.skins.reel; document.body.dataset.flow=S.skins.flow;
   swimTile(S.skins.swim).then(u=>{ $('#bgPattern').style.backgroundImage=`url(${u})`; document.documentElement.style.setProperty('--swim',`url(${u})`); });
@@ -2383,6 +2442,7 @@ function renderShop(){
   $('#shopList').innerHTML=SKINS[shopTab].map(it=>{
     const own=skinOwned(shopTab,it.id), using=cur===it.id;
     const btn=using?'<span class="sb using">使用中</span>':own?`<button class="sb use" data-id="${it.id}">使う</button>`
+      :it.dex?`<span class="sb lock">図鑑${it.dex===43?'コンプ':it.dex+'種'}で</span>`
       :`<button class="sb buy" data-id="${it.id}" ${S.credits<it.price?'disabled':''}><img src="img/t00.png" alt="">${fmt(it.price)}</button>`;
     return `<div class="sitem${using?' using':''}"><div class="sprev ${shopTab}-${it.id}"><span></span></div><div class="sname">${it.name}</div>${btn}</div>`;
   }).join('');
@@ -2423,7 +2483,7 @@ function showDexDetail(k){
   const r=DEX_RARITY[k], have=S.dex[k]||0; Snd.tick();
   $('#ddImg').src=`img/${k}.png`; $('#ddImg').classList.toggle('none',!have); $('#ddQ').classList.toggle('show',!have); $('#ddNo').textContent=dexNo(k)+(have?(DEX_NAME[k]?' '+DEX_NAME[k]:''):' ？？？');
   $('#ddR').className='dr rk'+r; $('#ddR').textContent=stars(r)+' '+RARITY_NAME[r];
-  $('#ddC').textContent=have?`会えた数 ${have}`:(DEX_EVENT[k]?`ヒント：${DEX_EVENT[k]}で会える`:'ヒント：リールでそろえると会える'); $('#dexDetail').classList.add('show');
+  $('#ddC').textContent=have?(k==="t01"?`回した回数 ${have}`:`会えた数 ${have}`):(DEX_EVENT[k]?`ヒント：${DEX_EVENT[k]}で会える`:'ヒント：リールでそろえると会える'); $('#dexDetail').classList.add('show');
 }
 function renderDex(){
   const list=$('#dexList'); list.innerHTML='';
@@ -2441,7 +2501,9 @@ function renderDex(){
     });
     list.appendChild(pl);
   }
-  $('#dexHave').textContent=DEX_KEYS.filter(k=>S.dex[k]).length; $('#dexAll').textContent=DEX_KEYS.length;
+  $('#dexHave').textContent=dexCount(); $('#dexAll').textContent=DEX_KEYS.length;
+  const g=dexNextGoal();
+  $('#dexGoal').innerHTML=g?`次のごほうび：あと<b>${g.n-dexCount()}</b>種類でリール「${g.name}」`:'コンプリート！ ぜんぶのごほうびをもらった';
 }
 $('#shopBtn').addEventListener('click',openShop);
 $('#dexBtn').addEventListener('click',openDex);
@@ -2509,7 +2571,7 @@ requestAnimationFrame(loop);
 // モードのふんいき：ハッピーは花びら、クールはしずく
 setInterval(()=>{ if(document.hidden) return; if(S.mode==='happy') spawnPetal(); else if(S.mode==='cool'){ spawnDrop(); if(Math.random()<.5) spawnDrop(); } },420);
 setInterval(()=>{ if(!S.spinning&&Date.now()-S.idleAt>7000&&!document.querySelector('.walker')){ walker(); S.idleAt=Date.now(); } },2000);
-applyMode(); applySkins();
+applyMode(); applySkins(); dexGoalCheck();
 renderFx();
 S.wide=0;
 updateHud(); updateChain();
