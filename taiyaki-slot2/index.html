@@ -1543,7 +1543,7 @@ async function celebrate(wins,total,mult,potWin=0){
   const ov=$('#overlay'); ov.innerHTML='';
   const label=['うまい！','あつあつ！','大当たり！！','超・大当たり！！！','ジャンボたい焼き'][tier];
   const jb=isJumbo?Math.max(...wins.filter(w=>w.kind==='jumbo').map(w=>w.bodies)):0;
-  const jName=jb>=3?'超ロング<br>ジャンボ':jb===2?'ロング<br>ジャンボ':'ジャンボ<br>たい焼き';
+  const jName='ジャンボ<br>たい焼き';
   const longest=Math.max(...wins.map(w=>w.len||3));
   if(tier>=2){ flash(tier>=3?'#ffd23f':'#fff'); shake(tier>=3); }
   if(tier===4){
