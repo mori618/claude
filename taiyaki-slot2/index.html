@@ -1047,7 +1047,7 @@ class Reel{
 const YOKOKU_ODDS = {jumbo:.85,wild:.7,love:.6,matcha:.45,tea:.35,walk:.2,smile:.06,basic:.02,fake:.08,lose:.0035};
 // 1回あたりの当選確率（通常時）。fakeは「リーチはずれ」
 const ODDS = {jumbo:.001,wild:.001,love:.0008,matcha:.0022,tea:.0045,walk:.011,smile:.06,basic:.14,fake:.06};
-// フィーバー中は当選確率を上げる（配当2倍のかわりに5列）
+// フィーバー中の当選確率（配当は2倍）
 const FEVER_BOOST = 1.0;
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
 function lottery(){
@@ -1636,7 +1636,7 @@ async function spinInner(){
   const grid=buildGrid(outcome);
   const boosting=S.boost>0; if(boosting) S.boost--;
   $('#machine').classList.toggle('boost',boosting);
-  setMsg(S.fever>0?'フィーバー中！ 長くそろえ！':wideSpin?`のびのびタイム 残り${S.wide}回`:freeTicket?`ただ焼き 残り${S.free}回`:freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:'くるくる…',freeSpin||boosting);
+  setMsg(S.fever>0?'フィーバー中！ 配当2倍':wideSpin?`のびのびタイム 残り${S.wide}回`:freeTicket?`ただ焼き 残り${S.free}回`:freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:'くるくる…',freeSpin||boosting);
 
   Snd.lever();
   reels.forEach((r,i)=>setTimeout(()=>r.start(),i*70));
@@ -1800,7 +1800,7 @@ async function reachAndStop(grid,i){
   reach.forEach(rc=>{ const ln=LINES[rc.li]; for(let c=0;c<i;c++) reels[c].visibleCell(ln[c]).classList.add('reachGlow'); });
   // 3本目より右は「のびる」リーチ（もうそろっている当たりがさらに長くなるか）
   const ext=i>=3;
-  if(ext) dexEvent('t28');
+  if(jumbo) dexEvent('t28');
   const rb=$('#reachBanner');
   rb.textContent=ext?(jumbo?'まだのびる！？':'のびる！？'):(jumbo?'ジャンボリーチ！':'リーチ！');
   rb.className=jumbo?'jumbo':''; void rb.offsetWidth; rb.classList.add('on');
@@ -2297,7 +2297,7 @@ const DEX_BONUS = {1:300,2:600,3:1500,4:3000,5:5000};
 // できごとで会えるたい焼き（図鑑のヒントにも使う）
 const DEX_EVENT = {
   t01:'はじめて回す', t11:'3連チャン', t03:'5連チャン', t04:'×40以上の大当たり',
-  t28:'「のびる！？」リーチ', t10:'リーチがはずれる', t31:'3本同時にそろう', t18:'窯のあんこを総取り',
+  t28:'ジャンボリーチ', t10:'リーチがはずれる', t31:'3本同時にそろう', t18:'窯のあんこを総取り',
   t38:'フィーバーに入る', t42:'フィーバー継続', t34:'フィーバーが終わる',
   t20:'もうひと焼きで焼きたて', t16:'もうひと焼きでこげる', t35:'焼き増しでこげる', t39:'焼き増し完走',
   t41:'焼き上がり（こげ5つ）', t06:'あつあつタイム',
