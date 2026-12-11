@@ -514,6 +514,9 @@ body[data-flow=guru]:not(.fever) #bgPattern{inset:-60%;animation:spinBg 70s line
 .sitem.using{box-shadow:inset 0 0 0 3px var(--gold),0 0 16px rgba(255,210,63,.5)}
 .sprev{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 3px #8a4b0f}
 .sprev span{position:absolute;inset:0}
+.bgmscene{grid-column:1/-1;display:flex;gap:8px;justify-content:center}
+.bgmscene button{flex:1;height:36px;border:none;border-radius:999px;background:rgba(0,0,0,.4);color:#fff;font:800 14px "Dela Gothic One",sans-serif;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.bgmscene button.on{background:linear-gradient(180deg,#fff6b0,#ffd23f 55%,#ff9e1b);color:rgb(var(--t1));box-shadow:0 3px 0 #8a4b0f}
 .bgmprev{background:linear-gradient(160deg,rgb(var(--t0)),rgb(var(--t1)))}
 .bgmprev span{display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.85);padding-bottom:22px}
 .bgmprev.on span{animation:notePulse .5s ease-in-out infinite alternate}
@@ -902,7 +905,7 @@ const S = {
   volBgm: saved.volBgm ?? 60,
   dex: saved.dex ?? {}, tickets: saved.tickets ?? 0,
   mode: ['normal','happy','cool'].includes(saved.mode)?saved.mode:'normal', fg: saved.fg ?? 0, life: saved.life ?? MODE_LIFE,
-  wide: saved.wide ?? 0, skins: Object.assign({owned:[],reel:'def',flow:'naname',swim:[],bgm:'orch'},saved.skins||{}), lastBet: saved.lastBet ?? 0, fx: Array.isArray(saved.fx)?saved.fx.filter(f=>f&&f.left>0).slice(0,1):[],
+  wide: saved.wide ?? 0, skins: Object.assign({owned:[],reel:'def',flow:'naname',swim:[],bgm:'orch',bgmHappy:'orch',bgmCool:'orch'},saved.skins||{}), lastBet: saved.lastBet ?? 0, fx: Array.isArray(saved.fx)?saved.fx.filter(f=>f&&f.left>0).slice(0,1):[],
   spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now(), spinReach:0
 };
 if(!(S.gauge<=KOGE_MAX)) S.gauge=0;
@@ -2382,7 +2385,15 @@ const BGM_SET={
   matsuri:{main:{url:'sound/bgm_matsuri.mp3',len:62.439}},
 };
 let bgmPreview=null;   // 着せ替えで試聴している曲
-function bgmTrack(k){ const set=BGM_SET[bgmPreview||(S.skins&&S.skins.bgm)||'orch']||ORCH_BGM; return set[k]||ORCH_BGM[k]||ORCH_BGM.main; }
+// 場面ごと（いつも・ホカホカ・ひえひえ）に曲を選べる。フィーバーはオーケストラ（初代を選んでいれば初代）
+const BGM_SCENE={main:'bgm',happy:'bgmHappy',cool:'bgmCool'};
+function bgmTrackOf(id,k){ return id==='orch'?(ORCH_BGM[k]||ORCH_BGM.main):(BGM_SET[id]||ORCH_BGM).main; }
+function bgmTrack(k){
+  if(bgmPreview) return bgmTrackOf(bgmPreview,bgmScene);
+  const sk=S.skins||{};
+  if(k==='fever') return sk.bgm==='classic'?BGM_SET.classic.fever:ORCH_BGM.fever;
+  return bgmTrackOf(sk[BGM_SCENE[k]]||'orch',k);
+}
 function bgmKey(){ return (S.fever>0||document.body.classList.contains('fever'))?'fever':S.mode==='happy'?'happy':S.mode==='cool'?'cool':'main'; }
 function bgmUpdate(force){ Snd.playBgm(bgmKey(),force); }
 const SKINS = {
@@ -2455,7 +2466,7 @@ let shopTab='reel';
 function renderShop(){
   $('#shopCred').textContent=Math.floor(S.credits).toLocaleString();
   document.querySelectorAll('.stab').forEach(b=>b.classList.toggle('on',b.dataset.tab===shopTab));
-  $('#shopNote').textContent=shopTab==='bgm'?'BGMは、いつものときの曲が変わります（初代はフィーバーも）':'リールの背景は、いつものスロットのときに反映されます';
+  $('#shopNote').textContent=shopTab==='bgm'?'上の「いつも・ホカホカ・ひえひえ」で、どの場面の曲を変えるか選べます。フィーバーはオーケストラ（初代をいつもに選ぶとフィーバーも初代）':'リールの背景は、いつものスロットのときに反映されます';
   if(shopTab==='swim'){ renderSwim(); return; }
   if(shopTab==='bgm'){ renderBgmShop(); return; }
   const cur=S.skins[shopTab];
@@ -2472,9 +2483,11 @@ function renderShop(){
 const NOTE_SVG='<svg viewBox="0 0 24 24" width="46" height="46" fill="currentColor"><path d="M9 17.5a3 3 0 1 1-2-2.83V5l11-2v11.5a3 3 0 1 1-2-2.83V6.4L9 7.7z"/></svg>';
 const PLAY_SVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
 const STOP_SVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+let bgmScene='main';
+const BGM_SCENE_NAME={main:'いつも',happy:'ホカホカ',cool:'ひえひえ'};
 function renderBgmShop(){
-  const cur=S.skins.bgm;
-  $('#shopList').innerHTML=SKINS.bgm.map(it=>{
+  const cur=S.skins[BGM_SCENE[bgmScene]];
+  $('#shopList').innerHTML=`<div class="bgmscene">${Object.keys(BGM_SCENE).map(k=>`<button data-sc="${k}" class="${k===bgmScene?'on':''}">${BGM_SCENE_NAME[k]}</button>`).join('')}</div>`+SKINS.bgm.map(it=>{
     const own=skinOwned('bgm',it.id), using=cur===it.id, pv=bgmPreview===it.id;
     const btn=using?'<span class="sb using">使用中</span>':own?`<button class="sb use" data-id="${it.id}">使う</button>`
       :`<button class="sb buy" data-id="${it.id}" ${S.credits<it.price?'disabled':''}><img src="img/t00.png" alt="">${fmt(it.price)}</button>`;
@@ -2482,7 +2495,10 @@ function renderBgmShop(){
   }).join('');
   $('#shopList').querySelectorAll('button.sb').forEach(b=>b.addEventListener('click',()=>shopAct(b.dataset.id)));
   $('#shopList').querySelectorAll('button.bgmplay').forEach(b=>b.addEventListener('click',()=>{
-    Snd.init(); bgmPreview=bgmPreview===b.dataset.pv?null:b.dataset.pv; Snd.playBgm('main',true); renderBgmShop();
+    Snd.init(); bgmPreview=bgmPreview===b.dataset.pv?null:b.dataset.pv; if(bgmPreview) Snd.playBgm('main',true); else bgmUpdate(true); renderBgmShop();
+  }));
+  $('#shopList').querySelectorAll('.bgmscene button').forEach(b=>b.addEventListener('click',()=>{
+    bgmScene=b.dataset.sc; Snd.tick(); if(bgmPreview){ Snd.playBgm('main',true); } renderBgmShop();
   }));
 }
 function endBgmPreview(){ if(bgmPreview){ bgmPreview=null; if(Snd.ctx) bgmUpdate(true); } }
@@ -2509,7 +2525,7 @@ function shopAct(id){
     S.credits-=it.price; S.skins.owned.push(shopTab+':'+id);
     Snd.win(1); burst(innerWidth/2,innerHeight/2,16);
   }else Snd.tick();
-  S.skins[shopTab]=id; if(shopTab==='bgm'){ bgmPreview=null; if(Snd.ctx) bgmUpdate(true); } applySkins(); updateHud(); persist(); renderShop();
+  if(shopTab==='bgm'){ S.skins[BGM_SCENE[bgmScene]]=id; bgmPreview=null; if(Snd.ctx) bgmUpdate(true); } else S.skins[shopTab]=id; applySkins(); updateHud(); persist(); renderShop();
 }
 function openShop(){ if(S.spinning) return; Snd.init(); renderShop(); $('#shop').classList.add('show'); }
 document.querySelectorAll('.stab').forEach(b=>b.addEventListener('click',()=>{ shopTab=b.dataset.tab; Snd.tick(); renderShop(); }));
