@@ -1,5 +1,5 @@
 // 画面ファイルだけをキャッシュ（オフラインでも起動できるように）。画像はIndexedDBで管理。
-const C = 'gazou-1.6.0';
+const C = 'gazou-1.6.1';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './keepawake.mp4'];
 
 self.addEventListener('install', e => {

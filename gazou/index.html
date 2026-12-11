@@ -230,40 +230,51 @@ nav button.on{background:var(--s2);color:var(--txt)}
 <script>
 
 // ===== バージョン（更新されたか確認用）=====
-const APP_VER = '1.6.0';
+const APP_VER = '1.6.1';
 
 // ===== 画像取得中・送信中は画面をスリープさせない =====
 // Wake Lock API（iOS 18.4以降のホーム画面アプリ等）。使えない端末では無音動画を流して代用。
 const Awake = (() => {
-  let lock = null, vid = null, on = false;
-  async function grab(){
-    if ('wakeLock' in navigator){
-      try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); return; } catch(e){}
+  let lock = null, vid = null, on = false, timer = null;
+  // 無音動画：iOSは見えない動画を止めてしまうので、ほぼ透明な小さい動画を画面内に置く
+  function video(){
+    if (vid) return vid;
+    vid = document.createElement('video');
+    vid.src = 'keepawake.mp4'; vid.muted = true; vid.loop = true; vid.playsInline = true;
+    vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.setAttribute('webkit-playsinline', '');
+    vid.style.cssText = 'position:fixed;right:0;bottom:0;width:4px;height:4px;opacity:.02;pointer-events:none;z-index:1';
+    document.body.appendChild(vid);
+    return vid;
+  }
+  // 両方同時に使う（ホーム画面アプリではWake Lockが効かないiOSがあるため）
+  function grab(){
+    const v = video();
+    if (v.paused) v.play().catch(() => {});
+    if (!lock && 'wakeLock' in navigator){
+      navigator.wakeLock.request('screen').then(l => {
+        if (!on){ l.release().catch(() => {}); return; }
+        lock = l; l.addEventListener('release', () => { lock = null; });
+      }).catch(() => {});
     }
-    if (!vid){
-      vid = document.createElement('video');
-      vid.src = 'keepawake.mp4'; vid.muted = true; vid.loop = true; vid.playsInline = true;
-      vid.setAttribute('playsinline', ''); vid.setAttribute('muted', '');
-      vid.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';
-      document.body.appendChild(vid);
-    }
-    vid.play().catch(() => {});
   }
   function drop(){
     if (lock){ lock.release().catch(() => {}); lock = null; }
     if (vid) vid.pause();
   }
   function set(want){
-    if (want === on && (!want || lock || (vid && !vid.paused))) return;
+    if (want === on) { if (want) grab(); return; }
     on = want;
     const s = document.getElementById('sync'); if (s) s.classList.toggle('awake', want);
-    if (want) grab(); else drop();
+    clearInterval(timer);
+    if (want){ grab(); timer = setInterval(grab, 8000); } else drop();
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && on){ on = false; set(true); } });
-  // iOSは操作のあとでないと動画を再生できないので、タップのたびに状態を合わせ直す
-  document.addEventListener('pointerup', () => { if (on && !lock && (!vid || vid.paused)) grab(); }, true);
-  return { set };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && on) grab(); });
+  // iOSは操作の直後でないと動画を再生できないことがあるので、タップのたびに合わせ直す
+  ['pointerdown','touchend','click'].forEach(ev => document.addEventListener(ev, () => { if (on) grab(); }, true));
+  function status(){ return 'Wake Lock ' + (lock ? 'ON' : 'OFF') + ' / 動画 ' + (vid && !vid.paused ? 'ON' : 'OFF'); }
+  return { set, status, get on(){ return on; } };
 })();
+document.getElementById('sync').addEventListener('click', () => toast(Awake.on ? 'スリープ防止中：' + Awake.status() : 'スリープ防止はオフ（作業中のみオン）'));
 function busyNow(){ return !!bulk || ops.length > 0 || Object.keys(inflight).length > 0; }
 let awakeT = null;
 function updateAwake(){
