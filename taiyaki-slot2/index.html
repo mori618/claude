@@ -255,6 +255,22 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
 #spinBtn.gold{background:radial-gradient(circle at 50% 35%,#fff,#ffd23f 45%,#ff2b8a);animation:spinGold .3s infinite alternate}
 @keyframes spinGold{to{box-shadow:0 6px 0 #7a3b06,0 0 40px #ff2b8a,0 0 0 6px #fff}}
 #spinBtn.rainbow{animation:hue .6s linear infinite}
+/* ボタンの色：銀＝小当たり確定、金＝当たり確定、銀→（押すと）金＝大当たり確定、虹＝超当たり確定 */
+#spinBtn.bS{background:radial-gradient(circle at 50% 30%,#fff,#e4e8ee 40%,#9aa3b2 75%,#5d6677);box-shadow:0 6px 0 #3d4452,0 0 0 4px #fff6,0 0 26px rgba(220,230,255,.95)}
+#spinBtn.busy.bS,#spinBtn.busy.bG,#spinBtn.busy.bR{filter:none}
+#spinBtn.bS span{color:#2c3340}
+#spinBtn.bG{background:radial-gradient(circle at 50% 30%,#fffbe0,#ffe15a 40%,#f0a800 75%,#a86a00);box-shadow:0 6px 0 #6a4100,0 0 0 4px #fff8,0 0 34px rgba(255,215,60,1)}
+#spinBtn.bR{background:conic-gradient(from 0deg,#ff3b3b,#ffb21a,#fff23b,#4dff6a,#3bd6ff,#b23bff,#ff3b9a,#ff3b3b);box-shadow:0 6px 0 #4a1a6a,0 0 0 4px #fff,0 0 40px #fff;animation:btnSpinHue .9s linear infinite}
+#spinBtn.bR span{color:#fff;text-shadow:0 1px 3px #000}
+@keyframes btnSpinHue{to{filter:hue-rotate(360deg)}}
+#spinBtn.bS::after,#spinBtn.bG::after,#spinBtn.bR::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%) -150% 0/250% 100% no-repeat;animation:btnShine 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes btnShine{to{background-position:150% 0}}
+#spinBtn.up{animation:btnUp .5s ease-out}
+@keyframes btnUp{0%{transform:scale(1)}30%{transform:scale(1.35)}100%{transform:scale(1)}}
+/* 押せ！：最後のリールをプレイヤーが止める */
+#spinBtn.push{filter:none;animation:pushPulse .45s ease-in-out infinite alternate}
+#spinBtn.push.bR{animation:pushPulse .45s ease-in-out infinite alternate,btnSpinHue .9s linear infinite}
+@keyframes pushPulse{from{transform:scale(1)}to{transform:scale(1.1)}}
 #footer{display:flex;gap:6px;font-size:11px;font-weight:800}
 #footer button{background:none;border:none;color:rgb(var(--t14));font:inherit;display:flex;align-items:center;gap:4px;padding:4px 6px}
 #footer svg{width:16px;height:16px}
@@ -725,7 +741,7 @@ body[data-mode=normal][data-reel=niji] #reelBg div,.sprev.reel-niji span{backgro
   <b>ほかほかスロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
   <b>ひえひえスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多く、ふつう・にっこり・おさんぽ・ひとやすみは元気のない子に入れかわる（役と配当は同じ）。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たると2回に1回くらい上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
-  <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>図鑑</b>：リールでそろえたたい焼きが載る。リールに出ないたい焼きは、できごと（5連チャン・焼き増し完走など）で会える。はじめて載ったら、ボーナスあんこ。10・20・30種類とコンプリートで、ごほうびのリール背景がもらえる。<br><b>着せ替え</b>：あんこでリールの背景や、背景に流れるたい焼きの流れ方を買って、切りかえられる。流れるたい焼きは、図鑑で会えたたい焼きから4つまで選べる。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
+  <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>押せ！</b>：最後のリールが回っているとき、ときどきボタンが「STOP」になる。押すとリールが止まる。ボタンの色が変わったら当たり確定（銀＝小当たり、金＝当たり、押すと銀が金に＝大当たり、虹＝超当たり）。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>図鑑</b>：リールでそろえたたい焼きが載る。リールに出ないたい焼きは、できごと（5連チャン・焼き増し完走など）で会える。はじめて載ったら、ボーナスあんこ。10・20・30種類とコンプリートで、ごほうびのリール背景がもらえる。<br><b>着せ替え</b>：あんこでリールの背景や、背景に流れるたい焼きの流れ方を買って、切りかえられる。流れるたい焼きは、図鑑で会えたたい焼きから4つまで選べる。BGMも、いつも・ホカホカ・ひえひえごとに選べる。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
   <div id="moreBox" hidden></div>
   <button class="close" data-close>とじる</button>
@@ -1488,6 +1504,35 @@ function walker(){
 }
 function clearOverlay(){ $('#overlay').innerHTML=''; }
 
+// ボタンの色で当たりを教える（色が付いたら当たり確定）
+//   銀＝小当たり、金＝当たり、銀→押すと金＝大当たり、虹＝超当たり
+const BTN_TIER={jumbo:'R',wild:'R',love:'SG',matcha:'SG',tea:'G',walk:'G',heart:'G',smile:'S',basic:'S',cry:'S'};
+const BTN_CLS=['bS','bG','bR','up','push'];
+function btnColor(c){ const b=$('#spinBtn'); b.classList.remove('bS','bG','bR'); if(c) b.classList.add('b'+c); }
+function btnReset(){ const b=$('#spinBtn'); b.classList.remove(...BTN_CLS); b.querySelector('span').textContent='SPIN'; }
+// 押せ！にする割合（リーチのとき）。色つきの当たりほど出やすい
+const PUSH_ODDS={R:.85,SG:.75,G:.55,S:.3,none:.22};
+let pushResolve=null;
+// 最後のリールをプレイヤーが止める。tierは BTN_TIER の値（はずれ・リーチはずれは null）
+function pushStop(tier){
+  return new Promise(res=>{
+    const b=$('#spinBtn');
+    b.querySelector('span').textContent='STOP';
+    // 色はリーチの途中で付く。銀→金は押した瞬間に金へ
+    btnColor(tier==='SG'?'S':tier);
+    if(tier==='R'){ Snd.reach(true); flash('#fff'); }
+    else if(tier){ Snd.yokoku(); }
+    b.classList.add('push'); setMsg(tier?'光るボタンを押せ！':'ボタンを押して止めろ！',true);
+    let done=false;
+    const fin=()=>{ if(done) return; done=true; pushResolve=null; clearTimeout(to);
+      b.classList.remove('push');
+      if(tier==='SG'){ btnColor('G'); b.classList.remove('up'); void b.offsetWidth; b.classList.add('up'); flash('#ffd23f'); Snd.win(2); }
+      else Snd.lever();
+      res(); };
+    pushResolve=fin;
+    const to=setTimeout(fin,6000);   // 押さなくても6秒で止まる
+  });
+}
 // 予告演出
 async function yokoku(outcome){
   const strength=YOKOKU_ODDS[outcome]??0;
@@ -1496,8 +1541,8 @@ async function yokoku(outcome){
   Snd.yokoku(); flash(big?'#ffd23f':'#fff');
   if(big&&Math.random()<.6){
     school(26); setMsg('たい焼きの群れが来た…！',true);
-    if(outcome==='jumbo'&&Math.random()<.6) $('#spinBtn').classList.add('rainbow');
-    else $('#spinBtn').classList.add('gold');
+    // ボタンの色は当たり確定のときだけ（リーチはずれでは付けない）
+    const bt=BTN_TIER[outcome]; if(bt && Math.random()<.5) btnColor(bt==='SG'?'S':bt);
   }else{
     const t=pick(['なにか焼けそう…','ん？','あつあつの予感','いいにおい…']);
     cutin(pick(FX_IMGS.surprise),t,big?'gold':'');
@@ -1620,7 +1665,7 @@ async function spin(){
       $('#machine').classList.remove('reach','hot'); $('#reachBanner').classList.remove('on');
       reels.forEach(r=>{ if(r.state!=='idle'){ r.state='idle'; r.strip.classList.remove('blur'); r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1); } });
     }
-    S.spinning=false; $('#spinBtn').classList.remove('busy','gold','rainbow');
+    S.spinning=false; $('#spinBtn').classList.remove('busy','gold','rainbow'); btnReset(); pushResolve=null;
     updateHud(); updateChain(); persist();
   }
 }
@@ -1673,8 +1718,10 @@ async function spinInner(){
   // 1・2リール、のこりは1本ずつ（つながっていればリーチ）
   await sleep(800); await reels[0].stop(grid[0]);
   await sleep(NR===5?300:380); await reels[1].stop(grid[1]);
-  for(let i=2;i<NR;i++) await reachAndStop(grid,i);
-  $('#spinBtn').classList.remove('gold','rainbow');
+  for(let i=2;i<NR;i++) await reachAndStop(grid,i,outcome);
+  // 銀のまま止まった大当たりは、ここで金に変わる
+  if(BTN_TIER[outcome]==='SG' && $('#spinBtn').classList.contains('bS')){ const b=$('#spinBtn'); btnColor('G'); b.classList.remove('up'); void b.offsetWidth; b.classList.add('up'); flash('#ffd23f'); Snd.win(2); btnHold=true; }
+  await sleep(btnHold?700:0); btnHold=false; $('#spinBtn').classList.remove('gold','rainbow'); btnReset();
 
   // 判定
   let wins=evaluate(grid);
@@ -1818,9 +1865,18 @@ async function gameOver(){
 }
 
 /* ========== リーチ演出つきで3本目を止める ========== */
-async function reachAndStop(grid,i){
+let btnHold=false;
+async function reachAndStop(grid,i,outcome){
   const reach=reachAt(grid,i,true);
-  if(!reach.length){ await sleep(NR===5?260:380); await reels[i].stop(grid[i]); return; }
+  const tier=BTN_TIER[outcome]||null;
+  if(!reach.length){
+    // 小さい当たりはリーチがかからないので、ときどき「押せ！」だけ出す
+    if(i===NR-1 && tier && Math.random()<PUSH_ODDS[tier]*.6*(S.fever>0?.4:1)){
+      reels[i].vTarget=7; await sleep(500);
+      await pushStop(tier); shake(false); await reels[i].stop(grid[i],.35); btnHold=true; return;
+    }
+    await sleep(NR===5?260:380); await reels[i].stop(grid[i]); return;
+  }
   const jumbo=reach.some(r=>r.jumbo);
   if(i===2) S.spinReach++;
   const m=$('#machine'); m.classList.add('reach');
@@ -1835,9 +1891,19 @@ async function reachAndStop(grid,i){
   if(jumbo) school(ext?10+i*4:18);
   reels[i].vTarget=7;
   const hb=setInterval(()=>Snd.heart(),ext?420:520);
-  await sleep(jumbo?(ext?1800+i*200:2600):(ext?1200:1600));
-  clearInterval(hb);
-  await reels[i].stop(grid[i],jumbo?1.1:.8);
+  const push=i===NR-1 && Math.random()<(PUSH_ODDS[tier||'none'])*(S.fever>0?.4:1);
+  if(push){
+    await sleep(jumbo?1400:900);
+    rb.textContent='押せ！'; rb.classList.remove('on'); void rb.offsetWidth; rb.classList.add('on');
+    await pushStop(tier);
+    clearInterval(hb);
+    shake(false); await reels[i].stop(grid[i],.35);
+    btnHold=!!tier;
+  }else{
+    await sleep(jumbo?(ext?1800+i*200:2600):(ext?1200:1600));
+    clearInterval(hb);
+    await reels[i].stop(grid[i],jumbo?1.1:.8);
+  }
   m.classList.remove('reach'); rb.classList.remove('on');
   document.querySelectorAll('.reachGlow').forEach(c=>c.classList.remove('reachGlow'));
 }
@@ -2271,7 +2337,7 @@ async function fxGrant(title){
 }
 
 /* ========== 入力 ========== */
-$('#spinBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!S.spinning) spin(); });
+$('#spinBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); if(pushResolve) pushResolve(); else if(!S.spinning) spin(); });
 function changeBet(d){ if(S.spinning||S.fever>0) return; if(S.replay||S.free>0){ setMsg(S.replay?'リプレイ中はBETを変えられないよ':'ただ焼き中はBETを変えられないよ'); return; } Snd.init();
   const cap=betCap();
   if(d>0 && S.betIdx>=cap){ Snd.lose(); setMsg('いまはここまで。あんこが増えるともっと上げられる'); return; }
