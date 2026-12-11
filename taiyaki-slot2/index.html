@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
-/* 基調の色：いつもは緑、ハッピーは桜、クールは藍 */
+/* 基調の色：いつもは緑、ほかほかは桜、ひえひえは藍 */
 :root{--t0:47,175,115;--t1:19,84,57;--t2:41,124,84;--t3:14,47,32;--t4:75,215,147;--t5:64,200,136;--t6:31,103,69;--t7:33,110,73;--t8:16,57,38;--t9:53,145,100;--t10:29,97,64;--t11:10,38,26;--t12:30,98,66;--t13:33,87,61;--t14:154,244,186;--t15:218,251,231;--t16:165,211,187;--t17:88,236,164;--t18:107,238,161;--t19:97,238,166;--t20:80,236,154;--t21:34,118,78;--t22:12,48,32;--t23:44,156,105;--t24:6,26,18;--t25:12,42,29;--t26:9,33,23;--t27:15,55,37}
 body[data-mode=happy]{--t0:221,94,132;--t1:136,23,51;--t2:187,53,94;--t3:84,21,39;--t4:240,163,188;--t5:228,140,167;--t6:160,39,76;--t7:169,43,82;--t8:98,22,45;--t9:200,83,121;--t10:153,37,74;--t11:74,14,31;--t12:153,39,74;--t13:137,44,73;--t14:254,240,247;--t15:254,240,247;--t16:250,244,246;--t17:252,196,214;--t18:253,221,235;--t19:253,208,224;--t20:251,184,208;--t21:180,43,85;--t22:86,18,36;--t23:213,72,112;--t24:56,11,22;--t25:78,18,33;--t26:66,14,28;--t27:96,21,42}
 body[data-mode=cool]{--t0:31,79,191;--t1:11,31,92;--t2:31,63,134;--t3:10,22,51;--t4:58,114,232;--t5:47,99,217;--t6:22,49,112;--t7:24,54,119;--t8:11,26,62;--t9:42,79,156;--t10:20,48,106;--t11:6,16,42;--t12:22,48,106;--t13:26,47,94;--t14:143,196,255;--t15:214,232,255;--t16:159,179,217;--t17:70,130,255;--t18:90,160,255;--t19:80,140,255;--t20:60,130,255;--t21:24,56,128;--t22:8,20,52;--t23:30,70,170;--t24:4,10,28;--t25:8,18,46;--t26:6,14,36;--t27:10,24,60}
@@ -124,7 +124,7 @@ body.fever #machine{animation:feverGlow .5s ease-in-out infinite alternate}
 #reelsWrap{position:relative;border-radius:14px;padding:8px;background:linear-gradient(180deg,#ffe8a8,#d9922a);box-shadow:inset 0 0 0 3px #8a4b0f}
 #reels{display:flex;gap:6px;position:relative;z-index:2}
 #reelBg{position:absolute;inset:8px;display:flex;gap:6px;z-index:0;pointer-events:none}
-/* ハッピー：桜色のリール。クール：水色のリールに雨すじ（たい焼きの色は変えない） */
+/* ほかほか：桜色のリール。ひえひえ：水色のリールに雨すじ（たい焼きの色は変えない） */
 body[data-mode=happy] #reelBg div{background:radial-gradient(circle at 30% 20%,rgba(255,150,190,.35) 0 3px,transparent 4px) 0 0/22px 22px,linear-gradient(180deg,#ffb9d2 0%,#ffe6ef 18%,#fff6fa 50%,#ffe6ef 82%,#ffb9d2 100%)}
 body[data-mode=cool] #reelBg div{background:repeating-linear-gradient(100deg,transparent 0 14px,rgba(70,120,200,.13) 14px 16px),linear-gradient(180deg,#9fc0ea 0%,#d8e8fb 18%,#f0f6ff 50%,#d8e8fb 82%,#9fc0ea 100%)}
 #reelBg div{flex:none;width:var(--cellw,var(--cell));height:calc(var(--cell)*3);border-radius:10px;
@@ -711,11 +711,11 @@ body[data-mode=normal][data-reel=niji] #reelBg div,.sprev.reel-niji span{backgro
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
   <b>何本も同時</b>：ときどき2本・3本・4本のラインが同時にそろう。配当はぜんぶの合計。フィーバー中は起きやすい。<br>
-  <b>おまけ効果</b>：スピンが止まったとき、焼き加減のごほうび、ハッピー・クールの出入り、フィーバー終了のときに、たまに起きる。10回のあいだ、たい焼きが出やすくなる・配当2倍・こげがたまりやすい・フィーバーゲージ2倍・当たりやすい、などの効果が続く。効果は1度に1種類で、続いているあいだは次のおまけは起きない。フィーバー中は減らない。<br>
+  <b>おまけ効果</b>：スピンが止まったとき、焼き加減のごほうび、ほかほか・ひえひえの出入り、フィーバー終了のときに、たまに起きる。10回のあいだ、たい焼きが出やすくなる・配当2倍・こげがたまりやすい・フィーバーゲージ2倍・当たりやすい、などの効果が続く。効果は1度に1種類で、続いているあいだは次のおまけは起きない。フィーバー中は減らない。<br>
   <b>フィーバーゲージ</b>：当たるとたまり、満タンでフィーバー。大きい当たりほどたくさんたまる。ジャンボとグラサンそろいは一気に満タン。<br>
-  <b>焼き加減</b>：リールの左のこげたい焼きが5つたまると、ごほうび（あんこ・フィーバー・当たりやすくなる・ハッピーやクールへの切りかえなど。中身はモードで変わる）。こげが3つそろうと必ず1つ、ハズレでもときどき1つたまる。フィーバー中のこげこげは、フィーバーが2回のびる。<br>
-  <b>ハッピースロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
-  <b>クールスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多く、ふつう・にっこり・おさんぽ・ひとやすみは元気のない子に入れかわる（役と配当は同じ）。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たるたびに上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
+  <b>焼き加減</b>：リールの左のこげたい焼きが5つたまると、ごほうび（あんこ・フィーバー・当たりやすくなる・ほかほかやひえひえへの切りかえなど。中身はモードで変わる）。こげが3つそろうと必ず1つ、ハズレでもときどき1つたまる。フィーバー中のこげこげは、フィーバーが2回のびる。<br>
+  <b>ほかほかスロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
+  <b>ひえひえスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多く、ふつう・にっこり・おさんぽ・ひとやすみは元気のない子に入れかわる（役と配当は同じ）。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たるたびに上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
   <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>図鑑</b>：リールでそろえたたい焼きが載る。リールに出ないたい焼きは、できごと（5連チャン・焼き増し完走など）で会える。はじめて載ったら、ボーナスあんこ。10・20・30種類とコンプリートで、ごほうびのリール背景がもらえる。<br><b>着せ替え</b>：あんこでリールの背景や、背景に流れるたい焼きの流れ方を買って、切りかえられる。流れるたい焼きは、図鑑で会えたたい焼きから4つまで選べる。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
@@ -762,25 +762,25 @@ const SYM = {
   wild  :{img:'t30',name:'グラサン（WILD）',mult:50},
   koge  :{img:'t23',name:'こげ',mult:0},
   // 2で追加：そろうとモードが変わる
-  heart :{img:'t07',name:'ときめき',mult:5},       // ハッピースロットへ
-  cry   :{img:'t15',name:'しくしく',mult:2},       // クールスロットへ
-  uttori:{img:'t32',name:'うっとり',mult:25},      // ハッピースロットにだけ出る
-  tired :{img:'t14',name:'へとへと',mult:0},       // クールスロットで増えるハズレ
+  heart :{img:'t07',name:'ときめき',mult:5},       // ほかほかスロットへ
+  cry   :{img:'t15',name:'しくしく',mult:2},       // ひえひえスロットへ
+  uttori:{img:'t32',name:'うっとり',mult:25},      // ほかほかスロットにだけ出る
+  tired :{img:'t14',name:'へとへと',mult:0},       // ひえひえスロットで増えるハズレ
   crack :{img:'t41',name:'ぱっかり',mult:0},       // （いまは使っていない）
-  pon   :{img:'t33',name:'ぽっ',mult:10},          // ハッピースロットにだけ出る
-  halfH :{img:'t21',name:'半分（頭）',mult:0},     // クール：頭の半分のすぐ右にしっぽの半分で「くっついた！」
+  pon   :{img:'t33',name:'ぽっ',mult:10},          // ほかほかスロットにだけ出る
+  halfH :{img:'t21',name:'半分（頭）',mult:0},     // ひえひえ：頭の半分のすぐ右にしっぽの半分で「くっついた！」
   halfT :{img:'t22',name:'半分（しっぽ）',mult:0},
   head  :{img:'t25'}, body:{img:'t26'}, tail:{img:'t27'}
 };
 const REGULAR = ['basic','smile','walk','tea','matcha','love','heart','cry','uttori','pon'];
-/* ========== モード（いつも・ハッピー・クール） ========== */
-// ハッピー：桜色。ハートが多く、うっとりも出る。配当多め、フィーバーゲージがたまりやすい
-// クール：藍色。泣き・へとへと・割れが多い。配当少なめ、ゲージがたまりにくい。おまけ効果は起きやすい
+/* ========== モード（いつも・ほかほか・ひえひえ） ========== */
+// ほかほか：桜色。ハートが多く、うっとりも出る。配当多め、フィーバーゲージがたまりやすい
+// ひえひえ：藍色。泣き・へとへと・割れが多い。配当少なめ、ゲージがたまりにくい。おまけ効果は起きやすい
 const MODE_W = {
   normal:{heart:.7,cry:.9},
-  // ハッピー：ピンクのたい焼きが主役。ふつう・こげは少ない
+  // ほかほか：ピンクのたい焼きが主役。ふつう・こげは少ない
   happy :{basic:2.5,smile:3,walk:2.5,tea:2,love:3,heart:3.5,uttori:2,pon:2.5,koge:1.5,cry:.2},
-  // クール：泣き・へとへと・半分が主役。いい絵柄は少ない
+  // ひえひえ：泣き・へとへと・半分が主役。いい絵柄は少ない
   cool  :{basic:3,smile:2,walk:1.8,tea:1.4,matcha:1,love:.5,cry:3.5,tired:4,halfH:3,halfT:3,heart:.3,koge:3}
 };
 const MODE_ODDS = {
@@ -788,18 +788,18 @@ const MODE_ODDS = {
   happy :{heart:.009,cry:.0015,uttori:.004,pon:.006},
   cool  :{heart:.0035,cry:.009}
 };
-// クールのときは、基本のたい焼きが元気のない子に入れかわる（役と配当は同じ）
+// ひえひえのときは、基本のたい焼きが元気のない子に入れかわる（役と配当は同じ）
 const MODE_IMG = {cool:{basic:'t13',smile:'t05',walk:'t35',tea:'t16'}};
 const symImg = k=>(MODE_IMG[S.mode]&&MODE_IMG[S.mode][k])||SYM[k].img;
 const MODE_PAY = {normal:1,happy:1.3,cool:.7};     // 配当の倍率
 const MODE_FG  = {normal:1,happy:1.5,cool:.55};    // フィーバーゲージのたまりやすさ
-const HAPPY_HIT = 1.3;     // ハッピー中は当たりやすさも上がる
-/* モードの残り：上下のランプが5セット。ハッピーはハズレのときに、ときどき1セット消える。クールは当たるたびに1セット消える。
+const HAPPY_HIT = 1.3;     // ほかほか中は当たりやすさも上がる
+/* モードの残り：上下のランプが5セット。ほかほかはハズレのときに、ときどき1セット消える。ひえひえは当たるたびに1セット消える。
    全部消えたら、いつものスロットにもどる */
 const MODE_LIFE = 5, HAPPY_LOSE = .3;
 const LAMP_IMGS = {happy:['t07','t08','t32','t33','t07'], cool:['t15','t14','t13','t05','t15']};
-const MODE_NAME = {normal:'いつものスロット',happy:'ハッピースロット',cool:'クールスロット'};
-const MODE_SUB = {normal:'TAIYAKI FEVER',happy:'HAPPY SLOT',cool:'COOL SLOT'};
+const MODE_NAME = {normal:'いつものスロット',happy:'ほかほかスロット',cool:'ひえひえスロット'};
+const MODE_SUB = {normal:'TAIYAKI FEVER',happy:'HOKAHOKA SLOT',cool:'HIEHIE SLOT'};
 /* フィーバーゲージ：当たるとたまり、満タンでフィーバー */
 const FG_MAX = 100;
 /* 焼き加減：こげたい焼きアイコンが5つたまると、ごほうび */
@@ -1238,7 +1238,7 @@ function layout(){
 addEventListener('resize',layout); layout();
 
 // ランプ
-// いつもは9こずつのにぎやかなランプ。ハッピー・クールのときは、残りを表す5セット（上下で1セット）になる
+// いつもは9こずつのにぎやかなランプ。ほかほか・ひえひえのときは、残りを表す5セット（上下で1セット）になる
 function renderLamps(){
   ['#lampsTop','#lampsBot'].forEach((sel,j)=>{
     const host=$(sel); host.innerHTML='';
@@ -1261,8 +1261,8 @@ async function loseLife(){
     const b=im.getBoundingClientRect();
     for(let k=0;k<10;k++) spawnSpark(b.left+b.width/2,b.top+b.height/2,{color:S.mode==='happy'?pick(['#ffc2d8','#ff7aa8','#fff']):pick(['#9fd0ff','#3b8bff','#fff'])});
     im.classList.add('drop'); setTimeout(()=>{ im.classList.remove('drop'); im.classList.add('off'); },600); });
-  if(S.mode==='happy'){ Snd.tone(660,.15,'triangle',.08); Snd.tone(440,.25,'triangle',.08,.12); setMsg(S.life?`ハッピーが1つ消えた… 残り${S.life}`:'ハッピーがぜんぶ消えた…'); }
-  else { Snd.tone(523,.1,'square',.08); Snd.tone(784,.16,'square',.08,.08); setMsg(S.life?`クールのランプが1つ消えた！ 残り${S.life}`:'クールのランプがぜんぶ消えた！',true); }
+  if(S.mode==='happy'){ Snd.tone(660,.15,'triangle',.08); Snd.tone(440,.25,'triangle',.08,.12); setMsg(S.life?`ほかほかが1つ消えた… 残り${S.life}`:'ほかほかがぜんぶ消えた…'); }
+  else { Snd.tone(523,.1,'square',.08); Snd.tone(784,.16,'square',.08,.08); setMsg(S.life?`ひえひえのランプが1つ消えた！ 残り${S.life}`:'ひえひえのランプがぜんぶ消えた！',true); }
   await sleep(700);
   if(S.life<=0){ await sleep(300); await changeMode('normal'); }
   persist();
@@ -1291,11 +1291,11 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
   row(['t25','t26','t27'],'ジャンボたい焼き',`×${JUMBO_MULT}`);
   row(['t30','t30','t30'],'グラサンそろい',`×${SYM.wild.mult}`);
   ['love','matcha','tea','walk','smile','basic'].forEach(k=>row([SYM[k].img,SYM[k].img,SYM[k].img],SYM[k].name,k==='basic'?'リプレイ':'×'+SYM[k].mult));
-  row(['t07','t07','t07'],'ときめき<small>ハッピーへ</small>',`×${SYM.heart.mult}`);
-  row(['t15','t15','t15'],'しくしく<small>クールへ</small>',`×${SYM.cry.mult}`);
-  row(['t32','t32','t32'],'うっとり<small>ハッピーだけ</small>',`×${SYM.uttori.mult}`);
-  row(['t33','t33','t33'],'ぽっ<small>ハッピーだけ</small>',`×${SYM.pon.mult}`);
-  row(['t21','t22'],'くっついた！<small>クールだけ</small>',`×${HALF_PAY}`);
+  row(['t07','t07','t07'],'ときめき<small>ほかほかへ</small>',`×${SYM.heart.mult}`);
+  row(['t15','t15','t15'],'しくしく<small>ひえひえへ</small>',`×${SYM.cry.mult}`);
+  row(['t32','t32','t32'],'うっとり<small>ほかほかだけ</small>',`×${SYM.uttori.mult}`);
+  row(['t33','t33','t33'],'ぽっ<small>ほかほかだけ</small>',`×${SYM.pon.mult}`);
+  row(['t21','t22'],'くっついた！<small>ひえひえだけ</small>',`×${HALF_PAY}`);
   row(['t23','t23','t23'],'こげ<small>こげが1つたまる</small>','—');
   // くわしい確率（設定値から自動で作る）
   const one=p=>'約 1/'+Math.round(1/p).toLocaleString();
@@ -1340,7 +1340,7 @@ function spawnSwim(y,o={}){
   parts.push({type:'swim',key,img:loadImg(key),x:dir<0?innerWidth+80:-80,y,base:y,vx:dir*rand(6,11),
     size:o.size??rand(50,90),age:0,life:5,ph:rand(0,6),dir});
 }
-// ハッピー：桜の花びらが舞う／クール：しずくが落ちる
+// ほかほか：桜の花びらが舞う／ひえひえ：しずくが落ちる
 function spawnPetal(burstNow){
   parts.push({type:'petal',x:rand(-20,innerWidth+20),y:burstNow?rand(-innerHeight*.6,0):-20,vx:rand(-.6,.6),vy:rand(.8,1.8),size:rand(6,11),
     rot:rand(0,6.28),vr:rand(-.05,.05),age:0,life:9,ph:rand(0,6),color:pick(['#ffc2d8','#ff9ec0','#ffe0ec','#ff7aa8'])});
@@ -1673,7 +1673,7 @@ async function spinInner(){
     const replay=!fv && wins.some(w=>w.kind==='basic');
     const payWins=replay?wins.filter(w=>w.kind!=='basic'):wins;
     const mult=payWins.reduce((a,w)=>a+w.mult*fxPay(w.kind),0);
-    // モードで配当が変わる（ハッピー多め・クール少なめ）。フィーバー中と、おまけの「ぜんぶ配当2倍」は2倍
+    // モードで配当が変わる（ほかほか多め・ひえひえ少なめ）。フィーバー中と、おまけの「ぜんぶ配当2倍」は2倍
     let total=Math.round(bet*mult*MODE_PAY[S.mode]*(fv?2:1)*(fxOn('dbl')?2:1));
     const hasJ=wins.some(w=>w.kind==='jumbo'), hasW=wins.some(w=>w.kind==='wild');
     let potWin=0;
@@ -1694,7 +1694,7 @@ async function spinInner(){
     if(potWin) dexEvent('t18');
     if(replay){ S.replay=true; updateHud(); }
     if(!inFever && S.chain>=2) setMsg(`${S.chain}連チャン！`,true);
-    // ときめき→ハッピースロット、しくしく→クールスロット
+    // ときめき→ほかほかスロット、しくしく→ひえひえスロット
     const toMode=wins.some(w=>w.kind==='heart')&&S.mode!=='happy'?'happy':wins.some(w=>w.kind==='cry')&&S.mode!=='cool'?'cool':null;
     // フィーバーゲージ：ジャンボ・グラサンそろいは一気に満タン
     const fevered=!inFever && await addFG(hasJ||hasW?FG_MAX:fgPoints(mult,!payWins.length));
@@ -1747,14 +1747,14 @@ async function spinInner(){
   if(S.feverTotal>0 && S.fever<=0){ if(!(await feverContinue())) await endFever(); }
   // 焼き加減ゲージが満タンなら、ごほうび
   if(S.gauge>=KOGE_MAX && S.fever<=0 && !S.feverTotal) await gaugeReward();
-  // クール：頭の半分のすぐ右にしっぽの半分 →「くっついた！」で小さなあんこ
+  // ひえひえ：頭の半分のすぐ右にしっぽの半分 →「くっついた！」で小さなあんこ
   await checkHalves(grid,bet);
-  // ハッピー：ハズレのときにときどき1セット消える／クール：当たるたびに1セット消える（フィーバー中は消えない）
+  // ほかほか：ハズレのときにときどき1セット消える／ひえひえ：当たるたびに1セット消える（フィーバー中は消えない）
   if(S.mode===modeAtStart && !(S.feverTotal>0)){
     if(S.mode==='happy' && !wins.length && Math.random()<HAPPY_LOSE) await loseLife();
     else if(S.mode==='cool' && wins.length) await loseLife();
   }
-  // おまけ効果：残りを減らしてから、たまに新しく発生（クールは起きやすい）
+  // おまけ効果：残りを減らしてから、たまに新しく発生（ひえひえは起きやすい）
   if(fxTurn){
     fxTick();
     if(!(S.feverTotal>0) && !fxActive() && Math.random()<FX_SPIN_RATE*(S.mode==='cool'?2.5:1)) await fxGrant('おまけ発生！');
@@ -2048,7 +2048,7 @@ function gaugeStep(){
 }
 // 満タンのごほうび（どれも得をする）
 // 焼き加減（こげ5つ）のごほうび。いまのモードによって中身が変わる
-// ハッピー・クールのときは「いつものスロットにもどる」が出やすい
+// ほかほか・ひえひえのときは「いつものスロットにもどる」が出やすい
 function gaugeRewards(){
   const list=[
     {k:'anko', w:30, img:'t04', name:'あんこプレゼント！'},
@@ -2056,10 +2056,10 @@ function gaugeRewards(){
     {k:'boost',w:25, img:'t06', name:'当たりやすくなる！'},
   ];
   if(!fxActive()) list.push({k:'fx',w:30,img:'t39',name:'おまけ発生！'});
-  // ハッピー中は、もどる・クールは出ない。かわりにハッピーが満タンにもどることがある
-  if(S.mode==='happy') list.push({k:'refill',w:30,img:'t08',name:'ハッピー満タン！'});
-  if(S.mode==='normal'||S.mode==='cool') list.push({k:'happy',w:6,img:'t07',name:'ハッピースロット！'});
-  if(S.mode==='normal') list.push({k:'cool', w:12,img:'t15',name:'クールスロット…'});
+  // ほかほか中は、もどる・ひえひえは出ない。かわりにほかほかが満タンにもどることがある
+  if(S.mode==='happy') list.push({k:'refill',w:30,img:'t08',name:'ほかほか満タン！'});
+  if(S.mode==='normal'||S.mode==='cool') list.push({k:'happy',w:6,img:'t07',name:'ほかほかスロット！'});
+  if(S.mode==='normal') list.push({k:'cool', w:12,img:'t15',name:'ひえひえスロット…'});
   if(S.mode==='cool')   list.push({k:'normal',w:45,img:'t02',name:'いつものスロット'});
   return list;
 }
@@ -2087,7 +2087,7 @@ async function gaugeReward(){
   if(hit.k==='happy') sub='配当が多くて、フィーバーゲージもたまりやすい';
   if(hit.k==='cool') sub='配当は少なめ。でもおまけ効果が起きやすい';
   if(hit.k==='normal') sub='いつものスロットにもどる';
-  if(hit.k==='refill') sub='消えたハッピーがぜんぶもどる';
+  if(hit.k==='refill') sub='消えたほかほかがぜんぶもどる';
   if(hit.k==='fx') sub='特殊効果がひとつ付く';
   el.insertAdjacentHTML('afterend',`<div class="askNote" style="font-size:16px;font-weight:800">${sub}</div>`);
   if(hit.k==='cool'){ Snd.lose(); } else { Snd.win(2); burst(innerWidth/2,innerHeight/2,22); rain(20,900); }
@@ -2098,7 +2098,7 @@ async function gaugeReward(){
   if(hit.k==='fever'){ S.fg=0; await startFever(CHAIN_FEVER_SPINS); }
   if(hit.k==='happy'||hit.k==='cool'||hit.k==='normal') await changeMode(hit.k);
   if(hit.k==='fx') await fxGrant('焼き加減のおまけ！');
-  if(hit.k==='refill'){ dexEvent('t19'); S.life=MODE_LIFE; renderLamps(); burst(innerWidth/2,innerHeight/3,16,{img:'t08'}); setMsg('ハッピー満タン！',true); }
+  if(hit.k==='refill'){ dexEvent('t19'); S.life=MODE_LIFE; renderLamps(); burst(innerWidth/2,innerHeight/3,16,{img:'t08'}); setMsg('ほかほか満タン！',true); }
   persist();
 }
 
@@ -2112,23 +2112,23 @@ async function changeMode(m){
   if(S.mode==='cool' && m==='normal') dexEvent('t14');
   if(m==='happy') dexEvent('t12'); if(m==='cool') dexEvent('t05');
   S.mode=m; S.life=MODE_LIFE; applyMode(); renderLamps();
-  // 見えている出目はそのまま。クールで見た目が入れかわるたい焼きだけ絵を差しかえる
+  // 見えている出目はそのまま。ひえひえで見た目が入れかわるたい焼きだけ絵を差しかえる
   refreshImgs();
   const {x,y}=reelsCenter();
   if(m==='happy'){
-    flash('#ffc2d8'); Snd.win(2); cutin('t08','ハッピースロット！','happy');
+    flash('#ffc2d8'); Snd.win(2); cutin('t08','ほかほかスロット！','happy');
     rain(50,1400,{img:pick(['t07','t08','t32','t33'])}); for(let i=0;i<40;i++) spawnPetal(true);
-    setMsg('ハッピースロット！ 配当アップ',true);
+    setMsg('ほかほかスロット！ 配当アップ',true);
   }else if(m==='cool'){
-    flash('#8fc4ff'); Snd.lose(); Snd.tone(196,.8,'triangle',.1,.2,.7); cutin('t15','クールスロット…','cool');
+    flash('#8fc4ff'); Snd.lose(); Snd.tone(196,.8,'triangle',.1,.2,.7); cutin('t15','ひえひえスロット…','cool');
     for(let i=0;i<40;i++) spawnDrop(true);
-    setMsg('クールスロット… おまけが起きやすい',true);
+    setMsg('ひえひえスロット… おまけが起きやすい',true);
   }else{
     flash('#c8ffd8'); Snd.win(1); cutin('t02','いつものスロット','gold'); burst(x,y,16);
     setMsg('いつものスロットにもどった',true);
   }
   await sleep(1500);
-  // ハッピー・クールに入ったとき／終わったとき、たまにおまけ
+  // ほかほか・ひえひえに入ったとき／終わったとき、たまにおまけ
   if(!fxActive() && Math.random()<FX_MODE_RATE) await fxGrant(m==='normal'?'おつかれさまのおまけ！':'おまけ発生！');
   persist();
 }
@@ -2159,13 +2159,13 @@ async function endFever(){
 }
 
 /* ========== 特殊効果（おまけ） ==========
-   スピンが止まったとき・焼き加減のごほうび・ハッピー／クールの出入り・フィーバー終了で、たまに発生。
+   スピンが止まったとき・焼き加減のごほうび・ほかほか／ひえひえの出入り・フィーバー終了で、たまに発生。
    決まった回数のあいだ続く（フィーバー中は減らない）。
    効果は1度に1種類だけ。続いているあいだは、次のおまけは起きない */
 const FX_SPINS = 10, FX_MAX = 1;
 function fxActive(){ return S.fx.length>0; }
-const FX_SPIN_RATE = .02;          // スピンが止まったときに発生する割合（クールは2.5倍）
-const FX_MODE_RATE = .5;           // ハッピー・クールに入ったとき／終わったとき
+const FX_SPIN_RATE = .02;          // スピンが止まったときに発生する割合（ひえひえは2.5倍）
+const FX_MODE_RATE = .5;           // ほかほか・ひえひえに入ったとき／終わったとき
 const FX_SYMS = ['smile','walk','tea','matcha','love'];
 const FX = {
   more :{w:20, name:s=>`${SYM[s].name}が出やすい`, img:s=>symImg(s), sym:true},
@@ -2225,7 +2225,7 @@ function fxTick(){
 async function fxGrant(title){
   if(fxActive()) return;
   const w={}; Object.keys(FX).forEach(k=>w[k]=FX[k].w);
-  if(S.mode==='happy') w.heart=1;      // もうハッピーなら、ときめきは出にくく
+  if(S.mode==='happy') w.heart=1;      // もうほかほかなら、ときめきは出にくく
   if(S.mode==='cool') w.cry=1;
   const id=weighted(w);
   const f={id,sym:FX[id].sym?pick(FX_SYMS):null,left:FX_SPINS};
@@ -2310,7 +2310,7 @@ const DEX_EVENT = {
   t38:'フィーバーに入る', t42:'フィーバー継続', t34:'フィーバーが終わる',
   t20:'もうひと焼きで焼きたて', t16:'もうひと焼きでこげる', t35:'焼き増しでこげる', t39:'焼き増し完走',
   t41:'焼き上がり（こげ5つ）', t06:'あつあつタイム',
-  t12:'ハッピースロットに入る', t19:'ハッピー満タン', t05:'クールスロットに入る', t14:'クールスロットをぬける',
+  t12:'ほかほかスロットに入る', t19:'ほかほか満タン', t05:'ひえひえスロットに入る', t14:'ひえひえスロットをぬける',
   t17:'くっついた！', t24:'おまけ効果がつく', t40:'何本も同時にそろう', t09:'BET 1万以上で回す', t13:'あんこがなくなる',
 };
 Object.assign(DEX_NAME,{t01:'はじめまして',t03:'びっくり',t04:'きらきら',t05:'うとうと',t06:'あつあつ',t09:'ぐるぐる',t10:'がーん',t11:'わーい',t12:'るんるん',t13:'しょんぼり',
@@ -2352,7 +2352,7 @@ function dexWins(wins){
 
 /* ===== 着せ替え =====
    リールの背景と画面の背景。あんこで買って、いつでも切りかえられる。
-   いつものスロットのときだけ反映（ハッピー・クールはそのモードの見た目） */
+   いつものスロットのときだけ反映（ほかほか・ひえひえはそのモードの見た目） */
 const SKINS = {
   reel:[
     {id:'def',   name:'いつもの',   price:0},
@@ -2543,7 +2543,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-// モードのふんいき：ハッピーは花びら、クールはしずく
+// モードのふんいき：ほかほかは花びら、ひえひえはしずく
 setInterval(()=>{ if(document.hidden) return; if(S.mode==='happy') spawnPetal(); else if(S.mode==='cool'){ spawnDrop(); if(Math.random()<.5) spawnDrop(); } },420);
 setInterval(()=>{ if(!S.spinning&&Date.now()-S.idleAt>7000&&!document.querySelector('.walker')){ walker(); S.idleAt=Date.now(); } },2000);
 applyMode(); applySkins(); dexGoalCheck();
