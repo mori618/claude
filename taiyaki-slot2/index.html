@@ -178,6 +178,7 @@ body[data-mode=cool] #reelBg div{background:repeating-linear-gradient(100deg,tra
 #gauge.near #gaugeFill{animation:blinkFill .6s infinite alternate}
 #gauge.near #gaugeIcon{animation:shiver .12s linear infinite}
 #machine.boost .lamps img{animation-duration:.25s}
+#machine.fire .lamps img{filter:sepia(1) saturate(4) hue-rotate(-25deg) brightness(.8)}
 .roul.rw{font-size:34px}
 .rwRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 6px}
 .rwCard{padding:6px 2px 4px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);transition:transform .08s,box-shadow .08s,background .08s}
@@ -747,7 +748,7 @@ body[data-mode=normal][data-reel=niji] #reelBg div,.sprev.reel-niji span{backgro
   <b>何本も同時</b>：ときどき2本・3本・4本のラインが同時にそろう。配当はぜんぶの合計。フィーバー中は起きやすい。<br>
   <b>おまけ効果</b>：スピンが止まったとき、焼き加減のごほうび、ほかほか・ひえひえの出入り、フィーバー終了のときに、たまに起きる。10回のあいだ、たい焼きが出やすくなる・配当2倍・こげがたまりやすい・フィーバーゲージ2倍・当たりやすい、などの効果が続く。効果は1度に1種類で、続いているあいだは次のおまけは起きない。フィーバー中は減らない。<br>
   <b>フィーバーゲージ</b>：当たるとたまり、満タンでフィーバー。大きい当たりほどたくさんたまる。ジャンボとグラサンそろいは一気に満タン。フィーバー中の配当はふだん2倍。ほかほか中のほかほかフィーバーは2.5倍でいちばんおいしい。ひえひえ中のひえひえフィーバーは、当たるたびにひえひえのランプが必ず消える。<br>
-  <b>焼き加減</b>：リールの左のこげたい焼きが5つたまると、ごほうび（あんこ・フィーバー・当たりやすくなる・ほかほかやひえひえへの切りかえなど。中身はモードで変わる）。こげが3つそろうと必ず1つ、ハズレでもときどき1つたまる。フィーバー中のこげこげは、フィーバーが2回のびる。<br>
+  <b>焼き加減</b>：リールの左のこげたい焼きが5つたまると、ごほうび（あんこ・フィーバー・当たりやすくなる・ほかほかやひえひえへの切りかえなど。中身はモードで変わる）。ただし「火力アップ」が出ると、5回のあいだ当たりの半分がこげてしまう。こげが3つそろうと必ず1つ、ハズレでもときどき1つたまる。フィーバー中のこげこげは、フィーバーが2回のびる。<br>
   <b>ほかほかスロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
   <b>ひえひえスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多く、ふつう・にっこり・おさんぽ・ひとやすみは元気のない子に入れかわる（役と配当は同じ）。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たると2回に1回くらい上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
@@ -875,8 +876,10 @@ const KOGE_FEVER_ADD = 2; // フィーバー中にこげが3つそろうと、�
 const GAUGE_MAX = 60;                    // ハズレ1回で1〜3（ときどき5〜8）進む。平均で約28回のハズレで満タン
 const GAUGE_BIG_RATE = .08;
 const KOGE_GAUGE = 20;                     // こげが3つそろうと焼き加減ゲージが20進む
+const FIRE_W = 30;                          // 焼き加減のごほうび「火力アップ」の重み（うれしくない枠）
 const GAUGE_ANKO_MIN = 2, GAUGE_ANKO_MAX = 5; // あんこプレゼント：BETの2〜5倍
 const FREE_SPINS = 5;                            // ただ焼き：5回あんこを使わずに回せる
+const FIRE_SPINS = 5, FIRE_BURN = .5;           // 火力アップ：5回のあいだ、当たりの半分がこげる（こげこげになる）
 const BOOST_SPINS = 5, BOOST_RATE = 2;         // あつあつタイム：5回のあいだ当たりやすさ2倍
 const POT_BASE = 1500, POT_RATE = .05;  // 窯：BETの5%がたまり、ジャンボで総取り
 const RESPIN_RATE = .3;                 // 焼き直し：成功率30%（費用は当たり額に応じて毎回変わる）
@@ -925,7 +928,7 @@ const S = {
   betIdx: saved.betIdx ?? DEFAULT_BET_IDX,
   gauge: saved.gauge ?? 0,
   pot: saved.pot ?? POT_BASE,
-  chain:0, feverHits:0, replay:saved.replay??false, free:saved.free??0, boost:saved.boost??0,
+  chain:0, feverHits:0, replay:saved.replay??false, free:saved.free??0, boost:saved.boost??0, fire:saved.fire??0,
   sound: saved.sound ?? true,
   volSe: saved.volSe ?? ((saved.sound===false)?0:70),
   volBgm: saved.volBgm ?? 60,
@@ -935,7 +938,7 @@ const S = {
   spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now(), spinReach:0
 };
 if(!(S.gauge<=KOGE_MAX)) S.gauge=0;
-const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,volSe:S.volSe,volBgm:S.volBgm,replay:S.replay,free:S.free,boost:S.boost,dex:S.dex,tickets:S.tickets,skins:S.skins,lastBet:S.lastBet,mode:S.mode,fg:S.fg,life:S.life,wide:S.wide,fx:S.fx});
+const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,pot:S.pot,sound:S.sound,volSe:S.volSe,volBgm:S.volBgm,replay:S.replay,free:S.free,boost:S.boost,fire:S.fire,dex:S.dex,tickets:S.tickets,skins:S.skins,lastBet:S.lastBet,mode:S.mode,fg:S.fg,life:S.life,wide:S.wide,fx:S.fx});
 
 /* ========== サウンド（WebAudio合成） ========== */
 const Snd = {
@@ -1171,11 +1174,15 @@ const DOUBLE_SYM = {smile:5,walk:3,tea:1.5,matcha:.5};
 // 抽選結果どおりの盤面を作る。ねらった役以外の当たり・リーチは出さない
 function buildGrid(outcome){
   let extra=0;
-  if(!['lose','fake','wild'].includes(outcome)){ const r=Math.random(); let acc=0; for(const [n,p] of MULTI_ODDS[S.fever>0?'fever':'normal']){ acc+=p; if(r<acc){ extra=n; break; } } }
+  if(!['lose','fake','wild','koge'].includes(outcome)){ const r=Math.random(); let acc=0; for(const [n,p] of MULTI_ODDS[S.fever>0?'fever':'normal']){ acc+=p; if(r<acc){ extra=n; break; } } }
   for(let tries=0;tries<1500;tries++){
     const g=fillRandom();
     if(outcome==='lose'){
       if(!evaluate(g).length && !findReach(g).length && !hasVertical(g)) return g;
+    }else if(outcome==='koge'){
+      // 火力アップでこげた当たり：こげが1本だけそろう
+      const ln=pick(LINES); for(let c=0;c<3;c++) g[c][ln[c]]='koge';
+      if(!evaluate(g).length && kogeLines(g).length===1 && !findReach(g).length && !hasVertical(g)) return g;
     }else if(outcome==='fake'){
       if(Math.random()<.15){ const h=pick(LINES.slice(0,3)); g[0][h[0]]='head'; g[1][h[1]]='body'; }
       else { const ln=pick(LINES), s=pick(HOT.slice(0,4)); g[0][ln[0]]=s; g[1][ln[1]]=s; }
@@ -1731,11 +1738,15 @@ async function spinInner(){
   if(wideSpin){ S.wide--; }
 
   const modeAtStart=S.mode;
-  const outcome=lottery();
+  let outcome=lottery();
+  // 火力アップ：当たりがこげることがある（フィーバー中は減らない）
+  const firing=S.fire>0 && !(S.fever>0);
+  if(firing){ S.fire--; if(!['lose','fake','jumbo'].includes(outcome) && Math.random()<FIRE_BURN) outcome='koge'; }
+  $('#machine').classList.toggle('fire',firing);
   const grid=buildGrid(outcome);
   const boosting=S.boost>0; if(boosting) S.boost--;
   $('#machine').classList.toggle('boost',boosting);
-  setMsg(S.fever>0?`${S.mode==='normal'?'':FEVER_NAME[S.mode]}フィーバー中！ 配当${FEVER_MUL[S.mode]}倍`:wideSpin?`のびのびタイム 残り${S.wide}回`:freeTicket?`ただ焼き 残り${S.free}回`:freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:'くるくる…',freeSpin||boosting);
+  setMsg(S.fever>0?`${S.mode==='normal'?'':FEVER_NAME[S.mode]}フィーバー中！ 配当${FEVER_MUL[S.mode]}倍`:wideSpin?`のびのびタイム 残り${S.wide}回`:freeTicket?`ただ焼き 残り${S.free}回`:freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:firing?`火力アップ中… 残り${S.fire+1}回`:'くるくる…',freeSpin||boosting);
 
   Snd.lever();
   reels.forEach((r,i)=>setTimeout(()=>r.start(),i*70));
@@ -1888,7 +1899,7 @@ async function gameOver(){
   await ask({title:'あんこがなくなった！',
     body:'<div class="broke"><img src="img/t16.png" alt=""></div><div class="askNote">もう焼くあんこがない…</div>',
     buttons:[{k:'re',label:'もう一度さいしょから',cls:'hot'}]});
-  S.credits=START_CREDITS; S.betIdx=DEFAULT_BET_IDX; S.gauge=0; S.chain=0; S.pot=POT_BASE; S.free=0; S.boost=0; S.wide=0; S.fg=0; S.fx=[]; renderFx(); S.mode='normal'; S.life=MODE_LIFE; applyMode(); renderLamps(); reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1)); S.over=false;
+  S.credits=START_CREDITS; S.betIdx=DEFAULT_BET_IDX; S.gauge=0; S.chain=0; S.pot=POT_BASE; S.free=0; S.boost=0; S.fire=0; S.wide=0; S.fg=0; S.fx=[]; renderFx(); S.mode='normal'; S.life=MODE_LIFE; applyMode(); renderLamps(); reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1)); S.over=false;
   updateHud(); updateChain(); persist();
   Snd.win(1); school(14); const {x,y}=reelsCenter(); burst(x,y,20);
   setMsg('あんこ満タン！ さいしょから焼こう',true);
@@ -2169,6 +2180,7 @@ function gaugeRewards(){
     {k:'anko', w:30, img:'t04', name:'あんこプレゼント！'},
     {k:'fever',w:6,  img:'t30', name:'フィーバー突入！'},
     {k:'boost',w:25, img:'t06', name:'当たりやすくなる！'},
+    {k:'fire', w:FIRE_W, img:'t23', name:'火力アップ…'},
   ];
   if(!fxActive()) list.push({k:'fx',w:30,img:'t39',name:'おまけ発生！'});
   // ほかほか中は、もどる・ひえひえは出ない。かわりにほかほかが満タンにもどることがある
@@ -2203,9 +2215,10 @@ async function gaugeReward(){
   if(hit.k==='cool') sub='配当は少なめ。でもおまけ効果が起きやすい';
   if(hit.k==='normal') sub='いつものスロットにもどる';
   if(hit.k==='refill') sub='消えたほかほかがぜんぶもどる';
+  if(hit.k==='fire') sub=`${FIRE_SPINS}回のあいだ、当たりがこげやすい`;
   if(hit.k==='fx') sub='特殊効果がひとつ付く';
   el.insertAdjacentHTML('afterend',`<div class="askNote" style="font-size:16px;font-weight:800">${sub}</div>`);
-  if(hit.k==='cool'){ Snd.lose(); } else { Snd.win(2); burst(innerWidth/2,innerHeight/2,22); rain(20,900); }
+  if(hit.k==='cool'||hit.k==='fire'){ Snd.lose(); } else { Snd.win(2); burst(innerWidth/2,innerHeight/2,22); rain(20,900); }
   await sleep(1600); p.classList.remove('show'); await sleep(250);
   S.gauge=0; updateHud();
   if(hit.k==='anko'){ const amt=parseInt(sub.replace(/[^0-9]/g,''),10); setMsg(`あんこプレゼント ${sub}`,true); await countUp(amt,900); }
@@ -2213,6 +2226,7 @@ async function gaugeReward(){
   if(hit.k==='fever'){ S.fg=0; await startFever(CHAIN_FEVER_SPINS); }
   if(hit.k==='happy'||hit.k==='cool'||hit.k==='normal') await changeMode(hit.k);
   if(hit.k==='fx') await fxGrant('焼き加減のおまけ！');
+  if(hit.k==='fire'){ S.fire=FIRE_SPINS; shake(false); setMsg(`火力アップ… ${FIRE_SPINS}回のあいだ、当たりがこげやすい`); }
   if(hit.k==='refill'){ dexEvent('t19'); S.life=MODE_LIFE; renderLamps(); burst(innerWidth/2,innerHeight/3,16,{img:'t08'}); setMsg('ほかほか満タン！',true); }
   persist();
 }
