@@ -618,6 +618,7 @@ const FREE_SPINS = 5;                            // ただ焼き：5回あんこ
 const BOOST_SPINS = 5, BOOST_RATE = 2;         // あつあつタイム：5回のあいだ当たりやすさ2倍
 const POT_BASE = 1500, POT_RATE = .05;  // 窯：BETの5%がたまり、ジャンボで総取り
 const RESPIN_RATE = .3;                 // 焼き直し：成功率30%（費用は当たり額に応じて毎回変わる）
+const RESPIN_OFFER_RATE = .5;           // リーチがはずれたとき、焼き直しを出す確率（毎回は出さない）
 // 連チャン：当たりが続くほど次が当たりやすく、3連以上でフィーバーチャンス
 const CHAIN_BOOST = [1,1.25,1.5,1.75,2];
 const CHAIN_START = 3;
@@ -1214,7 +1215,7 @@ async function spinInner(){
   // リスクとリターン1：リーチはずれのとき、3本目だけ焼き直すか選べる
   if(!wins.length){
     const reach=hotReach(grid);
-    if(reach.length && await offerRespin(grid,reach,bet)) wins=evaluate(grid);
+    if(reach.length && Math.random()<RESPIN_OFFER_RATE && await offerRespin(grid,reach,bet)) wins=evaluate(grid);
   }
   if(wins.length){
     // 「ふつう」がそろったらリプレイ（次の1回が無料）。フィーバー中は今までどおり配当
