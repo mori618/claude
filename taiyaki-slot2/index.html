@@ -712,10 +712,10 @@ body[data-mode=normal][data-reel=niji] #reelBg div,.sprev.reel-niji span{backgro
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
   <b>何本も同時</b>：ときどき2本・3本・4本のラインが同時にそろう。配当はぜんぶの合計。フィーバー中は起きやすい。<br>
   <b>おまけ効果</b>：スピンが止まったとき、焼き加減のごほうび、ほかほか・ひえひえの出入り、フィーバー終了のときに、たまに起きる。10回のあいだ、たい焼きが出やすくなる・配当2倍・こげがたまりやすい・フィーバーゲージ2倍・当たりやすい、などの効果が続く。効果は1度に1種類で、続いているあいだは次のおまけは起きない。フィーバー中は減らない。<br>
-  <b>フィーバーゲージ</b>：当たるとたまり、満タンでフィーバー。大きい当たりほどたくさんたまる。ジャンボとグラサンそろいは一気に満タン。<br>
+  <b>フィーバーゲージ</b>：当たるとたまり、満タンでフィーバー。大きい当たりほどたくさんたまる。ジャンボとグラサンそろいは一気に満タン。フィーバー中の配当はふだん2倍。ほかほか中のほかほかフィーバーは2.5倍でいちばんおいしい。ひえひえ中のひえひえフィーバーは、当たるたびにひえひえのランプが必ず消える。<br>
   <b>焼き加減</b>：リールの左のこげたい焼きが5つたまると、ごほうび（あんこ・フィーバー・当たりやすくなる・ほかほかやひえひえへの切りかえなど。中身はモードで変わる）。こげが3つそろうと必ず1つ、ハズレでもときどき1つたまる。フィーバー中のこげこげは、フィーバーが2回のびる。<br>
   <b>ほかほかスロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
-  <b>ひえひえスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多く、ふつう・にっこり・おさんぽ・ひとやすみは元気のない子に入れかわる（役と配当は同じ）。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たるたびに上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
+  <b>ひえひえスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多く、ふつう・にっこり・おさんぽ・ひとやすみは元気のない子に入れかわる（役と配当は同じ）。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たると2回に1回くらい上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
   <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>図鑑</b>：リールでそろえたたい焼きが載る。リールに出ないたい焼きは、できごと（5連チャン・焼き増し完走など）で会える。はじめて載ったら、ボーナスあんこ。10・20・30種類とコンプリートで、ごほうびのリール背景がもらえる。<br><b>着せ替え</b>：あんこでリールの背景や、背景に流れるたい焼きの流れ方を買って、切りかえられる。流れるたい焼きは、図鑑で会えたたい焼きから4つまで選べる。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
@@ -796,7 +796,7 @@ const MODE_FG  = {normal:1,happy:1.5,cool:.55};    // フィーバーゲージ�
 const HAPPY_HIT = 1.3;     // ほかほか中は当たりやすさも上がる
 /* モードの残り：上下のランプが5セット。ほかほかはハズレのときに、ときどき1セット消える。ひえひえは当たるたびに1セット消える。
    全部消えたら、いつものスロットにもどる */
-const MODE_LIFE = 5, HAPPY_LOSE = .3;
+const MODE_LIFE = 5, HAPPY_LOSE = .3, COOL_LOSE = .5;    // COOL_LOSE: ひえひえで当たったときにランプが消える確率（フィーバー中は必ず消える）
 const LAMP_IMGS = {happy:['t07','t08','t32','t33','t07'], cool:['t15','t14','t13','t05','t15']};
 const MODE_NAME = {normal:'いつものスロット',happy:'ほかほかスロット',cool:'ひえひえスロット'};
 const MODE_SUB = {normal:'TAIYAKI FEVER',happy:'HOKAHOKA SLOT',cool:'HIEHIE SLOT'};
@@ -1055,8 +1055,11 @@ class Reel{
 const YOKOKU_ODDS = {jumbo:.85,wild:.7,love:.6,matcha:.45,tea:.35,walk:.2,smile:.06,basic:.02,fake:.08,lose:.0035};
 // 1回あたりの当選確率（通常時）。fakeは「リーチはずれ」
 const ODDS = {jumbo:.001,wild:.001,love:.0008,matcha:.0022,tea:.0045,walk:.011,smile:.054,basic:.125,fake:.06};
-// フィーバー中の当選確率（配当は2倍）
+// フィーバー中の当選確率（配当はFEVER_MULの倍率）
 const FEVER_BOOST = 1.0;
+// フィーバー中の配当倍率（モードの配当倍率にさらに掛かる）。ほかほかフィーバーは特別に高い
+const FEVER_MUL = {normal:2,happy:2.5,cool:2};
+const FEVER_NAME = {normal:'たい焼き',happy:'ほかほか',cool:'ひえひえ'};
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
 function lottery(){
   const m=(S.fever>0?FEVER_BOOST:CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)])*(S.boost>0?BOOST_RATE:1)*(S.mode==='happy'?HAPPY_HIT:1);
@@ -1311,7 +1314,7 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
       +'<h3>連チャン・フィーバー</h3><table>'
       +[1,2,3,4].map(c=>tr(`${c}連チャン中`,'当たり '+CHAIN_BOOST[c]+'倍')).join('')
       +tr('フィーバーゲージ','当たるとたまる・満タンで突入')
-      +tr('フィーバー中','配当2倍・何本も同時にそろいやすい')
+      +tr('フィーバー中','配当2倍（ほかほか中は2.5倍）・何本も同時にそろいやすい')
       +tr('フィーバー継続',`${pct(CONT_RATE(0))}〜${pct(CONT_RATE(99))}`)
       +`</table><p>当たりの倍率は、通常時と比べた当たりやすさです。フィーバー継続は、フィーバー中の当たり1回ごとに+${pct(CONT_RATE(1)-CONT_RATE(0))}されます。</p><h3>そのほか</h3><table>`
       +tr('焼き直しでそろう',pct(RESPIN_RATE))+tr('もうひと焼きで焼きたて（2倍）','50%')
@@ -1644,7 +1647,7 @@ async function spinInner(){
   const grid=buildGrid(outcome);
   const boosting=S.boost>0; if(boosting) S.boost--;
   $('#machine').classList.toggle('boost',boosting);
-  setMsg(S.fever>0?'フィーバー中！ 配当2倍':wideSpin?`のびのびタイム 残り${S.wide}回`:freeTicket?`ただ焼き 残り${S.free}回`:freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:'くるくる…',freeSpin||boosting);
+  setMsg(S.fever>0?`${S.mode==='normal'?'':FEVER_NAME[S.mode]}フィーバー中！ 配当${FEVER_MUL[S.mode]}倍`:wideSpin?`のびのびタイム 残り${S.wide}回`:freeTicket?`ただ焼き 残り${S.free}回`:freeSpin?'リプレイ！ 無料で回すよ':boosting?`あつあつタイム 残り${S.boost+1}回`:'くるくる…',freeSpin||boosting);
 
   Snd.lever();
   reels.forEach((r,i)=>setTimeout(()=>r.start(),i*70));
@@ -1673,8 +1676,8 @@ async function spinInner(){
     const replay=!fv && wins.some(w=>w.kind==='basic');
     const payWins=replay?wins.filter(w=>w.kind!=='basic'):wins;
     const mult=payWins.reduce((a,w)=>a+w.mult*fxPay(w.kind),0);
-    // モードで配当が変わる（ほかほか多め・ひえひえ少なめ）。フィーバー中と、おまけの「ぜんぶ配当2倍」は2倍
-    let total=Math.round(bet*mult*MODE_PAY[S.mode]*(fv?2:1)*(fxOn('dbl')?2:1));
+    // モードで配当が変わる（ほかほか多め・ひえひえ少なめ）。フィーバー中はFEVER_MUL倍、おまけの「ぜんぶ配当2倍」は2倍
+    let total=Math.round(bet*mult*MODE_PAY[S.mode]*(fv?FEVER_MUL[S.mode]:1)*(fxOn('dbl')?2:1));
     const hasJ=wins.some(w=>w.kind==='jumbo'), hasW=wins.some(w=>w.kind==='wild');
     let potWin=0;
     if(hasJ){ potWin=S.pot; total+=potWin; S.pot=POT_BASE; }
@@ -1749,15 +1752,17 @@ async function spinInner(){
   if(S.gauge>=KOGE_MAX && S.fever<=0 && !S.feverTotal) await gaugeReward();
   // ひえひえ：頭の半分のすぐ右にしっぽの半分 →「くっついた！」で小さなあんこ
   await checkHalves(grid,bet);
-  // ほかほか：ハズレのときにときどき1セット消える／ひえひえ：当たるたびに1セット消える（フィーバー中は消えない）
-  if(S.mode===modeAtStart && !(S.feverTotal>0)){
-    if(S.mode==='happy' && !wins.length && Math.random()<HAPPY_LOSE) await loseLife();
-    else if(S.mode==='cool' && wins.length) await loseLife();
+  // ほかほか：ハズレのときにときどき1セット消える／ひえひえ：当たると2回に1回くらい1セット消える
+  // フィーバー中：ほかほかは消えない。ひえひえフィーバーは当たるたびに必ず消える（ひえひえが終わりやすい）
+  if(S.mode===modeAtStart){
+    if(S.feverTotal>0){ if(S.mode==='cool' && wins.length) await loseLife(); }
+    else if(S.mode==='happy' && !wins.length && Math.random()<HAPPY_LOSE) await loseLife();
+    else if(S.mode==='cool' && wins.length && Math.random()<COOL_LOSE) await loseLife();
   }
   // おまけ効果：残りを減らしてから、たまに新しく発生（ひえひえは起きやすい）
   if(fxTurn){
     fxTick();
-    if(!(S.feverTotal>0) && !fxActive() && Math.random()<FX_SPIN_RATE*(S.mode==='cool'?2.5:1)) await fxGrant('おまけ発生！');
+    if(!(S.feverTotal>0) && !fxActive() && Math.random()<FX_SPIN_RATE*(S.mode==='cool'?3.5:1)) await fxGrant('おまけ発生！');
   }
   // フィーバーやのびのびタイムが終わっていたら3列にもどす
   await syncReels();
@@ -2139,9 +2144,9 @@ async function startFever(n){
   document.body.classList.add('fever'); $('#sub').textContent=`FEVER 残り ${S.fever} 回`;
   updateChain();
   flash('#ff2b8a'); shake(true); Snd.boom(); Snd.reach(true);
-  const ov=$('#overlay'); ov.innerHTML='<div class="bigText t4 rainbow">たい焼き<br>フィーバー</div><div class="winAmount">配当2倍 × '+n+'回</div>';
+  const ov=$('#overlay'); ov.innerHTML=`<div class="bigText t4 rainbow">${FEVER_NAME[S.mode]}<br>フィーバー</div><div class="winAmount">配当${FEVER_MUL[S.mode]}倍 × ${n}回</div>`;
   school(24); rain(50,1400);
-  setMsg(`たい焼きフィーバー突入！ 配当2倍×${n}回`,true);
+  setMsg(S.mode==='cool'?`ひえひえフィーバー… 当たるたびにひえひえが溶けていく`:`${FEVER_NAME[S.mode]}フィーバー突入！ 配当${FEVER_MUL[S.mode]}倍×${n}回`,true);
   await sleep(1900); [...ov.children].forEach(c=>c.classList.add('out')); await sleep(380); clearOverlay();
   beatOn();
   await syncReels();
@@ -2164,7 +2169,7 @@ async function endFever(){
    効果は1度に1種類だけ。続いているあいだは、次のおまけは起きない */
 const FX_SPINS = 10, FX_MAX = 1;
 function fxActive(){ return S.fx.length>0; }
-const FX_SPIN_RATE = .02;          // スピンが止まったときに発生する割合（ひえひえは2.5倍）
+const FX_SPIN_RATE = .02;          // スピンが止まったときに発生する割合（ひえひえは3.5倍）
 const FX_MODE_RATE = .5;           // ほかほか・ひえひえに入ったとき／終わったとき
 const FX_SYMS = ['smile','walk','tea','matcha','love'];
 const FX = {
