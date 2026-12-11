@@ -2236,7 +2236,7 @@ async function gaugeReward(){
   S.gauge=0; updateHud();
   if(hit.k==='anko'){ const amt=parseInt(sub.replace(/[^0-9]/g,''),10); setMsg(`あんこプレゼント ${sub}`,true); await countUp(amt,900); }
   if(hit.k==='boost'){ dexEvent('t06'); S.boost=BOOST_SPINS; setMsg(`あつあつタイム！ ${BOOST_SPINS}回のあいだ当たりやすい`,true); }
-  if(hit.k==='fever'){ S.fg=0; await startFever(CHAIN_FEVER_SPINS); }
+  if(hit.k==='fever'){ await startFever(CHAIN_FEVER_SPINS); }
   if(hit.k==='happy'||hit.k==='cool'||hit.k==='normal') await changeMode(hit.k);
   if(hit.k==='fx') await fxGrant('焼き加減のおまけ！');
   if(hit.k==='fire'){ S.fire=FIRE_SPINS; shake(false); setMsg(`火力アップ… ${FIRE_SPINS}回のあいだ、当たりがこげやすい`); }
