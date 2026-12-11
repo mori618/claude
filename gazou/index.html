@@ -37,7 +37,11 @@ body{position:fixed;inset:0;display:flex;flex-direction:column;
 header{flex:none;padding:calc(var(--st) + 12px) 20px 10px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:28px;height:28px;border-radius:8px}
-.brand h1{margin:0;font-size:18px;font-weight:900;letter-spacing:.04em}
+.brand h1{margin:0;font-size:18px;font-weight:900;letter-spacing:.04em;line-height:1.1}
+.brand .ver{display:block;font-family:var(--num);font-size:10px;font-weight:500;color:var(--mute);letter-spacing:.08em;margin-top:2px}
+#sync.awake .wk{display:inline-flex}
+#sync .wk{display:none;align-items:center;color:var(--gold)}
+#sync .wk .i{width:13px;height:13px}
 #sync{font-size:11px;color:var(--sub);display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--s1);border:1px solid var(--line)}
 #sync i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
 #sync.busy i{background:var(--gold);box-shadow:0 0 8px var(--gold);animation:blink 1s infinite}
@@ -157,13 +161,14 @@ nav button.on{background:var(--s2);color:var(--txt)}
   <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
 </svg>
 
-<header><div class="brand"><img src="icon-192.png" alt=""><h1>画像ボックス</h1></div><div id="sync"><i></i><span id="synct">同期済み</span></div></header>
+<header><div class="brand"><img src="icon-192.png" alt=""><div><h1>画像ボックス</h1><span class="ver" id="ver"></span></div></div><div id="sync"><i></i><span id="synct">同期済み</span><span class="wk" title="スリープ防止中"><svg class="i"><use href="#i-sun"/></svg></span></div></header>
 
 <main>
   <!-- 仕分け -->
@@ -223,6 +228,49 @@ nav button.on{background:var(--s2);color:var(--txt)}
 <div id="toast"></div>
 
 <script>
+
+// ===== バージョン（更新されたか確認用）=====
+const APP_VER = '1.6.0';
+
+// ===== 画像取得中・送信中は画面をスリープさせない =====
+// Wake Lock API（iOS 18.4以降のホーム画面アプリ等）。使えない端末では無音動画を流して代用。
+const Awake = (() => {
+  let lock = null, vid = null, on = false;
+  async function grab(){
+    if ('wakeLock' in navigator){
+      try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); return; } catch(e){}
+    }
+    if (!vid){
+      vid = document.createElement('video');
+      vid.src = 'keepawake.mp4'; vid.muted = true; vid.loop = true; vid.playsInline = true;
+      vid.setAttribute('playsinline', ''); vid.setAttribute('muted', '');
+      vid.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';
+      document.body.appendChild(vid);
+    }
+    vid.play().catch(() => {});
+  }
+  function drop(){
+    if (lock){ lock.release().catch(() => {}); lock = null; }
+    if (vid) vid.pause();
+  }
+  function set(want){
+    if (want === on && (!want || lock || (vid && !vid.paused))) return;
+    on = want;
+    const s = document.getElementById('sync'); if (s) s.classList.toggle('awake', want);
+    if (want) grab(); else drop();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && on){ on = false; set(true); } });
+  // iOSは操作のあとでないと動画を再生できないので、タップのたびに状態を合わせ直す
+  document.addEventListener('pointerup', () => { if (on && !lock && (!vid || vid.paused)) grab(); }, true);
+  return { set };
+})();
+function busyNow(){ return !!bulk || ops.length > 0 || Object.keys(inflight).length > 0; }
+let awakeT = null;
+function updateAwake(){
+  clearTimeout(awakeT);
+  if (busyNow()) Awake.set(true);
+  else awakeT = setTimeout(() => { if (!busyNow()) Awake.set(false); }, 3000); // 細切れの通信で点滅しないよう少し待つ
+}
 
 // ===== 設定 =====
 const API = 'https://script.google.com/macros/s/AKfycbzS40MjLjVyk1DqmUV5p8roOwAIKjBKGtjCEDEl2_CNWOgMxn581aBmnzJqqSGn_LvV-Q/exec';
@@ -299,8 +347,9 @@ function fetchBatch(ids, size){
         await DB.put(P+id, b); S.add(id);
       }
       renderCounts();
-    }).finally(() => need.forEach(id => delete inflight[P+id]));
+    }).finally(() => { need.forEach(id => delete inflight[P+id]); updateAwake(); });
     need.forEach(id => inflight[P+id] = p);
+    updateAwake();
     waits.push(p);
   }
   return Promise.all(waits.map(w => w.catch(() => {})));
@@ -330,6 +379,7 @@ function toggleBulk(name, ids){
 }
 
 function renderCounts(){
+  updateAwake();
   const u = lists.unsorted, uh = u.filter(f => have.has(f.id)).length;
   $('#s-dl').textContent = uh + ' / ' + u.length;
   $('#s-bar').style.width = (u.length ? uh / u.length * 100 : 0) + '%';
@@ -356,6 +406,7 @@ function setSync(){
   const s = $('#sync');
   s.className = ops.length ? 'busy' : '';
   $('#synct').textContent = ops.length ? '送信待ち ' + ops.length : '同期済み';
+  updateAwake();
 }
 function enqueue(o){ ops.push(o); ls.set('gz_ops', ops); setSync(); pump(); }
 async function pump(){
@@ -563,6 +614,7 @@ async function refresh(){
   setSync(); pump();
 }
 async function boot(){
+  $('#ver').textContent = 'v' + APP_VER;
   if (!key){ $('#setup').classList.add('on'); return; }
   (await DB.keys() || []).forEach(k => (k[0] === 'h' ? have : haveT).add(k.slice(2)));
   showSort(); setSync();
