@@ -514,6 +514,14 @@ body[data-flow=guru]:not(.fever) #bgPattern{inset:-60%;animation:spinBg 70s line
 .sitem.using{box-shadow:inset 0 0 0 3px var(--gold),0 0 16px rgba(255,210,63,.5)}
 .sprev{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 3px #8a4b0f}
 .sprev span{position:absolute;inset:0}
+.bgmscene{grid-column:1/-1;display:flex;gap:8px;justify-content:center}
+.bgmscene button{flex:1;height:36px;border:none;border-radius:999px;background:rgba(0,0,0,.4);color:#fff;font:800 14px "Dela Gothic One",sans-serif;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.bgmscene button.on{background:linear-gradient(180deg,#fff6b0,#ffd23f 55%,#ff9e1b);color:rgb(var(--t1));box-shadow:0 3px 0 #8a4b0f}
+.bgmprev{background:linear-gradient(160deg,rgb(var(--t0)),rgb(var(--t1)))}
+.bgmprev span{display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.85);padding-bottom:22px}
+.bgmprev.on span{animation:notePulse .5s ease-in-out infinite alternate}
+@keyframes notePulse{to{transform:scale(1.12)}}
+.bgmplay{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);height:30px;padding:0 12px;border:none;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:800 13px "Dela Gothic One",sans-serif;display:flex;align-items:center;gap:4px;white-space:nowrap}
 .sprev.reel span::after,.sprev[class*="reel-"]::after{content:"";position:absolute;left:18%;right:18%;top:22%;bottom:22%;background:url(img/t02.png) center/contain no-repeat}
 .sname{font-weight:800;font-size:15px;color:#fff;text-align:center}
 .sb{height:40px;border:none;border-radius:999px;font:800 15px "Dela Gothic One",sans-serif;display:flex;align-items:center;justify-content:center;gap:4px}
@@ -727,9 +735,9 @@ body[data-mode=normal][data-reel=niji] #reelBg div,.sprev.reel-niji span{backgro
 <div class="gscreen" id="shop">
   <div class="ghead"><div class="gtitle">屋台の着せ替え</div><div class="gcred"><img src="img/t00.png" alt=""><b id="shopCred">0</b></div>
     <button class="gclose" data-gclose aria-label="とじる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="stabs"><button class="stab on" data-tab="reel">リールの背景</button><button class="stab" data-tab="swim">流れるたい焼き</button><button class="stab" data-tab="flow">流れ方</button></div>
+  <div class="stabs"><button class="stab on" data-tab="reel">リールの背景</button><button class="stab" data-tab="swim">流れるたい焼き</button><button class="stab" data-tab="flow">流れ方</button><button class="stab" data-tab="bgm">BGM</button></div>
   <div class="slist" id="shopList"></div>
-  <div class="snote">リールの背景は、いつものスロットのときに反映されます</div>
+  <div class="snote" id="shopNote">リールの背景は、いつものスロットのときに反映されます</div>
 </div>
 <div class="gscreen" id="dex">
   <div class="ghead"><div class="gtitle">たい焼き図鑑</div><div class="dexprog"><b id="dexHave">0</b> / <span id="dexAll">0</span></div>
@@ -897,7 +905,7 @@ const S = {
   volBgm: saved.volBgm ?? 60,
   dex: saved.dex ?? {}, tickets: saved.tickets ?? 0,
   mode: ['normal','happy','cool'].includes(saved.mode)?saved.mode:'normal', fg: saved.fg ?? 0, life: saved.life ?? MODE_LIFE,
-  wide: saved.wide ?? 0, skins: Object.assign({owned:[],reel:'def',flow:'naname',swim:[]},saved.skins||{}), lastBet: saved.lastBet ?? 0, fx: Array.isArray(saved.fx)?saved.fx.filter(f=>f&&f.left>0).slice(0,1):[],
+  wide: saved.wide ?? 0, skins: Object.assign({owned:[],reel:'def',flow:'naname',swim:[],bgm:'orch',bgmHappy:'orch',bgmCool:'orch'},saved.skins||{}), lastBet: saved.lastBet ?? 0, fx: Array.isArray(saved.fx)?saved.fx.filter(f=>f&&f.left>0).slice(0,1):[],
   spinning:false, auto:false, fever:0, feverTotal:0, lastWin:0, idleAt:Date.now(), spinReach:0
 };
 if(!(S.gauge<=KOGE_MAX)) S.gauge=0;
@@ -955,27 +963,33 @@ const Snd = {
   },
   lose(){ this.tone(330,.12,'triangle',.08); this.tone(262,.18,'triangle',.08,.1); },
   paku(){ this.noise(.06,.3,0,600); this.tone(500,.05,'square',.1); },
-  // BGM：通常時とフィーバー中の2曲。読み込みが終わる前に頼まれたら、終わったら流す
-  bufs:{}, cur:null, want:null,
-  loadBgm(){
-    if(this.loading||!this.ctx) return; this.loading=true;
-    [['main','sound/bgm.mp3'],['fever','sound/fever.mp3']].forEach(([k,url])=>{
-      fetch(url).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>this.ctx.decodeAudioData(a,ok,ng)))
-        .then(b=>{ this.bufs[k]=b; if(this.want===k && (!this.cur||this.cur.k!==k)) this.playBgm(k,true); })
-        .catch(e=>console.warn('BGM',k,e));
-    });
+  // BGM：着せ替えで選んだ曲を、いつも・フィーバー・ホカホカ・ひえひえで切り替える。
+  // 曲は使うときに読み込む。読み込みが終わる前に頼まれたら、終わったら流す
+  bufs:{}, loadingUrl:{}, cur:null, want:null,
+  loadBgm(){ if(this.want) this.playBgm(this.want,true); },
+  fetchBgm(url){
+    if(this.bufs[url]||this.loadingUrl[url]||!this.ctx) return; this.loadingUrl[url]=true;
+    fetch(url).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>this.ctx.decodeAudioData(a,ok,ng)))
+      .then(b=>{ this.bufs[url]=b; if(this.want && bgmTrack(this.want).url===url) this.playBgm(this.want,true); })
+      .catch(e=>{ console.warn('BGM',url,e); this.loadingUrl[url]=false; });
   },
   playBgm(k,force){
     this.want=k;
-    if(!this.ctx||!this.bufs[k]) return;
-    if(this.cur && this.cur.k===k && !force) return;
+    if(!this.ctx) return;
+    const tr=bgmTrack(k), buf=this.bufs[tr.url];
+    if(!buf){ this.fetchBgm(tr.url); return; }
+    if(this.cur && this.cur.url===tr.url && !force) return;
+    if(this.cur && this.cur.url===tr.url && this.cur.src) return;
     const c=this.ctx, t=c.currentTime;
     if(this.cur){ const o=this.cur; o.g.gain.setTargetAtTime(0,t,.25); setTimeout(()=>{ try{o.src.stop()}catch(e){} },1500); }
     const src=c.createBufferSource(), g=c.createGain();
-    src.buffer=this.bufs[k]; src.loop=true;
+    src.buffer=buf; src.loop=true;
+    // mp3は頭に短い無音が入ることがあるので、曲の長さがわかっていればその分ずらしてループさせる
+    if(tr.len){ const extra=buf.duration-tr.len; const off=extra>.01?Math.min(.0261,extra):0; src.loopStart=off; src.loopEnd=off+tr.len; src.start(0,off); }
+    else src.start();
     g.gain.setValueAtTime(0,t); g.gain.setTargetAtTime(1,t,.3);
-    src.connect(g); g.connect(this.bgm); src.start();
-    this.cur={k,src,g};
+    src.connect(g); g.connect(this.bgm);
+    this.cur={k,url:tr.url,src,g};
   }
 };
 
@@ -2039,7 +2053,7 @@ async function feverContinue(){
 let beatIv=null;
 // フィーバーに入ったらフィーバーのBGM、終わったら通常のBGMに切り替える
 function beatOn(){ Snd.playBgm('fever'); }
-function beatOff(){ Snd.playBgm('main'); }
+function beatOff(){ Snd.playBgm(S.mode==='happy'?'happy':S.mode==='cool'?'cool':'main'); }
 // ほかのタブに移ったらビートを止め、戻ったらフィーバー中なら再開
 // ほかのタブに移ったら音を止め、戻ったら再開
 document.addEventListener('visibilitychange',()=>{ if(!Snd.ctx) return; if(document.hidden) Snd.ctx.suspend().catch(()=>{}); else Snd.ctx.resume().catch(()=>{}); });
@@ -2110,6 +2124,7 @@ async function gaugeReward(){
 /* ========== モードの切りかえ ========== */
 function applyMode(){
   document.body.dataset.mode=S.mode;
+  if(Snd.ctx && !(S.fever>0) && !document.body.classList.contains('fever')) bgmUpdate();
   if(!(S.fever>0||S.feverTotal>0)) $('#sub').textContent=MODE_SUB[S.mode];
 }
 async function changeMode(m){
@@ -2272,7 +2287,7 @@ function updSnd(){
 $('#sndBtn').addEventListener('click',()=>{ Snd.init(); updSnd(); $('#volModal').classList.add('show'); });
 ['volSe','volBgm'].forEach(k=>$('#'+k).addEventListener('input',e=>{
   S[k]=+e.target.value; S.sound=S.volSe>0; Snd.init(); Snd.applyVolume(); updSnd(); persist();
-  if(k==='volSe') Snd.coin(); else if(!Snd.cur){ Snd.loadBgm(); Snd.playBgm('main'); }
+  if(k==='volSe') Snd.coin(); else if(!Snd.cur) bgmUpdate();
 }));
 updSnd();
 addEventListener('keydown',e=>{
@@ -2358,6 +2373,29 @@ function dexWins(wins){
 /* ===== 着せ替え =====
    リールの背景と画面の背景。あんこで買って、いつでも切りかえられる。
    いつものスロットのときだけ反映（ほかほか・ひえひえはそのモードの見た目） */
+// BGM：オーケストラが基本。着せ替えの曲は「いつも」を差しかえる（フィーバー・ホカホカ・ひえひえは用意があればその曲）
+const ORCH_BGM={main:{url:'sound/orch_main.mp3',len:62.439},fever:{url:'sound/orch_fever.mp3',len:51.2},
+  happy:{url:'sound/orch_happy.mp3',len:62.439},cool:{url:'sound/orch_cool.mp3',len:62.439}};
+const BGM_SET={
+  orch:ORCH_BGM,
+  classic:{main:{url:'sound/bgm.mp3'},fever:{url:'sound/fever.mp3'}},
+  '8bit':{main:{url:'sound/bgm_8bit.mp3',len:62.439}}, rock:{main:{url:'sound/bgm_rock.mp3',len:62.439}},
+  jazz:{main:{url:'sound/bgm_jazz.mp3',len:62.439}}, chill:{main:{url:'sound/bgm_chill.mp3',len:62.439}},
+  bossa:{main:{url:'sound/bgm_bossa.mp3',len:62.439}}, gospel:{main:{url:'sound/bgm_gospel.mp3',len:62.439}},
+  matsuri:{main:{url:'sound/bgm_matsuri.mp3',len:62.439}},
+};
+let bgmPreview=null;   // 着せ替えで試聴している曲
+// 場面ごと（いつも・ホカホカ・ひえひえ）に曲を選べる。フィーバーはオーケストラ（初代を選んでいれば初代）
+const BGM_SCENE={main:'bgm',happy:'bgmHappy',cool:'bgmCool'};
+function bgmTrackOf(id,k){ return id==='orch'?(ORCH_BGM[k]||ORCH_BGM.main):(BGM_SET[id]||ORCH_BGM).main; }
+function bgmTrack(k){
+  if(bgmPreview) return bgmTrackOf(bgmPreview,bgmScene);
+  const sk=S.skins||{};
+  if(k==='fever') return sk.bgm==='classic'?BGM_SET.classic.fever:ORCH_BGM.fever;
+  return bgmTrackOf(sk[BGM_SCENE[k]]||'orch',k);
+}
+function bgmKey(){ return (S.fever>0||document.body.classList.contains('fever'))?'fever':S.mode==='happy'?'happy':S.mode==='cool'?'cool':'main'; }
+function bgmUpdate(force){ Snd.playBgm(bgmKey(),force); }
 const SKINS = {
   reel:[
     {id:'def',   name:'いつもの',   price:0},
@@ -2380,6 +2418,17 @@ const SKINS = {
     {id:'yura',  name:'ゆらゆら',   price:10000},
     {id:'pyon',  name:'ぴょんぴょん',price:20000},
     {id:'guru',  name:'ぐるぐる',   price:40000},
+  ],
+  bgm:[
+    {id:'orch',   name:'オーケストラ', price:0},
+    {id:'classic',name:'初代',         price:0},
+    {id:'8bit',   name:'8bit',         price:5000},
+    {id:'chill',  name:'チル',         price:8000},
+    {id:'bossa',  name:'ボサノバ',     price:12000},
+    {id:'matsuri',name:'お祭り',       price:16000},
+    {id:'rock',   name:'ロック',       price:20000},
+    {id:'jazz',   name:'ジャズ',       price:30000},
+    {id:'gospel', name:'手拍子とコーラス',price:40000},
   ]
 };
 const SWIM_MAX = 4;   // 流れるたい焼きは図鑑で集めたものから4つまで
@@ -2417,7 +2466,9 @@ let shopTab='reel';
 function renderShop(){
   $('#shopCred').textContent=Math.floor(S.credits).toLocaleString();
   document.querySelectorAll('.stab').forEach(b=>b.classList.toggle('on',b.dataset.tab===shopTab));
+  $('#shopNote').textContent=shopTab==='bgm'?'上の「いつも・ホカホカ・ひえひえ」で、どの場面の曲を変えるか選べます。フィーバーはオーケストラ（初代をいつもに選ぶとフィーバーも初代）':'リールの背景は、いつものスロットのときに反映されます';
   if(shopTab==='swim'){ renderSwim(); return; }
+  if(shopTab==='bgm'){ renderBgmShop(); return; }
   const cur=S.skins[shopTab];
   $('#shopList').innerHTML=SKINS[shopTab].map(it=>{
     const own=skinOwned(shopTab,it.id), using=cur===it.id;
@@ -2428,6 +2479,29 @@ function renderShop(){
   }).join('');
   $('#shopList').querySelectorAll('button.sb').forEach(b=>b.addEventListener('click',()=>shopAct(b.dataset.id)));
 }
+// BGM：試聴してから買える。買った曲は「使う」で切り替え
+const NOTE_SVG='<svg viewBox="0 0 24 24" width="46" height="46" fill="currentColor"><path d="M9 17.5a3 3 0 1 1-2-2.83V5l11-2v11.5a3 3 0 1 1-2-2.83V6.4L9 7.7z"/></svg>';
+const PLAY_SVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
+const STOP_SVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+let bgmScene='main';
+const BGM_SCENE_NAME={main:'いつも',happy:'ホカホカ',cool:'ひえひえ'};
+function renderBgmShop(){
+  const cur=S.skins[BGM_SCENE[bgmScene]];
+  $('#shopList').innerHTML=`<div class="bgmscene">${Object.keys(BGM_SCENE).map(k=>`<button data-sc="${k}" class="${k===bgmScene?'on':''}">${BGM_SCENE_NAME[k]}</button>`).join('')}</div>`+SKINS.bgm.map(it=>{
+    const own=skinOwned('bgm',it.id), using=cur===it.id, pv=bgmPreview===it.id;
+    const btn=using?'<span class="sb using">使用中</span>':own?`<button class="sb use" data-id="${it.id}">使う</button>`
+      :`<button class="sb buy" data-id="${it.id}" ${S.credits<it.price?'disabled':''}><img src="img/t00.png" alt="">${fmt(it.price)}</button>`;
+    return `<div class="sitem${using?' using':''}"><div class="sprev bgmprev${pv?' on':''}"><span>${NOTE_SVG}</span><button class="bgmplay" data-pv="${it.id}" aria-label="試聴">${pv?STOP_SVG:PLAY_SVG}${pv?'とめる':'試聴'}</button></div><div class="sname">${it.name}</div>${btn}</div>`;
+  }).join('');
+  $('#shopList').querySelectorAll('button.sb').forEach(b=>b.addEventListener('click',()=>shopAct(b.dataset.id)));
+  $('#shopList').querySelectorAll('button.bgmplay').forEach(b=>b.addEventListener('click',()=>{
+    Snd.init(); bgmPreview=bgmPreview===b.dataset.pv?null:b.dataset.pv; if(bgmPreview) Snd.playBgm('main',true); else bgmUpdate(true); renderBgmShop();
+  }));
+  $('#shopList').querySelectorAll('.bgmscene button').forEach(b=>b.addEventListener('click',()=>{
+    bgmScene=b.dataset.sc; Snd.tick(); if(bgmPreview){ Snd.playBgm('main',true); } renderBgmShop();
+  }));
+}
+function endBgmPreview(){ if(bgmPreview){ bgmPreview=null; if(Snd.ctx) bgmUpdate(true); } }
 // 流れるたい焼き：図鑑で会えたたい焼きを選ぶ（タップで入れたり外したり）
 function renderSwim(){
   const sel=S.skins.swim;
@@ -2451,7 +2525,7 @@ function shopAct(id){
     S.credits-=it.price; S.skins.owned.push(shopTab+':'+id);
     Snd.win(1); burst(innerWidth/2,innerHeight/2,16);
   }else Snd.tick();
-  S.skins[shopTab]=id; applySkins(); updateHud(); persist(); renderShop();
+  if(shopTab==='bgm'){ S.skins[BGM_SCENE[bgmScene]]=id; bgmPreview=null; if(Snd.ctx) bgmUpdate(true); } else S.skins[shopTab]=id; applySkins(); updateHud(); persist(); renderShop();
 }
 function openShop(){ if(S.spinning) return; Snd.init(); renderShop(); $('#shop').classList.add('show'); }
 document.querySelectorAll('.stab').forEach(b=>b.addEventListener('click',()=>{ shopTab=b.dataset.tab; Snd.tick(); renderShop(); }));
@@ -2488,7 +2562,7 @@ function renderDex(){
 $('#shopBtn').addEventListener('click',openShop);
 $('#dexBtn').addEventListener('click',openDex);
 $('#dexDetail').addEventListener('click',()=>$('#dexDetail').classList.remove('show'));
-document.querySelectorAll('[data-gclose]').forEach(b=>b.addEventListener('click',()=>closeG(b.closest('.gscreen').id)));
+document.querySelectorAll('[data-gclose]').forEach(b=>b.addEventListener('click',()=>{ const id=b.closest('.gscreen').id; if(id==='shop') endBgmPreview(); closeG(id); }));
 
 // スプラッシュ
 (function(){
@@ -2533,7 +2607,7 @@ document.querySelectorAll('[data-gclose]').forEach(b=>b.addEventListener('click'
   let started=false;
   $('#splash').addEventListener('click',()=>{
     if(started) return; started=true;
-    Snd.init(); Snd.loadBgm(); Snd.playBgm('main'); Snd.win(1); $('#splash').classList.add('hide'); setTimeout(()=>$('#splash').remove(),600);
+    Snd.init(); bgmUpdate(); Snd.win(1); $('#splash').classList.add('hide'); setTimeout(()=>$('#splash').remove(),600);
     school(16); const {x,y}=reelsCenter(); burst(x,y,20);
     if(S.credits<=0 && !S.replay && !(S.free>0)) setTimeout(gameOver,900);
   });
