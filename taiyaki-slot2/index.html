@@ -1992,6 +1992,7 @@ async function addFG(v){
 function fgPoints(mult,replayOnly){
   // 小さい当たりでも目に見えて進むように、当たりごとに2＋倍率×0.9（上限35）。リプレイは1
   // 小さい当たりでも目に見えて進むように、当たりごとに5＋倍率×1（上限50）。リプレイは2
+  const chainK=1+.15*Math.max(0,Math.min(4,S.chain-1));
   const base=replayOnly?2:Math.min(50,5+mult*1.0);
   return Math.round(base*MODE_FG[S.mode]*chainK*(fxOn('fg')?2:1));
 }
