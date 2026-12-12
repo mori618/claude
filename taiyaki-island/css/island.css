@@ -240,3 +240,28 @@ body.party #bgPattern{opacity:.35;animation:bgScroll 4s linear infinite,hue 2s l
   background:url(../img/t00.png) center/contain no-repeat;opacity:.08;filter:grayscale(1) brightness(2.2)}
 .felt>.ring{position:absolute;z-index:-1;left:50%;top:42%;width:66cqmin;height:66cqmin;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #ffd23f2a;box-shadow:0 0 0 6px #ffd23f0d;pointer-events:none}
 .cab{margin:12px 0 10px}
+
+/* ===== iPhoneなど縦が短い画面：まわりの飾りを詰めて、台の画面に高さを回す ===== */
+@media (max-height:760px){
+  #app{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:calc(env(safe-area-inset-bottom) + 4px)}
+  .iconBtn{height:32px;min-width:32px}
+  #top .box .v{font-size:16px}
+  #nav{margin-top:4px}
+  .arrow{height:42px;width:38px}
+  #mTitle{font-size:20px}
+  #mSub{font-size:9px;letter-spacing:3px}
+  #dots{margin-top:2px}#dots i{width:6px;height:6px}
+  #stage{margin-top:2px}
+  .machine{gap:4px}
+  .infoRow .box{display:flex;align-items:center;justify-content:space-between;padding:1px 8px}
+  .infoRow .box .v{font-size:15px}
+  .cab{margin:9px 0 6px;padding:10px 8px 8px}
+  .lamps.top{top:-11px}.lamps.bot{bottom:-11px}
+  .lamps img{width:18px;height:18px}
+  .screen{padding:6px}
+  #msg,.msg{min-height:18px;font-size:13px}
+  .controls{gap:6px}
+  .sideBtn{height:46px}
+  .bigBtn{width:82px;height:82px}
+  .bigBtn span{bottom:7px;font-size:12px;letter-spacing:1px}
+}

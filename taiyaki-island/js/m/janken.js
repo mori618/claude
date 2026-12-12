@@ -24,7 +24,7 @@ function css(){ if($('#jkCss')) return; document.head.appendChild(h(`<style id="
 .jk .lad span small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:9px;opacity:.8}
 .jk .lad span.on{background:linear-gradient(180deg,#fff1b8,#ffc23a);color:#6d0a1e;box-shadow:inset 0 -3px 0 #d98a00,0 0 10px #ffd23f}
 .jk .lad span.next{background:#fff;color:#c8102e;box-shadow:0 0 0 2px #c8102e;animation:pop .8s ease-in-out infinite}
-.jk .opp{flex:1 1 0;min-height:0;display:grid;grid-template-columns:44% 1fr;align-items:center;gap:6px}
+.jk .opp{flex:1 1 0;min-height:0;display:grid;grid-template-columns:40% 1fr;grid-template-rows:minmax(0,1fr);align-items:center;gap:6px;overflow:hidden}
 .jk .face{position:relative;height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
 .jk .face img{max-width:100%;max-height:100%;filter:drop-shadow(0 6px 6px #0004);animation:bob 1.4s ease-in-out infinite}
 .jk .face.in img{animation:oppIn .5s cubic-bezier(.2,1.6,.4,1) both}
@@ -72,6 +72,20 @@ function css(){ if($('#jkCss')) return; document.head.appendChild(h(`<style id="
 .jk .take small{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:11px}
 .jk .take:active{transform:translateY(3px)}
 .jk .nHud .best{font-size:11px}
+@container (max-height:420px){
+.jk .paper{padding:28px 6px 6px;gap:1.4cqh}
+.jk .lad span{font-size:12px;padding:2px 0 1px}.jk .lad span small{font-size:8px}
+.jk .opp{grid-template-columns:32% 1fr}
+.jk .who{gap:3px}
+.jk .np{font-size:14px;padding:1px 8px}
+.jk .tr{font-size:10.5px;padding:2px 6px;line-height:1.3}
+.jk .bub{font-size:13px;min-height:2.3em;padding:3px 8px;border-width:2px}
+.jk .bub::before{top:12px}
+.jk .hs i{width:22px;height:22px}.jk .hs i svg{width:18px;height:18px}
+.jk .arena{height:min(25cqh,34cqw);margin-top:6px}
+.jk .call{font-size:min(7cqh,9cqw)}
+}
+@media (max-height:760px){.jk .hands .pill{height:54px}.jk .hands .pill svg{width:30px;height:30px}.jk .take{height:46px}}
 </style>`)); }
 const q=s=>st.querySelector(s);
 const stage=()=>run?run.stage:0;
@@ -119,7 +133,7 @@ function sayHint(){
 }
 function drawHist(){
   const a=hist[cur]||[];
-  q('[data-hs]').innerHTML=`さっき出した手 ${a.length?a.map(k=>`<i>${hand(k)}</i>`).join(''):'<span style="opacity:.6">まだなし</span>'}`;
+  q('[data-hs]').innerHTML=`前の手 ${a.length?a.map(k=>`<i>${hand(k)}</i>`).join(''):'<span style="opacity:.6">まだなし</span>'}`;
 }
 function resetArena(){
   for(const k of ['opp','me']){ const e=q(`[data-${k}]`); e.className=`hd ${k==='opp'?'op':'me'}`; e.innerHTML=`<span class="lb">${k==='opp'?JK.OPP[cur].name:'あなた'}</span><span class="q">?</span>`; }
