@@ -2027,8 +2027,9 @@ async function reachAndStop(grid,i,outcome){
   if(NR===3 && i===2 && reach.length===1 && findReach(grid).length===1 && !colored && !spinKakutei){
     if(TEST&&TEST.mode!=='off') push=true;
     if(push){
-      if(!tier) mcfg=jumbo?MEOSHI.fakeJ:MEOSHI.fake;
-      else if((TEST&&TEST.mode!=='off') || Math.random()>=MEOSHI_COLOR) mcfg=MEOSHI.win;
+      // うっとり・ぽっはボタンの色がない当たりなので、いつも目押し（当たりのすべりこみ）にする
+      if(outcome==='fake') mcfg=jumbo?MEOSHI.fakeJ:MEOSHI.fake;
+      else if(!tier || (TEST&&TEST.mode!=='off') || Math.random()>=MEOSHI_COLOR) mcfg=MEOSHI.win;
     }
   }
   if(mcfg){
