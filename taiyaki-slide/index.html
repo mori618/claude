@@ -491,7 +491,7 @@ function popup(text, color){ popups.push({text, color, life:1.0}); }
 function w2s(x,y){ return [(x-cam.x)*cam.s + W/2, (y-cam.y)*cam.s + H/2]; }
 
 // ---------- 背景の移り変わり ----------
-// 800mごとに 昼 → 夕焼け → 夜 → 朝焼け → 昼… と変わる（変わり目の200mでなめらかにつなぐ）
+// 1000mごとに 昼 → 夕焼け → 夜 → 朝焼け → 昼… と変わる（変わり目の250mでなめらかにつなぐ）
 const SCENES = [
   {name:'お昼の海',   top:'#3a8cc4', mid:'#a9d3ea', sea0:'#5f9fc4', sea1:'#2f6a98', fw1:'#4682af', fw2:'#2d6496',
    w0:'#3fb6dd', w1:'#2384c2', w2:'#14518f', edge:'#ffffff', band:'#82d7f0', sun:'#fffae1', sunY:0.18, cloud:'#ffffff', stars:0, glint:'#ffffff'},
@@ -502,7 +502,7 @@ const SCENES = [
   {name:'朝焼けの海', top:'#7d9be0', mid:'#ffd0c4', sea0:'#c7c6e6', sea1:'#7e9fd0', fw1:'#a9b6de', fw2:'#7c97cc',
    w0:'#6aa7dc', w1:'#3a74b8', w2:'#1c3f80', edge:'#ffffff', band:'#9cc0ea', sun:'#fff4dc', sunY:0.38, cloud:'#ffe4e0', stars:0, glint:'#ffffff'},
 ];
-const SCENE_LEN = 800, SCENE_FADE = 200;
+const SCENE_LEN = 1000, SCENE_FADE = 250;
 let sceneNow = null, sceneIdx = -1;
 const hudEl = document.getElementById('hud');
 function lerpHex2(rgb, hex, t){ const a = rgb.match(/\d+/g).map(Number), b = hexA(hex); return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')'; }
@@ -526,7 +526,6 @@ function drawSky(){
   const d = p.x/M;
   const S = sceneAt(d); sceneNow = S;
   if(state === 'play' && S.idx !== sceneIdx){
-    if(sceneIdx >= 0) popups.push({text: SCENES[S.idx % SCENES.length].name, color:'#2a6fa8', life:1.6, banner:true});
     sceneIdx = S.idx;
   }
   hudEl.classList.toggle('night', S.stars > 0.5);
