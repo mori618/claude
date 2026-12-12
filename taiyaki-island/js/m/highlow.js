@@ -85,7 +85,7 @@ async function start(){
   if(busy) return; Snd.init(); const b=bet.get(); if(b<=0||!pay(b)){ setMsg('あんこが足りないよ'); return; }
   base=b; pot=b; n=0; q('[data-hist]').innerHTML=''; q('[data-win]').textContent='0';
   busy=true; Snd.draw(); setCur(draw()); await sleep(400); busy=false;
-  say('think',cur.r<=3?'小さいカードだね。上に行くかな？':cur.r>=11?'大きいカードだ。下かな？':'まんなかの数字。むずかしいぞ'); vs('?');
+  say('think',cur.r<=4?'小さいカードだね。上に行くかな？':cur.r>=10?'大きいカードだ。下かな？':'まんなかの数字。むずかしいぞ'); vs('?');
   setMsg('次は大きい？小さい？'); upd();
 }
 async function guess(d){
