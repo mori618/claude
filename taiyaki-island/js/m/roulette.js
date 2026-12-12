@@ -109,7 +109,7 @@ async function spin(){
     num.textContent=m; num.className='num roll '+col(m); Snd.tick();
     if(i===T-7){ say('ree','ゆっくりになってきた…','ree'); }
     if(i===T-4){ const hot=hotNow(); if(hot) say('ree','そこ！ そのへん…！','ree'); }
-    await sleep(55+i*i*.55); }
+    await sleep(55+i*i*.4); }
   Snd.drum(4,120); await sleep(520);
   num.textContent=n; num.className='num '+col(n); Snd.stop();
   hist.push(n); drawHist();

@@ -103,7 +103,7 @@ async function go(){
     else say('cry',O.id==='piss'?'しまった、こぼした…':'ヒフミ…しまった','sad');
   } else {
     q('[data-os]').classList.remove('need'); q('[data-ms]').classList.add('need');
-    say(O.r>=5?'joy':O.r?'think':'sweat',O.r?`${O.n}だ。${O.r>=6?'6の目に勝つにはゾロ目かシゴロだぞ':`${O.r+1}以上の目で勝ちだ`}。さあ振れ！`:'目なしか…目が出ればおまえの勝ちだ');
+    say(O.r>=5?'joy':O.r?'think':'sweat',O.r?`${O.n}だ。${O.r>=6?'6の目に勝つにはゾロ目かシゴロだぞ':`${O.r+1}の目か、もっと強い役で勝ちだ`}。さあ振れ！`:'目なしか…目が出ればおまえの勝ちだ');
     await sleep(500);
     const M=await rollSet('me'); q('[data-mh]').textContent=M.n;
     p=CC.compare(O,M);

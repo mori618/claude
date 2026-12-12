@@ -33,6 +33,7 @@ function css(){ if($('#bcCss')) return; document.head.appendChild(h(`<style id="
 .bc .card .cov{position:absolute;left:0;right:0;top:0;height:calc((1 - var(--k,0))*100%);border-radius:inherit;background:linear-gradient(160deg,#e0263f,#6d0a1e);box-shadow:0 0 0 2px var(--gold),0 6px 6px -2px rgba(0,0,0,.6);z-index:5}
 .bc .card .cov::after{content:"";position:absolute;left:25%;top:20%;width:50%;height:40%;max-height:80%;background:url(img/t00.png) center/contain no-repeat;opacity:.8}
 .bc .card.sqz{cursor:pointer;animation:hotGlow .5s ease-in-out infinite alternate;z-index:3}
+.bc .sqBtn .bigBtn{height:76px}.bc .sqBtn .bigBtn img{width:auto;height:52px;margin-top:-4px}
 .bc .sqBtn{display:none}
 .bc.sq .sqBtn{display:flex}.bc.sq [data-idle]{display:none}
 .bc .info2{display:flex;justify-content:center;gap:10px;font-family:"Dela Gothic One";font-size:11px;color:#ffe9a8}
