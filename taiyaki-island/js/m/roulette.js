@@ -35,6 +35,7 @@ function css(){ if($('#rlCss')) return; document.head.appendChild(h(`<style id="
 .rl .cell.o{background:#0003;font-size:12px}
 .rl .outs{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}.rl .outs.d{grid-template-columns:repeat(3,1fr)}
 .rl .cell.o.red{background:#d8304f}.rl .cell.o.black{background:#3a1e10}
+.rl .cell.o:has(.chip){justify-content:flex-start;padding-left:6px}
 .rl .cell.win{box-shadow:inset 0 0 0 2px var(--gold),0 0 10px #ffd23f;z-index:1}
 .rl .chip{position:absolute;right:-3px;top:-5px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:radial-gradient(circle,#fff1b8,#ffc23a);border:2px dashed #c8102e;color:#6d0a1e;font-size:9px;line-height:14px;font-family:"M PLUS Rounded 1c";font-weight:800;box-shadow:0 2px 2px #0007;pointer-events:none;z-index:2}
 .rl .dl{display:flex;align-items:center;gap:4px;width:100%}

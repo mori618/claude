@@ -35,8 +35,8 @@ function css(){ if($('#moCss')) return; document.head.appendChild(h(`<style id="
 .mo .lampP.on::before{content:"";position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,#ffe36b,#ff7b00 45%,transparent 70%);animation:peka .5s ease-in-out infinite alternate}
 @keyframes peka{from{transform:scale(.9);opacity:.75}to{transform:scale(1.12);opacity:1}}
 .mo .lever{width:58px;height:104px;flex:none;border:none;background:none;position:relative}
-.mo .lever .rod{position:absolute;left:24px;bottom:28px;width:10px;height:66px;border-radius:5px;background:linear-gradient(90deg,#9a9a9a,#f4f4f4,#8a8a8a);transform-origin:50% 100%;transition:transform .15s}
-.mo .lever .knob{position:absolute;left:10px;top:-16px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9aa8,#c8102e 60%,#6d0a1e);box-shadow:0 3px 0 #3a0010}
+.mo .lever .rod{position:absolute;left:24px;bottom:28px;width:10px;height:58px;border-radius:5px;background:linear-gradient(90deg,#9a9a9a,#f4f4f4,#8a8a8a);transform-origin:50% 100%;transition:transform .15s}
+.mo .lever .knob{position:absolute;left:-14px;top:-20px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9aa8,#c8102e 60%,#6d0a1e);box-shadow:0 3px 0 #3a0010}
 .mo .lever .base{position:absolute;left:8px;bottom:12px;width:42px;height:22px;border-radius:8px;background:linear-gradient(180deg,#4a2a5a,#2a1033);box-shadow:0 3px 0 #120616}
 .mo .lever.pull .rod{transform:scaleY(.45)}
 .mo .lever:disabled{filter:grayscale(.7) brightness(.6)}
@@ -55,7 +55,7 @@ function css(){ if($('#moCss')) return; document.head.appendChild(h(`<style id="
 .mo.bonus.big .win3{background:#3a0a5a;box-shadow:inset 0 0 0 3px #ffd23f,0 0 18px #ffd23f}
 .mo.bonus.reg .win3{background:#0a2a6a;box-shadow:inset 0 0 0 3px #8fd0ff,0 0 18px #8fd0ff}
 .mo .sb.tp{animation:blink .25s steps(2) infinite}
-@media (max-height:760px){.mo .lever{height:80px}.mo .lever .rod{bottom:28px;height:44px}.mo .lever .knob{top:0;width:34px;height:34px;left:12px}.mo .lever .base{bottom:14px;height:18px}.mo .lever small{bottom:-2px}}
+@media (max-height:760px){.mo .lever{height:80px}.mo .lever .rod{bottom:28px;height:36px}.mo .lever .knob{top:-20px;width:34px;height:34px;left:-12px}.mo .lever .base{bottom:14px;height:18px}.mo .lever small{bottom:-2px}}
 .mo .hd{gap:16px}
 </style>`)); }
 const q=s=>st.querySelector(s);
