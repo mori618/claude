@@ -406,7 +406,6 @@ function step(dt){
           p.vx = tx*along*boost; p.vy = ty*along*boost;
           popup(p.combo>=3 ? `ナイス ×${p.combo}` : 'ナイス', '#d2451f');
           burst(p.x, gy, 16, ['#ffffff','#bfeaf7','#ffd36b']);
-          if(p.combo >= 3) p.fever = 4;
         } else {
           p.combo = 0;
           if(diff > 0.6) { burst(p.x, gy, 10, ['#ffffff','#9fdcf2']); }
@@ -721,10 +720,6 @@ function drawFx(){
     ctx.fillStyle = pressing ? 'rgba(210,69,31,.85)' : 'rgba(90,46,12,.25)';
     const r = 10;
     ctx.beginPath(); ctx.arc(W/2, H - 28 - (window.visualViewport?0:0), r, 0, Math.PI*2); ctx.fill();
-    if(p.fever>0){
-      ctx.font = '900 18px sans-serif'; ctx.textAlign='center'; ctx.fillStyle = '#d2451f';
-      ctx.fillText('ほかほかタイム', W/2, H - 50);
-    }
   }
 }
 
