@@ -1,3 +1,8 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>iPhone幅の確認</title>
 <style>body{margin:0;background:#222;display:flex;justify-content:center;padding:8px}iframe{width:393px;height:650px;border:0;background:#000}</style></head>
-<body><iframe id="f"></iframe><script>document.getElementById('f').src='index.html'+location.search;</script></body></html>
+<body><iframe id="f"></iframe><script>
+// 確認用（公開前に消す）。?page=slot2/index.html&w=413&h=545 で台の中身だけも見られる
+var q=new URLSearchParams(location.search),f=document.getElementById('f');
+if(q.get('page')&&/^slot[12]\/index\.html$/.test(q.get('page'))){f.src=q.get('page');f.style.width=(+q.get('w')||413)+'px';f.style.height=(+q.get('h')||545)+'px';}
+else f.src='index.html'+location.search;
+</script></body></html>

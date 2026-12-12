@@ -55,6 +55,7 @@ function css(){ if($('#moCss')) return; document.head.appendChild(h(`<style id="
 .mo.bonus.big .win3{background:#3a0a5a;box-shadow:inset 0 0 0 3px #ffd23f,0 0 18px #ffd23f}
 .mo.bonus.reg .win3{background:#0a2a6a;box-shadow:inset 0 0 0 3px #8fd0ff,0 0 18px #8fd0ff}
 .mo .sb.tp{animation:blink .25s steps(2) infinite}
+@media (max-height:760px){.mo .lever{height:88px}.mo .lever .rod{bottom:30px;height:48px}.mo .lever .knob{top:0;width:34px;height:34px;left:12px}.mo .lever .base{bottom:14px}.mo .lever small{bottom:0}}
 </style>`)); }
 const q=s=>st.querySelector(s);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }

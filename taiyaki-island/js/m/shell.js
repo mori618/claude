@@ -53,6 +53,7 @@ function css(){ if($('#shCss')) return; document.head.appendChild(h(`<style id="
 .sh .take{flex:1.2;height:56px;border:none;border-radius:16px;font-family:"Dela Gothic One";font-size:16px;color:#6d0a1e;background:linear-gradient(180deg,#fff7c2,#ffd23f 55%,#e89a00);box-shadow:0 4px 0 #7a4a00,0 0 18px rgba(255,210,63,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .sh .take small{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:11px}
 .sh .take:active{transform:translateY(3px)}
+@container (max-height:440px){.sh .host{top:calc(30px + 42px)}.sh .host img{width:min(22cqh,26cqw)}.sh .host .bub{padding:5px 10px;font-size:14px;border-width:2px}}
 </style>`)); }
 const q=s=>st.querySelector(s);
 const R=()=>SH.ROUNDS;
