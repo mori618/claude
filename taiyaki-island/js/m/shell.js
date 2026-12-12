@@ -125,7 +125,7 @@ async function go(){
   const r=run.r, RD=R()[r], n=RD.bags;
   if(n!==st.querySelectorAll('.cup').length || r>0){ bags(n,true); await wait(500); }
   // 店主がたい焼きを入れる
-  hit=ri(n); const cups=[...st.querySelectorAll('.cup')];
+  setMsg('袋をよーく見て！'); hit=ri(n); const cups=[...st.querySelectorAll('.cup')];
   say('show', r?`${r+1}回目！ こんどは袋${n}つだよ`:'このたい焼きを入れるよ。よーく見てな！');
   cups[hit].classList.add('lift'); await wait(380);
   cups[hit].classList.add('show','drop'); Snd.tone(700,.08,'triangle',.06); await wait(800);
@@ -160,7 +160,7 @@ async function pick(i){
     const nb=setRec('shell','round',r); q('[data-best]').textContent=rec('shell','round');
     if(r>=R().length){ busy=false; await take(true); return; }
     say('win',r>=3?'うそだろ…見えてるのか！？':'やるなあ！','hit'); celebrate(w*.3,run.base,chosen);
-    banner(`${r}回 連続！`,'gold small'); if(nb&&r>1) setTimeout(()=>banner('新記録！','gold small'),900);
+    banner(r>1?`${r}回 連続あたり！`:'あたり！','gold small'); if(nb&&r>1) setTimeout(()=>banner('新記録！','gold small'),900);
     phase='choice'; busy=false; upd();
     setMsg(`あたり！ もらう？ つぎ（袋${R()[r].bags}つ）に当てれば x${R()[r].mult}`,true);
   } else {
