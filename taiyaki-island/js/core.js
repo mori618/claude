@@ -218,3 +218,7 @@ function boot(){
 async function countdown(){ for(const t of ['3','2','1']){ banner(t,'gold'); Snd.tick(); await sleep(700); } banner('スタート！','gold small'); Snd.reach(); await sleep(300); }
 /* 点数からもらえるあんこ（ミニゲーム共通）：per 点で BET と同じ */
 function scorePay(bet,score,per){ return Math.floor(bet*Math.max(0,score)/per); }
+
+/* 島専用の無印・2（iframe）があんこを変えたら、島の表示も合わせる */
+window.TI_syncAnko=v=>{ if(Number.isFinite(v) && v!==TI.S.anko) setAnko(v); };
+addEventListener('storage',e=>{ if(e.key!==KEY||!e.newValue) return; try{ const v=JSON.parse(e.newValue).anko; window.TI_syncAnko(v); }catch(_){} });
