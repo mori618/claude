@@ -213,3 +213,8 @@ function boot(){
   const q=new URLSearchParams(location.search);
   if(q.get('area')) openArea(q.get('area'),+q.get('m')||0); else renderIsland();
 }
+
+/* ミニゲームの 3,2,1 */
+async function countdown(){ for(const t of ['3','2','1']){ banner(t,'gold'); Snd.tick(); await sleep(700); } banner('スタート！','gold small'); Snd.reach(); await sleep(300); }
+/* 点数からもらえるあんこ（ミニゲーム共通）：per 点で BET と同じ */
+function scorePay(bet,score,per){ return Math.floor(bet*Math.max(0,score)/per); }

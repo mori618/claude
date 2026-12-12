@@ -1,0 +1,101 @@
+/* ゲームコーナー：たい焼きひろい
+   落ちてくるたい焼きを、おぼんを左右に動かして受け止める（20秒）。
+   ふつう +1、あまあま +3、こげ -3。20点で BET と同じ、最大 BET x3 */
+(function(){
+let st,bet,busy=false,raf=0,curBet=0;
+const KIND=[{img:'t00',p:1,w:46},{img:'t02',p:1,w:20},{img:'t29',p:1,w:12},{img:'t08',p:3,w:9},{img:'t23',p:-3,w:13}];
+const PER=20, CAP=3, TIME=20;
+const imgs={}; KIND.forEach(k=>{ const i=new Image(); i.src=IMG(k.img); imgs[k.img]=i; });
+function css(){ if($('#ctCss')) return; document.head.appendChild(h(`<style id="ctCss">
+.ct .paper{height:clamp(240px,44vh,320px);position:relative;padding:0;overflow:hidden;touch-action:none}
+.ct canvas{position:absolute;inset:0;width:100%;height:100%}
+.ct .hud{position:absolute;top:6px;left:8px;right:8px;display:flex;justify-content:space-between;font-family:"Dela Gothic One";color:#8a4b0f;font-size:14px;pointer-events:none}
+.ct .hud b{color:#c8102e;font-size:20px;font-weight:400}
+.ct .tbar{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,#ffc23a,#e03030);transition:width .2s linear}
+.ct .cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,248,234,.82);font-family:"Dela Gothic One";color:#8a4b0f;text-align:center;font-size:14px}
+.ct .cover img{width:54px}
+.ct .cover .row{display:flex;gap:14px;font-size:13px}
+.ct .cover .row span{display:flex;flex-direction:column;align-items:center}
+.ct .cover .row img{width:40px}
+</style>`)); }
+const q=s=>st.querySelector(s);
+function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
+function render(){
+  st.innerHTML='';
+  const m=h(`<div class="machine ct">${infoRow()}
+    ${cabinet('t-mini',`<div class="screen"><div class="paper"><canvas></canvas>
+      <div class="hud"><span>点数 <b data-sc>0</b></span><span>のこり <b data-tm>${TIME}</b></span></div><div class="tbar" style="width:100%"></div>
+      <div class="cover" data-cover>おぼんを左右に動かして、落ちてくるたい焼きを受け止めよう
+        <div class="row"><span><img src="${IMG('t00')}">+1</span><span><img src="${IMG('t08')}">+3</span><span><img src="${IMG('t23')}">-3</span></div>
+        <span style="font-size:12px">${PER}点で BET と同じだけもらえる（最大 x${CAP}）</span></div>
+    </div></div>`)}
+    <div class="msg" data-msg>BETして START</div>
+    <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG('t00')}"><span>START</span></button><button class="sideBtn" data-how>あそびかた<small>${TIME}秒</small></button></div>
+  </div>`);
+  st.appendChild(m);
+  bet=betCtl('catch',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el);
+  m.querySelector('[data-go]').onclick=go;
+  m.querySelector('[data-how]').onclick=()=>howTo('たい焼きひろい',`画面をなぞるか、左右にタップしておぼんを動かします。<br>ふつうのたい焼き +1点、あまあま（ハート）+3点、こげ -3点。<br>${TIME}秒で終わり。${PER}点で BET と同じあんこ、${PER*2}点で2倍…と増えて、最大 ${CAP}倍。`);
+  q('[data-bet]').textContent=fmt(bet.get());
+}
+async function go(){
+  if(busy) return; Snd.init(); const b=bet.get(); if(!pay(b)){ setMsg('あんこが足りないよ'); return; }
+  busy=true; curBet=b; q('[data-go]').disabled=true; bet.el.disabled=true; q('[data-bet]').textContent=fmt(b); q('[data-win]').textContent='0';
+  q('[data-cover]').style.display='none'; setMsg('');
+  const paper=q('.paper'), cv=q('canvas'), dpr=Math.min(2,devicePixelRatio||1);
+  const W=paper.clientWidth, H=paper.clientHeight; cv.width=W*dpr; cv.height=H*dpr; const c=cv.getContext('2d'); c.scale(dpr,dpr);
+  const trayW=Math.max(70,W*.24), trayY=H-30; let tx=W/2, target=W/2, score=0, items=[], fx=[], spawn=0, t0=performance.now(), last=t0;
+  const mv=e=>{ const r=cv.getBoundingClientRect(); const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left; target=Math.max(trayW/2,Math.min(W-trayW/2,x)); };
+  paper.onpointerdown=mv; paper.onpointermove=e=>{ if(e.buttons||e.pointerType==='touch') mv(e); }; paper.ontouchmove=e=>{ mv(e); e.preventDefault(); };
+  draw0();
+  await countdown();
+  t0=performance.now(); last=t0;
+  const pick=()=>{ let r=Math.random()*100; for(const k of KIND){ if((r-=k.w)<0) return k; } return KIND[0]; };
+  function draw0(){ c.clearRect(0,0,W,H); drawTray(); }
+  function drawTray(){
+    c.save(); c.translate(tx,trayY);
+    c.fillStyle='#7a4a1e'; c.beginPath(); c.ellipse(0,8,trayW/2,10,0,0,Math.PI*2); c.fill();
+    const g=c.createLinearGradient(0,-8,0,10); g.addColorStop(0,'#e8a84e'); g.addColorStop(1,'#b5743a');
+    c.fillStyle=g; c.beginPath(); c.ellipse(0,2,trayW/2,11,0,0,Math.PI*2); c.fill();
+    c.fillStyle='#ffd99a'; c.beginPath(); c.ellipse(0,0,trayW/2-8,6,0,0,Math.PI*2); c.fill(); c.restore();
+  }
+  await new Promise(done=>{
+    const frame=now=>{
+      const dt=Math.min(.05,(now-last)/1000); last=now; const el=(now-t0)/1000, left=Math.max(0,TIME-el);
+      tx+=(target-tx)*Math.min(1,dt*14);
+      spawn-=dt; if(spawn<=0&&left>.6){ const k=pick(); const s=W*.13; items.push({k,x:rand(s/2,W-s/2),y:-s,vy:rand(110,160)+el*9,r:rand(-.3,.3),vr:rand(-2,2),s}); spawn=Math.max(.28,.75-el*.022); }
+      c.clearRect(0,0,W,H);
+      for(const it of items){
+        it.y+=it.vy*dt; it.r+=it.vr*dt;
+        if(!it.done&&it.y+it.s*.3>trayY-8&&it.y<trayY+6&&Math.abs(it.x-tx)<trayW/2+it.s*.2){
+          it.done=true; score+=it.k.p; fx.push({x:it.x,y:trayY-20,t:0,txt:(it.k.p>0?'+':'')+it.k.p,col:it.k.p>0?'#c8102e':'#555'});
+          if(it.k.p<0){ Snd.lose(); shake(); } else if(it.k.p>1){ Snd.win(); const r=cv.getBoundingClientRect(); burst(r.left+it.x,r.top+trayY,8); } else Snd.coin();
+          q('[data-sc]').textContent=score;
+        }
+        if(!it.done){ c.save(); c.translate(it.x,it.y); c.rotate(it.r); c.drawImage(imgs[it.k.img],-it.s/2,-it.s/2,it.s,it.s); c.restore(); }
+      }
+      items=items.filter(it=>!it.done&&it.y<H+it.s);
+      drawTray();
+      for(const f of fx){ f.t+=dt; c.globalAlpha=Math.max(0,1-f.t); c.fillStyle=f.col; c.font='bold 20px "Dela Gothic One"'; c.textAlign='center'; c.fillText(f.txt,f.x,f.y-f.t*40); }
+      c.globalAlpha=1; fx=fx.filter(f=>f.t<1);
+      q('[data-tm]').textContent=Math.ceil(left); q('.tbar').style.width=(left/TIME*100)+'%';
+      if(left<=0){ done(); return; }
+      raf=requestAnimationFrame(frame);
+    };
+    raf=requestAnimationFrame(frame);
+  });
+  paper.onpointerdown=paper.onpointermove=paper.ontouchmove=null;
+  const w=Math.min(curBet*CAP,scorePay(curBet,score,PER)); gain(w); q('[data-win]').textContent=fmt(w);
+  banner(`${score}点`,'gold');
+  await sleep(700);
+  if(w>curBet) celebrate(w,curBet,cv); else if(w>0) Snd.coin(); else Snd.lose();
+  setMsg(w>0?`${score}点！ ${fmt(w)} あんこ`:`${score}点…ざんねん`,w>0);
+  const cov=q('[data-cover]'); cov.innerHTML=`<img src="${IMG(w>curBet?'t08':w>0?'t02':'t14')}">${score}点<br><span style="font-size:12px">もう一回あそぶなら START</span>`; cov.style.display='';
+  busy=false; curBet=0; q('[data-go]').disabled=false; bet.el.disabled=false;
+}
+TI.add({id:'catch',area:'mini',name:'たい焼きひろい',
+  mount(s){ st=s; css(); busy=false; render(); },
+  unmount(){ cancelAnimationFrame(raf); },
+  busy:()=>busy,
+});
+})();
