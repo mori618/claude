@@ -9,10 +9,10 @@ const S=()=>{ TI.S.hs=TI.S.hs||{heat:0,hot:0}; return TI.S.hs; };
 function css(){ if($('#hsCss')) return; document.head.appendChild(h(`<style id="hsCss">
 .hs{--hc:min(calc(18.4cqw - 5px),24cqh);--rh:calc(var(--hc)*1.45)}
 .hs .screen{container-type:size;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:8px}
-.hs .top{display:flex;align-items:center;gap:8px;min-height:0}
-.hs .top>img{height:min(24cqh,30cqw);filter:drop-shadow(0 4px 4px #0005);animation:bob 1.3s ease-in-out infinite;flex:none}
-.hs .top.joy>img{animation:oppJoy .5s ease-in-out 2}.hs .top.sad>img{animation:none;transform:rotate(-8deg) translateY(4px)}
-.hs .top.ree>img{animation:shk .12s linear infinite}
+.hs .hd{display:flex;align-items:center;gap:8px;min-height:0}
+.hs .hd>img{height:min(24cqh,30cqw);filter:drop-shadow(0 4px 4px #0005);animation:bob 1.3s ease-in-out infinite;flex:none}
+.hs .hd.joy>img{animation:oppJoy .5s ease-in-out 2}.hs .hd.sad>img{animation:none;transform:rotate(-8deg) translateY(4px)}
+.hs .hd.ree>img{animation:shk .12s linear infinite}
 @keyframes shk{50%{transform:translateX(3px) rotate(3deg)}}
 @keyframes oppJoy{50%{transform:translateY(-16%) scale(1.08)}}
 .hs .tr{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -53,7 +53,7 @@ function css(){ if($('#hsCss')) return; document.head.appendChild(h(`<style id="
 .hs .rec{grid-column:1/-1;text-align:center;font-size:11px;color:#ffd9c2;opacity:.85}.hs .rec b{font-size:13px}
 </style>`)); }
 const q=s=>st.querySelector(s);
-function say(face,t,anim){ const top=q('.top'); top.querySelector('img').src=IMG(HOST[face]||face); const b=q('.bub'); b.textContent=t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); top.className='top'+(anim?' '+anim:''); }
+function say(face,t,anim){ const top=q('.hd'); top.querySelector('img').src=IMG(HOST[face]||face); const b=q('.bub'); b.textContent=t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); top.className='hd'+(anim?' '+anim:''); }
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 function gauge(){ const s=S(), fire=s.hot>0; st.querySelector('.hs').classList.toggle('fire',fire);
   q('.gauge .seg').innerHTML=Array.from({length:HS.HEAT_MAX},(_,i)=>`<i class="${fire||i<s.heat?'on':''}${!fire&&i===s.heat-1?' new':''}"></i>`).join('');
@@ -63,7 +63,7 @@ function render(){
   if(!g.length) g=HS.KS.slice(0,5); held=[false,false,false,false,false];
   const m=h(`<div class="machine hs">${infoRow()}
     ${cabinet('',`<div class="screen">
-      <div class="top"><img src="${IMG('t00')}"><div class="tr"><div class="bub"></div><div class="gauge"><span data-gl>アツアツゲージ</span><div class="seg"></div></div></div></div>
+      <div class="hd"><img src="${IMG('t00')}"><div class="tr"><div class="bub"></div><div class="gauge"><span data-gl>アツアツゲージ</span><div class="seg"></div></div></div></div>
       <div class="reels">${g.map((k,i)=>`<div class="reel" data-i="${i}"><div class="strip"><div class="cell"><img src="${IMG(HS.SYM[k])}"></div></div><span class="hb">HOLD</span></div>`).join('')}</div>
       <div class="pt">${HS.PAY.map(([id,n,x])=>`<div data-p="${id}"><span>${n}</span><b>x${x}</b></div>`).join('')}<div class="rec">さいこう払い戻し <b data-rec>0</b></div></div></div>`)}
     <div class="msg" data-msg>BETをえらんで SPIN</div>
