@@ -71,7 +71,7 @@ function render(){
   raf=requestAnimationFrame(frame);
 }
 function fit(){ const r=cv.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1); cv.width=r.width*d; cv.height=r.height*d; cx=cv.getContext('2d'); cx.setTransform(cv.width/PB.W,0,0,cv.height/PB.H,0,0); }
-function shoot(){ unit=bet.get(); if(!pay(unit)){ firing=false; q('[data-go]').classList.remove('fire'); setMsg('あんこが足りないよ'); return; } balls.push(PB.launch(str)); }
+function shoot(){ unit=bet.get(); if(!pay(unit)){ firing=false; q('[data-go]').classList.remove('fire'); setMsg('あんこが足りないよ'); return; } balls.push(PB.launch(str)); q('[data-bet]').textContent=fmt(unit); }
 function tick(dt,now){
   if(firing&&now-lastShot>190){ lastShot=now; shoot(); }
   const sub=4, h2=dt/sub;
@@ -83,7 +83,7 @@ function hit(id,b){
   if(id==='out') return;
   const n=POCKPAY[id]; gain(n*unit); won+=n*unit; q('[data-win]').textContent=fmt(won); Snd.coin();
   const r=cv.getBoundingClientRect(); burst(r.left+b.x/PB.W*r.width,r.top+b.y/PB.H*r.height,id==='heso'?6:3);
-  if(id==='heso'){ if(stock.length<4){ stock.push(Math.random()<P_JACK); paintStock(); } if(!lotto) runLotto(); }
+  if(id==='heso'){ if(stock.length<PB.STOCK){ stock.push(1); paintStock(); } if(!lotto) runLotto(); }
 }
 function paintStock(){ st.querySelectorAll('.stk i').forEach((e,i)=>e.classList.toggle('on',i<stock.length)); }
 function face(k){ q('.lh').src=IMG(FACE[k]||k); }

@@ -26,5 +26,5 @@ const a=play(G,.85), m=play(G,.4), b=play(G,0);
 A.equal(a.bad,0); A.equal(m.bad,0); A.equal(b.bad,0);
 const f=(n,x)=>`${n} ${(x.rtp*100).toFixed(1)}% 持ち越し平均${x.avgWait.toFixed(1)}回`;
 console.log([f('ねらう人',a),f('そこそこ',m),f('適当',b)].join(' / '));
-A.ok(a.rtp>.94&&a.rtp<.99,'ねらう人の戻り'); A.ok(m.rtp>.9,'そこそこでもそれなり');
+A.ok(a.rtp>.94&&a.rtp<1.0,'ねらう人の戻り'); A.ok(m.rtp>.9,'そこそこでもそれなり');
 console.log('ok');

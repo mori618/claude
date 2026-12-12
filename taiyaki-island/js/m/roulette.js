@@ -1,13 +1,10 @@
 /* カジノ：たい焼きルーレット（0が1つのヨーロッパ式）
-   盤をタップしてチップを置く → スピン。たい焼きの玉が止まった数で配当。
-   1つの数 x36、12個まとめ x3、赤黒・偶奇・前半後半 x2 */
+   楽しさ：好きなマスにチップを散らして、玉がゆっくりになっていく数秒をディーラーと見守る。
+   1つの数を当てると36倍で、画面いっぱいのお祝い。きまりは js/logic/roulette.js */
 (function(){
-let st,bet,busy=false,bets={},rot=0,hist=[];
-const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
-const col=n=>n===0?'g':RED.has(n)?'r':'k';
-const OUT=[['low','1-18',n=>n>=1&&n<=18,2],['even','偶数',n=>n&&n%2===0,2],['red','赤',n=>RED.has(n),2],['black','黒',n=>n&&!RED.has(n),2],['odd','奇数',n=>n%2===1,2],['high','19-36',n=>n>=19,2],
-  ['d1','1〜12',n=>n>=1&&n<=12,3],['d2','13〜24',n=>n>=13&&n<=24,3],['d3','25〜36',n=>n>=25,3]];
+let st,bet,busy=false,bets={},rot=0,hist=[],streak=0;
+const DEAL={idle:'t30',joy:'t24',sad:'t31',ree:'t29',shock:'t14'};
+const {ORDER,col,OUT}=RL;
 function wheelSvg(){
   const R=100, seg=360/37; let s='';
   ORDER.forEach((n,i)=>{ const a0=(i*seg-seg/2-90)*Math.PI/180, a1=(i*seg+seg/2-90)*Math.PI/180;
@@ -20,7 +17,7 @@ function wheelSvg(){
 }
 function css(){ if($('#rlCss')) return; document.head.appendChild(h(`<style id="rlCss">
 .rl .felt{display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;padding:8px}
-.rl .top{display:flex;align-items:center;gap:10px}
+.rl .wtop{display:flex;align-items:center;gap:10px}
 .rl .wheel{position:relative;width:min(50cqw,46cqh);aspect-ratio:1;flex:none;filter:drop-shadow(0 8px 10px #0008)}
 .rl .wheel .w{position:absolute;inset:0;transition:transform 4.2s cubic-bezier(.12,.6,.15,1)}
 .rl .wheel .ball{position:absolute;inset:0;transition:transform 4.2s cubic-bezier(.2,.55,.2,1)}
@@ -40,7 +37,17 @@ function css(){ if($('#rlCss')) return; document.head.appendChild(h(`<style id="
 .rl .cell.o.red{background:#d8304f}.rl .cell.o.black{background:#3a1e10}
 .rl .cell.win{box-shadow:inset 0 0 0 2px var(--gold),0 0 10px #ffd23f;z-index:1}
 .rl .chip{position:absolute;right:-3px;top:-5px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:radial-gradient(circle,#fff1b8,#ffc23a);border:2px dashed #c8102e;color:#6d0a1e;font-size:9px;line-height:14px;font-family:"M PLUS Rounded 1c";font-weight:800;box-shadow:0 2px 2px #0007;pointer-events:none;z-index:2}
+.rl .dl{display:flex;align-items:center;gap:4px;width:100%}
+.rl .dl img{width:min(44px,10cqh);flex:none;filter:drop-shadow(0 3px 3px #0006)}
+.rl .dl .bub{flex:1;background:#fff;color:#5a1e00;border-radius:10px;padding:4px 8px;font-weight:800;font-size:clamp(11px,3.2cqw,13px);line-height:1.3;box-shadow:0 0 0 2px #5a1e00}
+.rl .dl.ree img{animation:rlShk .14s linear infinite}.rl .dl.joy img{animation:rlJoy .5s ease-in-out 2}.rl .dl.sad img{transform:rotate(-10deg)}
+@keyframes rlShk{50%{transform:translateX(2px) rotate(3deg)}}
+@keyframes rlJoy{50%{transform:translateY(-14%) scale(1.08)}}
+.rl .num.roll{box-shadow:0 0 0 3px #fff,0 0 14px #ffd23f}
+.rl .cell.near{box-shadow:inset 0 0 0 2px #7fd3ff}
+.rl .stk{font-family:"Dela Gothic One";font-size:11px;color:#ffd23f;min-height:13px}
 </style>`)); }
+function say(f,t,a){ q('[data-dface]').src=IMG(DEAL[f]||f); q('[data-dbub]').textContent=t; q('.rl .dl').className='dl'+(a?' '+a:''); }
 const q=s=>st.querySelector(s);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 const short=n=>n>=10000?Math.floor(n/1000)+'k':n>=1000?(n/1000).toFixed(n%1000?1:0)+'k':n;
@@ -50,8 +57,8 @@ function render(){
   for(let r=0;r<3;r++) for(let c=0;c<12;c++){ const n=c*3+(3-r); grid+=`<div class="cell ${col(n)}" data-k="n${n}">${n}</div>`; }
   const m=h(`<div class="machine rl">${infoRow()}
     ${cabinet('t-casino',`<div class="screen" style="padding:6px;background:linear-gradient(180deg,#e9c46a,#9a6a10)"><div class="felt">
-      <div class="top"><div class="wheel"><div class="w">${wheelSvg()}</div><div class="ball"><img src="${IMG('t00')}"></div></div>
-        <div class="res"><div class="num" data-num>?</div><div class="tot">置いたチップ <b data-tot>0</b></div><div class="hist" data-hist></div></div></div>
+      <div class="wtop"><div class="wheel"><div class="w">${wheelSvg()}</div><div class="ball"><img src="${IMG('t00')}"></div></div>
+        <div class="res"><div class="dl"><img data-dface src="${IMG('t30')}"><div class="bub" data-dbub>いらっしゃい。好きなマスに置いてね</div></div><div class="num" data-num>?</div><div class="stk" data-stk></div><div class="tot">置いたチップ <b data-tot>0</b></div><div class="hist" data-hist></div></div></div>
       <div class="board">${grid}</div>
       <div class="outs d">${OUT.slice(6).map(o=>`<div class="cell o" data-k="${o[0]}">${o[1]}</div>`).join('')}</div>
       <div class="outs">${OUT.slice(0,6).map(o=>`<div class="cell o ${o[0]}" data-k="${o[0]}">${o[1]}</div>`).join('')}</div>
@@ -62,12 +69,13 @@ function render(){
   st.appendChild(m);
   bet=betCtl('roulette',[100,500,1000,5000,10000],100); m.querySelector('[data-betslot]').appendChild(bet.el);
   bet.el.querySelector('small').textContent='チップ1まい';
+  if(streak>=2) q('[data-stk]').textContent=`${streak}連勝中`;
   m.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>place(c.dataset.k));
   m.querySelector('[data-go]').onclick=spin; m.querySelector('[data-clr]').onclick=clear;
   m.querySelector('.wheel .w').style.transform=`rotate(${rot}deg)`;
   // 遊び方は長押しの代わりに、数字の横の?から
   const how=h(`<button class="sideBtn" style="flex:none;width:52px" data-how>?<small>きまり</small></button>`); m.querySelector('.controls').appendChild(how);
-  how.onclick=()=>howTo('たい焼きルーレット',`盤のマスをタップすると、BETの額のチップを置けます。何回タップしても、いくつのマスに置いてもOK。<br>スピンすると、たい焼きの玉が止まった数で決まります。<br><table class="payTbl"><tr><td>1つの数（0〜36）</td><td>x36</td></tr><tr><td>1〜12・13〜24・25〜36</td><td>x3</td></tr><tr><td>赤・黒／偶数・奇数／1-18・19-36</td><td>x2</td></tr></table>0は赤でも黒でもなく、偶数にも入りません。<br>クリアで置いたチップを全部戻せます。`);
+  how.onclick=()=>howTo('たい焼きルーレット',`盤のマスをタップすると、BETの額のチップを置けます。何回タップしても、いくつのマスに置いてもOK。<br>スピンすると、たい焼きの玉が止まった数で決まります。<br><table class="payTbl"><tr><td>1つの数（0〜36）</td><td>x36（当たると大当たり演出）</td></tr><tr><td>1〜12・13〜24・25〜36</td><td>x3</td></tr><tr><td>赤・黒／偶数・奇数／1-18・19-36</td><td>x2</td></tr></table>0は赤でも黒でもなく、偶数にも入りません。<br>クリアで置いたチップを全部戻せます。`);
   hist.length&&drawHist(); paint();
 }
 function drawHist(){ q('[data-hist]').innerHTML=hist.slice(-12).map(n=>`<i class="${col(n)}">${n}</i>`).join(''); }
@@ -83,30 +91,47 @@ function place(k){
 function clear(){ if(busy) return; const t=Object.values(bets).reduce((a,b)=>a+b,0); if(t){ gain(t); Snd.click(); } bets={}; paint(); setMsg('チップを戻しました'); }
 async function spin(){
   if(busy) return; Snd.init();
-  const t=Object.values(bets).reduce((a,b)=>a+b,0); if(!t){ setMsg('先に盤にチップを置いてね'); return; }
+  const t=Object.values(bets).reduce((a,b)=>a+b,0); if(!t){ setMsg('先に盤にチップを置いてね'); say('idle','どこに置く？ 赤か黒なら半分くらい当たるよ'); return; }
   busy=true; ['[data-go]','[data-clr]','[data-how]'].forEach(s=>q(s).disabled=true); bet.el.disabled=true; q('[data-win]').textContent='0';
-  st.querySelectorAll('.cell.win').forEach(c=>c.classList.remove('win'));
-  const idx=ri(37), n=ORDER[idx], seg=360/37;
-  // ホイールは右回り、玉は左回り。止まったとき、玉は上（矢印）の位置で idx のポケットに入る
+  st.querySelectorAll('.cell.win,.cell.near').forEach(c=>c.classList.remove('win','near'));
+  const {idx,n}=RL.spin(), seg=360/37, straights=Object.keys(bets).filter(k=>k[0]==='n').length;
+  // ホイールは右回り、玉は左回り。止まったとき、玉は上の位置で idx のポケットに入る
   rot+=360*4+rand(0,360); const w=q('.wheel .w'), ball=q('.wheel .ball');
+  w.style.transition=''; ball.style.transition='';
   w.style.transform=`rotate(${rot}deg)`;
   const ballA=-(360*6)+((rot%360)+idx*seg)%360; ball.style.transition='none'; ball.style.transform='rotate(0deg)'; void ball.offsetWidth;
-  ball.style.transition=''; ball.style.transform=`rotate(${ballA}deg)`;
-  q('[data-num]').textContent='?'; q('[data-num]').className='num'; setMsg('');
-  for(let i=0;i<26;i++){ Snd.tick(); await sleep(60+i*i*.35); }
-  await sleep(300);
-  q('[data-num]').textContent=n; q('[data-num]').className='num '+col(n); Snd.stop();
+  ball.style.transition='transform 5.2s cubic-bezier(.2,.55,.2,1)'; w.style.transition='transform 5.2s cubic-bezier(.12,.6,.15,1)'; ball.style.transform=`rotate(${ballA}deg)`;
+  const num=q('[data-num]'); num.className='num roll'; setMsg('ノー・モア・ベット！');
+  say('idle','ノー・モア・ベット。まわるよ…');
+  // 玉が通りすぎるポケットを数字窓に出す。最後はゆっくり idx へ
+  const T=30;
+  for(let i=0;i<T;i++){ const left=T-1-i, step=Math.ceil(left*left/18)+left; const m=ORDER[((idx-step)%37+37)%37];
+    num.textContent=m; num.className='num roll '+col(m); Snd.tick();
+    if(i===T-7){ say('ree','ゆっくりになってきた…','ree'); }
+    if(i===T-4){ const hot=hotNow(); if(hot) say('ree','そこ！ そのへん…！','ree'); }
+    await sleep(55+i*i*.55); }
+  Snd.drum(4,120); await sleep(520);
+  num.textContent=n; num.className='num '+col(n); Snd.stop();
   hist.push(n); drawHist();
-  st.querySelectorAll(`[data-k="n${n}"]`).forEach(c=>c.classList.add('win'));
-  let win=0; if(bets['n'+n]) win+=bets['n'+n]*36;
-  for(const [k,,f,x] of OUT) if(f(n)){ q(`[data-k="${k}"]`).classList.add('win'); if(bets[k]) win+=bets[k]*x; }
-  if(win>0){ gain(win); q('[data-win]').textContent=fmt(win); celebrate(win,t,q('.wheel')); setMsg(`${n}！ ${fmt(win)} あんこ（同じ置き方でもう一回できます）`,true); if(bets['n'+n]) banner('ストレート！','gold'); }
-  else { Snd.lose(); setMsg(`${n}…はずれ（同じ置き方でもう一回できます）`); }
+  for(const k of RL.winKeys(n)) st.querySelectorAll(`[data-k="${k}"]`).forEach(c=>c.classList.add('win'));
+  const win=RL.payout(bets,n), straight=!!bets['n'+n], near=RL.near(bets,idx);
+  if(win>0){ gain(win); q('[data-win]').textContent=fmt(win); streak++;
+    if(straight){ flash('#ffd23f'); shake(true); banner(`${n} ストレート！`,'gold'); rain(50); party(3500); q('.cab').classList.add('hot'); setTimeout(()=>q('.cab')&&q('.cab').classList.remove('hot'),2500); say('shock',`${n}ぴったり！ 36倍だよ！`,'joy'); }
+    else say('joy',win>t?`${n}！ おめでとう`:`${n}。少しもどってきたね`,'joy');
+    celebrate(win,t,q('.wheel')); setMsg(`${n}！ ${fmt(win)} あんこ（同じ置き方でもう一回）`,true);
+    const nm=setRec('roulette','max',win), ns=setRec('roulette','streak',streak); if(nm||(ns&&streak>=2)) setTimeout(()=>banner('新記録！','gold small'),1200); }
+  else { streak=0; Snd.lose();
+    if(near.length){ near.forEach(m=>st.querySelectorAll(`[data-k="n${m}"]`).forEach(c=>c.classList.add('near'))); say('sad',`おしい！ ${near.join('と')}のとなりだった`,'sad'); }
+    else say('sad',n===0?'0…ごめんね、ぜんぶいただき':`${n}。つぎはどうする？`,'sad');
+    setMsg(`${n}…はずれ（同じ置き方でもう一回）`); }
+  q('[data-stk]').textContent=streak>=2?`${streak}連勝中`:'';
   // 同じ置き方でもう一回できるよう、あんこが足りれば置き直す
   const again=Object.values(bets).reduce((a,b)=>a+b,0);
   if(again<=anko()){ setAnko(anko()-again); paint(); } else { bets={}; paint(); }
   ['[data-go]','[data-clr]','[data-how]'].forEach(s=>q(s).disabled=false); bet.el.disabled=false; busy=false;
 }
+// 今の数字で当たりになるか（演出用）
+function hotNow(){ const m=+q('[data-num]').textContent; return RL.payout(bets,m)>0&&!!bets['n'+m]; }
 TI.add({id:'roulette',area:'casino',name:'たい焼きルーレット',
   mount(s){ st=s; css(); busy=false; bets={}; render(); },
   unmount(){ const t=Object.values(bets).reduce((a,b)=>a+b,0); if(t) gain(t); bets={}; },
