@@ -41,7 +41,7 @@ function css(){ if($('#wkCss')) return; document.head.appendChild(h(`<style id="
 const q=s=>st.querySelector(s);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 function cover(html){ const c=q('[data-cover]'); c.innerHTML=html; c.style.display=''; }
-function intro(){ cover(`<div class="host"><img src="${IMG('t06')}"><div>顔を出したたい焼きを、ポンッとたたいてくれ！<br><small>こげはたたくな。最後の5秒はラストスパート</small></div></div>
+function intro(){ cover(`<div class="host"><img src="${IMG('t06')}"><div>顔を出したたい焼きを、ポンッとたたいてくれ！<br><small>こげはたたくな。最後の5秒は大さわぎ</small></div></div>
   <div class="row"><span><img src="${IMG('t00')}">+1</span><span><img src="${IMG('t08')}">+2</span><span><img src="${IMG('t29')}">+3 すぐ消える</span><span><img src="${IMG('t23')}">-3 こげ</span></div>
   <small>さいこう ${rec('whack','score')}点</small>`); }
 function render(){

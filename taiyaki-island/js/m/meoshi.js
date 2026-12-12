@@ -176,7 +176,7 @@ async function settle(){
     if(pay>0){ celebrate(pay,curBet,q('[data-win3]')); if(!s.carry) say('win',flag==='M'?'抹茶だ、いいね':flag==='K'?'こげ、ひろった！':'スマイル、ちょっと戻り','joy'); setMsg(`${fmt(pay)} あんこ`,true); }
     else if(s.carry){ const tp=q('.sb.tp'); setMsg('ランプ点灯中！ グラサンかあまあまをねらって止めよう',true);
       if(tp||q('.hd.ree')) say('cry','おしいっ！ 少し手前で押すのがコツだ','sad'); }
-    else { if(flag==='K') say('hmm','こげがこぼれた…左のリールでこげをねらうと拾えるぞ'); setMsg('はずれ…もう一回'); }
+    else { if(flag==='K') say('hmm','こげがこぼれた…左のリールでこげをねらうと拾えるぞ'); else say('hmm',['はずれだ。つぎつぎ','そろわなかったか','まだまだこれからだ'][ri(3)]); setMsg('はずれ…もう一回'); }
   }
   st.querySelectorAll('.sb').forEach(b=>b.classList.remove('tp'));
   busy=false; curBet=0; q('[data-go]').disabled=false; bonusLook();
