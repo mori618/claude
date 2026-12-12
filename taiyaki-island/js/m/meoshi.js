@@ -15,7 +15,9 @@ const PAY={S:90,A:25,M:4,W:2}, CHERRY=2;
 const FLAG=[['S',1/240],['A',1/180],['K',1/40],['M',1/20],['W',1/10]];
 let st,bet,busy=false,raf=0,curBet=0,tops=[0,7,14],spinning=[false,false,false],stopped=[true,true,true],carry=null,flag=null,lamp=false,pressAt=[],resolveStop=null;
 function css(){ if($('#moCss')) return; document.head.appendChild(h(`<style id="moCss">
-.mo{--cw:clamp(78px,24vw,104px);--chh:clamp(60px,9.4vh,74px)}
+.mo{--cw:min(calc((100cqw - 70px)/3),130px);--chh:min(calc((100cqh - 118px)/3),calc(var(--cw)*.82))}
+.mo .screen{container-type:size;justify-content:center}
+.mo .win3{background:#6d0a1e;border-radius:12px;box-shadow:inset 0 0 0 3px #8a4b0f,inset 0 4px 10px #0008;margin:0 2px}
 .mo .win3{position:relative;display:flex;gap:6px;justify-content:center;padding:6px 26px}
 .mo .reel{position:relative;width:var(--cw);height:calc(var(--chh)*3);border-radius:10px;overflow:hidden;
   background:linear-gradient(180deg,#f3dcb0 0%,var(--cream) 18%,#fffdf6 50%,var(--cream) 82%,#f3dcb0 100%)}
@@ -26,12 +28,12 @@ function css(){ if($('#moCss')) return; document.head.appendChild(h(`<style id="
 .mo .reel.run .strip{filter:blur(1px)}
 .mo .reel .cell.hit img{filter:drop-shadow(0 0 8px #ffd23f) drop-shadow(0 0 3px #fff);animation:winC .45s ease-in-out infinite alternate}
 @keyframes winC{to{transform:scale(1.14) rotate(-4deg)}}
-.mo .ln{position:absolute;font-family:"Dela Gothic One";font-size:10px;color:#8a4b0f;width:18px;text-align:center}
+.mo .ln{position:absolute;font-family:"Dela Gothic One";font-size:11px;color:#ffd9c2;width:18px;text-align:center}
 .mo .ln.l{left:4px}.mo .ln.r{right:4px}
 .mo .ln.on{color:#fff;background:var(--red);border-radius:6px;box-shadow:0 0 8px #ff2b5a}
 .mo .bar{position:absolute;left:26px;right:26px;height:0;border-top:2px dashed #c8102e55;pointer-events:none}
 .mo .stops{display:flex;gap:6px;justify-content:center;padding:0 26px}
-.mo .sb{width:var(--cw);height:34px;border:none;border-radius:17px;font-family:"Dela Gothic One";font-size:11px;letter-spacing:1px;color:#5a1e00;
+.mo .sb{width:var(--cw);height:40px;margin-top:8px;font-size:13px;border:none;border-radius:17px;font-family:"Dela Gothic One";font-size:11px;letter-spacing:1px;color:#5a1e00;
   background:linear-gradient(180deg,#5a3a2a,#2a140a);box-shadow:0 4px 0 #120616;color:#8a6a5a}
 .mo .sb.on{background:radial-gradient(circle at 50% 35%,#fff6c8,#ffc23a 55%,#e07a10);box-shadow:0 4px 0 #7a3b06,0 0 14px rgba(255,190,60,.9);color:#6d0a1e}
 .mo .sb.on:active{transform:translateY(3px);box-shadow:0 1px 0 #7a3b06}

@@ -5,26 +5,33 @@
 let st,bet,busy=false,streak=0,pos=[0,1,2],hit=0,phase=0,curBet=0;
 const SLOT=[16.67,50,83.33];
 function css(){ if($('#shCss')) return; document.head.appendChild(h(`<style id="shCss">
-.sh .paper{height:clamp(220px,40vh,290px);position:relative}
-.sh .cup{position:absolute;bottom:22%;width:28%;aspect-ratio:.8;transform:translateX(-50%);transition:left .3s ease-in-out}
+.sh .paper{position:relative}
+.sh .cup{position:absolute;bottom:24%;width:min(29%,44cqh);aspect-ratio:.8;transform:translateX(-50%);transition:left .3s ease-in-out;z-index:2}
 .sh .cup .ty{position:absolute;left:8%;bottom:2%;width:84%;opacity:0;transition:opacity .2s}
 .sh .cup.show .ty{opacity:1}
 .sh .bag{position:absolute;inset:0;border-radius:10px 10px 14px 14px;transition:transform .35s cubic-bezier(.3,1.4,.5,1);
   background:linear-gradient(90deg,#b98a4e 0%,#d9ac6c 30%,#e8c288 55%,#c99a5a 80%,#a87a3e 100%);box-shadow:0 6px 0 #6a4a1e,0 10px 16px rgba(60,30,0,.35),inset 0 -8px 0 rgba(0,0,0,.08)}
 .sh .bag::before{content:"";position:absolute;left:0;right:0;top:0;height:16%;border-radius:10px 10px 0 0;background:repeating-linear-gradient(90deg,#c99a5a 0 8px,#b5854a 8px 10px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .sh .bag img{position:absolute;left:22%;top:34%;width:56%;filter:sepia(1) saturate(2.5) hue-rotate(-20deg) brightness(.55) contrast(1.4);opacity:.55;mix-blend-mode:multiply}
-.sh .bag span{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-family:"Dela Gothic One";font-size:11px;color:#6a3a0a;opacity:.7;letter-spacing:2px}
+.sh .bag span{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-family:"Dela Gothic One";font-size:clamp(11px,3.4cqw,15px);color:#6a3a0a;opacity:.7;letter-spacing:2px}
 .sh .cup.lift .bag{transform:translateY(-62%) rotate(-6deg)}
 .sh .cup.hop{animation:hop .3s ease-in-out}
-@keyframes hop{50%{bottom:calc(22% + 26px)}}
+@keyframes hop{50%{bottom:calc(24% + 26px)}}
 .sh .cup.pickable{cursor:pointer}.sh .cup.pickable .bag{animation:wob 1s ease-in-out infinite}
 .sh .cup.pickable:nth-child(2) .bag{animation-delay:.2s}.sh .cup.pickable:nth-child(3) .bag{animation-delay:.4s}
 @keyframes wob{50%{transform:translateY(-6px)}}
 .sh .cup.right .bag{box-shadow:0 6px 0 #6a4a1e,0 0 24px #ffd23f}
 .sh .cup.wrong{filter:grayscale(.6) brightness(.8)}
-.sh .shelf{position:absolute;left:4%;right:4%;bottom:16%;height:10px;border-radius:6px;background:linear-gradient(180deg,#b5743a,#7a4a1e)}
-.sh .info2{position:absolute;top:8px;left:0;right:0;text-align:center;font-family:"Dela Gothic One";font-size:13px;color:#8a4b0f}
-.sh .info2 b{color:#c8102e;font-size:16px;font-weight:400}
+.sh .shelf{position:absolute;left:0;right:0;bottom:0;height:25%;background:linear-gradient(180deg,#e8a84e 0,#c98a3e 10%,#b5743a 11%,#9a5e2a 100%);box-shadow:0 -4px 0 #6a3a0a inset}
+.sh .shelf::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(180deg,#f4c47a,#d99a4a);box-shadow:0 4px 6px #0003}
+.sh .shelf::after{content:"";position:absolute;inset:18px 0 0;background:repeating-linear-gradient(90deg,transparent 0 46px,#0000001a 46px 48px)}
+.sh .sign{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:3;padding:3px 14px;border-radius:8px;background:#fff6e2;box-shadow:0 0 0 3px #6a3a0a,0 3px 0 4px #3a1e08;font-family:"Dela Gothic One";font-size:13px;color:#c8102e;white-space:nowrap;letter-spacing:2px}
+.sh .lan{position:absolute;top:30px;width:min(12%,9cqh);aspect-ratio:.75;border-radius:45%;background:radial-gradient(circle at 40% 35%,#ff9a6a,#e0263f 55%,#8a0a1e);box-shadow:0 0 16px #ff6a3a88;animation:sway 2.4s ease-in-out infinite;transform-origin:50% -10px}
+.sh .lan::before,.sh .lan::after{content:"";position:absolute;left:18%;right:18%;height:10%;background:#2a0f08;border-radius:3px}
+.sh .lan::before{top:-4%}.sh .lan::after{bottom:-4%}
+.sh .lan.l{left:5%}.sh .lan.r{right:5%;animation-delay:-1.2s}
+@keyframes sway{50%{transform:rotate(6deg)}}
+
 </style>`)); }
 const q=s=>st.querySelector(s);
 const mult=()=>Math.min(3.6,2.8+streak*.2);
@@ -34,7 +41,7 @@ function place(){ st.querySelectorAll('.cup').forEach((c,i)=>c.style.left=SLOT[p
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine sh">${infoRow()}
-    ${cabinet('t-mini',`<div class="screen"><div class="paper"><div class="info2" data-info></div><div class="shelf"></div>
+    ${cabinet('t-mini',`<div class="screen"><div class="paper"><div class="nHud c" data-info></div><div class="lan l"></div><div class="lan r"></div><div class="shelf"></div><div class="sign">たい焼き当て</div>
       ${[0,1,2].map(i=>`<div class="cup" data-i="${i}"><img class="ty" src="${IMG('t08')}"><div class="bag"><img src="${IMG('t00')}"><span>たいやき</span></div></div>`).join('')}
     </div></div>`)}
     <div class="msg" data-msg>BETして START</div>

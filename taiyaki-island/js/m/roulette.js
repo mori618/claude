@@ -19,23 +19,23 @@ function wheelSvg(){
   return `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="99" fill="#7a4a1e" stroke="#ffd23f" stroke-width="2"/>${s}<circle cx="100" cy="100" r="60" fill="url(#rg)"/><defs><radialGradient id="rg"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#b5743a"/></radialGradient></defs><image href="${IMG('t30')}" x="66" y="66" width="68" height="68"/></svg>`;
 }
 function css(){ if($('#rlCss')) return; document.head.appendChild(h(`<style id="rlCss">
-.rl .felt{height:auto;display:flex;flex-direction:column;gap:6px;padding:8px}
+.rl .felt{display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;padding:8px}
 .rl .top{display:flex;align-items:center;gap:10px}
-.rl .wheel{position:relative;width:clamp(130px,40vw,190px);aspect-ratio:1;flex:none}
+.rl .wheel{position:relative;width:min(50cqw,46cqh);aspect-ratio:1;flex:none;filter:drop-shadow(0 8px 10px #0008)}
 .rl .wheel .w{position:absolute;inset:0;transition:transform 4.2s cubic-bezier(.12,.6,.15,1)}
 .rl .wheel .ball{position:absolute;inset:0;transition:transform 4.2s cubic-bezier(.2,.55,.2,1)}
 .rl .wheel .ball img{position:absolute;left:50%;top:9%;width:15%;margin-left:-7.5%;filter:drop-shadow(0 2px 2px #000a)}
 .rl .res{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
-.rl .num{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:28px;color:#fff;background:#0006;box-shadow:0 0 0 3px var(--gold)}
+.rl .num{width:min(84px,18cqh);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:min(36px,8cqh);color:#fff;background:#0006;box-shadow:0 0 0 3px var(--gold)}
 .rl .num.r{background:#d8304f}.rl .num.k{background:#3a1e10}.rl .num.g{background:#3f9a3a}
 .rl .hist{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:150px}
 .rl .hist i{width:20px;height:20px;border-radius:50%;font-style:normal;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#fff}
 .rl .hist i.r{background:#d8304f}.rl .hist i.k{background:#3a1e10}.rl .hist i.g{background:#3f9a3a}
 .rl .tot{font-size:11px;font-weight:800;color:#ffe9d6}.rl .tot b{font-family:"Dela Gothic One";color:var(--gold);font-size:15px;font-weight:400}
 .rl .board{display:grid;grid-template-columns:1.1fr repeat(12,1fr);gap:2px}
-.rl .cell{position:relative;height:clamp(26px,4.4vh,32px);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:11px;color:#fff;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff40}
+.rl .cell{position:relative;height:clamp(26px,6.4cqh,42px);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:11px;color:#fff;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff40}
 .rl .cell.r{background:#d8304f}.rl .cell.k{background:#3a1e10}.rl .cell.g{background:#3f9a3a;grid-row:span 3;height:auto}
-.rl .cell.o{background:#0003;font-size:11px}
+.rl .cell.o{background:#0003;font-size:12px}
 .rl .outs{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}.rl .outs.d{grid-template-columns:repeat(3,1fr)}
 .rl .cell.o.red{background:#d8304f}.rl .cell.o.black{background:#3a1e10}
 .rl .cell.win{box-shadow:inset 0 0 0 2px var(--gold),0 0 10px #ffd23f;z-index:1}

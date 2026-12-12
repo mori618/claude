@@ -7,23 +7,23 @@ let st,bet,busy=false;
 const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[25,25],[50,50],[75,75]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
 const dieSvg=n=>`<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="20" fill="#fffdf6" stroke="#5a1e00" stroke-width="5"/>${PIPS[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${n===1?17:10}" fill="${n===1?'#d8173b':'#2a1406'}"/>`).join('')}</svg>`;
 function css(){ if($('#ccCss')) return; document.head.appendChild(h(`<style id="ccCss">
-.cc .felt{height:clamp(270px,46vh,340px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px}
+.cc .felt{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:8px}
 .cc .who{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#ffe9d6;width:100%;justify-content:center}
-.cc .who img{width:44px}
-.cc .bub{background:#fff;color:#5a1e00;border-radius:12px;padding:3px 10px;font-family:"Dela Gothic One";font-size:14px;position:relative}
+.cc .who img{width:min(84px,17cqh);filter:drop-shadow(0 4px 4px #0006);animation:bob 1.3s ease-in-out infinite}
+.cc .bub{background:#fff;color:#5a1e00;border-radius:14px;padding:6px 12px;font-family:"Dela Gothic One";font-size:clamp(14px,4.6cqw,18px);position:relative;box-shadow:0 0 0 3px #5a1e00}
 .cc .bub::before{content:"";position:absolute;left:-10px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#fff}
-.cc .bowl{position:relative;width:min(70%,240px);aspect-ratio:2/1.1;border-radius:0 0 50% 50%/0 0 90% 90%;
+.cc .bowl{position:relative;width:min(82cqw,78cqh);aspect-ratio:2/1.1;border-radius:0 0 50% 50%/0 0 90% 90%;
   background:radial-gradient(ellipse at 50% 0%,#fff 0 58%,transparent 59%),linear-gradient(180deg,#f4e7cf,#e2cfa8);box-shadow:inset 0 -10px 0 #c9a46a,0 6px 0 #5a1e00,0 10px 16px #0007;overflow:hidden}
 .cc .bowl::before{content:"";position:absolute;left:0;right:0;bottom:10%;height:18%;background:url(../img/bg-pattern.png) center/40px;opacity:.35}
 .cc .bowl .in{position:absolute;left:12%;right:12%;top:6%;height:56%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#fffdf6,#e8dcc4)}
 .cc .die{position:absolute;width:20%;aspect-ratio:1;transition:left .35s,top .35s,transform .35s}
 .cc .die svg{width:100%;height:100%;filter:drop-shadow(0 3px 2px #0005)}
 .cc .die.out{opacity:.35}
-.cc .hand{font-family:"Dela Gothic One";font-size:18px;color:var(--gold);min-height:24px;text-shadow:0 2px 0 #000}
-.cc .tries{display:flex;gap:5px}.cc .tries i{width:10px;height:10px;border-radius:50%;background:#ffffff33}.cc .tries i.on{background:var(--gold)}
+.cc .hand{font-family:"Dela Gothic One";font-size:clamp(20px,7cqw,30px);color:var(--gold);min-height:30px;text-shadow:0 2px 0 #000}
+.cc .tries{display:flex;gap:5px}.cc .tries i{width:12px;height:12px;border-radius:50%;background:#ffffff33}.cc .tries i.on{background:var(--gold)}
 .cc .score{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
-.cc .score div{border-radius:10px;background:#0004;padding:3px 6px;text-align:center;font-size:11px;font-weight:800;color:#ffe9d6}
-.cc .score b{display:block;font-family:"Dela Gothic One";font-size:15px;color:#fff;font-weight:400;min-height:20px}
+.cc .score div{border-radius:12px;background:#0005;box-shadow:inset 0 0 0 1px #ffd23f44;padding:5px 6px;text-align:center;font-size:12px;font-weight:800;color:#ffe9d6}
+.cc .score b{display:block;font-family:"Dela Gothic One";font-size:19px;color:#fff;font-weight:400;min-height:20px}
 </style>`)); }
 const q=s=>st.querySelector(s);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }

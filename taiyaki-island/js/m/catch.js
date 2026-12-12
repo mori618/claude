@@ -7,24 +7,28 @@ const KIND=[{img:'t00',p:1,w:46},{img:'t02',p:1,w:20},{img:'t29',p:1,w:12},{img:
 const PER=20, CAP=3, TIME=20;
 const imgs={}; KIND.forEach(k=>{ const i=new Image(); i.src=IMG(k.img); imgs[k.img]=i; });
 function css(){ if($('#ctCss')) return; document.head.appendChild(h(`<style id="ctCss">
-.ct .paper{height:clamp(240px,44vh,320px);position:relative;padding:0;overflow:hidden;touch-action:none}
-.ct canvas{position:absolute;inset:0;width:100%;height:100%}
-.ct .hud{position:absolute;top:6px;left:8px;right:8px;display:flex;justify-content:space-between;font-family:"Dela Gothic One";color:#8a4b0f;font-size:14px;pointer-events:none}
-.ct .hud b{color:#c8102e;font-size:20px;font-weight:400}
+.ct .paper{position:relative;padding:0;overflow:hidden;touch-action:none}
+.ct .sky{position:absolute;left:0;right:0;top:27px;bottom:0;background:linear-gradient(180deg,#ffb36b 0%,#ffd99a 30%,#fff1d0 70%,#f3dcb0 100%)}
+.ct .sky::before{content:"";position:absolute;left:-5%;right:-5%;top:6px;height:30px;border-top:2px solid #5a1e00;border-radius:50%/0 0 100% 100%}
+.ct .sky i{position:absolute;top:12px;width:20px;height:26px;border-radius:45%;background:radial-gradient(circle at 40% 35%,#ff9a6a,#e0263f 55%,#8a0a1e);box-shadow:0 0 12px #ff6a3a99;animation:sway 2.4s ease-in-out infinite;transform-origin:50% -6px}
+.ct .sky i:nth-child(odd){animation-delay:-1.2s;background:radial-gradient(circle at 40% 35%,#fff2a8,#ffc23a 55%,#c97a10)}
+.ct .sky::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18%;background:linear-gradient(180deg,#c98a3e,#8a5a22);box-shadow:inset 0 6px 0 #e8a84e}
+@keyframes sway{50%{transform:rotate(6deg)}}
+.ct canvas{position:absolute;left:0;top:27px;width:100%;height:calc(100% - 27px)}
 .ct .tbar{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,#ffc23a,#e03030);transition:width .2s linear}
 .ct .cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,248,234,.82);font-family:"Dela Gothic One";color:#8a4b0f;text-align:center;font-size:14px}
-.ct .cover img{width:54px}
+.ct .cover{top:27px}.ct .cover img{width:min(72px,18cqh)}
 .ct .cover .row{display:flex;gap:14px;font-size:13px}
 .ct .cover .row span{display:flex;flex-direction:column;align-items:center}
-.ct .cover .row img{width:40px}
+.ct .cover .row img{width:min(54px,14cqh)}
 </style>`)); }
 const q=s=>st.querySelector(s);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine ct">${infoRow()}
-    ${cabinet('t-mini',`<div class="screen"><div class="paper"><canvas></canvas>
-      <div class="hud"><span>点数 <b data-sc>0</b></span><span>のこり <b data-tm>${TIME}</b></span></div><div class="tbar" style="width:100%"></div>
+    ${cabinet('t-mini',`<div class="screen"><div class="paper"><div class="sky">${[8,27,46,65,84].map(x=>`<i style="left:${x}%"></i>`).join('')}</div><canvas></canvas>
+      <div class="nHud"><span>点数<b data-sc>0</b></span><span>のこり<b data-tm>${TIME}</b></span></div><div class="tbar" style="width:100%"></div>
       <div class="cover" data-cover>おぼんを左右に動かして、落ちてくるたい焼きを受け止めよう
         <div class="row"><span><img src="${IMG('t00')}">+1</span><span><img src="${IMG('t08')}">+3</span><span><img src="${IMG('t23')}">-3</span></div>
         <span style="font-size:12px">${PER}点で BET と同じだけもらえる（最大 x${CAP}）</span></div>
@@ -43,8 +47,8 @@ async function go(){
   busy=true; curBet=b; q('[data-go]').disabled=true; bet.el.disabled=true; q('[data-bet]').textContent=fmt(b); q('[data-win]').textContent='0';
   q('[data-cover]').style.display='none'; setMsg('');
   const paper=q('.paper'), cv=q('canvas'), dpr=Math.min(2,devicePixelRatio||1);
-  const W=paper.clientWidth, H=paper.clientHeight; cv.width=W*dpr; cv.height=H*dpr; const c=cv.getContext('2d'); c.scale(dpr,dpr);
-  const trayW=Math.max(70,W*.24), trayY=H-30; let tx=W/2, target=W/2, score=0, items=[], fx=[], spawn=0, t0=performance.now(), last=t0;
+  const W=cv.clientWidth, H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; const c=cv.getContext('2d'); c.scale(dpr,dpr);
+  const trayW=Math.max(70,W*.26), trayY=H-H*.1; let tx=W/2, target=W/2, score=0, items=[], fx=[], spawn=0, t0=performance.now(), last=t0;
   const mv=e=>{ const r=cv.getBoundingClientRect(); const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left; target=Math.max(trayW/2,Math.min(W-trayW/2,x)); };
   paper.onpointerdown=mv; paper.onpointermove=e=>{ if(e.buttons||e.pointerType==='touch') mv(e); }; paper.ontouchmove=e=>{ mv(e); e.preventDefault(); };
   draw0();
@@ -63,7 +67,7 @@ async function go(){
     const frame=now=>{
       const dt=Math.min(.05,(now-last)/1000); last=now; const el=(now-t0)/1000, left=Math.max(0,TIME-el);
       tx+=(target-tx)*Math.min(1,dt*14);
-      spawn-=dt; if(spawn<=0&&left>.6){ const k=pick(); const s=W*.13; items.push({k,x:rand(s/2,W-s/2),y:-s,vy:rand(110,160)+el*9,r:rand(-.3,.3),vr:rand(-2,2),s}); spawn=Math.max(.28,.75-el*.022); }
+      spawn-=dt; if(spawn<=0&&left>.6){ const k=pick(); const s=Math.min(W*.16,H*.13); items.push({k,x:rand(s/2,W-s/2),y:-s,vy:(rand(110,160)+el*9)*H/300,r:rand(-.3,.3),vr:rand(-2,2),s}); spawn=Math.max(.28,.75-el*.022); }
       c.clearRect(0,0,W,H);
       for(const it of items){
         it.y+=it.vy*dt; it.r+=it.vr*dt;

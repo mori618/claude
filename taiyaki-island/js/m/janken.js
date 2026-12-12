@@ -11,20 +11,21 @@ const BEAT={gu:'choki',choki:'pa',pa:'gu'};
 const LADDER=[2,4,8,16,32];
 let st,bet,pot=0,streak=0,busy=false,base=0;
 function css(){ if($('#jkCss')) return; document.head.appendChild(h(`<style id="jkCss">
-.jk .paper{height:clamp(220px,40vh,290px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px}
+.jk .paper{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:30px 8px 8px}
 .jk .opp{display:flex;align-items:center;gap:8px;width:100%;justify-content:center}
-.jk .opp img{width:clamp(80px,15vh,110px);filter:drop-shadow(0 4px 4px #0004);animation:bob 1.2s ease-in-out infinite}
-.jk .bub{position:relative;background:#fff;border:3px solid #5a1e00;border-radius:16px;padding:6px 12px;font-family:"Dela Gothic One";font-size:18px;color:#5a1e00;white-space:nowrap}
+.jk .opp img{width:min(34cqh,40cqw);filter:drop-shadow(0 6px 6px #0004);animation:bob 1.2s ease-in-out infinite}
+.jk .bub{position:relative;background:#fff;border:3px solid #5a1e00;border-radius:18px;padding:8px 14px;font-family:"Dela Gothic One";font-size:clamp(16px,5.5cqw,22px);color:#5a1e00;white-space:nowrap;box-shadow:0 4px 0 #5a1e0033}
 .jk .bub::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#5a1e00}
 .jk .vs{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
-.jk .slotH{width:clamp(78px,13vh,96px);aspect-ratio:1;border-radius:18px;background:#fff8ea;box-shadow:inset 0 0 0 3px #e2b46a,0 3px 0 #c98a2a;display:flex;align-items:center;justify-content:center;position:relative}
+.jk .slotH{width:min(30cqh,34cqw);aspect-ratio:1;border-radius:22px;background:radial-gradient(circle at 50% 35%,#fff,#fff1d6);box-shadow:inset 0 0 0 4px #e2b46a,inset 0 -8px 0 #f3dcb0,0 5px 0 #c98a2a,0 8px 14px #8a4b0f33;display:flex;align-items:center;justify-content:center;position:relative}
+.jk .slotH:not(:has(svg))::before{content:"？";font-family:"Dela Gothic One";font-size:min(16cqh,18cqw);color:#e9c98a}
 .jk .slotH svg{width:84%;height:84%}
-.jk .slotH .who{position:absolute;bottom:-18px;font-size:10px;font-weight:800;color:#8a4b0f;white-space:nowrap}
+.jk .slotH .who{position:absolute;bottom:-22px;font-size:12px;font-weight:800;color:#8a4b0f;white-space:nowrap}
 .jk .slotH.win{box-shadow:inset 0 0 0 4px #ffd23f,0 0 18px #ffd23f;animation:pop .5s infinite}
 .jk .slotH.lose{filter:grayscale(.7);opacity:.6}
-.jk .vsT{font-family:"Dela Gothic One";font-size:26px;color:#c8102e;-webkit-text-stroke:1px #fff;paint-order:stroke}
-.jk .lad{display:flex;gap:6px;justify-content:center;margin-top:20px}
-.jk .lad span{font-family:"Dela Gothic One";font-size:13px;padding:3px 8px;border-radius:10px;background:#e9d3a8;color:#a07a40}
+.jk .vsT{font-family:"Dela Gothic One";font-size:min(11cqh,12cqw);color:#c8102e;-webkit-text-stroke:3px #fff;paint-order:stroke fill;filter:drop-shadow(0 3px 0 #6d0a1e)}
+.jk .lad{display:flex;gap:6px;justify-content:center;margin-top:18px}
+.jk .lad span{font-family:"Dela Gothic One";font-size:14px;padding:4px 10px;border-radius:12px;background:#ecd8b0;color:#a07a40;box-shadow:inset 0 -3px 0 #d9b98a}
 .jk .lad span.on{background:linear-gradient(180deg,#fff1b8,#ffc23a);color:#6d0a1e;box-shadow:0 0 10px #ffd23f}
 .jk .lad span.next{outline:2px dashed #c8102e;color:#c8102e}
 .jk .pill svg{width:34px;height:34px}

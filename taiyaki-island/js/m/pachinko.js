@@ -35,19 +35,19 @@ const SYMS=['t00','t02','t07','t29','t33','t36','t08'];
 const P_JACK=1/80, JACK=300, POCKPAY={heso:3,L:2,R:2};
 let st,bet,unit=1,cv,cx,raf=0,balls=[],firing=false,lastShot=0,str=.3,stock=[],lotto=false,jack=false,won=0,shotAcc=0;
 function css(){ if($('#pcCss')) return; document.head.appendChild(h(`<style id="pcCss">
-.pc .board{position:relative;height:min(calc(100vh - 380px),calc((min(100vw,480px) - 52px)*${PB.H/PB.W}));aspect-ratio:${PB.W}/${PB.H};margin:0 auto;border-radius:12px;overflow:hidden}
-.pc .cab{width:auto;align-self:center}
+.pc .screen{container-type:size;align-items:center;justify-content:center}
+.pc .board{position:relative;height:min(100cqh,calc(100cqw*${PB.H/PB.W}));aspect-ratio:${PB.W}/${PB.H};margin:0 auto;border-radius:12px;overflow:hidden;container-type:inline-size}
 .pc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pc .lcd{position:absolute;border-radius:10px;background:linear-gradient(180deg,#1a0a2a,#3a1050);box-shadow:0 0 0 3px var(--gold),0 0 0 5px #6d0a1e,0 0 16px rgba(255,80,160,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}
 .pc .lcd::before{content:"";position:absolute;inset:0;background:url(img/bg-pattern.png) center/60px;opacity:.12}
 .pc .lr{position:relative;display:flex;gap:3px}
-.pc .lr div{width:clamp(26px,9vw,40px);aspect-ratio:1;border-radius:8px;background:#fff8ea;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px #e2b46a}
+.pc .lr div{width:10.5cqw;aspect-ratio:1;border-radius:8px;background:#fff8ea;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px #e2b46a}
 .pc .lr img{width:88%}
 .pc .lr div.spin img{animation:lspin .12s linear infinite}
 @keyframes lspin{0%{transform:translateY(-60%);opacity:.3}50%{opacity:1}100%{transform:translateY(60%);opacity:.3}}
 .pc .lr div.hot{box-shadow:inset 0 0 0 3px #ff2b5a,0 0 12px #ff2b5a}
 .pc .lr div.win{box-shadow:inset 0 0 0 3px var(--gold),0 0 14px #ffd23f;animation:pop .4s infinite}
-.pc .lt{position:relative;font-family:"Dela Gothic One";font-size:11px;color:#ffd9c2;min-height:14px;letter-spacing:1px}
+.pc .lt{position:relative;font-family:"Dela Gothic One";font-size:max(11px,3.6cqw);color:#ffd9c2;min-height:14px;letter-spacing:1px}
 .pc .lt.rch{color:#ff6b8b;animation:blink .3s steps(2) infinite}
 .pc .stk{position:absolute;display:flex;gap:4px;justify-content:center}
 .pc .stk i{width:9px;height:9px;border-radius:50%;background:#0004;box-shadow:inset 0 0 0 1px #ffffff55}

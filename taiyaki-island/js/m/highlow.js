@@ -5,19 +5,19 @@
 const MAXN=10;
 let st,bet,cur=null,pot=0,base=0,n=0,busy=false,hist=[];
 function css(){ if($('#hlCss')) return; document.head.appendChild(h(`<style id="hlCss">
-.hl2 .felt{height:clamp(230px,40vh,300px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px}
+.hl2 .felt{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px;padding:26px 10px 10px}
 .hl2 .row{display:flex;align-items:center;justify-content:center;gap:18px}
-.hl2 .cur .card{--w:clamp(84px,14vh,110px)}
-.hl2 .nxt .card{--w:clamp(84px,14vh,110px)}
-.hl2 .q{font-family:"Dela Gothic One";font-size:34px;color:#ffe9a8;text-shadow:0 0 10px #ffd23f;animation:bob 1s infinite}
-.hl2 .pot{font-family:"Dela Gothic One";font-size:22px;color:var(--gold);text-shadow:0 2px 0 #0008,0 0 10px rgba(255,200,60,.6);min-height:30px}
+.hl2 .cur .card,.hl2 .nxt .card{--w:min(32cqw,30cqh)}
+.hl2 .nxt:empty{width:min(32cqw,30cqh);aspect-ratio:1/1.42;border-radius:12px;border:3px dashed #ffd23f55;background:#0002}
+.hl2 .q{font-family:"Dela Gothic One";font-size:min(13cqw,12cqh);color:#ffe9a8;text-shadow:0 0 10px #ffd23f;animation:bob 1s infinite}
+.hl2 .pot{font-family:"Dela Gothic One";font-size:clamp(20px,7cqw,30px);color:var(--gold);text-shadow:0 2px 0 #0008,0 0 10px rgba(255,200,60,.6);min-height:30px}
 .hl2 .pot small{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:11px;color:#ffe9d6;margin-right:6px}
 .hl2 .hist{display:flex;gap:3px;min-height:46px;align-items:center;flex-wrap:nowrap;overflow:hidden;max-width:100%}
-.hl2 .hist .card{--w:30px;box-shadow:0 0 0 1px #e9c98a}
+.hl2 .hist .card{--w:min(34px,7cqh);box-shadow:0 0 0 1px #e9c98a}
 .hl2 .hist .card .sm,.hl2 .hist .card .rk2{display:none}
 .hl2 .hist .card .rk{font-size:12px}
 .hl2 .meter{display:flex;gap:3px;justify-content:center}
-.hl2 .meter i{width:16px;height:8px;border-radius:4px;background:#ffffff22}
+.hl2 .meter i{width:22px;height:10px;border-radius:5px;background:#ffffff22;box-shadow:inset 0 0 0 1px #ffd23f44}
 .hl2 .meter i.on{background:linear-gradient(90deg,#ffd23f,#ff9e1b);box-shadow:0 0 6px #ffd23f}
 </style>`)); }
 const q=s=>st.querySelector(s);

@@ -7,11 +7,15 @@ const KIND=[{img:'t00',p:1,w:42},{img:'t33',p:1,w:18},{img:'t36',p:1,w:12},{img:
 const PER=20, CAP=3, TIME=20;
 const MALLET=`<svg viewBox="0 0 100 100"><g stroke="#5a1e00" stroke-width="4" stroke-linejoin="round"><rect x="44" y="38" width="12" height="58" rx="5" fill="#d9a066"/><rect x="14" y="8" width="72" height="36" rx="12" fill="#c8102e"/><rect x="14" y="8" width="16" height="36" rx="6" fill="#ffd23f"/><rect x="70" y="8" width="16" height="36" rx="6" fill="#ffd23f"/></g></svg>`;
 function css(){ if($('#wkCss')) return; document.head.appendChild(h(`<style id="wkCss">
-.wk .paper{height:clamp(240px,44vh,320px);position:relative;padding:28px 10px 10px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px 8px}
+.wk .paper{position:relative;padding:34px 10px 14px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px 8px}
+.wk .field{position:absolute;left:0;right:0;top:27px;bottom:0;z-index:0;background:
+  radial-gradient(circle at 20% 30%,#ffffff18 0 2px,transparent 3px) 0 0/34px 30px,
+  linear-gradient(180deg,#8fd16a 0%,#5fb04a 60%,#3f8a36 100%);box-shadow:inset 0 10px 12px -6px #0004}
+.wk .hole{z-index:1}
 .wk .hole{position:relative;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.wk .hole::after{content:"";position:absolute;left:6%;right:6%;bottom:4%;height:30%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#3a1e08 0 55%,#7a4a1e 56% 70%,#b5743a 71%);z-index:2;pointer-events:none}
-.wk .hole .ty{position:absolute;left:50%;bottom:10%;width:min(78%,13vh);transform:translate(-50%,110%);transition:transform .14s ease-out;z-index:1}
-.wk .hole .lip{position:absolute;left:6%;right:6%;bottom:4%;height:15%;border-radius:0 0 50% 50%/0 0 100% 100%;background:#b5743a;z-index:3;pointer-events:none}
+.wk .hole::after{content:"";position:absolute;left:4%;right:4%;bottom:4%;height:30%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#2a1206 0 52%,#5a3410 53% 66%,#a8743a 67% 80%,#7a4a1e 81%);z-index:2;pointer-events:none;box-shadow:0 4px 0 #2a5a22}
+.wk .hole .ty{position:absolute;left:50%;bottom:12%;width:min(84%,22cqh);transform:translate(-50%,115%);transition:transform .14s ease-out;z-index:1;filter:drop-shadow(0 3px 2px #0004)}
+.wk .hole .lip{position:absolute;left:4%;right:4%;bottom:4%;height:15%;border-radius:0 0 50% 50%/0 0 100% 100%;background:linear-gradient(180deg,#a8743a,#7a4a1e);z-index:3;pointer-events:none}
 .wk .hole.up .ty{transform:translate(-50%,8%)}
 .wk .hole.hit .ty{transform:translate(-50%,40%) scaleY(.7);filter:brightness(1.3);transition:transform .06s}
 .wk .hole .pt{position:absolute;left:0;right:0;top:0;text-align:center;font-family:"Dela Gothic One";font-size:20px;color:#c8102e;-webkit-text-stroke:1px #fff;paint-order:stroke;z-index:4;animation:ptUp .7s forwards;pointer-events:none}
@@ -19,22 +23,20 @@ function css(){ if($('#wkCss')) return; document.head.appendChild(h(`<style id="
 .wk .hole .mal{position:absolute;right:-4%;top:-6%;width:56%;z-index:5;transform-origin:70% 90%;animation:bonk .22s ease-in forwards;pointer-events:none}
 @keyframes bonk{0%{transform:rotate(-50deg)}60%{transform:rotate(18deg)}100%{transform:rotate(0);opacity:0}}
 @keyframes ptUp{to{transform:translateY(-26px);opacity:0}}
-.wk .hud{position:absolute;top:4px;left:8px;right:8px;display:flex;justify-content:space-between;font-family:"Dela Gothic One";color:#8a4b0f;font-size:14px;pointer-events:none}
-.wk .hud b{color:#c8102e;font-size:20px;font-weight:400}
-.wk .tbar{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,#ffc23a,#e03030);transition:width .25s linear}
-.wk .cover{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,248,234,.86);font-family:"Dela Gothic One";color:#8a4b0f;text-align:center;font-size:14px}
-.wk .cover>img{width:54px}
+.wk .tbar{position:absolute;z-index:4;left:0;bottom:0;height:6px;background:linear-gradient(90deg,#ffc23a,#e03030);transition:width .25s linear}
+.wk .cover{position:absolute;inset:27px 0 0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,248,234,.86);font-family:"Dela Gothic One";color:#8a4b0f;text-align:center;font-size:14px}
+.wk .cover>img{width:min(72px,18cqh)}
 .wk .cover .row{display:flex;gap:14px;font-size:13px}
 .wk .cover .row span{display:flex;flex-direction:column;align-items:center}
-.wk .cover .row img{width:40px}
+.wk .cover .row img{width:min(54px,14cqh)}
 </style>`)); }
 const q=s=>st.querySelector(s);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine wk">${infoRow()}
-    ${cabinet('t-mini',`<div class="screen"><div class="paper">
-      <div class="hud"><span>点数 <b data-sc>0</b></span><span>のこり <b data-tm>${TIME}</b></span></div>
+    ${cabinet('t-mini',`<div class="screen"><div class="paper"><div class="field"></div>
+      <div class="nHud"><span>点数<b data-sc>0</b></span><span>のこり<b data-tm>${TIME}</b></span></div>
       ${Array.from({length:9},(_,i)=>`<div class="hole" data-i="${i}"><img class="ty" src="${IMG('t00')}"><div class="lip"></div></div>`).join('')}
       <div class="tbar" style="width:100%"></div>
       <div class="cover" data-cover>顔を出したたい焼きをたたこう

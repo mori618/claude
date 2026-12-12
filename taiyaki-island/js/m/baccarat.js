@@ -4,18 +4,18 @@
 (function(){
 let st,bet,shoe=[],side='p',busy=false,hist=[];
 function css(){ if($('#bcCss')) return; document.head.appendChild(h(`<style id="bcCss">
-.bc .felt{height:clamp(250px,42vh,320px);display:flex;flex-direction:column;justify-content:space-between;padding:10px 8px}
+.bc .felt{display:flex;flex-direction:column;justify-content:space-evenly;padding:10px 8px}
 .bc .sides{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.bc .sd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:12px;background:#0003;box-shadow:inset 0 0 0 2px #ffffff22}
+.bc .sd{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 2px;border-radius:12px;background:#0003;box-shadow:inset 0 0 0 2px #ffffff22}
 .bc .sd.win{box-shadow:inset 0 0 0 3px var(--gold),0 0 18px #ffd23f;background:#ffd23f22}
-.bc .sd h3{font-family:"Dela Gothic One";font-size:13px;letter-spacing:2px;font-weight:400}
+.bc .sd h3{font-family:"Dela Gothic One";font-size:16px;letter-spacing:2px;font-weight:400}
 .bc .sd.p h3{color:#9cc8ff}.bc .sd.b h3{color:#ff9db0}
-.bc .hd{display:flex;justify-content:center;min-height:calc(clamp(44px,12vw,58px)*1.42)}
-.bc .hd .card{--w:clamp(44px,12vw,58px);margin-left:calc(clamp(44px,12vw,58px)*-.28)}.bc .hd .card:first-child{margin-left:0}
+.bc .hd{display:flex;justify-content:center;min-height:calc(min(15cqw,24cqh)*1.42)}
+.bc .hd .card{--w:min(15cqw,24cqh);margin-left:calc(min(15cqw,24cqh)*-.28)}.bc .hd .card:first-child{margin-left:0}
 .bc .hd .card.third{transform:rotate(90deg) translateY(-14%);margin-left:2px}
-.bc .pt{font-family:"Dela Gothic One";font-size:22px;color:#fff;min-width:40px;text-align:center;border-radius:12px;background:#000a;box-shadow:0 0 0 2px #d9a83a}
+.bc .pt{font-family:"Dela Gothic One";font-size:28px;color:#fff;min-width:52px;text-align:center;border-radius:12px;background:#000a;box-shadow:0 0 0 2px #d9a83a}
 .bc .road{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;min-height:18px}
-.bc .road i{width:16px;height:16px;border-radius:50%;font-style:normal;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#fff}
+.bc .road i{width:20px;height:20px;box-shadow:0 0 0 2px #fff3;border-radius:50%;font-style:normal;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#fff}
 .bc .road i.p{background:#2f6fd6}.bc .road i.b{background:#d8304f}.bc .road i.t{background:#2fa86c}
 .bc .pill.blue{background:linear-gradient(180deg,#e0efff,#7fb2ff 60%,#2f6fd6);box-shadow:0 4px 0 #11306e,0 0 12px rgba(80,150,255,.45);color:#0b1f4a}
 .bc .pill.sel{outline:3px solid var(--gold);outline-offset:2px;transform:translateY(-2px)}

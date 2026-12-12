@@ -4,12 +4,15 @@
 let st,bet,deck=[],hand=[],held=[],b0=0,busy=false,phase=0;
 const PAY=[['ロイヤルストレートフラッシュ',250],['ストレートフラッシュ',50],['フォーカード',25],['フルハウス',9],['フラッシュ',6],['ストレート',4],['スリーカード',3],['ツーペア',2],['ジャックス・オア・ベター',1]];
 function css(){ if($('#pkCss')) return; document.head.appendChild(h(`<style id="pkCss">
-.pk .felt{height:clamp(270px,46vh,340px);display:flex;flex-direction:column;justify-content:space-between;padding:8px 8px 26px}
-.pk .payTbl{font-size:10.5px}.pk .payTbl td{padding:1px 6px;color:#ffe9d6}
-.pk .payTbl tr.on td{background:linear-gradient(90deg,#ffd23f55,#ffd23f22);color:#fff}
+.pk .felt{display:flex;flex-direction:column;justify-content:space-between;padding:8px 8px 28px}
+.pk .payG{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;padding:6px 8px;border-radius:10px;background:linear-gradient(180deg,#1a0b4a,#0b0424);box-shadow:0 0 0 2px #d9a83a,0 0 0 4px #5a3a08,inset 0 0 14px #4a2aff55}
+.pk .payG div{display:flex;justify-content:space-between;gap:4px;font-size:clamp(9.5px,2.6cqw,12px);font-weight:800;color:#cfd8ff;padding:1px 4px;border-radius:4px;white-space:nowrap}
+.pk .payG div b{font-family:"Dela Gothic One";font-weight:400;color:var(--gold)}
+.pk .payG div:first-child{grid-column:1/-1;justify-content:center;gap:10px;color:#fff;text-shadow:0 0 6px #ff2b8a}
+.pk .payG div.on{background:linear-gradient(90deg,#ffd23f,#ff9e1b);color:#3a0a10;animation:pop .5s 3}.pk .payG div.on b{color:#6d0a1e}
 .pk .row5{display:flex;justify-content:center;gap:4px}
-.pk .row5 .card{--w:min(17.4vw,74px);cursor:pointer}
-.pk .rkname{text-align:center;font-family:"Dela Gothic One";font-size:16px;color:var(--gold);min-height:22px;text-shadow:0 2px 0 #000}
+.pk .row5 .card{--w:min(18cqw,30cqh);cursor:pointer}
+.pk .rkname{text-align:center;font-family:"Dela Gothic One";font-size:clamp(18px,6cqw,26px);color:var(--gold);min-height:22px;text-shadow:0 2px 0 #000}
 </style>`)); }
 const q=s=>st.querySelector(s);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
@@ -27,7 +30,7 @@ function render(){
   st.innerHTML='';
   const m=h(`<div class="machine pk">${infoRow()}
     ${cabinet('t-casino',`<div class="screen" style="padding:6px;background:linear-gradient(180deg,#e9c46a,#9a6a10)"><div class="felt">
-      <table class="payTbl">${PAY.map(([n,x],i)=>`<tr data-r="${i}"><td>${n}</td><td>x${x}</td></tr>`).join('')}</table>
+      <div class="payG">${PAY.map(([n,x],i)=>`<div data-r="${i}">${n}<b>x${x}</b></div>`).join('')}</div>
       <div class="rkname" data-rk></div>
       <div class="row5" data-cards></div>
     </div></div>`)}
@@ -41,7 +44,7 @@ function render(){
   const wrap=q('[data-cards]'); for(let i=0;i<5;i++) wrap.appendChild(cardEl(null,{back:true}));
   q('[data-bet]').textContent=fmt(bet.get());
 }
-function hl(r){ st.querySelectorAll('.payTbl tr').forEach(t=>t.classList.toggle('on',+t.dataset.r===r)); }
+function hl(r){ st.querySelectorAll('.payG div').forEach(t=>t.classList.toggle('on',+t.dataset.r===r)); }
 function drawCards(anim){
   const wrap=q('[data-cards]'); wrap.innerHTML='';
   hand.forEach((c,i)=>{ const e=cardEl(c,{cls:(held[i]?'hold ':'')+(anim&&!held[i]?'flip':'')}); e.onclick=()=>toggle(i); wrap.appendChild(e); });

@@ -4,16 +4,16 @@
 (function(){
 let st,bet,shoe=[],ph=[],dh=[],b0=0,busy=false,playing=false;
 function css(){ if($('#bjCss')) return; document.head.appendChild(h(`<style id="bjCss">
-.bj .felt{height:clamp(270px,46vh,340px);display:flex;flex-direction:column;justify-content:space-between;padding:12px 10px 10px}
+.bj .felt{display:flex;flex-direction:column;justify-content:space-evenly;padding:12px 10px 10px}
 .bj .side{display:flex;flex-direction:column;align-items:center;gap:4px}
-.bj .hand{display:flex;justify-content:center;min-height:calc(clamp(58px,10vh,74px)*1.42)}
-.bj .hand .card{--w:clamp(58px,10vh,74px);margin-left:calc(clamp(58px,10vh,74px)*-.32)}
+.bj .hand{display:flex;justify-content:center;min-height:calc(min(20cqw,21cqh)*1.42)}
+.bj .hand .card{--w:min(20cqw,21cqh);margin-left:calc(min(20cqw,21cqh)*-.3)}
 .bj .hand .card:first-child{margin-left:0}
-.bj .tag{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#ffe9d6}
-.bj .tag img{width:30px}
-.bj .tot{font-family:"Dela Gothic One";font-size:15px;min-width:34px;text-align:center;padding:0 8px;border-radius:12px;background:#000a;color:#fff;box-shadow:0 0 0 2px #d9a83a}
+.bj .tag{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#ffe9d6}
+.bj .tag img{width:min(48px,9cqh)}
+.bj .tot{font-family:"Dela Gothic One";font-size:18px;min-width:40px;text-align:center;padding:0 8px;border-radius:12px;background:#000a;color:#fff;box-shadow:0 0 0 2px #d9a83a}
 .bj .tot.bust{background:#7a0a1e}.bj .tot.bj21{background:linear-gradient(180deg,#ffd23f,#ff9e1b);color:#6d0a1e}
-.bj .mid{text-align:center;font-family:"Dela Gothic One";font-size:12px;color:#ffe9a8aa;letter-spacing:2px}
+.bj .mid{align-self:center;text-align:center;font-family:"Dela Gothic One";font-size:12px;color:#ffe9a8;letter-spacing:2px;padding:3px 14px;border-radius:20px;border:1px solid #ffd23f66;background:#0003}
 </style>`)); }
 const q=s=>st.querySelector(s);
 function draw(){ if(shoe.length<30) shoe=newDeck(6); return shoe.pop(); }

@@ -9,8 +9,9 @@ const KS=Object.keys(W), TOT=KS.reduce((a,k)=>a+W[k],0);
 const pick=()=>{ let r=Math.random()*TOT; for(const k of KS){ r-=W[k]; if(r<=0) return k; } return 'basic'; };
 let st,bet,g=[],held=[false,false,false,false,false],phase=0,busy=false,curBet=0;
 function css(){ if($('#hsCss')) return; document.head.appendChild(h(`<style id="hsCss">
-.hs{--hc:clamp(56px,17.4vw,82px)}
-.hs .reels{display:flex;gap:5px;justify-content:center}
+.hs{--hc:min(calc(19cqw - 6px),36cqh)}
+.hs .screen{container-type:size;justify-content:space-evenly;padding:8px}
+.hs .reels{display:flex;gap:5px;justify-content:center;padding:6px;border-radius:12px;background:#6d0a1e;box-shadow:inset 0 0 0 3px #8a4b0f,inset 0 4px 10px #0008}
 .hs .reel{position:relative;width:var(--hc);height:calc(var(--hc)*1.5);border-radius:10px;overflow:hidden;
   background:linear-gradient(180deg,#f3dcb0 0%,var(--cream) 18%,#fffdf6 50%,var(--cream) 82%,#f3dcb0 100%)}
 .hs .reel::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:10px;box-shadow:inset 0 12px 12px -8px rgba(60,20,0,.45),inset 0 -12px 12px -8px rgba(60,20,0,.45)}
@@ -26,7 +27,7 @@ function css(){ if($('#hsCss')) return; document.head.appendChild(h(`<style id="
 .hs .reel.win .cell img{filter:drop-shadow(0 0 8px #ffd23f) drop-shadow(0 0 4px #fff);animation:winC .5s ease-in-out infinite alternate}
 @keyframes winC{to{transform:scale(1.12) rotate(-4deg)}}
 .hs .reel.dim{opacity:.35}
-.hs .pt{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:10px;padding:6px 10px;border-radius:10px;background:#14061acc;font-size:11px;font-weight:800}
+.hs .pt{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:8px 10px;border-radius:10px;background:linear-gradient(180deg,#2a0f22,#14061a);box-shadow:0 0 0 2px #8a4b0f,inset 0 2px 6px #0008;font-size:12px;font-weight:800}
 .hs .pt div{display:flex;justify-content:space-between;color:#ffd9c2;padding:0 2px;border-radius:5px}
 .hs .pt b{font-family:"Dela Gothic One";color:var(--gold);font-weight:400}
 .hs .pt div.on{background:#ffd23f;color:#6d0a1e}.hs .pt div.on b{color:#6d0a1e}
