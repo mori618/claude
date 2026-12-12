@@ -159,6 +159,10 @@ body[data-mode=cool] #reelBg div{background:repeating-linear-gradient(100deg,tra
   padding:6px 26px 8px;border-radius:16px;white-space:nowrap;font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:28px;letter-spacing:2px;color:#fff;
   background:linear-gradient(180deg,#ff5a4a,#c8102e 60%,#8a0718);border:3px solid #ffd23f;
   box-shadow:0 4px 0 #5a0a14,0 0 0 3px #5a0a14,0 0 22px rgba(255,80,60,.9);text-shadow:0 2px 0 #5a0a14;transition:opacity .15s,transform .2s cubic-bezier(.3,1.6,.5,1)}
+#testPanel{position:fixed;left:6px;bottom:6px;z-index:50;display:flex;flex-direction:column;gap:4px;font:12px "M PLUS Rounded 1c",sans-serif}
+#testPanel b{color:#fff;background:#0008;padding:2px 6px;border-radius:6px}
+#testPanel button{font:inherit;padding:6px 8px;border-radius:8px;border:2px solid #fff;background:#333c;color:#fff}
+#testPanel button.on{background:#c8102e}
 #pushBanner.on{opacity:1;transform:translate(-50%,-55%) scale(1);animation:pushBob .45s ease-in-out .2s infinite alternate}
 @keyframes pushBob{to{transform:translate(-50%,-62%) scale(1.04)}}
 #pushBanner.S{background:linear-gradient(180deg,#ffffff,#cfd6e0 55%,#8a93a3);color:#2c3340;text-shadow:0 1px 0 #fff;border-color:#fff;box-shadow:0 4px 0 #3d4452,0 0 0 3px #3d4452,0 0 22px rgba(220,230,255,.95)}
@@ -755,7 +759,7 @@ body[data-mode=normal][data-reel=niji] #reelBg div,.sprev.reel-niji span{backgro
   <b>ほかほかスロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
   <b>ひえひえスロット</b>：しくしくがそろうと突入。泣き・へとへと・半分のたい焼きが多く、ふつう・にっこり・おさんぽ・ひとやすみは元気のない子に入れかわる（役と配当は同じ）。頭の半分のすぐ右にしっぽの半分が並ぶと「くっついた！」で小さなあんこ。配当少なめ、ゲージがたまりにくい。そのかわり、おまけ効果が起きやすい。当たると2回に1回くらい上下のランプが1セット消え、5セット全部消えたらいつものスロットにもどる。<br>
   <b>リプレイ</b>：ふつうがそろうと、次の1回はあんこを使わずに回せる。<br>
-  <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。ごくまれに、ジャンボが2列（ダブルジャンボ）・3列（トリプルジャンボ）同時にそろう。<br><b>おして！</b>：最後のリールが回っているとき、ときどきボタンが「STOP」になる。押すとリールが止まる。回した瞬間にボタンが光ることもある。銀は、止まるときに金に変われば大当たり。ボタンの色が変わったら当たり確定（銀＝小当たり、金＝当たり、押すと銀が金に＝大当たり、虹＝超当たり）。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>図鑑</b>：リールでそろえたたい焼きが載る。リールに出ないたい焼きは、できごと（5連チャン・焼き増し完走など）で会える。はじめて載ったら、ボーナスあんこ。10・20・30種類とコンプリートで、ごほうびのリール背景がもらえる。<br><b>着せ替え</b>：あんこでリールの背景や、背景に流れるたい焼きの流れ方を買って、切りかえられる。流れるたい焼きは、図鑑で会えたたい焼きから4つまで選べる。BGMも、いつも・ホカホカ・ひえひえごとに選べる。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
+  <b>連チャン</b>：当たりが続くほど次が当たりやすく、フィーバーゲージも多めにたまる。<br><b>フィーバー継続</b>：フィーバーの最後に継続チャレンジ。フィーバー中の当たりが多いほど継続しやすい。<br><b>窯のあんこ</b>：毎回BETの一部が窯にたまり、ジャンボたい焼きで総取り。ごくまれに、ジャンボが2列（ダブルジャンボ）・3列（トリプルジャンボ）同時にそろう。<br><b>おして！</b>：最後のリールが回っているとき、ときどきボタンが「STOP」になる。押すとリールが止まる。回した瞬間にボタンが光ることもある。色なしでも、押すタイミングしだいでそろうことがある。銀は、止まるときに金に変われば大当たり。ボタンの色が変わったら当たり確定（銀＝小当たり、金＝当たり、押すと銀が金に＝大当たり、虹＝超当たり）。<br><b>焼き直し</b>：リーチがはずれたら、3本目だけ焼き直せる。費用は毎回変わるので、おトクな時に勝負。<br><b>図鑑</b>：リールでそろえたたい焼きが載る。リールに出ないたい焼きは、できごと（5連チャン・焼き増し完走など）で会える。はじめて載ったら、ボーナスあんこ。10・20・30種類とコンプリートで、ごほうびのリール背景がもらえる。<br><b>着せ替え</b>：あんこでリールの背景や、背景に流れるたい焼きの流れ方を買って、切りかえられる。流れるたい焼きは、図鑑で会えたたい焼きから4つまで選べる。BGMも、いつも・ホカホカ・ひえひえごとに選べる。<br><b>もうひと焼き</b>：当たりのあと、ときどき「さらにチャンス！」が来る。2枚から焼きたてを当てれば2倍、こげてもそのまま。<br><b>焼き増し</b>：焼きたてを引いたら、さらに倍をねらえる（最大8倍）。ただし、こげると増えたぶんはなくなる。持ち帰るのも自由。</p>
   <button class="more" id="moreBtn">くわしい確率を見る</button>
   <div id="moreBox" hidden></div>
   <button class="close" data-close>とじる</button>
@@ -1082,6 +1086,34 @@ class Reel{
       this.render();
       if(p>=1){ this.state='idle'; this.i=this.target; this.render(); Snd.stop(); this.resolve&&this.resolve(); }
     }
+  }
+  // 目押し用：ねらいのたい焼きがcycleコマに1つ流れてくる帯に組みかえる（速く回っている間に）
+  meoshiLoop(target,cycle,avoid){
+    const L=cycle*4, base=[];
+    for(let k=0;k<L;k++){
+      if(k%cycle===0){ base.push(target); continue; }
+      let s, n=0; do{ s=this.rnd(); n++; }while((s===target||avoid.includes(s))&&n<200);
+      if(s===target||avoid.includes(s)) s='basic';
+      base.push(s);
+    }
+    this.loopLen=L;
+    this.setStrip(base.concat(base.slice(0,4)),Math.random()*L);
+    this.state='spin';
+  }
+  // 目押しで止める。押した位置から slip コマ先までに、ねらいがrow段に来ればそこで止まる
+  meoshiStop(target,row,slip){
+    return new Promise(res=>{
+      const L=this.loopLen, base=this.syms.slice(0,L), get=k=>base[((k%L)+L)%L];
+      const fi=Math.floor(this.i), frac=this.i-fi;
+      let s=0, hit=false;
+      for(;s<=slip;s++){ if(get(fi-s+row)===target){ hit=true; break; } }
+      if(!hit) s=0;
+      const n=fi-s, arr=[];
+      for(let k=n-1;k<=fi+3;k++) arr.push(get(k));
+      this.setStrip(arr,(fi-(n-1))+frac);
+      this.from=this.i; this.target=1; this.t=0; this.dur=.16+s*.09; this.state='stopping';
+      this.resolve=()=>res({hit,syms:arr.slice(1,4)});
+    });
   }
   stop(result,dur=.42){
     return new Promise(res=>{
@@ -1554,6 +1586,19 @@ function btnReset(){ const b=$('#spinBtn'); b.classList.remove(...BTN_CLS); b.qu
 // 押せ！にする割合（リーチのとき）。色つきの当たりほど出やすい
 const PUSH_ODDS={R:.85,SG:.75,G:.55,S:.3,none:.22};
 let pushResolve=null;
+// 目押しリーチ：色なしの「おして！」は、押すタイミングしだいでそろうことがある（狙えとは見せない）
+//   speed：回る速さ（1秒に何コマ）、cycle：ねらいのたい焼きが何コマに1つ流れてくるか
+//   slip：押した位置から何コマ先まで、すべりこんで止まれるか
+const MEOSHI = {
+  win  :{speed:5.5, cycle:6, slip:3},    // 当たりを引いているとき：多少ずれてもすべりこむ（大きくずれると外れる）
+  fake :{speed:6.5, cycle:6, slip:0},    // 引いていないとき：ぴったり押せば当たる（すべって外れることはない）
+  fakeJ:{speed:8,   cycle:7, slip:0}     // ジャンボで引いていないとき：速いのでぴったりがむずかしい
+};
+const MEOSHI_COLOR = .5;   // 当たりのリーチで「おして！」が出たとき、色で確定を見せる割合（のこりは目押し勝負）
+let meoshiOut=null;        // このスピンの目押しの結果 'hit'／'miss'
+let spinKakutei=false;     // 予告で確定を見せた（ジャンボが横切った）スピン
+// テスト用：URLに ?test=1（または #test）をつけると、リーチを目押しにする切りかえが出る（yurand.com では出さない）
+const TEST = (!/(^|\.)yurand\.com$/.test(location.hostname) && (/[?&]test=1/.test(location.search) || location.hash==='#test')) ? {mode:'off'} : null;
 // 回す前にボタンの色を決める。色が出たら、その回は当たり確定（色が出ている間はBETを変えられない）
 const PRE_ODDS={R:.3,SG:.22,G:.14,S:.07};
 let preOut=null;
@@ -1585,6 +1630,22 @@ function pushStop(tier){
       if(tier==='SG'){ btnCrown=true; btnColor('G'); b.classList.remove('up'); void b.offsetWidth; b.classList.add('up'); flash('#ffd23f'); Snd.win(2); }
       else Snd.lever();
       res(); };
+    pushResolve=fin;
+    const to=setTimeout(fin,6000);   // 押さなくても6秒で止まる
+  });
+}
+// 目押しリーチ：見た目はふつうの色なし「おして！」と同じ。押したタイミングで止まる位置が決まる
+function meoshiPress(i,target,row,cfg){
+  return new Promise(res=>{
+    const b=$('#spinBtn'), r=reels[i];
+    b.querySelector('span').textContent='STOP'; btnImg('none');
+    const pb=$('#pushBanner'); pb.className=''; void pb.offsetWidth; pb.classList.add('on');
+    b.classList.add('push'); setMsg('ボタンをおして止めて！',true);
+    let done=false;
+    const fin=async()=>{ if(done) return; done=true; pushResolve=null; clearTimeout(to);
+      b.classList.remove('push'); pb.className='';
+      Snd.lever();
+      res(await r.meoshiStop(target,row,cfg.slip)); };
     pushResolve=fin;
     const to=setTimeout(fin,6000);   // 押さなくても6秒で止まる
   });
@@ -1751,7 +1812,7 @@ async function spinInner(){
   }else{
     S.fever--; $('#sub').textContent=`FEVER 残り ${S.fever} 回`;
   }
-  S.spinning=true; S.idleAt=Date.now(); S.spinReach=0;
+  S.spinning=true; S.idleAt=Date.now(); S.spinReach=0; meoshiOut=null; spinKakutei=false;
   $('#spinBtn').classList.add('busy'); $('#win').textContent='0';
   clearWinMarks(); clearOverlay(); updateHud();
   // フィーバー中でなければ、おまけ効果の残りが1回へる（このスピンが終わったら）
@@ -1763,6 +1824,8 @@ async function spinInner(){
 
   const modeAtStart=S.mode;
   let outcome=preOut??lottery(); preOut=null; S.preColor=false;
+  const testOn=!!(TEST&&TEST.mode!=='off');
+  if(testOn){ outcome=TEST.mode==='win'?pick(['walk','tea','matcha','love']):TEST.mode==='jumbo'?'jumbo':'fake'; btnReset(); }
   // 火力アップ：当たりがこげることがある（フィーバー中は減らない）
   const firing=S.fire>0 && !(S.fever>0);
   if(firing){ S.fire--; if(!['lose','fake','jumbo'].includes(outcome) && Math.random()<FIRE_BURN) outcome='koge'; }
@@ -1775,7 +1838,8 @@ async function spinInner(){
   Snd.lever();
   reels.forEach((r,i)=>setTimeout(()=>r.start(),i*70));
   // ちょっかい予告（フィーバー中は出さない）。ジャンボが横切ったときは、ほかの予告は出さない
-  { const lv=!(S.fever>0)?peekYokoku(outcome):0;
+  if(!testOn){ const lv=!(S.fever>0)?peekYokoku(outcome):0;
+    if(lv===2 && outcome==='jumbo') spinKakutei=true;
     if(lv>=2 && document.querySelector('.jumbo.cross')) await sleep(1500);
     else { await yokoku(outcome); if(lv>=3) await sleep(400); } }
 
@@ -1867,7 +1931,7 @@ async function spinInner(){
     Snd.lose();
     if(S.chain>=2 && S.fever<=0 && !S.feverTotal) setTimeout(()=>setMsg(`${S.chain}連チャンでストップ…`),900);
     S.chain=0; updateChain();
-    if(outcome==='fake'){ peek('sad','おしい…'); setMsg('おしい…！'); }
+    if(outcome==='fake'||meoshiOut){ peek('sad','おしい…'); setMsg('おしい…！'); }
     else { if(Math.random()<.18 && !koge.length) peek('sad'); setMsg(koge.length?(notFever?'こげこげ！ こげが1つたまった':`こげこげ延長！ フィーバー残り ${S.fever} 回`):bigBake?'こげが1つたまった！':S.gauge===KOGE_MAX-1?'もうすぐ焼き上がり…':'ハズレ… もう一回焼こう', bigBake); }
   }
 
@@ -1956,8 +2020,30 @@ async function reachAndStop(grid,i,outcome){
   reels[i].vTarget=7;
   const hb=setInterval(()=>Snd.heart(),ext?420:520);
   const upg=tier==='SG' && $('#spinBtn').classList.contains('bG');
-  const push=i===NR-1 && Math.random()<(PUSH_ODDS[tier||'none'])*(S.fever>0?.4:1);
-  if(push){
+  let push=i===NR-1 && Math.random()<(PUSH_ODDS[tier||'none'])*(S.fever>0?.4:1);
+  // 目押しリーチにするか（3列で、リーチが1本だけのとき）。色が出ている・確定予告が出たときは目押しにしない
+  const bcl=$('#spinBtn').classList, colored=bcl.contains('bS')||bcl.contains('bG')||bcl.contains('bR');
+  let mcfg=null;
+  if(NR===3 && i===2 && reach.length===1 && findReach(grid).length===1 && !colored && !spinKakutei){
+    if(TEST&&TEST.mode!=='off') push=true;
+    if(push){
+      // うっとり・ぽっはボタンの色がない当たりなので、いつも目押し（当たりのすべりこみ）にする
+      if(outcome==='fake') mcfg=jumbo?MEOSHI.fakeJ:MEOSHI.fake;
+      else if(!tier || (TEST&&TEST.mode!=='off') || Math.random()>=MEOSHI_COLOR) mcfg=MEOSHI.win;
+    }
+  }
+  if(mcfg){
+    const rc=reach[0], ln=LINES[rc.li], row=ln[2];
+    const target=rc.jumbo?'tail':([grid[0][ln[0]],grid[1][ln[1]]].find(s=>s!=='wild')||'wild');
+    // 速く回っているうちに帯を組みかえて、ゆっくりにする
+    reels[i].meoshiLoop(target,mcfg.cycle,['wild','head','body','tail']);
+    reels[i].vTarget=mcfg.speed;
+    await sleep(jumbo?1300:900);
+    const out=await meoshiPress(i,target,row,mcfg);
+    clearInterval(hb);
+    grid[i]=out.syms;
+    meoshiOut=out.hit?'hit':'miss';
+  }else if(push){
     await sleep(jumbo?1400:900);
     await pushStop(upg?'G':tier);
     clearInterval(hb);
@@ -2748,6 +2834,17 @@ document.querySelectorAll('[data-gclose]').forEach(b=>b.addEventListener('click'
   });
 })();
 
+/* ========== テスト用の切りかえ（?test=1 のときだけ） ========== */
+if(TEST){
+  const p=document.createElement('div'); p.id='testPanel';
+  p.innerHTML='<b>テスト：リーチ</b>';
+  [['off','ふつう'],['win','目押し（当たり）'],['fake','目押し（はずれ）'],['jumbo','目押し（ジャンボ）']].forEach(([k,l])=>{
+    const b=document.createElement('button'); b.textContent=l; b.dataset.k=k; if(k==='off') b.classList.add('on');
+    b.addEventListener('click',()=>{ TEST.mode=k; p.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.k===k)); });
+    p.appendChild(b);
+  });
+  document.body.appendChild(p);
+}
 /* ========== ループ ========== */
 let last=performance.now();
 function loop(now){
