@@ -71,7 +71,7 @@ function upd(){
   const playing=pot>0;
   q('[data-play]').style.display=playing?'':'none';
   q('[data-go]').style.display=playing?'none':''; bet.el.style.display=playing?'none':'';
-  q('[data-take]').style.display=playing&&n>0?'':'none'; q('[data-how]').style.display=playing&&n>0?'none':'';
+  q('[data-take]').style.display=playing&&n>0?'':'none'; q('[data-how]').style.display=playing?'none':'';
   q('[data-takev]').textContent=fmt(pot)+' あんこ';
   q('[data-bet]').textContent=fmt(base||bet.get());
   q('[data-pot]').innerHTML=playing?`<small>いまの賭け金</small>${fmt(pot)}`:`<small>あんこを賭けて、次のカードを当てよう</small>　`;

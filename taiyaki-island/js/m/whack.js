@@ -64,7 +64,7 @@ function render(){
   st.querySelectorAll('.hole').forEach(el=>el.onpointerdown=()=>hit(el));
   q('[data-bet]').textContent=fmt(bet.get()); nextGoal(0); intro();
 }
-function nextGoal(sc){ const g=WK.STEPS.slice().reverse().find(([n])=>sc<n); q('[data-next]').innerHTML=!g?'さいこう倍率！':g[1]<1?`<b>${g[0]}点</b>でBETの${Math.round(g[1]*100)}%もどる`:`<b>${g[0]}点</b>で x${g[1]}！`; }
+function nextGoal(sc){ const g=WK.STEPS.slice().reverse().find(([n])=>sc<n); q('[data-next]').innerHTML=!g?'さいこう倍率！':g[1]<1?`<b>${g[0]}点</b>で${Math.round(g[1]*100)}%もどる`:`<b>${g[0]}点</b>で x${g[1]}！`; }
 function later(fn,ms){ const t=setTimeout(fn,ms); timers.push(t); return t; }
 function showCombo(c){ const e=q('[data-combo]'); if(c<3){ e.classList.remove('on'); return; } const m=WK.comboMult(c);
   e.innerHTML=`${c}コンボ<small>${m>1?'点 x'+m:'あと'+(6-c)+'で x1.5'}</small>`; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }

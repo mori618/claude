@@ -54,6 +54,7 @@ function css(){ if($('#shCss')) return; document.head.appendChild(h(`<style id="
 .sh .take small{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:11px}
 .sh .take:active{transform:translateY(3px)}
 @container (max-height:440px){.sh .host{top:calc(30px + 42px)}.sh .host img{width:min(22cqh,26cqw)}.sh .host .bub{padding:5px 10px;font-size:14px;border-width:2px}}
+.sh .controls{justify-content:center}
 </style>`)); }
 const q=s=>st.querySelector(s);
 const R=()=>SH.ROUNDS;

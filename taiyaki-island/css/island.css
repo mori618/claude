@@ -263,5 +263,6 @@ body.party #bgPattern{opacity:.35;animation:bgScroll 4s linear infinite,hue 2s l
   .controls{gap:6px}
   .sideBtn{height:46px}
   .bigBtn{width:82px;height:82px}
+  .bigBtn img{width:64%;margin-top:-16px}
   .bigBtn span{bottom:7px;font-size:12px;letter-spacing:1px}
 }
