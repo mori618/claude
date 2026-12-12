@@ -128,6 +128,7 @@ function resetArena(){
 // 相手を出す（ステージが変わったときは横から入ってくる）
 function meet(s,slide){
   cur=JK.stageOpp(s); const o=JK.OPP[cur];
+  if(o.kind==='repeat'&&!lastOf[cur]){ lastOf[cur]=JK.KEYS[ri(3)]; hist[cur]=[lastOf[cur]]; }   // きまぐれちゃんは前の手が見えるところから
   q('[data-name]').textContent=o.name; q('[data-trait]').innerHTML=`クセ：<b>${o.trait}</b>`;
   hintH=JK.hint(cur); setFace('idle',slide?'in':''); sayHint(); drawHist(); resetArena();
   if(slide) Snd.tone(660,.08,'triangle',.05);

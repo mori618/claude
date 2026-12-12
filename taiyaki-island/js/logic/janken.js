@@ -5,7 +5,7 @@ const KEYS=['gu','choki','pa'];
 const BEATS={gu:'choki',choki:'pa',pa:'gu'};            // 左が右に勝つ
 const LOSER_OF=k=>BEATS[k];                                // k が勝てる手
 const WINNER_OF=k=>KEYS.find(x=>BEATS[x]===k);             // k に勝てる手
-const LADDER=[1.7,3,5,8.2,14];                         // 連勝ごとの倍率（BETに対して）
+const LADDER=[1.7,2.7,4.4,7.2,12];                         // 連勝ごとの倍率（BETに対して）
 const TELL=.45;                                            // クセどおりに出す確率
 const OPP={
   sunao :{name:'すなおくん',  trait:'言ったとおりの手を出しがち',      kind:'truth', a:TELL, face:{idle:'t00',think:'t12',win:'t11',lose:'t15'}},

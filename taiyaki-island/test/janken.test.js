@@ -5,7 +5,7 @@ assert.equal(JK.WINNER_OF('gu'),'pa'); assert.equal(JK.bestReply('sunao','gu'),'
 assert.equal(JK.bestReply('kimagure',null,'choki'),'gu');
 // 戻り率：k連勝でやめる。読む人と、でたらめに出す人
 function run(stopAt,smart){
-  let st=0,last=null;
+  let st=0,last=JK.KEYS[Math.floor(Math.random()*3)];
   while(true){
     const id=JK.stageOpp(st); const h=JK.hint(id); let r;
     do{ const op=JK.throwHand(id,h,last); const me=smart&&JK.bestReply(id,h,last)||JK.KEYS[Math.floor(Math.random()*3)]; if(id==='kimagure') last=op; r=JK.judge(me,op); }while(r===0);
