@@ -7,7 +7,7 @@ let st,bet,g=[],held=[],phase=0,busy=false,curBet=0;
 const HOST={idle:'t00',hmm:'t28',reach:'t09',win:'t04',big:'t03',lose:'t05',fire:'t06',cry:'t15'};
 const S=()=>{ TI.S.hs=TI.S.hs||{heat:0,hot:0}; return TI.S.hs; };
 function css(){ if($('#hsCss')) return; document.head.appendChild(h(`<style id="hsCss">
-.hs{--hc:min(calc(18.4cqw - 5px),24cqh);--rh:calc(var(--hc)*1.45)}
+.hs{--hc:min(calc(18.4cqw - 5px),24cqh);--rh:min(calc(var(--hc)*2),38cqh)}
 .hs .screen{container-type:size;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:8px}
 .hs .hd{display:flex;align-items:center;gap:8px;min-height:0}
 .hs .hd>img{height:min(24cqh,30cqw);filter:drop-shadow(0 4px 4px #0005);animation:bob 1.3s ease-in-out infinite;flex:none}
@@ -35,7 +35,7 @@ function css(){ if($('#hsCss')) return; document.head.appendChild(h(`<style id="
 .hs .strip{position:absolute;left:0;top:0;width:100%}
 .hs .strip.blur{filter:blur(1.6px)}
 .hs .cell{height:var(--rh);display:flex;align-items:center;justify-content:center}
-.hs .cell img{width:96%;height:74%;object-fit:contain}
+.hs .cell img{width:100%;height:64%;object-fit:contain}
 .hs .reel.held{box-shadow:0 0 0 3px var(--red),0 0 12px rgba(200,16,46,.8)}
 .hs .reel .hb{position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:2;font-family:"Dela Gothic One";font-size:11px;color:#fff;background:var(--red);border-radius:6px;padding:0 6px;letter-spacing:1px;display:none}
 .hs .reel.held .hb{display:block}
@@ -80,13 +80,8 @@ function render(){
 function idle(){ const s=S();
   if(s.hot>0) say('fire',`アツアツタイム中！ あと${s.hot}回、グラサンが出やすいぞ`);
   else say('idle','5つ回して、残すのを選んでもう一回。そろえば大当たり！'); }
-function toggle(i){ if(phase!==1||busy) return; held[i]=!held[i]; Snd.click(); paintHeld(); aim(); }
+function toggle(i){ if(phase!==1||busy) return; held[i]=!held[i]; Snd.click(); paintHeld(); }
 function paintHeld(){ st.querySelectorAll('.reel').forEach((r,i)=>{ r.classList.toggle('held',held[i]); r.classList.toggle('pickable',phase===1); }); }
-// 残したものから、ねらえる役を表に光らせる
-function aim(){ const keep=g.filter((s,i)=>held[i]), c={}; let w=0; keep.forEach(s=>s==='wild'?w++:c[s]=(c[s]||0)+1);
-  const top=Math.max(0,...Object.values(c))+w, free=5-keep.length, reachTop=top+free;
-  st.querySelectorAll('.pt div[data-p]').forEach(d=>{ const id=d.dataset.p;
-    const need={two:2,three:3,full:3,four:4,five:5,five_love:5,five_wild:5}[id]; d.classList.toggle('can',reachTop>=need&&id!=='five_wild'&&id!=='five_love'); }); }
 async function spinReel(i,k,dur){
   const r=st.querySelectorAll('.reel')[i], strip=r.querySelector('.strip'), ch=r.getBoundingClientRect().height;
   const p=HS.picker(S().hot>0), n=Math.round(dur/70), keys=[k,...Array.from({length:n},p),g[i]];
@@ -107,7 +102,7 @@ async function go(){
     say(S().hot>0?'fire':'idle','それっ！');
     const p=HS.picker(S().hot>0), nx=g.map(()=>p());
     await Promise.all(nx.map((k,i)=>spinReel(i,k,650+i*170))); g=nx;
-    const pre=HS.evalHand(g); held=HS.suggest(g); phase=1; paintHeld(); aim();
+    const pre=HS.evalHand(g); held=HS.suggest(g); phase=1; paintHeld();
     st.querySelectorAll('.pt div').forEach(d=>d.classList.toggle('on',d.dataset.p===pre.id));
     const nk=held.filter(Boolean).length;
     if(pre.id!=='none') say('win',`いま${HS.name(pre.id)}！ 残して、もっと上をねらおう`);
@@ -135,7 +130,7 @@ async function go(){
       if(r.mult>=25){ q('.cab').classList.add('hot'); say('big',`${HS.name(r.id)}！！ やったな！`,'joy'); }
       else if(r.mult>=2) say('win',`${HS.name(r.id)}！ いいぞ！`,'joy'); else say('win',`${HS.name(r.id)}。ちょっと戻ってきた`);
       setMsg(`${HS.name(r.id)}！ ${fmt(win)} あんこ`,true);
-      if(setRec('holdslot','max',win)){ q('[data-rec]').textContent=fmt(win); setTimeout(()=>banner('新記録！','gold small'),900); } }
+      if(setRec('holdslot','max',win)&&r.mult>=2){ q('[data-rec]').textContent=fmt(win); setTimeout(()=>banner('新記録！','gold small'),900); } }
     else { Snd.lose(); say(reach?'cry':'lose',reach?'うわー、おしい！':'そろわなかった…','sad'); setMsg(S().hot?'そろわなかった…':'そろわなかった… ゲージが1つたまった'); }
     gauge();
     if(nh.start){ await sleep(win>0?1400:700); st.querySelector('.hs').classList.add('fire'); flash('#ff7a1a'); Snd.big(); banner('アツアツタイム！','gold');
