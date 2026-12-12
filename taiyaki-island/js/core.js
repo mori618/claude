@@ -222,3 +222,10 @@ function scorePay(bet,score,per){ return Math.floor(bet*Math.max(0,score)/per); 
 /* 島専用の無印・2（iframe）があんこを変えたら、島の表示も合わせる */
 window.TI_syncAnko=v=>{ if(Number.isFinite(v) && v!==TI.S.anko) setAnko(v); };
 addEventListener('storage',e=>{ if(e.key!==KEY||!e.newValue) return; try{ const v=JSON.parse(e.newValue).anko; window.TI_syncAnko(v); }catch(_){} });
+
+/* 台ごとの記録（最大連勝・最高得点など）。更新したら true */
+function rec(id,key){ return TI.S.rec?.[id]?.[key]||0; }
+function setRec(id,key,v){ TI.S.rec=TI.S.rec||{}; const r=TI.S.rec[id]=TI.S.rec[id]||{}; if(v>(r[key]||0)){ r[key]=v; TI.save(); return true; } return false; }
+/* 結果の前の「ため」の音 */
+Snd.drum=function(n=6,step=.07){ for(let i=0;i<n;i++) this.tone(140+i*12,.06,'triangle',.07,i*step); };
+Snd.voice=function(f){ this.tone(f,.12,'square',.05); this.tone(f*1.5,.08,'triangle',.03,.02); };
