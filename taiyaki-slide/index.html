@@ -17,6 +17,8 @@
   .spd{text-align:right;font-weight:900;line-height:1;text-shadow:0 2px 0 #fff8ec;}
   .spd b{font-size:32px;font-variant-numeric:tabular-nums;}
   .spd small{font-size:15px;margin-left:3px;}
+  #hud.night{color:#fff8ec;}
+  #hud.night .dist,#hud.night .best,#hud.night .spd{text-shadow:0 2px 0 #0d1838;}
   .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
     background:rgba(255,240,215,.72);color:#5a2e0c;text-align:center;padding:24px;box-sizing:border-box;}
   .overlay.hide{display:none;}
@@ -82,7 +84,8 @@ const DRAG = 0.000075;   // 空気抵抗
 const ROLL = 12;         // 転がり抵抗
 const M = 50;            // 1m = 50ワールド単位
 const SLOPE_DOWN = 0.07; // 地形全体の下り具合
-const UPHILL_EXTRA = 0.6; // のぼり坂で余分にかかる減速（重力の何割か）
+const UPHILL_EXTRA = 0.6;
+const DRAG_MAX_M = 2000;  // 空気抵抗が距離で強くなるのはここまで（それより先は一定） // のぼり坂で余分にかかる減速（重力の何割か）
 
 // ---------- 地形 ----------
 // keypoints: 谷と山が交互に並ぶ。区間はコサイン補間
@@ -347,7 +350,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 document.getElementById('startBtn').addEventListener('click', start);
 document.getElementById('retryBtn').addEventListener('click', start);
 function start(){
-  reset(); state = 'play'; pressing = false;
+  reset(); state = 'play'; pressing = false; sceneIdx = -1;
   document.getElementById('start').classList.add('hide');
   document.getElementById('over').classList.add('hide');
 }
@@ -370,7 +373,7 @@ function step(dt){
   const g = G * (pressing ? PRESS_G : 1) * (p.fever>0 ? 1.15 : 1);
   const spd = Math.hypot(p.vx, p.vy);
   // 抵抗
-  const dragA = DRAG*(1 + Math.max(0,p.x/M)/2500)*spd*spd + (p.ground ? ROLL : 0);
+  const dragA = DRAG*(1 + Math.min(DRAG_MAX_M, Math.max(0,p.x/M))/2500)*spd*spd + (p.ground ? ROLL : 0);
   if(spd > 0.01){ const k = Math.max(0, spd - dragA*dt)/spd; p.vx *= k; p.vy *= k; }
 
   // のぼり坂では追加で減速
@@ -483,36 +486,92 @@ function popup(text, color){ popups.push({text, color, life:1.0}); }
 // ---------- 描画 ----------
 function w2s(x,y){ return [(x-cam.x)*cam.s + W/2, (y-cam.y)*cam.s + H/2]; }
 
+// ---------- 背景の移り変わり ----------
+// 800mごとに 昼 → 夕焼け → 夜 → 朝焼け → 昼… と変わる（変わり目の200mでなめらかにつなぐ）
+const SCENES = [
+  {name:'お昼の海',   top:'#5bbcf0', mid:'#d9f2fc', sea0:'#9bd8ee', sea1:'#5fb4dc', fw1:'#78c6e6', fw2:'#54aad6',
+   w0:'#3fb6dd', w1:'#2384c2', w2:'#14518f', edge:'#9fe2f5', band:'#82d7f0', sun:'#fffae1', sunY:0.18, cloud:'#ffffff', stars:0, glint:'#ffffff'},
+  {name:'夕焼けの海', top:'#f08a5d', mid:'#ffd39a', sea0:'#f3b28a', sea1:'#c07a8a', fw1:'#d98f88', fw2:'#a96a86',
+   w0:'#e0806e', w1:'#9a4f78', w2:'#4a2a5c', edge:'#ffc9a0', band:'#f0a283', sun:'#fff0b0', sunY:0.42, cloud:'#ffd8c4', stars:0, glint:'#fff2c8'},
+  {name:'夜の海',     top:'#0d1838', mid:'#2a3d72', sea0:'#24406e', sea1:'#16284e', fw1:'#223a66', fw2:'#1a2f58',
+   w0:'#27508a', w1:'#163768', w2:'#0a1a3a', edge:'#7fb6e8', band:'#2f5f98', sun:'#fff8d8', sunY:0.16, cloud:'#4a5a86', stars:1, glint:'#cfe2ff'},
+  {name:'朝焼けの海', top:'#7d9be0', mid:'#ffd0c4', sea0:'#c7c6e6', sea1:'#7e9fd0', fw1:'#a9b6de', fw2:'#7c97cc',
+   w0:'#6aa7dc', w1:'#3a74b8', w2:'#1c3f80', edge:'#d6e4ff', band:'#9cc0ea', sun:'#fff4dc', sunY:0.38, cloud:'#ffe4e0', stars:0, glint:'#ffffff'},
+];
+const SCENE_LEN = 800, SCENE_FADE = 200;
+let sceneNow = null, sceneIdx = -1;
+const hudEl = document.getElementById('hud');
+function lerpHex2(rgb, hex, t){ const a = rgb.match(/\d+/g).map(Number), b = hexA(hex); return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')'; }
+function hexA(h){ return [1,3,5].map(i=>parseInt(h.substr(i,2),16)); }
+function lerpHex(a,b,t){ const pa=hexA(a), pb=hexA(b); return 'rgb('+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t)).join(',')+')'; }
+function sceneAt(d){
+  d = Math.max(0, d);
+  const k = Math.floor(d / SCENE_LEN), into = d - k*SCENE_LEN;
+  const A = SCENES[k % SCENES.length], B = SCENES[(k+1) % SCENES.length];
+  let t = 0;
+  if(into > SCENE_LEN - SCENE_FADE){ t = (into - (SCENE_LEN - SCENE_FADE)) / SCENE_FADE; t = t*t*(3-2*t); }
+  const o = {};
+  for(const key in A){
+    if(key === 'name') continue;
+    o[key] = typeof A[key] === 'number' ? A[key] + (B[key]-A[key])*t : lerpHex(A[key], B[key], t);
+  }
+  o.idx = t < 0.5 ? k : k+1;
+  return o;
+}
 function drawSky(){
   const d = p.x/M;
-  const t = (Math.sin(d/900)+1)/2; // 距離でゆっくり空の色が変わる
-  const g = ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0, mix('#5bbcf0','#8fcdf2',t));
-  g.addColorStop(0.5, mix('#d9f2fc','#fbead6',t));
+  const S = sceneAt(d); sceneNow = S;
+  if(state === 'play' && S.idx !== sceneIdx){
+    if(sceneIdx >= 0) popups.push({text: SCENES[S.idx % SCENES.length].name, color:'#2a6fa8', life:1.6, banner:true});
+    sceneIdx = S.idx;
+  }
+  hudEl.classList.toggle('night', S.stars > 0.5);
+  const g = ctx.createLinearGradient(0,0,0,H*0.5);
+  g.addColorStop(0, S.top); g.addColorStop(1, S.mid);
   ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
-  // 太陽
-  ctx.fillStyle = 'rgba(255,250,225,.9)';
-  ctx.beginPath(); ctx.arc(W*0.8, H*0.18, Math.min(W,H)*0.07, 0, Math.PI*2); ctx.fill();
+  // 星
+  if(S.stars > 0.01){
+    ctx.fillStyle = `rgba(255,255,240,${0.85*S.stars})`;
+    for(let i=0;i<60;i++){
+      const px = ((i*137.5 - cam.x*0.004) % W + W) % W;
+      const py = (i*71.3 % (H*0.45));
+      const tw = 0.6 + 0.4*Math.sin(performance.now()*0.003 + i);
+      ctx.globalAlpha = S.stars*tw;
+      ctx.fillRect(px, py, i%7===0 ? 2.5 : 1.5, i%7===0 ? 2.5 : 1.5);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // 太陽・月
+  const r = Math.min(W,H)*0.07;
+  ctx.fillStyle = S.sun;
+  ctx.beginPath(); ctx.arc(W*0.8, H*S.sunY, r, 0, Math.PI*2); ctx.fill();
+  if(S.stars > 0.01){ // 三日月にする
+    ctx.fillStyle = S.top; ctx.globalAlpha = S.stars;
+    ctx.beginPath(); ctx.arc(W*0.8 + r*0.45, H*S.sunY - r*0.2, r*0.9, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
   // 雲
-  ctx.fillStyle = 'rgba(255,255,255,.8)';
+  ctx.fillStyle = S.cloud; ctx.globalAlpha = 0.8;
   for(let i=0;i<5;i++){
     const px = ((i*397 - cam.x*0.015) % (W+300) + W+300) % (W+300) - 150;
     const py = H*0.12 + (i*73 % 120);
     cloud(px, py, 30 + (i*17%25));
   }
+  ctx.globalAlpha = 1;
   // 遠くの海（水平線と遠い波）
   const hz = H*0.5;
   const sea = ctx.createLinearGradient(0, hz, 0, H);
-  sea.addColorStop(0, '#9bd8ee'); sea.addColorStop(1, '#5fb4dc');
+  sea.addColorStop(0, S.sea0); sea.addColorStop(1, S.sea1);
   ctx.fillStyle = sea; ctx.fillRect(0, hz, W, H-hz);
   // 水平線のきらめき
-  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  ctx.fillStyle = S.glint; ctx.globalAlpha = 0.55;
   for(let i=0;i<14;i++){
     const px = ((i*173 - cam.x*0.03) % (W+60) + W+60) % (W+60) - 30;
     ctx.fillRect(px, hz + 6 + (i*37%40), 18 + (i*11%20), 2);
   }
-  farWaves(0.12, 'rgba(120,198,230,.9)', H*0.6, 14, 0.02);
-  farWaves(0.25, 'rgba(84,170,214,.9)', H*0.7, 20, 0.014);
+  ctx.globalAlpha = 1;
+  farWaves(0.12, S.fw1, H*0.6, 14, 0.02);
+  farWaves(0.25, S.fw2, H*0.7, 20, 0.014);
 }
 function cloud(x,y,r){
   ctx.beginPath();
@@ -547,19 +606,20 @@ function drawGround(){
   for(let x=x0; x<=x1+stepW; x+=stepW){ const q = w2s(x, groundY(x)); pts.push(q); if(q[1] < topY) topY = q[1]; }
   // 水の本体（上が明るく、深いほど濃い青）
   const g = ctx.createLinearGradient(0, Math.max(0, topY), 0, H);
-  g.addColorStop(0, fever ? '#5fd3e8' : '#3fb6dd');
-  g.addColorStop(0.5, fever ? '#2f9fd0' : '#2384c2');
-  g.addColorStop(1, '#14518f');
+  const S = sceneNow || sceneAt(p.x/M);
+  g.addColorStop(0, fever ? lerpHex2(S.w0, '#ffe08a', 0.25) : S.w0);
+  g.addColorStop(0.5, S.w1);
+  g.addColorStop(1, S.w2);
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.moveTo(pts[0][0], H+10);
   for(const [sx,sy] of pts) ctx.lineTo(sx, sy);
   ctx.lineTo(pts[pts.length-1][0], H+10); ctx.closePath(); ctx.fill();
   // 水面近くの明るい帯
-  ctx.strokeStyle = fever ? 'rgba(160,240,250,.55)' : 'rgba(130,215,240,.5)';
+  ctx.strokeStyle = S.band; ctx.globalAlpha = 0.5;
   ctx.lineWidth = Math.max(6, 70*cam.s); ctx.lineJoin = 'round';
   ctx.beginPath();
   for(let i=0;i<pts.length;i++){ const [sx,sy] = pts[i]; const yy = sy + Math.max(3, 35*cam.s); if(i===0) ctx.moveTo(sx,yy); else ctx.lineTo(sx,yy); }
-  ctx.stroke();
+  ctx.stroke(); ctx.globalAlpha = 1;
   // 水中のゆれる線
   ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = Math.max(1.5, 4*cam.s);
   for(const depth of [140, 300, 520]){
@@ -573,7 +633,7 @@ function drawGround(){
     ctx.stroke();
   }
   // 水面のふち（細い明るい線だけ）
-  ctx.strokeStyle = fever ? '#b8f3fb' : '#9fe2f5'; ctx.lineWidth = Math.max(2, 5*cam.s);
+  ctx.strokeStyle = fever ? '#fff1b8' : S.edge; ctx.lineWidth = Math.max(2, 5*cam.s);
   ctx.beginPath();
   for(let i=0;i<pts.length;i++){ const [sx,sy] = pts[i]; if(i===0) ctx.moveTo(sx,sy); else ctx.lineTo(sx,sy); }
   ctx.stroke();
@@ -635,6 +695,15 @@ function drawFx(){
   }
   ctx.globalAlpha = 1;
   for(const q of popups){
+    if(q.banner){ // 背景が変わったときの名前（画面上のほうに出す）
+      const a = Math.min(1, q.life*2, (1.6-q.life)*6);
+      ctx.globalAlpha = Math.max(0,a);
+      ctx.font = '900 24px sans-serif'; ctx.textAlign = 'center';
+      const y = H*0.24;
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,248,236,.95)'; ctx.strokeText(q.text, W/2, y);
+      ctx.fillStyle = q.color; ctx.fillText(q.text, W/2, y);
+      continue;
+    }
     const [sx,sy] = w2s(p.x, p.y);
     const t = 1 - q.life;
     ctx.globalAlpha = Math.min(1, q.life*2);
