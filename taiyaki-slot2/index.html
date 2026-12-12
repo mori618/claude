@@ -1595,7 +1595,7 @@ const MEOSHI = {
   fakeJ:{speed:8,   cycle:7, slip:0}     // ジャンボで引いていないとき：速いのでぴったりがむずかしい
 };
 const MEOSHI_COLOR = .5;   // 当たりのリーチで「おして！」が出たとき、色で確定を見せる割合（のこりは目押し勝負）
-let meoshiOut=null;        // このスピンの目押しの結果 'hit'／'miss'／'slip'
+let meoshiOut=null;        // このスピンの目押しの結果 'hit'／'miss'
 let spinKakutei=false;     // 予告で確定を見せた（ジャンボが横切った）スピン
 // テスト用：URLに ?test=1（または #test）をつけると、リーチを目押しにする切りかえが出る
 const TEST = (/[?&]test=1/.test(location.search) || location.hash==='#test') ? {mode:'off'} : null;
