@@ -670,6 +670,18 @@ body[data-mode=normal][data-reel=niji] #reelBg div,.sprev.reel-niji span{backgro
 #dexDetail .dh{font-size:11px;color:#d6e8ffaa;margin-top:10px}
 #dexDetail .dc{font-weight:800;font-size:13px;color:rgb(var(--t15));margin-top:4px}
 .rk1{color:#e8dccb}.rk2{color:#5ad6ff}.rk3{color:var(--gold)}.rk4{color:#e08aff}.rk5{background:linear-gradient(90deg,#ff5a8a,#ffd23f,#7dff6a,#5ad6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* アイランドの中（縦が短い）では、まわりを詰めて下のボタンまで入れる */
+@media (max-height:600px){
+#app{gap:4px;padding-top:calc(env(safe-area-inset-top) + 2px);padding-bottom:calc(env(safe-area-inset-bottom) + 2px)}
+.title{font-size:min(24px,6vw)}.title img{width:min(28px,7vw)}.title .two{font-size:min(28px,7vw)}
+.sub{font-size:9px;letter-spacing:4px;margin-top:0}
+#machine{margin:6px 0 4px;padding:10px 8px 8px}
+#msg{min-height:18px;font-size:13px}
+#spinBtn{width:84px;height:84px}#spinBtn span{bottom:7px;font-size:12px}
+.sideBtn{height:46px}
+#footer button{padding:2px 6px}
+}
 </style>
 </head>
 <body>

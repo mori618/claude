@@ -108,7 +108,7 @@ async function go(){
 function ladder(){ const l=q('[data-lad]'); l.style.display=''; l.innerHTML=Array.from({length:DMAX},(_,i)=>`<span class="${i<dn?'on':''}">x${2**(i+1)}</span>`).join(''); }
 function decide(){ q('[data-win]').textContent=fmt(pot); q('[data-tk]').textContent=`${fmt(pot)} あんこ`; mode('dec');
   q('[data-a="dbl"]').disabled=dn>=DMAX; setMsg(dn?`ダブルアップ ${dn}回成功！ いま ${fmt(pot)}`:`${fmt(pot)} あんこ。もらう？ ダブルアップする？`,true);
-  if(dn) ladder(); }
+  if(dn){ ladder(); q('[data-rk]').textContent=`いま ${fmt(pot)}（${dn}回成功）`; } }
 async function take(){ gain(pot); celebrate(pot,b0,q('.felt')); const nm=setRec('poker','max',pot); if(nm&&pot>b0) setTimeout(()=>banner('新記録！','gold small'),1000);
   setMsg(`${fmt(pot)} あんこ もらった！`,true); say('idle',dn?`${dn}回ダブルアップして ${fmt(pot)}！ 引き際もお見事`:'まいどあり！ またどうぞ'); pot=0; dn=0; phase=0; bet.el.disabled=false; mode('idle'); }
 async function act(a){
