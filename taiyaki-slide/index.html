@@ -331,7 +331,7 @@ document.getElementById('best').textContent = best;
 function reset(){
   genTerrain(); segHint = 0;
   p = {x:10, y:groundY(10), vx:420, vy:0, ground:true, ang:0, airT:0, maxSpd:0, nice:0, combo:0, maxCombo:0, stopT:0, squash:0, fever:0};
-  cam = {x:p.x, y:p.y + 300, s:0.3}; introT = 1.6;
+  cam = {x:p.x, y:p.y + 300, s:0.3, gy:p.y}; introT = 1.6;
   particles = []; popups = []; trail = [];
   resetCheers(); ensureCheers(p.x);
 }
@@ -364,7 +364,7 @@ function gameOver(){
   document.getElementById('rDist').textContent = d;
   document.getElementById('newrec').innerHTML = isNew ? '<span class="newrec">ベスト更新</span>' : '';
   document.getElementById('rStats').innerHTML =
-    `最高スピード ${Math.round(p.maxSpd/M*3.6)} km/h<br>ナイス着地 ${p.nice}回（最大 ${p.maxCombo}連続）<br>ベスト ${best}m`;
+    `最高スピード ${Math.round(p.maxSpd/M*3.6)} km/h<br>ナイス着地 ${p.nice}回<br>ベスト ${best}m`;
   setTimeout(()=>document.getElementById('over').classList.remove('hide'), 700);
 }
 
@@ -454,7 +454,10 @@ function update(dt){
   popups = popups.filter(q=>q.life>0);
 
   // カメラ
-  const gy = groundY(p.x);
+  // 空中では足元の地形の起伏をそのまま追わず、なめらかにならす（カメラのがたつき防止）
+  const gyRaw = groundY(p.x);
+  cam.gy += (gyRaw - cam.gy)*Math.min(1, dt*(p.ground ? 10 : 1.5));
+  const gy = cam.gy;
   const height = Math.max(0, gy - p.y);
   const spd = Math.hypot(p.vx,p.vy);
   if(introT > 0) introT -= dt;
@@ -465,12 +468,13 @@ function update(dt){
   const viewW = W/cam.s, viewH = H/cam.s;
   cam.x = p.x + viewW*0.22;
   const midY = (p.y + gy)/2 + (H>W ? -viewH*0.02 : viewH*0.02);
-  cam.y += (midY - cam.y)*Math.min(1, dt*4);
-  // たい焼きが画面上端に寄りすぎない／地面が下に消えないように
+  // たい焼きが画面上端に寄りすぎない／地面が下に消えないように（目標位置に入れてから、なめらかに追う）
+  let camTarget = midY;
   const topLimit = p.y + viewH*0.5 - viewH*0.2;
-  if(cam.y > topLimit) cam.y = topLimit;
+  if(camTarget > topLimit) camTarget = topLimit;
   const botLimit = gy - viewH*0.5 + viewH*0.08;
-  if(cam.y < botLimit) cam.y = botLimit;
+  if(camTarget < botLimit) camTarget = botLimit;
+  cam.y += (camTarget - cam.y)*Math.min(1, dt*5);
   if(H > W){
     // 縦画面では下3分の1を操作エリアにする。たい焼きの位置は画面の上から6割まで
     const minY = p.y - viewH*0.1;
@@ -489,14 +493,14 @@ function w2s(x,y){ return [(x-cam.x)*cam.s + W/2, (y-cam.y)*cam.s + H/2]; }
 // ---------- 背景の移り変わり ----------
 // 800mごとに 昼 → 夕焼け → 夜 → 朝焼け → 昼… と変わる（変わり目の200mでなめらかにつなぐ）
 const SCENES = [
-  {name:'お昼の海',   top:'#5bbcf0', mid:'#d9f2fc', sea0:'#9bd8ee', sea1:'#5fb4dc', fw1:'#78c6e6', fw2:'#54aad6',
-   w0:'#3fb6dd', w1:'#2384c2', w2:'#14518f', edge:'#9fe2f5', band:'#82d7f0', sun:'#fffae1', sunY:0.18, cloud:'#ffffff', stars:0, glint:'#ffffff'},
+  {name:'お昼の海',   top:'#3a8cc4', mid:'#a9d3ea', sea0:'#5f9fc4', sea1:'#2f6a98', fw1:'#4682af', fw2:'#2d6496',
+   w0:'#3fb6dd', w1:'#2384c2', w2:'#14518f', edge:'#ffffff', band:'#82d7f0', sun:'#fffae1', sunY:0.18, cloud:'#ffffff', stars:0, glint:'#ffffff'},
   {name:'夕焼けの海', top:'#f08a5d', mid:'#ffd39a', sea0:'#f3b28a', sea1:'#c07a8a', fw1:'#d98f88', fw2:'#a96a86',
-   w0:'#e0806e', w1:'#9a4f78', w2:'#4a2a5c', edge:'#ffc9a0', band:'#f0a283', sun:'#fff0b0', sunY:0.42, cloud:'#ffd8c4', stars:0, glint:'#fff2c8'},
+   w0:'#e0806e', w1:'#9a4f78', w2:'#4a2a5c', edge:'#fff0e0', band:'#f0a283', sun:'#fff0b0', sunY:0.42, cloud:'#ffd8c4', stars:0, glint:'#fff2c8'},
   {name:'夜の海',     top:'#0d1838', mid:'#2a3d72', sea0:'#24406e', sea1:'#16284e', fw1:'#223a66', fw2:'#1a2f58',
-   w0:'#27508a', w1:'#163768', w2:'#0a1a3a', edge:'#7fb6e8', band:'#2f5f98', sun:'#fff8d8', sunY:0.16, cloud:'#4a5a86', stars:1, glint:'#cfe2ff'},
+   w0:'#27508a', w1:'#163768', w2:'#0a1a3a', edge:'#dfeaff', band:'#2f5f98', sun:'#fff8d8', sunY:0.16, cloud:'#4a5a86', stars:1, glint:'#cfe2ff'},
   {name:'朝焼けの海', top:'#7d9be0', mid:'#ffd0c4', sea0:'#c7c6e6', sea1:'#7e9fd0', fw1:'#a9b6de', fw2:'#7c97cc',
-   w0:'#6aa7dc', w1:'#3a74b8', w2:'#1c3f80', edge:'#d6e4ff', band:'#9cc0ea', sun:'#fff4dc', sunY:0.38, cloud:'#ffe4e0', stars:0, glint:'#ffffff'},
+   w0:'#6aa7dc', w1:'#3a74b8', w2:'#1c3f80', edge:'#ffffff', band:'#9cc0ea', sun:'#fff4dc', sunY:0.38, cloud:'#ffe4e0', stars:0, glint:'#ffffff'},
 ];
 const SCENE_LEN = 800, SCENE_FADE = 200;
 let sceneNow = null, sceneIdx = -1;
@@ -564,7 +568,7 @@ function drawSky(){
   sea.addColorStop(0, S.sea0); sea.addColorStop(1, S.sea1);
   ctx.fillStyle = sea; ctx.fillRect(0, hz, W, H-hz);
   // 水平線のきらめき
-  ctx.fillStyle = S.glint; ctx.globalAlpha = 0.55;
+  ctx.fillStyle = S.glint; ctx.globalAlpha = 0.35;
   for(let i=0;i<14;i++){
     const px = ((i*173 - cam.x*0.03) % (W+60) + W+60) % (W+60) - 30;
     ctx.fillRect(px, hz + 6 + (i*37%40), 18 + (i*11%20), 2);
@@ -633,7 +637,7 @@ function drawGround(){
     ctx.stroke();
   }
   // 水面のふち（細い明るい線だけ）
-  ctx.strokeStyle = fever ? '#fff1b8' : S.edge; ctx.lineWidth = Math.max(2, 5*cam.s);
+  ctx.strokeStyle = fever ? '#fff6d8' : S.edge; ctx.lineWidth = Math.max(3, 7*cam.s);
   ctx.beginPath();
   for(let i=0;i<pts.length;i++){ const [sx,sy] = pts[i]; if(i===0) ctx.moveTo(sx,sy); else ctx.lineTo(sx,sy); }
   ctx.stroke();
