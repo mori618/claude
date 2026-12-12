@@ -29,7 +29,7 @@ function render(){
       <div class="side"><div class="hand" data-ph></div><div class="tag">あなた<span class="tot" data-pt>-</span></div></div>
     </div></div>`)}
     <div class="msg" data-msg>BETして DEAL</div>
-    <div class="pills" data-play style="display:none"><button class="pill purple" data-a="hit">ヒット<small>もう1枚</small></button><button class="pill" data-a="stand">スタンド<small>ここで勝負</small></button><button class="pill pink" data-a="dbl">ダブル<small>倍にして1枚</small></button></div>
+    <div class="pills" data-play style="display:none"><button class="pill col purple" data-a="hit">ヒット<small>もう1枚</small></button><button class="pill col" data-a="stand">スタンド<small>ここで勝負</small></button><button class="pill col pink" data-a="dbl">ダブル<small>倍にして1枚</small></button></div>
     <div class="controls" data-idle><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG('t30')}"><span>DEAL</span></button><button class="sideBtn" data-how>あそびかた<small>きまり</small></button></div>
   </div>`);
   st.appendChild(m);
@@ -81,7 +81,7 @@ async function finish(){
   else if(dt>21||pt>dt){ win=b0*2; txt=dt>21?'ディーラーがバスト！ 勝ち！':'勝ち！'; }
   else if(pt===dt){ win=b0; txt='引き分け。BETが戻った'; }
   else txt='負け…';
-  if(win>0){ gain(win); q('[data-win]').textContent=fmt(win); if(win>b0) celebrate(win,b0/ (pbj?1:1),q('.felt')); else Snd.coin(); setMsg(`${txt} ${win>b0?fmt(win)+' あんこ':''}`,win>b0); }
+  if(win>0){ gain(win); q('[data-win]').textContent=fmt(win); if(win>b0) celebrate(win,b0,q('.felt')); else Snd.coin(); setMsg(`${txt} ${win>b0?fmt(win)+' あんこ':''}`,win>b0); }
   else { Snd.lose(); if(pt>21) shake(); setMsg(txt); }
   q('[data-go]').disabled=false; busy=false;
 }

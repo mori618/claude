@@ -32,7 +32,7 @@ function setAnko(v,anim=true){
   box.classList.remove('up','down','pop'); void box.offsetWidth;
   box.classList.add(TI.S.anko>=before?'up':'down','pop');
   const t0=performance.now(),d=Math.min(900,200+Math.abs(TI.S.anko-before)/4);
-  (function f(n){ const k=Math.min(1,(n-t0)/d); el.textContent=fmt(before+(TI.S.anko-before)*k); if(k<1) requestAnimationFrame(f); else setTimeout(()=>box.classList.remove('up','down'),400); })(t0);
+  (function f(n){ const k=Math.max(0,Math.min(1,(n-t0)/d)); el.textContent=fmt(before+(TI.S.anko-before)*k); if(k<1) requestAnimationFrame(f); else setTimeout(()=>box.classList.remove('up','down'),400); })(t0);
 }
 function pay(n){ if(TI.S.anko<n) return false; setAnko(TI.S.anko-n); return true; }
 function gain(n){ if(n>0) setAnko(TI.S.anko+n); }
@@ -151,7 +151,7 @@ function renderIsland(){
   const wrap=h(`<div id="island">
     <div class="isTitle"><img src="${IMG('t02')}">たい焼きアイランド<img src="${IMG('t02')}"></div>
     <div class="isSub">TAIYAKI ISLAND</div>
-    <div class="isle"><div class="sea"></div><div class="wave"></div><div class="land"></div><img class="a" src="${IMG('t39')}"><img class="b" src="${IMG('t26')}" style="width:96px"><img class="c" src="${IMG('t30')}"></div>
+    <div class="isle"><div class="sea"></div><div class="wave"></div><div class="land"></div><img class="a" src="${IMG('t39')}"><img class="b" src="${IMG('t08')}"><img class="c" src="${IMG('t30')}"></div>
   </div>`);
   for(const [k,a] of Object.entries(TI.AREAS)){
     const ms=areaMachines(k);

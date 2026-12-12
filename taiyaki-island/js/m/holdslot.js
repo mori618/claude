@@ -9,14 +9,14 @@ const KS=Object.keys(W), TOT=KS.reduce((a,k)=>a+W[k],0);
 const pick=()=>{ let r=Math.random()*TOT; for(const k of KS){ r-=W[k]; if(r<=0) return k; } return 'basic'; };
 let st,bet,g=[],held=[false,false,false,false,false],phase=0,busy=false,curBet=0;
 function css(){ if($('#hsCss')) return; document.head.appendChild(h(`<style id="hsCss">
-.hs{--hc:clamp(54px,16vw,74px)}
+.hs{--hc:clamp(56px,17.4vw,82px)}
 .hs .reels{display:flex;gap:5px;justify-content:center}
-.hs .reel{position:relative;width:var(--hc);height:calc(var(--hc)*1.25);border-radius:10px;overflow:hidden;
+.hs .reel{position:relative;width:var(--hc);height:calc(var(--hc)*1.5);border-radius:10px;overflow:hidden;
   background:linear-gradient(180deg,#f3dcb0 0%,var(--cream) 18%,#fffdf6 50%,var(--cream) 82%,#f3dcb0 100%)}
 .hs .reel::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:10px;box-shadow:inset 0 12px 12px -8px rgba(60,20,0,.45),inset 0 -12px 12px -8px rgba(60,20,0,.45)}
 .hs .strip{position:absolute;left:0;top:0;width:100%}
 .hs .strip.blur{filter:blur(1.4px)}
-.hs .cell{height:calc(var(--hc)*1.25);display:flex;align-items:center;justify-content:center}
+.hs .cell{height:calc(var(--hc)*1.5);display:flex;align-items:center;justify-content:center}
 .hs .cell img{width:92%;height:80%;object-fit:contain}
 .hs .reel.held{box-shadow:0 0 0 3px var(--red),0 0 12px rgba(200,16,46,.8)}
 .hs .reel .hb{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:2;font-family:"Dela Gothic One";font-size:11px;color:#fff;background:var(--red);border-radius:6px;padding:0 6px;letter-spacing:1px;display:none}

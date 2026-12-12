@@ -35,7 +35,7 @@ function render(){
       <div class="hist" data-hist></div>
     </div></div>`)}
     <div class="msg" data-msg>BETして はじめる</div>
-    <div class="pills" data-play style="display:none"><button class="pill purple" data-d="1">ハイ<small data-mh></small></button><button class="pill pink" data-d="-1">ロー<small data-ml></small></button></div>
+    <div class="pills" data-play style="display:none"><button class="pill col purple" data-d="1">ハイ<small data-mh></small></button><button class="pill col pink" data-d="-1">ロー<small data-ml></small></button></div>
     <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG('t30')}"><span>START</span></button><button class="sideBtn on" data-take style="display:none">もらう<small data-takev></small></button><button class="sideBtn" data-how>あそびかた<small>倍率のきまり</small></button></div>
   </div>`);
   st.appendChild(m);

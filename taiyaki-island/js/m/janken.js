@@ -51,7 +51,7 @@ function render(){
 const q=s=>st.querySelector(s);
 function upd(){
   q('[data-bet]').textContent=fmt(base||bet.get());
-  q('[data-take]').style.display=pot>0?'':'none'; bet.el.style.display=pot>0?'none':'';
+  q('[data-take]').style.display=pot>0?'':'none'; q('[data-betslot]').style.display=pot>0?'none':'flex';
   q('[data-takev]').textContent=pot>0?`${fmt(pot)} あんこ`:'';
   q('.lad').querySelectorAll('span').forEach((s,i)=>{ s.className=i<streak?'on':(pot>0&&i===streak?'next':''); });
 }
