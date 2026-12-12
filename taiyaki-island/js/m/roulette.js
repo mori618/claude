@@ -21,11 +21,10 @@ function wheelSvg(){
 function css(){ if($('#rlCss')) return; document.head.appendChild(h(`<style id="rlCss">
 .rl .felt{height:auto;display:flex;flex-direction:column;gap:6px;padding:8px}
 .rl .top{display:flex;align-items:center;gap:10px}
-.rl .wheel{position:relative;width:clamp(118px,30vw,150px);aspect-ratio:1;flex:none}
+.rl .wheel{position:relative;width:clamp(130px,40vw,190px);aspect-ratio:1;flex:none}
 .rl .wheel .w{position:absolute;inset:0;transition:transform 4.2s cubic-bezier(.12,.6,.15,1)}
 .rl .wheel .ball{position:absolute;inset:0;transition:transform 4.2s cubic-bezier(.2,.55,.2,1)}
 .rl .wheel .ball img{position:absolute;left:50%;top:9%;width:15%;margin-left:-7.5%;filter:drop-shadow(0 2px 2px #000a)}
-.rl .wheel::after{content:"";position:absolute;left:50%;top:-6px;margin-left:-7px;border:7px solid transparent;border-top:12px solid var(--gold);filter:drop-shadow(0 2px 0 #0008)}
 .rl .res{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
 .rl .num{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:28px;color:#fff;background:#0006;box-shadow:0 0 0 3px var(--gold)}
 .rl .num.r{background:#d8304f}.rl .num.k{background:#3a1e10}.rl .num.g{background:#3f9a3a}
@@ -62,7 +61,7 @@ function render(){
   </div>`);
   st.appendChild(m);
   bet=betCtl('roulette',[100,500,1000,5000,10000],100); m.querySelector('[data-betslot]').appendChild(bet.el);
-  bet.el.querySelector('small').textContent='チップ1まい（タップで変える）';
+  bet.el.querySelector('small').textContent='チップ1まい';
   m.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>place(c.dataset.k));
   m.querySelector('[data-go]').onclick=spin; m.querySelector('[data-clr]').onclick=clear;
   m.querySelector('.wheel .w').style.transform=`rotate(${rot}deg)`;
@@ -96,14 +95,13 @@ async function spin(){
   q('[data-num]').textContent='?'; q('[data-num]').className='num'; setMsg('');
   for(let i=0;i<26;i++){ Snd.tick(); await sleep(60+i*i*.35); }
   await sleep(300);
-  // 止まったあと、玉と盤を「0度」にそろえ直す（見た目は同じ）
   q('[data-num]').textContent=n; q('[data-num]').className='num '+col(n); Snd.stop();
   hist.push(n); drawHist();
   st.querySelectorAll(`[data-k="n${n}"]`).forEach(c=>c.classList.add('win'));
   let win=0; if(bets['n'+n]) win+=bets['n'+n]*36;
   for(const [k,,f,x] of OUT) if(f(n)){ q(`[data-k="${k}"]`).classList.add('win'); if(bets[k]) win+=bets[k]*x; }
-  if(win>0){ gain(win); q('[data-win]').textContent=fmt(win); celebrate(win,t,q('.wheel')); setMsg(`${n}！ ${fmt(win)} あんこ`,true); if(bets['n'+n]) banner('ストレート！','gold'); }
-  else { Snd.lose(); setMsg(`${n}…はずれ`); }
+  if(win>0){ gain(win); q('[data-win]').textContent=fmt(win); celebrate(win,t,q('.wheel')); setMsg(`${n}！ ${fmt(win)} あんこ（同じ置き方でもう一回できます）`,true); if(bets['n'+n]) banner('ストレート！','gold'); }
+  else { Snd.lose(); setMsg(`${n}…はずれ（同じ置き方でもう一回できます）`); }
   // 同じ置き方でもう一回できるよう、あんこが足りれば置き直す
   const again=Object.values(bets).reduce((a,b)=>a+b,0);
   if(again<=anko()){ setAnko(anko()-again); paint(); } else { bets={}; paint(); }

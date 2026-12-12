@@ -35,7 +35,8 @@ const SYMS=['t00','t02','t07','t29','t33','t36','t08'];
 const P_JACK=1/80, JACK=300, POCKPAY={heso:3,L:2,R:2};
 let st,bet,unit=1,cv,cx,raf=0,balls=[],firing=false,lastShot=0,str=.3,stock=[],lotto=false,jack=false,won=0,shotAcc=0;
 function css(){ if($('#pcCss')) return; document.head.appendChild(h(`<style id="pcCss">
-.pc .board{position:relative;width:100%;aspect-ratio:${PB.W}/${PB.H};max-height:calc(100vh - 330px);margin:0 auto;border-radius:12px;overflow:hidden}
+.pc .board{position:relative;height:min(calc(100vh - 380px),calc((min(100vw,480px) - 52px)*${PB.H/PB.W}));aspect-ratio:${PB.W}/${PB.H};margin:0 auto;border-radius:12px;overflow:hidden}
+.pc .cab{width:auto;align-self:center}
 .pc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pc .lcd{position:absolute;border-radius:10px;background:linear-gradient(180deg,#1a0a2a,#3a1050);box-shadow:0 0 0 3px var(--gold),0 0 0 5px #6d0a1e,0 0 16px rgba(255,80,160,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}
 .pc .lcd::before{content:"";position:absolute;inset:0;background:url(img/bg-pattern.png) center/60px;opacity:.12}
@@ -73,8 +74,7 @@ function render(){
     <div class="msg" data-msg>強さを決めて、ボタンを押しているあいだ玉がとぶ</div>
     <div class="controls"><span style="flex:1;display:flex" data-betslot></span>
       <div class="pw"><label><span>よわい</span><span>強さ</span><span>つよい</span></label><input type="range" min="0" max="100" data-str></div>
-      <button class="bigBtn" data-go><img src="${IMG('t30')}"><span>うつ</span></button></div>
-    <div style="display:flex;gap:8px;width:100%"><button class="sideBtn" data-how>あそびかた<small>へそとワープ</small></button></div>
+      <button class="bigBtn" data-go><img src="${IMG('t30')}"><span>うつ</span></button><button class="sideBtn" style="flex:none;width:44px" data-how>?<small>きまり</small></button></div>
   </div>`);
   st.appendChild(m);
   bet=betCtl('pachinko',[1,2,5,10,20],1); m.querySelector('[data-betslot]').appendChild(bet.el); bet.el.querySelector('small').textContent='1玉のあんこ';
@@ -137,7 +137,6 @@ function draw(){
   const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#fff3d6'); g.addColorStop(1,'#f3d39a'); c.fillStyle=g; c.fillRect(0,0,W,H);
   if(imgB.complete){ c.globalAlpha=.08; for(let y=0;y<H;y+=60) for(let x=0;x<W;x+=60) c.drawImage(imgB,x,y,60,60); c.globalAlpha=1; }
   // 盤のふち（レール）
-  c.strokeStyle='#c98a2a'; c.lineWidth=3; c.beginPath(); c.arc(W/2,H*.62,W*.62,Math.PI*1.07,Math.PI*1.93); c.stroke();
   // 強さのめやす
   const ax=30+str*240; c.fillStyle='rgba(200,16,46,.25)'; c.beginPath(); c.moveTo(ax-7,2); c.lineTo(ax+7,2); c.lineTo(ax,12); c.fill();
   // くぎ

@@ -35,18 +35,18 @@ function css(){ if($('#moCss')) return; document.head.appendChild(h(`<style id="
   background:linear-gradient(180deg,#5a3a2a,#2a140a);box-shadow:0 4px 0 #120616;color:#8a6a5a}
 .mo .sb.on{background:radial-gradient(circle at 50% 35%,#fff6c8,#ffc23a 55%,#e07a10);box-shadow:0 4px 0 #7a3b06,0 0 14px rgba(255,190,60,.9);color:#6d0a1e}
 .mo .sb.on:active{transform:translateY(3px);box-shadow:0 1px 0 #7a3b06}
-.mo .lampP{position:absolute;left:50%;top:-26px;transform:translateX(-50%);width:64px;height:40px;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none}
+.mo .lampP{position:relative;margin:0 auto 4px;width:64px;height:40px;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none}
 .mo .lampP img{width:52px;filter:grayscale(1) brightness(.45)}
 .mo .lampP.on img{filter:none;animation:peka .5s ease-in-out infinite alternate}
 .mo .lampP.on::before{content:"";position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,#ffe36b,#ff7b00 45%,transparent 70%);animation:peka .5s ease-in-out infinite alternate}
 @keyframes peka{from{transform:scale(.9);opacity:.75}to{transform:scale(1.12);opacity:1}}
 .mo .lever{width:58px;height:104px;flex:none;border:none;background:none;position:relative}
-.mo .lever .rod{position:absolute;left:24px;bottom:22px;width:10px;height:66px;border-radius:5px;background:linear-gradient(90deg,#9a9a9a,#f4f4f4,#8a8a8a);transform-origin:50% 100%;transition:transform .15s}
+.mo .lever .rod{position:absolute;left:24px;bottom:28px;width:10px;height:66px;border-radius:5px;background:linear-gradient(90deg,#9a9a9a,#f4f4f4,#8a8a8a);transform-origin:50% 100%;transition:transform .15s}
 .mo .lever .knob{position:absolute;left:10px;top:-16px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9aa8,#c8102e 60%,#6d0a1e);box-shadow:0 3px 0 #3a0010}
-.mo .lever .base{position:absolute;left:8px;bottom:6px;width:42px;height:22px;border-radius:8px;background:linear-gradient(180deg,#4a2a5a,#2a1033);box-shadow:0 3px 0 #120616}
+.mo .lever .base{position:absolute;left:8px;bottom:12px;width:42px;height:22px;border-radius:8px;background:linear-gradient(180deg,#4a2a5a,#2a1033);box-shadow:0 3px 0 #120616}
 .mo .lever.pull .rod{transform:scaleY(.45)}
 .mo .lever:disabled{filter:grayscale(.7) brightness(.6)}
-.mo .lever small{position:absolute;left:0;right:0;bottom:-12px;font-family:"Dela Gothic One";font-size:11px;color:#ffd9c2;text-align:center}
+.mo .lever small{position:absolute;left:0;right:0;bottom:-4px;font-family:"Dela Gothic One";font-size:11px;color:#ffd9c2;text-align:center}
 </style>`)); }
 const q=s=>st.querySelector(s);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
