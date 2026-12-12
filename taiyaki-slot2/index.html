@@ -1193,14 +1193,14 @@ function buildGrid(outcome){
     }else if(outcome==='fake'){
       if(Math.random()<.15){ const h=pick(LINES.slice(0,3)); g[0][h[0]]='head'; g[1][h[1]]='body'; }
       else { const ln=pick(LINES), s=pick(HOT.slice(0,4)); g[0][ln[0]]=s; g[1][ln[1]]=s; }
-      if(!evaluate(g).length && findReach(g).length===1 && cleanAfter(g,-1) && !hasVertical(g)) return g;
+      if(!evaluate(g).length && findReach(g).length===1 && cleanAfter(g,-1) && !hasVertical(g) && !kogeLines(g).length) return g;
     }else{
       if(jn>1){
         const rows=LINES.slice(0,3).sort(()=>Math.random()-.5).slice(0,jn), ok=rows.map(r=>LINES.indexOf(r));
         const len=NR===5?+weighted(LEN_W):3;
         rows.forEach(ln=>{ g[0][ln[0]]='head'; for(let c=1;c<len-1;c++) g[c][ln[c]]='body'; g[len-1][ln[len-1]]='tail'; });
         const w=evaluate(g);
-        if(w.length===jn && w.every(x=>x.kind==='jumbo'&&x.len===len) && findReach(g).every(x=>ok.includes(x.li)) && cleanAfter(g,ok) && (jn===3||!hasVertical(g))) return g;
+        if(w.length===jn && w.every(x=>x.kind==='jumbo'&&x.len===len) && findReach(g).every(x=>ok.includes(x.li)) && cleanAfter(g,ok) && (jn===3||!hasVertical(g)) && !kogeLines(g).length) return g;
         continue;
       }
       const ln=outcome==='jumbo'?pick(LINES.slice(0,3)):pick(LINES);
@@ -1220,7 +1220,7 @@ function buildGrid(outcome){
         g4[1][1]='wild'; g4[2][2]='wild';
         const w=evaluate(g4);
         if(w.length===4 && w.some(x=>x.li===3&&x.kind===outcome) && w.filter(x=>x.kind===outcome).length===2
-          && cleanAfter(g4,[0,1,2,3]) && !hasVertical(g4)) return g4;
+          && cleanAfter(g4,[0,1,2,3]) && !hasVertical(g4) && !kogeLines(g4).length) return g4;
         continue;
       }
       if(ex>0){
@@ -1229,11 +1229,12 @@ function buildGrid(outcome){
         want.forEach(x=>{ for(let c=0;c<x.len;c++) g[c][LINES[x.li][c]]=x.kind; });
         const w=evaluate(g), a=w.find(x=>x.li===li), ok=[li,...others];
         if(w.length===1+ex && a && a.len===len && a.kind===outcome && want.every(x=>w.some(y=>y.li===x.li&&y.kind===x.kind&&y.len===x.len))
-          && findReach(g).every(x=>ok.includes(x.li)) && cleanAfter(g,ok) && !hasVertical(g)) return g;
+          && findReach(g).every(x=>ok.includes(x.li)) && cleanAfter(g,ok) && !hasVertical(g) && !kogeLines(g).length) return g;
         continue;
       }
       const w=evaluate(g);
-      if(w.length===1 && w[0].li===li && w[0].len===len && findReach(g).every(x=>x.li===li) && cleanAfter(g,li) && !hasVertical(g)) return g;
+      // 当たりの盤面には、こげが3つそろったラインを出さない（そろって見えるのに数えられないのを防ぐ）
+      if(w.length===1 && w[0].li===li && w[0].len===len && findReach(g).every(x=>x.li===li) && cleanAfter(g,li) && !hasVertical(g) && !kogeLines(g).length) return g;
     }
   }
   buildGrid.fails=(buildGrid.fails||0)+1;
@@ -2015,6 +2016,8 @@ async function offerRespin(grid,reach,bet){
     col=[0,1,2].map(()=>weighted(reelW(2)));
     if(success) col[ln[2]]=best.jumbo?'tail':baseOf(best);
     const w=evaluate([grid[0],grid[1],col]);
+    // 焼き直しでは、ほかのラインにこげがそろわないようにする
+    if(kogeLines([grid[0],grid[1],col]).length) continue;
     if(success ? w.some(x=>x.li===best.li) : w.length===0) break;
   }
   grid[2]=col;

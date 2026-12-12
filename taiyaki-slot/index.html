@@ -858,7 +858,7 @@ function buildGrid(outcome){
     }else if(outcome==='fake'){
       if(Math.random()<.15){ const h=pick(LINES.slice(0,3)); g[0][h[0]]='head'; g[1][h[1]]='body'; }
       else { const ln=pick(LINES), s=pick(HOT.slice(0,4)); g[0][ln[0]]=s; g[1][ln[1]]=s; }
-      if(!evaluate(g).length && findReach(g).length===1 && !hasVertical(g)) return g;
+      if(!evaluate(g).length && findReach(g).length===1 && !hasVertical(g) && !kogeLines(g).length) return g;
     }else{
       const ln=outcome==='jumbo'?pick(LINES.slice(0,3)):pick(LINES);
       const li=LINES.indexOf(ln);
@@ -866,7 +866,8 @@ function buildGrid(outcome){
       else if(outcome==='wild'){ ln.forEach((row,r)=>g[r][row]='wild'); }
       else { ln.forEach((row,r)=>g[r][row]=outcome); if(Math.random()<.2){ const r=Math.floor(Math.random()*3); g[r][ln[r]]='wild'; } }
       const w=evaluate(g);
-      if(w.length===1 && w[0].li===li && findReach(g).every(x=>x.li===li) && !hasVertical(g)) return g;
+      // 当たりの盤面には、こげが3つそろったラインを出さない（そろって見えるのに数えられないのを防ぐ）
+      if(w.length===1 && w[0].li===li && findReach(g).every(x=>x.li===li) && !hasVertical(g) && !kogeLines(g).length) return g;
     }
   }
   buildGrid.fails=(buildGrid.fails||0)+1;
@@ -1367,6 +1368,8 @@ async function offerRespin(grid,reach,bet){
     col=[0,1,2].map(()=>weighted(REEL_W[2]));
     if(success) col[ln[2]]=best.jumbo?'tail':baseOf(best);
     const w=evaluate([grid[0],grid[1],col]);
+    // 焼き直しでは、ほかのラインにこげがそろわないようにする
+    if(kogeLines([grid[0],grid[1],col]).length) continue;
     if(success ? w.some(x=>x.li===best.li) : w.length===0) break;
   }
   grid[2]=col;
