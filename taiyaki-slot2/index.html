@@ -1101,20 +1101,18 @@ class Reel{
     this.state='spin';
   }
   // 目押しで止める。押した位置から slip コマ先までに、ねらいがrow段に来ればそこで止まる
-  meoshiStop(target,row,slip,kick){
+  meoshiStop(target,row,slip){
     return new Promise(res=>{
       const L=this.loopLen, base=this.syms.slice(0,L), get=k=>base[((k%L)+L)%L];
       const fi=Math.floor(this.i), frac=this.i-fi;
       let s=0, hit=false;
       for(;s<=slip;s++){ if(get(fi-s+row)===target){ hit=true; break; } }
       if(!hit) s=0;
-      let slipped=false;
-      if(hit && Math.random()<kick){ s+=1; hit=false; slipped=true; }   // ぴったりでも、すべって外れる
       const n=fi-s, arr=[];
       for(let k=n-1;k<=fi+3;k++) arr.push(get(k));
       this.setStrip(arr,(fi-(n-1))+frac);
-      this.from=this.i; this.target=1; this.t=0; this.dur=slipped?.5:.16+s*.09; this.state='stopping';
-      this.resolve=()=>res({hit,slipped,syms:arr.slice(1,4)});
+      this.from=this.i; this.target=1; this.t=0; this.dur=.16+s*.09; this.state='stopping';
+      this.resolve=()=>res({hit,syms:arr.slice(1,4)});
     });
   }
   stop(result,dur=.42){
@@ -1591,11 +1589,10 @@ let pushResolve=null;
 // 目押しリーチ：色なしの「おして！」は、押すタイミングしだいでそろうことがある（狙えとは見せない）
 //   speed：回る速さ（1秒に何コマ）、cycle：ねらいのたい焼きが何コマに1つ流れてくるか
 //   slip：押した位置から何コマ先まで、すべりこんで止まれるか
-//   kick：ぴったり押しても、1コマすべって外れてしまう割合
 const MEOSHI = {
-  win  :{speed:5.5, cycle:6, slip:3, kick:0},    // 当たりを引いているとき：多少ずれてもすべりこむ（大きくずれると外れる）
-  fake :{speed:6.5, cycle:6, slip:0, kick:.6},   // 引いていないとき：ぴったり押せば、ときどき当たる
-  fakeJ:{speed:8,   cycle:7, slip:0, kick:.9}    // ジャンボで引いていないとき：とてもきびしい
+  win  :{speed:5.5, cycle:6, slip:3},    // 当たりを引いているとき：多少ずれてもすべりこむ（大きくずれると外れる）
+  fake :{speed:6.5, cycle:6, slip:0},    // 引いていないとき：ぴったり押せば当たる（すべって外れることはない）
+  fakeJ:{speed:8,   cycle:7, slip:0}     // ジャンボで引いていないとき：速いのでぴったりがむずかしい
 };
 const MEOSHI_COLOR = .5;   // 当たりのリーチで「おして！」が出たとき、色で確定を見せる割合（のこりは目押し勝負）
 let meoshiOut=null;        // このスピンの目押しの結果 'hit'／'miss'／'slip'
@@ -1648,7 +1645,7 @@ function meoshiPress(i,target,row,cfg){
     const fin=async()=>{ if(done) return; done=true; pushResolve=null; clearTimeout(to);
       b.classList.remove('push'); pb.className='';
       Snd.lever();
-      res(await r.meoshiStop(target,row,cfg.slip,cfg.kick)); };
+      res(await r.meoshiStop(target,row,cfg.slip)); };
     pushResolve=fin;
     const to=setTimeout(fin,6000);   // 押さなくても6秒で止まる
   });
@@ -2044,7 +2041,7 @@ async function reachAndStop(grid,i,outcome){
     const out=await meoshiPress(i,target,row,mcfg);
     clearInterval(hb);
     grid[i]=out.syms;
-    meoshiOut=out.hit?'hit':out.slipped?'slip':'miss';
+    meoshiOut=out.hit?'hit':'miss';
   }else if(push){
     await sleep(jumbo?1400:900);
     await pushStop(upg?'G':tier);
