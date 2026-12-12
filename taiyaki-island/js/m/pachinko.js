@@ -1,39 +1,14 @@
 /* スロット：たい焼きパチンコ
-   ボタンを押しているあいだ玉がとぶ。強さで落とす場所を変えられる。
-   まん中の「へそ」に入ると液晶のたい焼きが回って、3つそろうと大当たり（10ラウンドで300玉）。
-   液晶の横の壁に当たった玉はときどきワープして、へその真上に落ちる。1玉＝BETのあんこ */
+   楽しさ：玉の流れを眺める気持ちよさと、液晶のリーチのドキドキ、大当たりのあとの連チャン。
+   ボタンを押しているあいだ玉がとぶ。強さで落とす場所を変えられる（ねらいどころがある）。
+   へそに入ると液晶の抽選。大当たりのあと半分でアツアツモード（次の大当たりまで当たりやすい）。
+   ルールと玉の動きは js/logic/pachinko.js。1玉＝BETのあんこ */
 (function(){
-/*PHYS*/
-const PB=(()=>{
-  const W=300,H=380,R=4,PR=2.6,G=420,WARP=.3;
-  const LCD={x:95,y:70,w:110,h:96};
-  const pins=[];
-  for(let row=0;row<15;row++){ const y=40+row*21, off=row%2?11:0;
-    for(let x=18+off;x<=W-18;x+=22){ if(x>LCD.x-8&&x<LCD.x+LCD.w+8&&y>LCD.y-10&&y<LCD.y+LCD.h+8) continue; if(y>330) continue; pins.push({x,y}); } }
-  // へその上の「命釘」2本と、ステージから落ちる道
-  pins.push({x:138,y:300},{x:162,y:300});
-  const POCK=[{id:'heso',x:150,w:16,y:318},{id:'L',x:40,w:14,y:300},{id:'R',x:260,w:14,y:300}];
-  function launch(str){ // str 0..1 → 盤の上のどこから落ちるか
-    const x=30+str*240+(Math.random()-.5)*14; return {x,y:14,vx:(Math.random()-.5)*40,vy:20,alive:true}; }
-  function step(b,dt){
-    b.vy+=G*dt; b.x+=b.vx*dt; b.y+=b.vy*dt;
-    if(b.x<R+4){ b.x=R+4; b.vx=Math.abs(b.vx)*.5; } if(b.x>W-R-4){ b.x=W-R-4; b.vx=-Math.abs(b.vx)*.5; }
-    // 液晶のふち（上に乗ったら左右に転がる、横はね返る）
-    if(b.x>LCD.x-R&&b.x<LCD.x+LCD.w+R&&b.y>LCD.y-R&&b.y<LCD.y+LCD.h+R){
-      const cx=LCD.x+LCD.w/2; if(b.y<LCD.y+6){ b.y=LCD.y-R; b.vy=-Math.abs(b.vy)*.25; b.vx+=(b.x<cx?-1:1)*30; }
-      else { if(Math.random()<WARP&&!b.w){ b.w=1; b.x=150+(Math.random()-.5)*10; b.y=LCD.y+LCD.h+10; b.vx=(Math.random()-.5)*20; b.vy=30; b.warp=1; } else { b.x=b.x<cx?LCD.x-R:LCD.x+LCD.w+R; b.vx=-b.vx*.4; } } }
-    for(const p of pins){ const dx=b.x-p.x, dy=b.y-p.y, d2=dx*dx+dy*dy, rr=R+PR; if(d2<rr*rr){ const d=Math.sqrt(d2)||1, nx=dx/d, ny=dy/d;
-      b.x=p.x+nx*rr; b.y=p.y+ny*rr; const vn=b.vx*nx+b.vy*ny; if(vn<0){ b.vx-=1.55*vn*nx; b.vy-=1.55*vn*ny; } b.vx+=(Math.random()-.5)*18; } }
-    for(const k of POCK){ if(Math.abs(b.x-k.x)<k.w/2&&b.y>k.y&&b.y<k.y+10&&b.vy>0){ b.alive=false; return k.id; } }
-    if(b.y>H){ b.alive=false; return 'out'; }
-    return null;
-  }
-  return {W,H,R,PR,LCD,pins,POCK,launch,step};
-})();
-/*END*/
-const SYMS=['t00','t02','t07','t29','t33','t36','t08'];
-const P_JACK=1/80, JACK=300, POCKPAY={heso:3,L:2,R:2};
-let st,bet,unit=1,cv,cx,raf=0,balls=[],firing=false,lastShot=0,str=.3,stock=[],lotto=false,jack=false,won=0,shotAcc=0;
+
+const SYMS=PB.SYMS, POCKPAY=PB.POCKPAY;
+const FACE={idle:'t00',reach:'t09',super:'t03',win:'t04',lose:'t28',hot:'t06'};
+const PS=()=>TI.S.pc||(TI.S.pc={hot:false});
+let chain=0,chainWon=0,st,bet,unit=1,cv,cx,raf=0,balls=[],firing=false,lastShot=0,str=.3,stock=[],lotto=false,jack=false,won=0,shotAcc=0;
 function css(){ if($('#pcCss')) return; document.head.appendChild(h(`<style id="pcCss">
 .pc .screen{container-type:size;align-items:center;justify-content:center}
 .pc .board{position:relative;height:min(100cqh,calc(100cqw*${PB.H/PB.W}));aspect-ratio:${PB.W}/${PB.H};margin:0 auto;border-radius:12px;overflow:hidden;container-type:inline-size}
@@ -57,6 +32,12 @@ function css(){ if($('#pcCss')) return; document.head.appendChild(h(`<style id="
 .pc input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:8px;background:linear-gradient(90deg,#2a1033,#c8102e 50%,#2a1033);box-shadow:inset 0 0 0 2px #ffd23f66}
 .pc input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,#ffc23a 55%,#e07a10);box-shadow:0 2px 0 #7a3b06}
 .pc input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#fff6c8,#ffc23a 55%,#e07a10)}
+.pc .lh{position:absolute;right:2px;bottom:2px;width:22%;z-index:2;filter:drop-shadow(0 2px 2px #0008);transition:transform .2s}
+.pc .lcd.sup .lh{width:62%;right:19%;bottom:auto;top:2%;animation:pop .4s}
+.pc .lcd.sup{box-shadow:0 0 0 3px #ff2b5a,0 0 0 5px #ffd23f,0 0 26px #ff2b5a}
+.pc .lcd.sup .lr{margin-top:38%}
+.pc .lcd.hot{background:linear-gradient(180deg,#5a0a1a,#c8102e)}
+.pc .lcd.hot::after{content:"アツアツ";position:absolute;left:3px;top:3px;font-family:"Dela Gothic One";font-size:max(9px,2.8cqw);color:#ffd23f;animation:blink .5s steps(2) infinite}
 .pc .bigBtn.fire{animation:hotGlow .2s ease-in-out infinite alternate}
 </style>`)); }
 const q=s=>st.querySelector(s);
@@ -68,7 +49,7 @@ function render(){
   const m=h(`<div class="machine pc">${infoRow()}
     ${cabinet('',`<div class="screen" style="padding:5px"><div class="board"><canvas></canvas>
       <div class="lcd" style="left:${pct(L.x,PB.W)};top:${pct(L.y,PB.H)};width:${pct(L.w,PB.W)};height:${pct(L.h,PB.H)}">
-        <div class="lt" data-lt>たい焼きパチンコ</div><div class="lr">${[0,1,2].map(i=>`<div><img src="${IMG(SYMS[[6,6,6][i]])}"></div>`).join('')}</div></div>
+        <img class="lh" src="${IMG('t00')}"><div class="lt" data-lt>たい焼きパチンコ</div><div class="lr">${[0,1,2].map(i=>`<div><img src="${IMG(SYMS[[6,6,6][i]])}"></div>`).join('')}</div></div>
       <div class="stk" style="left:${pct(L.x,PB.W)};width:${pct(L.w,PB.W)};top:${pct(L.y+L.h+3,PB.H)}">${'<i></i>'.repeat(4)}</div>
     </div></div>`)}
     <div class="msg" data-msg>強さを決めて、ボタンを押しているあいだ玉がとぶ</div>
@@ -83,8 +64,8 @@ function render(){
   const go=q('[data-go]');
   const on=e=>{ e.preventDefault(); Snd.init(); firing=true; go.classList.add('fire'); }, off=()=>{ firing=false; go.classList.remove('fire'); };
   go.onpointerdown=on; go.onpointerup=off; go.onpointerleave=off; go.onpointercancel=off; go.oncontextmenu=e=>e.preventDefault();
-  m.querySelector('[data-how]').onclick=()=>howTo('たい焼きパチンコ',`下のバーで強さを決めて、<b>うつ</b>を押しているあいだ玉がとびます（1玉ごとにBETのあんこ）。<br><table class="payTbl"><tr><td>まん中の「へそ」</td><td>3玉＋抽選</td></tr><tr><td>左右のポケット</td><td>2玉</td></tr><tr><td>大当たり（たい焼き3つそろい）</td><td>${JACK}玉</td></tr></table><br>へそに入ると液晶のたい焼きが回ります。回るのを待っている分は4つまでたまります（青い玉）。<br>液晶の横の壁に当たった玉は、ときどきワープしてへその真上に落ちます。液晶の左上か右上をねらうのがコツ。`);
-  cv=q('canvas'); fit(); paintStock();
+  m.querySelector('[data-how]').onclick=()=>howTo('たい焼きパチンコ',`下のバーで強さを決めて、<b>うつ</b>を押しているあいだ玉がとびます（1玉ごとにBETのあんこ）。<br><table class="payTbl"><tr><td>まん中の「へそ」</td><td>3玉＋抽選</td></tr><tr><td>左右のポケット</td><td>2玉</td></tr><tr><td>大当たり（たい焼き3つそろい）</td><td>${PB.JACK}玉（${PB.ROUNDS}ラウンド）</td></tr></table><br>へそに入ると液晶のたい焼きが回ります。回るのを待っている分は4つまでたまります（青い玉）。<br>液晶の横の壁に当たった玉は、ときどきワープしてへその真上に落ちます。液晶の左上か右上をねらうのがコツ。強さによって、へそへの入りやすさがかなり変わります。<br><br>2つそろうとリーチ。<b>たい焼き大将</b>が出てくるスーパーリーチは当たりやすい。<br>大当たりのあと半分の確率で<b>アツアツモード</b>。次の大当たりまで約10回に1回当たるので、連チャンをねらえます。`);
+  cv=q('canvas'); fit(); paintStock(); hotLook();
   cancelAnimationFrame(raf); let last=performance.now();
   const frame=now=>{ const dt=Math.min(.04,(now-last)/1000); last=now; tick(dt,now); draw(); raf=requestAnimationFrame(frame); };
   raf=requestAnimationFrame(frame);
@@ -105,32 +86,51 @@ function hit(id,b){
   if(id==='heso'){ if(stock.length<4){ stock.push(Math.random()<P_JACK); paintStock(); } if(!lotto) runLotto(); }
 }
 function paintStock(){ st.querySelectorAll('.stk i').forEach((e,i)=>e.classList.toggle('on',i<stock.length)); }
+function face(k){ q('.lh').src=IMG(FACE[k]||k); }
+function hotLook(){ q('.lcd').classList.toggle('hot',!!PS().hot); q('.cab').classList.toggle('lit',!!PS().hot); if(PS().hot) face('hot'); }
 async function runLotto(){
   lotto=true;
   while(stock.length){
-    const win=stock.shift(); paintStock();
+    stock.shift(); paintStock();
+    const hot=!!PS().hot, r=PB.lotto(hot), res=r.res, lcd=q('.lcd');
     const cells=[...st.querySelectorAll('.lr div')], lt=q('[data-lt]');
-    cells.forEach(c=>c.classList.remove('hot','win')); lt.className='lt'; lt.textContent='';
-    let res; if(win){ const k=ri(SYMS.length); res=[k,k,k]; } else { const a=ri(SYMS.length); const reach=Math.random()<.22; let b2=reach?a:ri(SYMS.length), c=ri(SYMS.length); if(b2===a&&c===a) c=(c+1+ri(SYMS.length-1))%SYMS.length; res=[a,b2,c]; }
+    cells.forEach(c=>c.classList.remove('hot','win')); lt.className='lt'; lt.textContent=hot?'アツアツモード':''; face(hot?'hot':'idle');
     cells.forEach(c=>c.classList.add('spin')); Snd.roll();
-    const stopAt=async(i)=>{ cells[i].classList.remove('spin'); cells[i].querySelector('img').src=IMG(SYMS[res[i]]); Snd.stop(); };
-    await sleep(700); await stopAt(0); await sleep(350); await stopAt(1);
-    if(res[0]===res[1]){ lt.textContent='リーチ！'; lt.className='lt rch'; cells[0].classList.add('hot'); cells[1].classList.add('hot'); Snd.reach(); banner('リーチ！','gold small'); q('.cab').classList.add('hot');
-      for(let k=0;k<14;k++){ cells[2].querySelector('img').src=IMG(SYMS[(res[2]+k*3)%SYMS.length]); await sleep(110+k*k*2.5); Snd.tick(); } }
-    else await sleep(350);
-    await stopAt(2); q('.cab').classList.remove('hot');
-    if(win){ cells.forEach(c=>c.classList.add('win')); await jackpot(); }
-    else { lt.className='lt'; lt.textContent=res[0]===res[1]?'おしい…':''; await sleep(400); }
+    const stopAt=i=>{ cells[i].classList.remove('spin'); cells[i].querySelector('img').src=IMG(SYMS[res[i]]); Snd.stop(); };
+    const fast=hot&&r.reach==='none';
+    await sleep(fast?350:700); stopAt(0); await sleep(fast?200:350); stopAt(1);
+    if(r.reach!=='none'){
+      lt.textContent='リーチ！'; lt.className='lt rch'; cells[0].classList.add('hot'); cells[1].classList.add('hot'); Snd.reach(); face('reach');
+      if(r.reach==='super'){ await sleep(500); lcd.classList.add('sup'); face('super'); lt.textContent='スーパーリーチ！'; banner('スーパーリーチ！','gold'); flash('#ff2b5a'); shake(); q('.cab').classList.add('hot'); Snd.drum(20,.1);
+        setMsg('たい焼き大将が来た！ そろえ…！',true); await sleep(1200); }
+      else banner('リーチ！','gold small');
+      const steps=r.reach==='super'?18:14;
+      for(let k=0;k<steps;k++){ cells[2].querySelector('img').src=IMG(SYMS[(res[2]+(steps-k)*3)%SYMS.length]); await sleep(110+k*k*(r.reach==='super'?3.2:2.5)); Snd.tick(); }
+    } else await sleep(fast?150:350);
+    stopAt(2); lcd.classList.remove('sup'); q('.cab').classList.remove('hot');
+    if(r.win){ cells.forEach(c=>c.classList.add('win')); face('win'); await jackpot(r.goHot); }
+    else { lt.className='lt'; lt.textContent=r.reach!=='none'?'おしい…':(hot?'アツアツモード':''); if(r.reach!=='none'){ face('lose'); setMsg(r.reach==='super'?'うわー、大将でもだめだった…':'おしい！ 次こそ'); } await sleep(400); face(PS().hot?'hot':'idle'); }
   }
   lotto=false;
 }
-async function jackpot(){
-  jack=true; const lt=q('[data-lt]'); const u=unit;
-  flash('#ffd23f'); shake(true); party(4000); banner('大当たり！','gold'); Snd.big(); rain(40);
-  for(let r=1;r<=10;r++){ lt.className='lt rch'; lt.textContent=`ROUND ${r} / 10`; const n=JACK/10;
-    for(let k=0;k<3;k++){ gain(n/3*u); won+=n/3*u; q('[data-win]').textContent=fmt(won); Snd.coin(); await sleep(150); }
+async function jackpot(goHot){
+  jack=true; const lt=q('[data-lt]'); const u=unit, per=PB.JACK/PB.ROUNDS;
+  chain++; const was=PS().hot;
+  flash('#ffd23f'); shake(true); party(4000); banner(chain>1?`${chain}連チャン！`:'大当たり！','gold'); Snd.big(); rain(40);
+  for(let r=1;r<=PB.ROUNDS;r++){ lt.className='lt rch'; lt.textContent=`ROUND ${r} / ${PB.ROUNDS}`;
+    for(let k=0;k<3;k++){ const n=Math.round(per*u/3); gain(n); won+=n; chainWon+=n; q('[data-win]').textContent=fmt(won); Snd.coin(); await sleep(150); }
     await sleep(160); }
-  setMsg(`大当たり！ ${fmt(JACK*u)} あんこ`,true); lt.className='lt'; lt.textContent='おめでとう！'; jack=false; await sleep(600);
+  // 半分の確率でアツアツモード（次の大当たりまで当たりやすい）
+  lt.className='lt'; lt.textContent='アツアツモードに入るか…？'; Snd.drum(14,.08); await sleep(1400);
+  PS().hot=goHot; TI.save(); hotLook();
+  if(goHot){ banner('アツアツモード突入！','gold'); flash('#ff2b5a'); Snd.big(); lt.textContent='アツアツモード'; setMsg(`${chain}連チャン中！ 次の大当たりまで当たりやすいぞ`,true); }
+  else {
+    const nb=setRec('pachinko','chain',chain), nm=setRec('pachinko','max',chainWon);
+    banner(chain>1?`${chain}連チャン 合計 ${fmt(chainWon)}`:`大当たり ${fmt(chainWon)}`,'gold');
+    if(nb&&chain>1||nm) setTimeout(()=>banner('新記録！','gold small'),1100);
+    lt.textContent=was?'アツアツモード終了':'おめでとう！'; setMsg(`${chain>1?chain+'連チャン、':''}合計 ${fmt(chainWon)} あんこ（さいこう ${rec('pachinko','chain')||1}連チャン）`,true);
+    chain=0; chainWon=0; face('idle'); }
+  jack=false; await sleep(600);
 }
 function draw(){
   const c=cx; if(!c) return; const W=PB.W,H=PB.H;
@@ -151,7 +151,7 @@ function draw(){
     c.fillStyle=rg; c.beginPath(); c.arc(b.x,b.y,PB.R,0,7); c.fill(); }
 }
 TI.add({id:'pachinko',area:'slot',name:'たい焼きパチンコ',
-  mount(s){ st=s; css(); balls=[]; firing=false; won=0; render(); addEventListener('resize',fit); },
+  mount(s){ st=s; css(); balls=[]; firing=false; won=0; chain=0; chainWon=0; render(); addEventListener('resize',fit); },
   unmount(){ cancelAnimationFrame(raf); firing=false; removeEventListener('resize',fit); cx=null; },
   busy:()=>balls.length>0||lotto||jack||firing,
 });

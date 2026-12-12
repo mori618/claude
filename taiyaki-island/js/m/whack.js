@@ -12,7 +12,8 @@ function css(){ if($('#wkCss')) return; document.head.appendChild(h(`<style id="
 .wk .hole{z-index:1}
 .wk .hole{position:relative;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wk .hole::after{content:"";position:absolute;left:4%;right:4%;bottom:4%;height:30%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#2a1206 0 52%,#5a3410 53% 66%,#a8743a 67% 80%,#7a4a1e 81%);z-index:2;pointer-events:none;box-shadow:0 4px 0 #2a5a22}
-.wk .hole .ty{position:absolute;left:50%;bottom:12%;width:min(84%,22cqh);transform:translate(-50%,115%);transition:transform .14s ease-out;z-index:1;filter:drop-shadow(0 3px 2px #0004)}
+.wk .hole .pit{position:absolute;left:0;right:0;top:0;bottom:19%;overflow:hidden;z-index:1;pointer-events:none}
+.wk .hole .ty{position:absolute;left:50%;bottom:-9%;width:min(84%,22cqh);transform:translate(-50%,115%);transition:transform .14s ease-out;z-index:1;filter:drop-shadow(0 3px 2px #0004)}
 .wk .hole .lip{position:absolute;left:4%;right:4%;bottom:4%;height:15%;border-radius:0 0 50% 50%/0 0 100% 100%;background:linear-gradient(180deg,#a8743a,#7a4a1e);z-index:3;pointer-events:none}
 .wk .hole.up .ty{transform:translate(-50%,8%)}
 .wk .hole.hit .ty{transform:translate(-50%,40%) scaleY(.7);filter:brightness(1.3);transition:transform .06s}
@@ -47,8 +48,8 @@ function render(){
   st.innerHTML='';
   const m=h(`<div class="machine wk">${infoRow()}
     ${cabinet('t-mini',`<div class="screen"><div class="paper"><div class="field"></div>
-      <div class="nHud"><span>点数<b data-sc>0</b></span><span>のこり<b data-tm>${WK.TIME}</b></span></div>
-      ${Array.from({length:9},(_,i)=>`<div class="hole" data-i="${i}"><img class="ty" src="${IMG('t00')}"><div class="lip"></div></div>`).join('')}
+      <div class="nHud"><span>点数<b data-sc>0</b></span><span data-next></span><span>のこり<b data-tm>${WK.TIME}</b></span></div>
+      ${Array.from({length:9},(_,i)=>`<div class="hole" data-i="${i}"><div class="pit"><img class="ty" src="${IMG('t00')}"></div><div class="lip"></div></div>`).join('')}
       <div class="tbar" style="width:100%"></div><div class="combo" data-combo></div><div class="sp">ラストスパート！</div>
       <div class="cover" data-cover></div>
     </div></div>`)}
@@ -61,8 +62,9 @@ function render(){
   m.querySelector('[data-go]').onclick=go;
   m.querySelector('[data-how]').onclick=()=>howTo('たい焼きたたき',`穴から顔を出したたい焼きをタップしてたたきます（${WK.TIME}秒）。<br>ふつう +1、あまあま +2、抹茶 +3（すぐ引っこむ）。こげをたたくと -3 でコンボも切れます。<br>続けてたたくと<b>コンボ</b>。6コンボで点が1.5倍、12コンボで2倍。たたけずに引っこむとコンボが切れます。<br>残り${WK.SPURT}秒は<b>ラストスパート</b>で、出てくる数が倍。<br><br>点数で BET の何倍もらえるか決まります。<br>${WK.STEPS.map(([n,x])=>`${n}点〜 x${x}`).join('<br>')}`);
   st.querySelectorAll('.hole').forEach(el=>el.onpointerdown=()=>hit(el));
-  q('[data-bet]').textContent=fmt(bet.get()); intro();
+  q('[data-bet]').textContent=fmt(bet.get()); nextGoal(0); intro();
 }
+function nextGoal(sc){ const g=WK.STEPS.slice().reverse().find(([n])=>sc<n); q('[data-next]').innerHTML=g?`つぎ <b>${g[0]}点</b> で x${g[1]}`:'さいこう倍率！'; }
 function later(fn,ms){ const t=setTimeout(fn,ms); timers.push(t); return t; }
 function showCombo(c){ const e=q('[data-combo]'); if(c<3){ e.classList.remove('on'); return; } const m=WK.comboMult(c);
   e.innerHTML=`${c}コンボ<small>${m>1?'点 x'+m:'あと'+(6-c)+'で x1.5'}</small>`; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
@@ -72,7 +74,7 @@ function popOne(el,elapsed){
 }
 function hit(el){
   if(!run||!el.classList.contains('up')||el._hit) return;
-  el._hit=true; clearTimeout(el._t); const k=el._k, pts=WK.hit(S,k); q('[data-sc]').textContent=S.score;
+  el._hit=true; clearTimeout(el._t); const k=el._k, pts=WK.hit(S,k); q('[data-sc]').textContent=S.score; nextGoal(S.score);
   el.classList.add('hit'); el.appendChild(h(MALLET.replace('<svg','<svg class="mal"')));
   el.appendChild(h(`<div class="pt ${pts<0?'neg':''}">${pts>0?'+':''}${pts}</div>`));
   if(pts<0){ Snd.lose(); shake(); showCombo(0); } else { if(k.p>1){ Snd.win(); const r=el.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,8); } else Snd.stop(); showCombo(S.combo); }
@@ -80,7 +82,7 @@ function hit(el){
 }
 async function go(){
   if(busy) return; Snd.init(); const b=bet.get(); if(!pay(b)){ setMsg('あんこが足りないよ'); return; }
-  busy=true; curBet=b; S={score:0,combo:0,best:0}; q('[data-sc]').textContent='0'; q('[data-go]').disabled=true; bet.el.disabled=true; q('[data-bet]').textContent=fmt(b); q('[data-win]').textContent='0';
+  busy=true; curBet=b; S={score:0,combo:0,best:0}; q('[data-sc]').textContent='0'; nextGoal(0); q('[data-go]').disabled=true; bet.el.disabled=true; q('[data-bet]').textContent=fmt(b); q('[data-win]').textContent='0';
   q('[data-cover]').style.display='none'; setMsg('');
   await countdown();
   run=true; const root=q('.wk'), holes=[...st.querySelectorAll('.hole')], t0=performance.now(); let sp=false;

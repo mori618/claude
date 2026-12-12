@@ -1,21 +1,13 @@
-/* スロット：目押しスロット（レバーで回して、ボタンで1つずつ止める）
-   回すたびに中で当たりが決まっていて、小さい当たりは少しすべって勝手にそろう。
-   ボーナス（グラサン・あまあま）が当たるとランプが光る。光ったら、ねらって止めないとそろわない（次の回に持ち越し） */
+/* スロット：目押しスロット
+   楽しさ：自分の指で止める手応えと、ランプが光った瞬間。光ったらグラサンかあまあまをねらって止める。
+   そろうとボーナスゲーム（BETなしで回せて毎回抹茶がそろう）。ルールは js/logic/meoshi.js */
 (function(){
-const N=21, SP=13; // 1本のリールのコマ数、1秒に進むコマ数
-const SYM={S:'t30',A:'t08',M:'t29',W:'t02',K:'t23',F:'t00',T:'t07'};
-// W（スマイル）と M（抹茶）は5コマ以内に必ず出るように並べる。S と A は1つずつ
-const STRIPS=[
-  'WKMFWSMTWAMKWFMTWFMTW',
-  'WTMFWSMKWFMAWTMFWKMTW',
-  'WFMTWKMSWFMTWAMFWTMKW',
-].map(s=>s.split(''));
-const LINES=[[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]];
-const PAY={S:90,A:25,M:4,W:2}, CHERRY=2;
-const FLAG=[['S',1/240],['A',1/180],['K',1/40],['M',1/20],['W',1/10]];
-let st,bet,busy=false,raf=0,curBet=0,tops=[0,7,14],spinning=[false,false,false],stopped=[true,true,true],carry=null,flag=null,lamp=false,pressAt=[],resolveStop=null;
+const N=MO.N, SP=13, SP_BONUS=8;
+const HOST={idle:'t30',hmm:'t31',reach:'t09',win:'t04',big:'t03',lose:'t28',lamp:'t29',cry:'t15'};
+let st,bet,busy=false,raf=0,curBet=0,tops=[0,7,14],spinning=[false,false,false],stopped=[true,true,true],flag=null,resolveStop=null;
+const S=()=>TI.S.mo||(TI.S.mo={carry:null,left:0,kind:null,bet:0,total:0});
 function css(){ if($('#moCss')) return; document.head.appendChild(h(`<style id="moCss">
-.mo{--cw:min(calc((100cqw - 70px)/3),130px);--chh:min(calc((100cqh - 118px)/3),calc(var(--cw)*.82))}
+.mo{--cw:min(calc((100cqw - 70px)/3),130px);--chh:min(calc((100cqh - 178px)/3),calc(var(--cw)*.82))}
 .mo .screen{container-type:size;justify-content:center}
 .mo .win3{background:#6d0a1e;border-radius:12px;box-shadow:inset 0 0 0 3px #8a4b0f,inset 0 4px 10px #0008;margin:0 2px}
 .mo .win3{position:relative;display:flex;gap:6px;justify-content:center;padding:6px 26px}
@@ -37,7 +29,7 @@ function css(){ if($('#moCss')) return; document.head.appendChild(h(`<style id="
   background:linear-gradient(180deg,#5a3a2a,#2a140a);box-shadow:0 4px 0 #120616;color:#8a6a5a}
 .mo .sb.on{background:radial-gradient(circle at 50% 35%,#fff6c8,#ffc23a 55%,#e07a10);box-shadow:0 4px 0 #7a3b06,0 0 14px rgba(255,190,60,.9);color:#6d0a1e}
 .mo .sb.on:active{transform:translateY(3px);box-shadow:0 1px 0 #7a3b06}
-.mo .lampP{position:relative;margin:0 auto 4px;width:64px;height:40px;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none}
+.mo .lampP{position:relative;flex:none;width:58px;height:44px;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none}
 .mo .lampP img{width:52px;filter:grayscale(1) brightness(.45)}
 .mo .lampP.on img{filter:none;animation:peka .5s ease-in-out infinite alternate}
 .mo .lampP.on::before{content:"";position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,#ffe36b,#ff7b00 45%,transparent 70%);animation:peka .5s ease-in-out infinite alternate}
@@ -49,18 +41,35 @@ function css(){ if($('#moCss')) return; document.head.appendChild(h(`<style id="
 .mo .lever.pull .rod{transform:scaleY(.45)}
 .mo .lever:disabled{filter:grayscale(.7) brightness(.6)}
 .mo .lever small{position:absolute;left:0;right:0;bottom:-4px;font-family:"Dela Gothic One";font-size:11px;color:#ffd9c2;text-align:center}
+.mo .hd{display:flex;align-items:center;gap:8px;margin:0 6px 6px;min-height:0}
+.mo .hd>img{height:min(64px,13cqh);flex:none;filter:drop-shadow(0 4px 4px #0005);animation:bob 1.3s ease-in-out infinite}
+.mo .hd.joy>img{animation:moJoy .5s ease-in-out 2}.mo .hd.sad>img{animation:none;transform:rotate(-8deg) translateY(4px)}
+.mo .hd.ree>img{animation:moShk .12s linear infinite}
+@keyframes moShk{50%{transform:translateX(3px) rotate(3deg)}}
+@keyframes moJoy{50%{transform:translateY(-16%) scale(1.08)}}
+.mo .bub{flex:1;position:relative;background:#fff;border:3px solid #5a1e00;border-radius:14px;padding:5px 10px;font-family:"Dela Gothic One";font-size:clamp(12px,3.8cqw,17px);color:#5a1e00;line-height:1.3;min-height:2.6em;display:flex;align-items:center}
+.mo .bub::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#5a1e00}
+.mo .bub.pop{animation:pop .3s}
+.mo .bcnt{display:none;margin:0 auto 4px;font-family:"Dela Gothic One";font-size:14px;color:#fff;background:#c8102e;border-radius:10px;padding:1px 14px;box-shadow:0 0 0 2px #ffd23f}
+.mo.bonus .bcnt{display:block}
+.mo.bonus.big .win3{background:#3a0a5a;box-shadow:inset 0 0 0 3px #ffd23f,0 0 18px #ffd23f}
+.mo.bonus.reg .win3{background:#0a2a6a;box-shadow:inset 0 0 0 3px #8fd0ff,0 0 18px #8fd0ff}
+.mo .sb.tp{animation:blink .25s steps(2) infinite}
 </style>`)); }
 const q=s=>st.querySelector(s);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
-const mod=x=>((x%N)+N)%N;
-const at=(c,t,r)=>STRIPS[c][mod(t+r)];
+function say(face,t,anim){ const top=q('.hd'); top.querySelector('img').src=IMG(HOST[face]||face); const b=q('.bub'); b.textContent=t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); top.className='hd'+(anim?' '+anim:''); }
+const mod=MO.mod, at=MO.at;
 function chh(){ return q('.reel').getBoundingClientRect().height/3; }
 function place(c){ const s=st.querySelectorAll('.strip')[c]; s.style.transform=`translateY(${-(tops[c]+N)*chh()}px)`; }
+const ic=k=>`<img src="${IMG(MO.SYM[k])}" style="width:22px;vertical-align:middle">`;
 function render(){
   st.innerHTML='';
-  const col=c=>[0,1,2].map(()=>STRIPS[c].map(k=>`<div class="cell"><img src="${IMG(SYM[k])}"></div>`).join('')).join('');
+  const col=c=>[0,1,2].map(()=>MO.STRIPS[c].map(k=>`<div class="cell"><img src="${IMG(MO.SYM[k])}"></div>`).join('')).join('');
   const m=h(`<div class="machine mo">${infoRow()}
-    ${cabinet('',`<div class="screen" style="padding:6px 6px 8px"><div class="lampP" data-lamp><img src="${IMG('t30')}"></div>
+    ${cabinet('',`<div class="screen" style="padding:6px 6px 8px">
+      <div class="hd"><img src="${IMG('t30')}"><div class="bub"></div><div class="lampP" data-lamp><img src="${IMG('t30')}"></div></div>
+      <div class="bcnt" data-bcnt></div>
       <div class="win3" data-win3>${[0,1,2].map(c=>`<div class="reel" data-r="${c}"><div class="strip">${col(c)}</div></div>`).join('')}</div>
       <div class="stops">${[0,1,2].map(c=>`<button class="sb" data-s="${c}">STOP</button>`).join('')}</div>
     </div>`)}
@@ -71,56 +80,47 @@ function render(){
   bet=betCtl('meoshi',[10,20,50,100,200,500],20); m.querySelector('[data-betslot]').appendChild(bet.el);
   m.querySelector('[data-go]').onclick=pull;
   m.querySelectorAll('[data-s]').forEach(b=>b.onpointerdown=e=>{ e.preventDefault(); stop(+b.dataset.s); });
-  m.querySelector('[data-how]').onclick=()=>howTo('目押しスロット',`レバーで3つのリールが回ります。下のボタンで1つずつ止めます（どの順番でもOK）。<br>横3本とななめ2本、全部で5本のラインのどれかにそろえば当たり。<br><table class="payTbl">
-    <tr><td><img src="${IMG('t30')}" style="width:22px;vertical-align:middle"> グラサン3つ（BIG）</td><td>BET x${PAY.S}</td></tr>
-    <tr><td><img src="${IMG('t08')}" style="width:22px;vertical-align:middle"> あまあま3つ（REG）</td><td>BET x${PAY.A}</td></tr>
-    <tr><td><img src="${IMG('t29')}" style="width:22px;vertical-align:middle"> 抹茶3つ</td><td>BET x${PAY.M}</td></tr>
-    <tr><td><img src="${IMG('t02')}" style="width:22px;vertical-align:middle"> スマイル3つ</td><td>BET x${PAY.W}</td></tr>
-    <tr><td><img src="${IMG('t23')}" style="width:22px;vertical-align:middle"> 左のリールにこげ</td><td>BET x${CHERRY}</td></tr></table><br>
-    抹茶とスマイルは、当たっていればリールが少しすべって勝手にそろいます。<br>こげは左のリールで、こげの近くをねらって止めないとこぼれます。<br><b>上のグラサンのランプが光ったら</b>ボーナスが当たっています。グラサンかあまあまをねらって止めてください。そろうまで次の回に持ち越します。<br>ボタンを押してから、最大4コマすべって止まります。`);
+  const B=MO.BONUS;
+  m.querySelector('[data-how]').onclick=()=>howTo('目押しスロット',`レバーで3つのリールが回ります。下のボタンで1つずつ止めます（どの順番でもOK）。<br>横3本とななめ2本、5本のラインのどれかにそろえば当たり。<table class="payTbl">
+    <tr><td>${ic('S')} グラサン3つ（BIG）</td><td>x${MO.PAY.S}＋ボーナス${B.S.games}回</td></tr>
+    <tr><td>${ic('A')} あまあま3つ（REG）</td><td>x${MO.PAY.A}＋ボーナス${B.A.games}回</td></tr>
+    <tr><td>${ic('M')} 抹茶3つ</td><td>x${MO.PAY.M}</td></tr>
+    <tr><td>${ic('W')} スマイル3つ</td><td>x${MO.PAY.W}</td></tr>
+    <tr><td>${ic('K')} 左のリールにこげ</td><td>x${MO.CHERRY}</td></tr></table>
+    抹茶とスマイルは、当たっていればリールがすべって勝手にそろいます。こげは左のリールで、こげの近くをねらわないとこぼれます。<br><br>
+    <b>上のランプが光ったら</b>ボーナスが当たっています。グラサンかあまあまをねらって止めてください。ボタンを押してから最大${MO.SLIP}コマすべるので、少し手前で押すのがコツ。そろうまで次の回に持ち越します。<br>
+    2つ止めてあと1つでそろう形になると、音と残りのボタンが点滅で知らせます。<br><br>
+    <b>ボーナスゲーム</b>はBETなしで回せて、毎回抹茶がそろいます（ボーナスがそろったときのBETで計算）。`);
   requestAnimationFrame(()=>[0,1,2].forEach(place));
-  setLamp(!!carry); q('[data-bet]').textContent=fmt(bet.get());
+  setLamp(!!S().carry||S().left>0); bonusLook(); q('[data-bet]').textContent=fmt(S().left?S().bet:bet.get());
+  if(S().left) say('big',`ボーナスのつづき！ あと${S().left}回、レバーを引こう`);
+  else if(S().carry) say('lamp','ランプがついてる！ グラサンかあまあまをねらえ');
+  else say('idle','レバーを引いて、ボタンで止めな。ランプが光ったら、ねらいどきだ');
 }
-function setLamp(on){ lamp=on; q('[data-lamp]').classList.toggle('on',on); }
-function lineWins(T){
-  // T: 3本のtop。そろったラインと記号
-  const out=[]; LINES.forEach((L,i)=>{ const a=at(0,T[0],L[0]); if(a!=='K'&&a!=='F'&&a!=='T'&&at(1,T[1],L[1])===a&&at(2,T[2],L[2])===a) out.push({i,k:a}); });
-  return out;
-}
-const cherry=t0=>[0,1,2].some(r=>at(0,t0,r)==='K');
-// 止める位置をえらぶ。p=押したときのtop、c=リール
-function choose(c,p){
-  const cands=[0,1,2,3,4].map(d=>mod(p-d));
-  const done=[0,1,2].filter(i=>stopped[i]&&i!==c);
-  const last=done.length===2;
-  const T=t=>{ const a=tops.slice(); a[c]=t; return a; };
-  const feasible=(t,X)=>LINES.some(L=>[...done,c].every(i=>at(i,i===c?t:tops[i],L[i])===X));
-  const otherWin=(t,X)=>last&&lineWins(T(t)).some(w=>w.k!==X&&(w.k==='S'||w.k==='A'));
-  const badCherry=t=>c===0&&flag!=='K'&&cherry(t);
-  const X=flag&&flag!=='K'?flag:null;
-  if(X){ // そろえられる位置のうち、ほかの役がそろわない・真ん中の段・すべりが少ない順
-    const sc=t=>(feasible(t,X)?0:1e3)+(badCherry(t)?500:0)+(last?(lineWins(T(t)).filter(w=>(w.k||w)!==X).length?100:0):0)+(at(c,t,1)===X?0:10)+cands.indexOf(t);
-    const best=cands.slice().sort((a,b)=>sc(a)-sc(b))[0]; if(sc(best)<500) return best; }
-  if(flag==='K'&&c===0){ const ok=cands.find(t=>cherry(t)); if(ok!==undefined) return ok; }
-  // はずれにする：そろわない・こげが出ない位置
-  const ok=cands.find(t=>!badCherry(t)&&!(last&&lineWins(T(t)).length)&&!(X&&false));
-  return ok!==undefined?ok:cands[0];
-}
+function setLamp(on){ q('[data-lamp]').classList.toggle('on',on); q('.cab').classList.toggle('lit',on); }
+function bonusLook(){ const s=S(), r=q('.mo'); r.classList.toggle('bonus',s.left>0); r.classList.toggle('big',s.kind==='S'); r.classList.toggle('reg',s.kind==='A');
+  q('.cab').classList.toggle('hot',s.left>0);
+  if(s.left>0){ const g=MO.BONUS[s.kind].games; q('[data-bcnt]').textContent=`${MO.BONUS[s.kind].name} BONUS ${g-s.left+1} / ${g}　合計 ${fmt(s.total)}`; }
+  bet.el.disabled=s.left>0||busy; }
 async function pull(){
-  if(busy) return; Snd.init(); const b=bet.get(); if(!pay(b)){ setMsg('あんこが足りないよ'); return; }
+  if(busy) return; Snd.init(); const s=S(), inB=s.left>0;
+  const b=inB?s.bet:bet.get(); if(!inB&&!pay(b)){ setMsg('あんこが足りないよ'); return; }
   busy=true; curBet=b; bet.el.disabled=true; q('[data-go]').disabled=true; q('[data-bet]').textContent=fmt(b); q('[data-win]').textContent='0';
   st.querySelectorAll('.cell.hit').forEach(e=>e.classList.remove('hit')); st.querySelectorAll('.ln').forEach(e=>e.remove());
   const lv=q('[data-go]'); lv.classList.add('pull'); Snd.roll(); setTimeout(()=>lv.classList.remove('pull'),180);
-  // 当たりの抽選。ボーナスを持ち越しているあいだは小さい当たりはなし
-  flag=carry; if(!flag){ let r=Math.random(); for(const [k,p] of FLAG){ if((r-=p)<0){ flag=k; break; } } if(flag==='S'||flag==='A') carry=flag; }
-  // 新しくボーナスが当たったとき、たまにレバーで先に光る
-  if(carry&&!lamp&&Math.random()<.35){ setLamp(true); Snd.big(); }
-  setMsg(lamp?'ランプが光ってる！ グラサンかあまあまをねらえ':'ボタンで止めよう', lamp);
+  flag=MO.draw(s.carry,inB);
+  let fresh=false; if(!inB&&(flag==='S'||flag==='A')){ s.carry=flag; flag=null; fresh=true; TI.save(); }
+  // 新しくボーナスが当たったとき、たまにレバーで先に光る（ほかは止めたあとで光る）
+  if(fresh&&Math.random()<.35){ setLamp(true); Snd.big(); flash('#ffe36b'); say('lamp','光った！！ ねらえ！','joy'); }
+  else if(inB) say('big',`ボーナス中！ 適当に止めても抹茶がそろうぞ`);
+  else if(s.carry) say('lamp','ランプ点灯中。グラサンかあまあまをねらえ');
+  else say('idle',['それっ','よーく見て止めな','いいリズムだ'][ri(3)]);
+  setMsg(s.carry&&!inB&&q('[data-lamp]').classList.contains('on')?'グラサンかあまあまをねらって止めよう':'ボタンで止めよう', !!s.carry);
   spinning=[true,true,true]; stopped=[false,false,false];
   st.querySelectorAll('.reel').forEach(r=>r.classList.add('run'));
-  let last=performance.now();
+  const sp=inB?SP_BONUS:SP; let last=performance.now();
   const frame=now=>{ const dt=Math.min(.05,(now-last)/1000); last=now;
-    for(let c=0;c<3;c++) if(spinning[c]){ tops[c]=mod(tops[c]-SP*dt); place(c); }
+    for(let c=0;c<3;c++) if(spinning[c]){ tops[c]=mod(tops[c]-sp*dt); place(c); }
     if(spinning.some(Boolean)) raf=requestAnimationFrame(frame); };
   raf=requestAnimationFrame(frame);
   await sleep(350);
@@ -130,38 +130,58 @@ async function pull(){
 }
 async function stop(c){
   if(!spinning[c]||!q('.sb[data-s="'+c+'"]').classList.contains('on')) return;
-  const b=st.querySelectorAll('.sb')[c]; b.classList.remove('on'); Snd.click();
-  const p=Math.floor(tops[c]), target=choose(c,p);
-  // 押したところから target まで少しすべって止まる
+  const b=st.querySelectorAll('.sb')[c]; b.classList.remove('on','tp'); Snd.click();
+  const s=S(), carry=s.left>0?null:s.carry;
+  const p=Math.floor(tops[c]), target=MO.choose(c,p,tops,stopped,flag,carry);
   spinning[c]=false; const reel=st.querySelectorAll('.reel')[c];
   const from=tops[c], dist=mod(from-target)||0; const t0=performance.now(), dur=60+dist*55;
   await new Promise(done=>{ const f=now=>{ const k=Math.min(1,(now-t0)/dur); tops[c]=mod(from-dist*k); place(c); if(k<1) requestAnimationFrame(f); else done(); }; requestAnimationFrame(f); });
   tops[c]=target; place(c); reel.classList.remove('run'); stopped[c]=true; Snd.stop();
   reel.animate([{transform:'translateY(5px)'},{transform:'translateY(0)'}],{duration:140});
-  // 2つ止まって、ボーナスがテンパイしていたら音
-  if(stopped.filter(Boolean).length===2&&carry){ const rest=[0,1,2].find(i=>!stopped[i]); if(LINES.some(L=>[0,1,2].filter(i=>i!==rest).every(i=>at(i,tops[i],L[i])===carry))) Snd.reach(); }
+  // 2つ止まって、ボーナスがあと1つでそろう形ならテンパイ
+  if(stopped.filter(Boolean).length===2&&carry&&MO.tenpai(tops,stopped,carry)){
+    const rest=[0,1,2].find(i=>!stopped[i]); st.querySelectorAll('.sb')[rest].classList.add('tp');
+    Snd.reach(); banner('テンパイ！','gold small'); say('reach',`あと1つ！ ${carry==='S'?'グラサン':'あまあま'}をねらえ…！`,'ree'); }
   if(stopped.every(Boolean)&&resolveStop){ const r=resolveStop; resolveStop=null; r(); }
 }
 async function settle(){
-  const wins=lineWins(tops); let pay=0, bonus=null;
-  const ch=flag==='K'&&cherry(tops[0]);
-  wins.forEach(w=>{ pay+=curBet*PAY[w.k]; if(w.k==='S'||w.k==='A') bonus=w.k;
-    const L=LINES[w.i]; [0,1,2].forEach(c=>{ const reel=st.querySelectorAll('.reel')[c]; const idx=mod(tops[c]+L[c])+N; reel.querySelectorAll('.cell')[idx].classList.add('hit'); });
-    const y=(LINES[w.i][0]+.5)*chh()+6; q('[data-win3]').insertAdjacentHTML('beforeend',`<span class="ln l on" style="top:${y-8}px">${w.i+1}</span>`); });
-  if(ch){ pay+=curBet*CHERRY; const reel=st.querySelectorAll('.reel')[0]; [0,1,2].forEach(r=>{ if(at(0,tops[0],r)==='K') reel.querySelectorAll('.cell')[mod(tops[0]+r)+N].classList.add('hit'); }); }
-  if(bonus){ carry=null; setLamp(false); }
-  else if(carry&&!lamp){ setLamp(true); Snd.big(); flash('#ffe36b'); }
-  if(pay>0){ gain(pay); q('[data-win]').textContent=fmt(pay);
-    if(bonus==='S'){ banner('BIG BONUS','gold'); } else if(bonus==='A'){ banner('REG BONUS','blue'); }
-    celebrate(pay,curBet,q('[data-win3]'));
-    setMsg(bonus?`${bonus==='S'?'BIG':'REG'}！ ${fmt(pay)} あんこ`:`${fmt(pay)} あんこ`,true);
-  } else setMsg(carry?'ランプ点灯中！ グラサンかあまあまをねらって止めよう':'はずれ…もう一回', !!carry);
-  q('.cab').classList.toggle('lit',!!carry);
-  busy=false; curBet=0; bet.el.disabled=false; q('[data-go]').disabled=false;
+  const s=S(), inB=s.left>0, carry=inB?null:s.carry;
+  const r=MO.settle(tops,flag);
+  const wins=r.wins.filter(w=>w.k===flag||w.k===carry);
+  let pay=0, bonus=null;
+  wins.forEach(w=>{ pay+=curBet*MO.PAY[w.k]; if(w.k==='S'||w.k==='A') bonus=w.k;
+    const L=MO.LINES[w.i]; [0,1,2].forEach(c=>{ const reel=st.querySelectorAll('.reel')[c]; reel.querySelectorAll('.cell')[mod(tops[c]+L[c])+N].classList.add('hit'); });
+    const y=(L[0]+.5)*chh()+6; q('[data-win3]').insertAdjacentHTML('beforeend',`<span class="ln l on" style="top:${y-8}px">${w.i+1}</span>`); });
+  if(flag==='K'&&MO.cherry(tops[0])){ pay+=curBet*MO.CHERRY; const reel=st.querySelectorAll('.reel')[0]; [0,1,2].forEach(i=>{ if(at(0,tops[0],i)==='K') reel.querySelectorAll('.cell')[mod(tops[0]+i)+N].classList.add('hit'); }); }
+  if(pay>0){ gain(pay); q('[data-win]').textContent=fmt(pay); }
+  if(inB){
+    s.total+=pay; s.left--; Snd.coin();
+    if(s.left<=0){ const kind=s.kind, total=s.total; bonusLook(); s.kind=null; s.total=0; TI.save(); setLamp(false); bonusLook();
+      await sleep(400); Snd.drum(12,.07); await sleep(900);
+      banner(`${MO.BONUS[kind].name} 合計 ${fmt(total)}`,'gold'); celebrate(total,s.bet,q('[data-win3]'));
+      const nb=setRec('meoshi','max',total); if(nb) setTimeout(()=>banner('新記録！','gold small'),1100);
+      say('big',`ボーナス終了！ 合計 ${fmt(total)} あんこ。またランプを光らせよう`,'joy');
+      setMsg(`ボーナス合計 ${fmt(total)} あんこ`,true); q('[data-bet]').textContent=fmt(bet.get()); }
+    else { TI.save(); bonusLook(); say('big',`抹茶！ あと${s.left}回`); setMsg(`+${fmt(pay)}　あと${s.left}回`,true); }
+  } else if(bonus){
+    s.carry=null; s.kind=bonus; s.left=MO.BONUS[bonus].games; s.bet=curBet; s.total=pay; TI.save();
+    flash(bonus==='S'?'#ffe36b':'#8fd0ff'); party(); Snd.big();
+    banner(bonus==='S'?'BIG BONUS':'REG BONUS',bonus==='S'?'gold':'blue');
+    say('big',bonus==='S'?'そろったー！！ BIGだ！ ここから抹茶祭りだ':'REGだ！ ボーナスゲームいくぞ','joy');
+    setMsg(`${MO.BONUS[bonus].name}！ ${fmt(pay)} あんこ　ボーナス${s.left}回`,true); bonusLook();
+  } else {
+    if(s.carry&&!q('[data-lamp]').classList.contains('on')){ setLamp(true); Snd.big(); flash('#ffe36b'); say('lamp','ペカッ！ ランプが光った！ 次はねらって止めろ','joy'); }
+    if(pay>0){ celebrate(pay,curBet,q('[data-win3]')); if(!s.carry) say('win',flag==='M'?'抹茶だ、いいね':flag==='K'?'こげ、ひろった！':'スマイル、ちょっと戻り','joy'); setMsg(`${fmt(pay)} あんこ`,true); }
+    else if(s.carry){ const tp=q('.sb.tp'); setMsg('ランプ点灯中！ グラサンかあまあまをねらって止めよう',true);
+      if(tp||q('.hd.ree')) say('cry','おしいっ！ 少し手前で押すのがコツだ','sad'); }
+    else { if(flag==='K') say('hmm','こげがこぼれた…左のリールでこげをねらうと拾えるぞ'); setMsg('はずれ…もう一回'); }
+  }
+  st.querySelectorAll('.sb').forEach(b=>b.classList.remove('tp'));
+  busy=false; curBet=0; q('[data-go]').disabled=false; bonusLook();
 }
 TI.add({id:'meoshi',area:'slot',name:'目押しスロット',
   mount(s){ st=s; css(); busy=false; render(); },
-  unmount(){ cancelAnimationFrame(raf); },
+  unmount(){ cancelAnimationFrame(raf); resolveStop=null; },
   busy:()=>busy,
 });
 })();
