@@ -12,6 +12,7 @@ function css(){ if($('#bcCss')) return; document.head.appendChild(h(`<style id="
 .bc .sd.p h3{color:#9cc8ff}.bc .sd.b h3{color:#ff9db0}
 .bc .hd{display:flex;justify-content:center;min-height:calc(min(15cqw,24cqh)*1.42)}
 .bc .hd .card{--w:min(15cqw,24cqh);margin-left:calc(min(15cqw,24cqh)*-.28)}.bc .hd .card:first-child{margin-left:0}
+.bc .hd:empty::before,.bc .hd:empty::after{content:"";width:min(15cqw,24cqh);height:calc(min(15cqw,24cqh)*1.42);border:2px dashed #ffd23f66;border-radius:10px;margin:0 3px;background:#0002}
 .bc .hd .card.third{transform:rotate(90deg) translateY(-14%);margin-left:2px}
 .bc .pt{font-family:"Dela Gothic One";font-size:28px;color:#fff;min-width:52px;text-align:center;border-radius:12px;background:#000a;box-shadow:0 0 0 2px #d9a83a}
 .bc .road{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;min-height:18px}

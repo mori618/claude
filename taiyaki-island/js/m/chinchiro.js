@@ -12,9 +12,9 @@ function css(){ if($('#ccCss')) return; document.head.appendChild(h(`<style id="
 .cc .who img{width:min(84px,17cqh);filter:drop-shadow(0 4px 4px #0006);animation:bob 1.3s ease-in-out infinite}
 .cc .bub{background:#fff;color:#5a1e00;border-radius:14px;padding:6px 12px;font-family:"Dela Gothic One";font-size:clamp(14px,4.6cqw,18px);position:relative;box-shadow:0 0 0 3px #5a1e00}
 .cc .bub::before{content:"";position:absolute;left:-10px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#fff}
-.cc .bowl{position:relative;width:min(82cqw,78cqh);aspect-ratio:2/1.1;border-radius:0 0 50% 50%/0 0 90% 90%;
+.cc .bowl{position:relative;width:min(82cqw,78cqh);aspect-ratio:2/1.1;border-radius:50% 50% 50% 50%/22% 22% 90% 90%;
   background:radial-gradient(ellipse at 50% 0%,#fff 0 58%,transparent 59%),linear-gradient(180deg,#f4e7cf,#e2cfa8);box-shadow:inset 0 -10px 0 #c9a46a,0 6px 0 #5a1e00,0 10px 16px #0007;overflow:hidden}
-.cc .bowl::before{content:"";position:absolute;left:0;right:0;bottom:10%;height:18%;background:url(../img/bg-pattern.png) center/40px;opacity:.35}
+.cc .bowl::before{content:"";position:absolute;left:0;right:0;bottom:10%;height:18%;background:url(img/bg-pattern.png) center/40px;opacity:.35}
 .cc .bowl .in{position:absolute;left:12%;right:12%;top:6%;height:56%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#fffdf6,#e8dcc4)}
 .cc .die{position:absolute;width:20%;aspect-ratio:1;transition:left .35s,top .35s,transform .35s}
 .cc .die svg{width:100%;height:100%;filter:drop-shadow(0 3px 2px #0005)}

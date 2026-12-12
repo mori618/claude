@@ -9,6 +9,7 @@ function css(){ if($('#bjCss')) return; document.head.appendChild(h(`<style id="
 .bj .hand{display:flex;justify-content:center;min-height:calc(min(20cqw,21cqh)*1.42)}
 .bj .hand .card{--w:min(20cqw,21cqh);margin-left:calc(min(20cqw,21cqh)*-.3)}
 .bj .hand .card:first-child{margin-left:0}
+.bj .hand:empty::before,.bj .hand:empty::after{content:"";width:min(20cqw,21cqh);height:calc(min(20cqw,21cqh)*1.42);border:2px dashed #ffd23f66;border-radius:10px;margin:0 5px;background:#0002}
 .bj .tag{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#ffe9d6}
 .bj .tag img{width:min(48px,9cqh)}
 .bj .tot{font-family:"Dela Gothic One";font-size:18px;min-width:40px;text-align:center;padding:0 8px;border-radius:12px;background:#000a;color:#fff;box-shadow:0 0 0 2px #d9a83a}
