@@ -9,16 +9,16 @@ const KS=Object.keys(W), TOT=KS.reduce((a,k)=>a+W[k],0);
 const pick=()=>{ let r=Math.random()*TOT; for(const k of KS){ r-=W[k]; if(r<=0) return k; } return 'basic'; };
 let st,bet,g=[],held=[false,false,false,false,false],phase=0,busy=false,curBet=0;
 function css(){ if($('#hsCss')) return; document.head.appendChild(h(`<style id="hsCss">
-.hs{--hc:min(calc(19cqw - 6px),36cqh)}
+.hs{--hc:min(calc(19cqw - 6px),30cqh);--rh:min(calc(var(--hc)*2),42cqh)}
 .hs .screen{container-type:size;justify-content:space-evenly;padding:8px}
 .hs .reels{display:flex;gap:5px;justify-content:center;padding:6px;border-radius:12px;background:#6d0a1e;box-shadow:inset 0 0 0 3px #8a4b0f,inset 0 4px 10px #0008}
-.hs .reel{position:relative;width:var(--hc);height:calc(var(--hc)*1.5);border-radius:10px;overflow:hidden;
+.hs .reel{position:relative;width:var(--hc);height:var(--rh);border-radius:10px;overflow:hidden;
   background:linear-gradient(180deg,#f3dcb0 0%,var(--cream) 18%,#fffdf6 50%,var(--cream) 82%,#f3dcb0 100%)}
 .hs .reel::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:10px;box-shadow:inset 0 12px 12px -8px rgba(60,20,0,.45),inset 0 -12px 12px -8px rgba(60,20,0,.45)}
 .hs .strip{position:absolute;left:0;top:0;width:100%}
 .hs .strip.blur{filter:blur(1.4px)}
-.hs .cell{height:calc(var(--hc)*1.5);display:flex;align-items:center;justify-content:center}
-.hs .cell img{width:92%;height:80%;object-fit:contain}
+.hs .cell{height:var(--rh);display:flex;align-items:center;justify-content:center}
+.hs .cell img{width:96%;height:70%;object-fit:contain}
 .hs .reel.held{box-shadow:0 0 0 3px var(--red),0 0 12px rgba(200,16,46,.8)}
 .hs .reel .hb{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:2;font-family:"Dela Gothic One";font-size:11px;color:#fff;background:var(--red);border-radius:6px;padding:0 6px;letter-spacing:1px;display:none}
 .hs .reel.held .hb{display:block}
@@ -27,7 +27,11 @@ function css(){ if($('#hsCss')) return; document.head.appendChild(h(`<style id="
 .hs .reel.win .cell img{filter:drop-shadow(0 0 8px #ffd23f) drop-shadow(0 0 4px #fff);animation:winC .5s ease-in-out infinite alternate}
 @keyframes winC{to{transform:scale(1.12) rotate(-4deg)}}
 .hs .reel.dim{opacity:.35}
-.hs .pt{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:8px 10px;border-radius:10px;background:linear-gradient(180deg,#2a0f22,#14061a);box-shadow:0 0 0 2px #8a4b0f,inset 0 2px 6px #0008;font-size:12px;font-weight:800}
+.hs .pt{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:8px 10px;border-radius:10px;background:linear-gradient(180deg,#2a0f22,#14061a);box-shadow:0 0 0 2px #8a4b0f,inset 0 2px 6px #0008;font-size:clamp(12px,3.4cqmin,16px);font-weight:800;gap:5px 12px;padding:10px 12px}
+.hs .mq{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 14px;border-radius:12px;background:linear-gradient(180deg,#c8102e,#6d0a1e);box-shadow:0 0 0 3px #ffd23f,0 0 0 5px #8a4b0f,0 4px 10px #0006;font-family:"Dela Gothic One";color:#fff3c4;font-size:clamp(16px,5cqmin,24px);letter-spacing:2px;text-shadow:0 2px 0 #3a0610}
+.hs .mq img{height:1.5em;filter:drop-shadow(0 2px 0 #3a0610)}.hs .mq img:last-child{transform:scaleX(-1)}
+.hs .mq i{width:8px;height:8px;border-radius:50%;background:#ffd23f;box-shadow:0 0 6px #ffd23f;animation:lampB 1s steps(2) infinite}.hs .mq i:nth-of-type(2){animation-delay:.5s}
+@keyframes lampB{50%{opacity:.25}}
 .hs .pt div{display:flex;justify-content:space-between;color:#ffd9c2;padding:0 2px;border-radius:5px}
 .hs .pt b{font-family:"Dela Gothic One";color:var(--gold);font-weight:400}
 .hs .pt div.on{background:#ffd23f;color:#6d0a1e}.hs .pt div.on b{color:#6d0a1e}
@@ -37,7 +41,7 @@ function render(){
   st.innerHTML='';
   if(!g.length) g=KS.slice(0,5);
   const m=h(`<div class="machine hs">${infoRow()}
-    ${cabinet('',`<div class="screen"><div class="reels">${g.map((k,i)=>`<div class="reel" data-i="${i}"><div class="strip"><div class="cell"><img src="${IMG(SYM[k])}"></div></div><span class="hb">HOLD</span></div>`).join('')}</div>
+    ${cabinet('',`<div class="screen"><div class="mq"><i></i><img src="${IMG('t15')}">ホールド<img src="${IMG('t15')}"><i></i></div><div class="reels">${g.map((k,i)=>`<div class="reel" data-i="${i}"><div class="strip"><div class="cell"><img src="${IMG(SYM[k])}"></div></div><span class="hb">HOLD</span></div>`).join('')}</div>
       <div class="pt">${PAY.map(([id,n,x])=>`<div data-p="${id}"><span>${n}</span><b>x${x}</b></div>`).join('')}</div></div>`)}
     <div class="msg" data-msg>BETをえらんで SPIN</div>
     <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG('t00')}"><span>SPIN</span></button><button class="sideBtn" data-how>あそびかた<small>配当とWILD</small></button></div>

@@ -17,7 +17,7 @@ function css(){ if($('#ctCss')) return; document.head.appendChild(h(`<style id="
 .ct canvas{position:absolute;left:0;top:27px;width:100%;height:calc(100% - 27px)}
 .ct .tbar{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,#ffc23a,#e03030);transition:width .2s linear}
 .ct .cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,248,234,.82);font-family:"Dela Gothic One";color:#8a4b0f;text-align:center;font-size:14px}
-.ct .cover{top:27px}.ct .cover img{width:min(72px,18cqh)}
+.ct .cover{left:7%;right:7%;top:50%;bottom:auto;transform:translateY(-50%);padding:16px 10px;border-radius:20px;background:rgba(255,248,234,.95);box-shadow:0 0 0 3px #8a4b0f,0 6px 0 3px #5a2a08,0 12px 24px #0006;}.ct .cover img{width:min(72px,18cqh)}
 .ct .cover .row{display:flex;gap:14px;font-size:13px}
 .ct .cover .row span{display:flex;flex-direction:column;align-items:center}
 .ct .cover .row img{width:min(54px,14cqh)}

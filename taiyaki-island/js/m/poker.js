@@ -4,7 +4,9 @@
 let st,bet,deck=[],hand=[],held=[],b0=0,busy=false,phase=0;
 const PAY=[['ロイヤルストレートフラッシュ',250],['ストレートフラッシュ',50],['フォーカード',25],['フルハウス',9],['フラッシュ',6],['ストレート',4],['スリーカード',3],['ツーペア',2],['ジャックス・オア・ベター',1]];
 function css(){ if($('#pkCss')) return; document.head.appendChild(h(`<style id="pkCss">
-.pk .felt{display:flex;flex-direction:column;justify-content:space-between;padding:8px 8px 28px}
+.pk .felt{display:flex;flex-direction:column;justify-content:flex-start;gap:10px;padding:8px 8px 28px}
+.pk .felt .rkname{margin-top:auto}.pk .felt .row5{margin-bottom:auto}
+.pk .felt::after{top:58%}
 .pk .payG{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;padding:6px 8px;border-radius:10px;background:linear-gradient(180deg,#1a0b4a,#0b0424);box-shadow:0 0 0 2px #d9a83a,0 0 0 4px #5a3a08,inset 0 0 14px #4a2aff55}
 .pk .payG div{display:flex;justify-content:space-between;gap:4px;font-size:clamp(9.5px,2.6cqw,12px);font-weight:800;color:#cfd8ff;padding:1px 4px;border-radius:4px;white-space:nowrap}
 .pk .payG div b{font-family:"Dela Gothic One";font-weight:400;color:var(--gold)}

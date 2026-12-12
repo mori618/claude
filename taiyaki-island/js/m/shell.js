@@ -29,6 +29,11 @@ function css(){ if($('#shCss')) return; document.head.appendChild(h(`<style id="
 .sh .lan{position:absolute;top:30px;width:min(12%,9cqh);aspect-ratio:.75;border-radius:45%;background:radial-gradient(circle at 40% 35%,#ff9a6a,#e0263f 55%,#8a0a1e);box-shadow:0 0 16px #ff6a3a88;animation:sway 2.4s ease-in-out infinite;transform-origin:50% -10px}
 .sh .lan::before,.sh .lan::after{content:"";position:absolute;left:18%;right:18%;height:10%;background:#2a0f08;border-radius:3px}
 .sh .lan::before{top:-4%}.sh .lan::after{bottom:-4%}
+.sh .host{position:absolute;left:50%;top:30px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;z-index:1}
+.sh .host img{width:min(24cqh,26cqw);filter:drop-shadow(0 4px 4px #0004);animation:bob 1.2s ease-in-out infinite}
+.sh .host .bub{position:relative;background:#fff;border:3px solid #5a1e00;border-radius:16px;padding:6px 12px;font-family:"Dela Gothic One";font-size:clamp(13px,4.4cqw,18px);color:#5a1e00;white-space:nowrap}
+.sh .host .bub::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#5a1e00}
+.sh .lan{top:34px}
 .sh .lan.l{left:5%}.sh .lan.r{right:5%;animation-delay:-1.2s}
 @keyframes sway{50%{transform:rotate(6deg)}}
 
@@ -37,11 +42,12 @@ const q=s=>st.querySelector(s);
 const mult=()=>Math.min(3.6,2.8+streak*.2);
 const speed=()=>Math.max(150,330-streak*35);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
+function say(f,t){ const i=q('[data-face]'), b=q('[data-bub]'); if(i) i.src=IMG(f); if(b) b.textContent=t; }
 function place(){ st.querySelectorAll('.cup').forEach((c,i)=>c.style.left=SLOT[pos[i]]+'%'); }
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine sh">${infoRow()}
-    ${cabinet('t-mini',`<div class="screen"><div class="paper"><div class="nHud c" data-info></div><div class="lan l"></div><div class="lan r"></div><div class="shelf"></div><div class="sign">たい焼き当て</div>
+    ${cabinet('t-mini',`<div class="screen"><div class="paper"><div class="nHud c" data-info></div><div class="host"><img data-face src="${IMG('t03')}"><div class="bub" data-bub>どーれだ？</div></div><div class="lan l"></div><div class="lan r"></div><div class="shelf"></div><div class="sign">たい焼き当て</div>
       ${[0,1,2].map(i=>`<div class="cup" data-i="${i}"><img class="ty" src="${IMG('t08')}"><div class="bag"><img src="${IMG('t00')}"><span>たいやき</span></div></div>`).join('')}
     </div></div>`)}
     <div class="msg" data-msg>BETして START</div>
@@ -59,7 +65,7 @@ async function go(){
   if(busy) return; Snd.init(); const b=bet.get(); if(!pay(b)){ setMsg('あんこが足りないよ'); return; }
   busy=true; curBet=b; q('[data-go]').disabled=true; bet.el.disabled=true; q('[data-win]').textContent='0'; upd();
   const cups=[...st.querySelectorAll('.cup')]; cups.forEach(c=>c.classList.remove('right','wrong','show','lift','pickable'));
-  hit=ri(3); cups[hit].classList.add('show','lift'); setMsg('この袋に入ってるよ。よく見ててね'); Snd.coin();
+  hit=ri(3); cups[hit].classList.add('show','lift'); setMsg('この袋に入ってるよ。よく見ててね'); say('t04','よーく見てな！'); Snd.coin();
   await sleep(1100); cups[hit].classList.remove('lift'); await sleep(450); cups[hit].classList.remove('show');
   const n=6+streak*2, sp=speed();
   cups.forEach(c=>c.style.transition=`left ${sp}ms ease-in-out`);
@@ -68,7 +74,7 @@ async function go(){
     [pos[a],pos[b2]]=[pos[b2],pos[a]]; cups[a].classList.add('hop'); place(); Snd.tick();
     await sleep(sp+40); cups[a].classList.remove('hop');
   }
-  phase=1; cups.forEach(c=>c.classList.add('pickable')); setMsg('どれに入ってる？ タップしてね',true);
+  phase=1; say('t03','さあ、どーれだ？'); cups.forEach(c=>c.classList.add('pickable')); setMsg('どれに入ってる？ タップしてね',true);
 }
 async function pick(i){
   if(phase!==1) return; phase=0; Snd.click();
@@ -76,9 +82,9 @@ async function pick(i){
   cups[i].classList.add('show','lift'); await sleep(450);
   if(i===hit){
     const w=Math.floor(curBet*mult()); gain(w); q('[data-win]').textContent=fmt(w); cups[i].classList.add('right');
-    celebrate(w,curBet,cups[i]); streak++; setMsg(`あたり！ ${fmt(w)} あんこ`,true); if(streak>=2) banner(`${streak}連続！`,'gold small');
+    celebrate(w,curBet,cups[i]); say('t15','やるなあ！'); streak++; setMsg(`あたり！ ${fmt(w)} あんこ`,true); if(streak>=2) banner(`${streak}連続！`,'gold small');
   } else {
-    cups[i].classList.add('wrong'); Snd.lose(); await sleep(300); cups[hit].classList.add('show','lift','right');
+    cups[i].classList.add('wrong'); say('t10','ざんねん！'); Snd.lose(); await sleep(300); cups[hit].classList.add('show','lift','right');
     setMsg(streak?`ざんねん… ${streak}連続でおしまい`:'ざんねん…こっちでした'); streak=0;
   }
   q('[data-how] small').textContent=`当てると x${mult().toFixed(1)}`;
