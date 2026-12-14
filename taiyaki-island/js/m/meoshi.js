@@ -137,7 +137,7 @@ async function stop(c){
   const p=Math.floor(tops[c]), target=MO.choose(c,p,tops,stopped,flag,carry);
   spinning[c]=false; const reel=st.querySelectorAll('.reel')[c];
   const from=tops[c], dist=mod(from-target)||0; const t0=performance.now(), dur=60+dist*55;
-  await new Promise(done=>{ const f=now=>{ const k=Math.min(1,(now-t0)/dur); tops[c]=mod(from-dist*k); place(c); if(k<1) requestAnimationFrame(f); else done(); }; requestAnimationFrame(f); });
+  await new Promise(done=>{ const f=now=>{ const k=Math.min(1,Math.max(0,(performance.now()-t0)/dur)); tops[c]=mod(from-dist*k); place(c); if(k<1) requestAnimationFrame(f); else done(); }; requestAnimationFrame(f); });
   tops[c]=target; place(c); reel.classList.remove('run'); stopped[c]=true; Snd.stop();
   reel.animate([{transform:'translateY(5px)'},{transform:'translateY(0)'}],{duration:140});
   // 2つ止まって、ボーナスがあと1つでそろう形ならテンパイ

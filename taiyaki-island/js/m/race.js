@@ -87,7 +87,7 @@ async function run(){
   q('.machine').classList.add('go');
   const trs=[...st.querySelectorAll('[data-tr]')], rns=trs.map(t=>t.querySelector('.rn'));
   const t0=performance.now(); let lead=-1;
-  await new Promise(res=>{ const loop=now=>{ const t=(now-t0)/1000; let best=-1,bi=0;
+  await new Promise(res=>{ const loop=now=>{ const t=Math.max(0,(performance.now()-t0)/1000); let best=-1,bi=0;
       rns.forEach((r,i)=>{ const x=at(plan[i],t); const room=trs[i].clientWidth*.92-r.clientWidth; r.style.left=(x*room)+'px'; if(x>best){best=x;bi=i;} });
       if(bi!==lead&&t>.6){ lead=bi; if(t<plan[w].T-.2){ setMsg(`${L[bi].name}が先頭！`,bets[bi]>0); Snd.tick(); } }
       if(t>Math.max(...plan.map(p=>p.T))+.1){ res(); return; } raf=requestAnimationFrame(loop); };

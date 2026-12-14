@@ -59,7 +59,7 @@ function newLineup(){ const ks=NR.lineup(); lanes=ks.map((k,i)=>({k,start:NR.LEF
   sel=-1; labels(); q('[data-go]').disabled=true; }
 function labels(){ const b=bet.get(); st.querySelectorAll('[data-l]').forEach((l,i)=>{ const T=NR.TYPES[lanes[i].k]; l.querySelector('[data-lb]').innerHTML=`${T.name} <b>x${T.mult}</b> ${fmt(Math.floor(b*T.mult))}`; l.classList.toggle('sel',i===sel); }); }
 const xAt=(i,now)=>{ const L=lanes[i], T=NR.TYPES[L.k]; return NR.pos((now-L.t0)/1000,T.v,L.start,L.dir); };
-function loop(now){ if(!st.isConnected) return; st.querySelectorAll('[data-l] .cust').forEach((c,i)=>{ if(!c.classList.contains('stay')) c.style.left=(xAt(i,now)*100)+'%'; }); raf=requestAnimationFrame(loop); }
+function loop(now){ if(!st.isConnected) return; st.querySelectorAll('[data-l] .cust').forEach((c,i)=>{ if(!c.classList.contains('stay')) c.style.left=(xAt(i,performance.now())*100)+'%'; }); raf=requestAnimationFrame(loop); }
 function pick(i){ if(busy) return; Snd.init(); Snd.click(); sel=i; labels(); q('[data-go]').disabled=false; const T=NR.TYPES[lanes[i].k];
   say(lanes[i].k==='kid'?'子どもはゆっくり。ねらいやすいよ':lanes[i].k==='adult'?'おとなは ふつうの速さ':'大食いはすばやい！ 当たれば x6'); setMsg(`${T.name}をねらう。線に来る少し前に なげる`,true); }
 async function throw_(){

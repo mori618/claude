@@ -98,7 +98,7 @@ async function round(){
   const start0=Math.random()<.5?0:1, dir=start0?-1:1;
   const t0=performance.now(); let x=start0;
   const stopped=await new Promise(res=>{ pressed=()=>res(true);
-    const loop=now=>{ const t=(now-t0)/1000; x=YK.needle(t,cur.v,start0,dir); place(x); if(t>YK.LIMIT){ pressed=null; res(false); return; } raf=requestAnimationFrame(loop); };
+    const loop=now=>{ const t=Math.max(0,(performance.now()-t0)/1000); x=YK.needle(t,cur.v,start0,dir); place(x); if(t>YK.LIMIT){ pressed=null; res(false); return; } raf=requestAnimationFrame(loop); };
     raf=requestAnimationFrame(loop); });
   cancelAnimationFrame(raf); q('.machine').classList.remove('run'); q('[data-go]').disabled=true;
   const ok=stopped&&YK.inZone(x,cur.c,cur.z); Snd.stop();

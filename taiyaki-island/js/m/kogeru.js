@@ -73,7 +73,7 @@ async function start(){
   q('[data-go] span').textContent='とる'; q('[data-go] img').src=IMG('t04');
   say('idle','焼きはじめるよ！'); setMsg('ほしい焼き加減で「とる」',true); lad(); q('[data-sn]').textContent='まだ生'; q('[data-sv]').textContent='';
   t0=performance.now();
-  const loop=now=>{ if(phase!=='run') return; const t=(now-t0)/1000;
+  const loop=now=>{ if(phase!=='run') return; const t=Math.max(0,(performance.now()-t0)/1000);
     if(t>=burn){ stop(false); return; }
     if(t>=KG.TOP){ stg=KG.MULT.length-1; stop(true); return; }
     tint(Math.min(1,t/KG.TOP));
