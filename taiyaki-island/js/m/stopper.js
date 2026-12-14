@@ -7,7 +7,7 @@ const HOST={idle:'t02',ree:'t09',joy:'t04',big:'t03',sad:'t15',hmm:'t28'};
 const label=c=>c==='ch'?'チャンス':c==='up'?'UP':c==='end'?'おわり':c?'x'+c:'';
 function css(){ if($('#spCss')) return; document.head.appendChild(h(`<style id="spCss">
 .sp .paper{display:flex;align-items:center;justify-content:center;padding:28px 6px 6px}
-.sp .ring{position:relative;width:min(100%,94cqh - 30px);aspect-ratio:1}
+.sp .ring{--rs:min(100cqw - 12px,100cqh - 40px);position:relative;flex:none;width:var(--rs);height:var(--rs)}
 .sp .ring::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,#fff8e6 0 52%,#f1d7a6 53% 60%,#c98a3e 61% 64%,transparent 65%)}
 .sp .sc{position:absolute;width:13.5%;aspect-ratio:1;margin:-6.75% 0 0 -6.75%;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 40% 35%,#fff,#e8d4ac);box-shadow:0 0 0 2px #8a4b0f,0 3px 0 #5a2a08;font-family:"Dela Gothic One";font-size:min(11px,2.8cqmin);color:#8a4b0f;line-height:1;text-align:center;transition:transform .08s}
