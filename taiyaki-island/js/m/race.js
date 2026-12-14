@@ -3,7 +3,7 @@
    抜きつ抜かれつのレースを見守るドキドキ。ルールは js/logic/race.js */
 (function(){
 let st,bet,busy=false,phase='idle',L=[],bets=[0,0,0,0,0],unit=0,raf=0,plan=[];
-const LOOK=[{img:'t37',f:'none',c:'#c8102e'},{img:'t38',f:'hue-rotate(18deg) saturate(1.4) brightness(1.15)',c:'#e0a000'},{img:'t37',f:'hue-rotate(70deg) saturate(1.3)',c:'#2f9a4a'},{img:'t38',f:'brightness(.62) saturate(1.2)',c:'#6a3a1a'},{img:'t37',f:'brightness(1.3) saturate(.35)',c:'#8a8a9a'}];
+const LOOK=[{img:'t37',f:'none',c:'#c8102e'},{img:'t38',f:'hue-rotate(18deg) saturate(1.4) brightness(1.15)',c:'#e0a000'},{img:'t37',f:'hue-rotate(62deg) saturate(.55) brightness(.92)',c:'#2f9a4a'},{img:'t38',f:'brightness(.62) saturate(1.2)',c:'#6a3a1a'},{img:'t37',f:'brightness(1.3) saturate(.35)',c:'#8a8a9a'}];
 function css(){ if($('#rcCss')) return; document.head.appendChild(h(`<style id="rcCss">
 .rc .paper{display:flex;flex-direction:column;gap:4px;padding:32px 6px 6px}
 .rc .strip{display:flex;align-items:center;gap:6px;font-family:"Dela Gothic One";font-size:clamp(11px,3.3cqw,14px);color:#8a4b0f;padding:0 2px}
@@ -97,7 +97,7 @@ async function run(){
   const m=RC.payout(bets,L,w), win=Math.floor(unit*m);
   if(win){ gain(win); q('[data-win]').textContent=fmt(win); celebrate(win,tot*unit,trs[w]); if(L[w].odds>=8) banner(`大穴 ${L[w].name}！`,'gold small'); setMsg(`1着 ${L[w].name}！ 当たり ${fmt(win)} あんこ`,true); setRec('race','best',L[w].odds); }
   else { Snd.lose(); setMsg(`1着は ${L[w].name}（x${L[w].odds}）… はずれ`); }
-  await sleep(2200); busy=false; bet.el.disabled=false; newCard();
+  await sleep(3200); busy=false; bet.el.disabled=false; newCard();
 }
 TI.add({id:'race',area:'mini',name:'たい焼きレース',
   mount(s){ st=s; css(); busy=false; render(); },

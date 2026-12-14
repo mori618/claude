@@ -18,7 +18,7 @@ function css(){ if($('#kgCss')) return; document.head.appendChild(h(`<style id="
 .kg .plate::before{content:"";position:absolute;inset:12% 8%;border-radius:50%;background:radial-gradient(ellipse,#26232b 60%,#14121a);box-shadow:inset 0 4px 10px #000a}
 .kg.run .plate::before{background:radial-gradient(ellipse,#5a2a10 0%,#26232b 55%,#14121a);animation:kgHeat .5s ease-in-out infinite alternate}
 @keyframes kgHeat{to{box-shadow:inset 0 4px 10px #000a,0 0 18px #ff6a1a88}}
-.kg .plate img{position:relative;width:74%;filter:drop-shadow(0 4px 3px #000a)}
+.kg .plate img{position:relative;width:70%;max-height:78%;object-fit:contain;filter:drop-shadow(0 4px 3px #000a)}
 .kg .smoke{position:absolute;left:50%;top:-10%;width:50%;height:60%;translate:-50% 0;pointer-events:none}
 .kg .smoke i{position:absolute;bottom:0;width:30%;aspect-ratio:1;border-radius:50%;background:#2a2228;opacity:0;filter:blur(5px)}
 .kg .smoke.on i{animation:kgSmoke 1s ease-out}
@@ -31,8 +31,8 @@ function css(){ if($('#kgCss')) return; document.head.appendChild(h(`<style id="
 .kg .bub{position:absolute;right:2%;top:0;max-width:46%;background:#fff;border:3px solid #5a1e00;border-radius:12px;padding:4px 8px;font-family:"Dela Gothic One";font-size:clamp(11px,3.2cqw,14px);color:#5a1e00;line-height:1.3;z-index:3}
 .kg .bub.pop{animation:pop .3s}
 .kg .host{position:absolute;left:1%;top:0;width:min(17cqw,15cqh);z-index:3;filter:drop-shadow(0 3px 3px #0004);animation:bob 1.3s ease-in-out infinite}
-.kg .now{display:flex;align-items:baseline;gap:8px;font-family:"Dela Gothic One";color:#8a4b0f;font-size:clamp(13px,4cqw,16px)}
-.kg .now b{font-weight:400;font-size:clamp(22px,7cqw,30px);color:#c8102e;-webkit-text-stroke:1px #fff;paint-order:stroke}
+.kg .cur{display:flex;align-items:baseline;gap:8px;font-family:"Dela Gothic One";color:#8a4b0f;font-size:clamp(13px,4cqw,16px)}
+.kg .cur b{font-weight:400;font-size:clamp(22px,7cqw,30px);color:#c8102e;-webkit-text-stroke:1px #fff;paint-order:stroke}
 .kg .bar{width:92%;height:8px;border-radius:4px;background:#e8d4ac;box-shadow:inset 0 0 0 1px #c9a46a;overflow:hidden;flex:none}
 .kg .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff6a1a)}
 </style>`)); }
@@ -47,7 +47,7 @@ function render(){
       <div class="lad" data-lad></div>
       <div class="grill"><img class="host" src="${IMG('t02')}"><div class="bub" data-bub>こげる前に とってね</div>
         <div class="plate" data-plate><div class="smoke" data-smoke><i></i><i></i><i></i></div><img data-ty src="${IMG('t00')}"></div></div>
-      <div class="now"><span data-sn>まだ生</span><b data-sv></b></div>
+      <div class="cur"><span data-sn>まだ生</span><b data-sv></b></div>
       <div class="bar"><i data-bar></i></div>
     </div></div>`)}
     <div class="msg" data-msg>BETして START</div>
@@ -58,7 +58,7 @@ function render(){
   bet.onchange=()=>{ if(phase==='idle'){ lad(); q('[data-bet]').textContent=fmt(bet.get()); } };
   m.querySelector('[data-go]').onpointerdown=e=>{ e.preventDefault(); press(); };
   m.querySelector('[data-how]').onclick=()=>howTo('こげる前に',`STARTで、鉄板のたい焼きが焼けはじめます。焼き加減が上がるほど倍率アップ。<br><b>とる</b>を押すと、そのときの焼き加減の倍率であんこがもらえます。<b>とる前にこげたら0</b>。こげる時間は毎回ちがいます。<table class="payTbl">${KG.NAME.map((n,i)=>`<tr><td>${n}</td><td>x${KG.MULT[i]}</td></tr>`).join('')}</table>特上まで焼けたら自動でとります。<br>こげる少し前に黒いけむりが出ることがあります。でも、出ないこともあるし、こげないのに出ることもあります。`);
-  phase='idle'; lad(); q('[data-bet]').textContent=fmt(bet.get()); q('[data-best]').textContent=`さいこう ${rec('kogeru','best')?'x'+rec('kogeru','best'):'まだ'}`;
+  phase='idle'; lad(); tint(0); q('[data-bet]').textContent=fmt(bet.get()); q('[data-best]').textContent=`さいこう ${rec('kogeru','best')?'x'+rec('kogeru','best'):'まだ'}`;
 }
 function lad(){ const b=phase==='idle'?bet.get():unit; q('[data-lad]').innerHTML=KG.NAME.map((n,i)=>`<span class="${i===KG.NAME.length-1?'top ':''}${phase!=='idle'&&i<stg?'done':phase!=='idle'&&i===stg?'now':''}">x${KG.MULT[i]}<small>${n} ${fmt(Math.floor(b*KG.MULT[i]))}</small></span>`).join(''); }
 // 焼き加減で色を変える（0=生 … 1=特上）
@@ -79,7 +79,7 @@ async function start(){
     tint(Math.min(1,t/KG.TOP));
     q('[data-bar]').style.width=((t%KG.STEP)/KG.STEP*100)+'%';
     smokes.forEach((x,i)=>{ if(t>=x&&!shown.has(i)){ shown.add(i); smoke(false); Snd.tone(180,.12,'sawtooth',.03); } });
-    const s=KG.stage(t); if(s!==stg){ stg=s; lad(); q('[data-sn]').textContent=KG.NAME[s]; q('[data-sv]').textContent=`x${KG.MULT[s]}  ${fmt(Math.floor(unit*KG.MULT[s]))}`; Snd.tone(600+s*120,.08,'triangle',.06);
+    const s=KG.stage(t); if(s!==stg){ stg=s; lad(); q('[data-sn]').textContent=KG.NAME[s]; q('[data-sv]').innerHTML=`x${KG.MULT[s]} <small style="font-size:.6em;color:#8a4b0f">${fmt(Math.floor(unit*KG.MULT[s]))} あんこ</small>`; Snd.tone(600+s*120,.08,'triangle',.06);
       say(s>=3?'ree':'idle',['うす焼き。ここでとる？','こんがり！','上焼きだ…','極上！ こわい…','特上！'][s]); }
     raf=requestAnimationFrame(loop); };
   raf=requestAnimationFrame(loop);

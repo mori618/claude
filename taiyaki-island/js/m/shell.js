@@ -55,7 +55,7 @@ function css(){ if($('#shCss')) return; document.head.appendChild(h(`<style id="
 .sh .take:active{transform:translateY(3px)}
 .sh .cup .mk{position:absolute;left:50%;top:-14%;translate:-50% 0;z-index:4;font-family:"Dela Gothic One";font-size:clamp(11px,3.4cqw,14px);color:#fff;background:#c8102e;border-radius:8px;padding:1px 8px;white-space:nowrap;box-shadow:0 2px 0 #6d0a1e;display:none}
 .sh .cup.sel .mk{display:block;animation:pop .25s}
-.sh .cup.sel .bag{box-shadow:0 6px 0 #6a4a1e,0 0 0 4px #c8102e,0 0 16px #ff6a3a}
+.sh .cup.sel .bag,.sh .cup.pickable.sel:hover .bag{box-shadow:0 6px 0 #6a4a1e,0 0 0 4px #c8102e,0 0 16px #ff6a3a}
 .sh .lad span.dim{opacity:.45}
 @container (max-height:440px){.sh .host{top:calc(30px + 42px)}.sh .host img{width:min(22cqh,26cqw)}.sh .host .bub{padding:5px 10px;font-size:14px;border-width:2px}}
 .sh .controls{justify-content:center}
@@ -96,7 +96,7 @@ function upd(){
   const n=sel.length; st.querySelectorAll('.lad span').forEach(e=>{ const k=+e.dataset.n; e.className=phase==='pick'?(k===n?'on':n?'dim':''):''; });
   q('[data-gol]').textContent=phase==='pick'?'あける':'START';
   q('[data-go]').disabled=!(phase==='idle'||(phase==='pick'&&n>0));
-  q('[data-how]').style.display=phase==='idle'?'':'none';
+  q('[data-how]').disabled=phase!=='idle';
 }
 function idle(){ phase='idle'; sel=[]; say('idle','いらっしゃい！ どの袋に入るか、よーく見てな'); setMsg('BETして START'); upd(); }
 const wait=ms=>sleep(ms);

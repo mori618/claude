@@ -6,16 +6,16 @@ let st,bet,busy=false,phase='idle',raf=0,lanes=[],sel=-1,unit=0,tBase=0;
 function css(){ if($('#nrCss')) return; document.head.appendChild(h(`<style id="nrCss">
 .nr .paper{display:flex;flex-direction:column;padding:32px 8px 6px}
 .nr .field{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:4px}
-.nr .field::before{content:"";position:absolute;left:50%;top:0;bottom:0;margin-left:-1px;border-left:2px dashed #c8102e88;z-index:1}
+.nr .field::before{content:"";pointer-events:none;position:absolute;left:50%;top:0;bottom:0;margin-left:-1px;border-left:2px dashed #c8102e88;z-index:1}
 .nr .lane{position:relative;flex:1;min-height:0;border-radius:12px;background:linear-gradient(180deg,#f7e5c2,#ecd3a3);box-shadow:inset 0 -4px 0 #d9b98a,inset 0 0 0 2px #c9a46a;cursor:pointer}
 .nr .lane:nth-child(1){background:linear-gradient(180deg,#f3e8d4,#e6d6b6)}
 .nr .lane.sel{box-shadow:inset 0 -4px 0 #d9b98a,0 0 0 3px #c8102e,0 0 12px #ff6a3a;background:linear-gradient(180deg,#fff4d8,#ffe2a0)}
 .nr .lane .lb{position:absolute;left:4px;top:3px;z-index:3;font-family:"Dela Gothic One";font-size:clamp(11px,3.3cqw,14px);color:#8a4b0f;background:#fff8eaee;border-radius:8px;padding:1px 6px;line-height:1.2;pointer-events:none}
 .nr .lane .lb b{font-weight:400;color:#c8102e}
 .nr .lane.sel .lb{background:#c8102e;color:#fff}.nr .lane.sel .lb b{color:#ffe98a}
-.nr .cust{position:absolute;bottom:6%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}
-.nr .cust img{height:var(--ch);filter:drop-shadow(0 3px 2px #0005)}
-.nr .cust .pl{height:7px;margin-top:-3px;border-radius:50%;background:radial-gradient(ellipse,#fff 0 40%,#ffd23f 60%,#c98a3e);box-shadow:0 1px 0 #8a4b0f}
+.nr .cust{position:absolute;top:21px;bottom:5px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:2;pointer-events:none}
+.nr .cust img{height:calc((100% - 6px) * var(--cs));max-height:64px;filter:drop-shadow(0 3px 2px #0005)}
+.nr .cust .pl{flex:none;height:9px;margin-top:-4px;border-radius:50%;background:radial-gradient(ellipse,#fff 0 40%,#ffd23f 60%,#c98a3e);box-shadow:0 1px 0 #8a4b0f}
 .nr .cust.eat img{animation:nrEat .5s ease-in-out 2}
 @keyframes nrEat{50%{transform:scale(1.25) rotate(-8deg)}}
 .nr .cust.miss img{animation:nrMiss .4s}
@@ -53,7 +53,7 @@ function render(){
 }
 function best(){ q('[data-best]').textContent=`さいこう x${rec('nerai','best')||0}`; }
 function newLineup(){ const ks=NR.lineup(); lanes=ks.map((k,i)=>({k,start:NR.LEFT+Math.random()*(NR.RIGHT-NR.LEFT),dir:Math.random()<.5?1:-1,t0:performance.now()}));
-  st.querySelectorAll('[data-l]').forEach((l,i)=>{ const T=NR.TYPES[lanes[i].k]; l.className='lane'+(lanes[i].k==='big'?' big':''); const c=l.querySelector('.cust'); c.className='cust'; c.querySelector('img').src=IMG(T.img); c.style.setProperty('--ch',`min(${(T.size*78).toFixed(0)}%,${(T.size*60).toFixed(0)}px)`); c.style.height='100%'; });
+  st.querySelectorAll('[data-l]').forEach((l,i)=>{ const T=NR.TYPES[lanes[i].k]; l.className='lane'+(lanes[i].k==='big'?' big':''); const c=l.querySelector('.cust'); c.className='cust'; c.querySelector('img').src=IMG(T.img); c.style.setProperty('--cs',(T.size/1.2).toFixed(2)); });
   // お皿の幅はレーンの幅に合わせる（cqwは紙全体なので、レーン基準で入れなおす）
   st.querySelectorAll('[data-l] .pl').forEach((p,i)=>{ const w=q('[data-l="0"]').clientWidth; p.style.width=(NR.TYPES[lanes[i].k].hw*2*w)+'px'; });
   sel=-1; labels(); q('[data-go]').disabled=true; }
