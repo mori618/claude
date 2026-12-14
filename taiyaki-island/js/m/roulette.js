@@ -68,8 +68,8 @@ function render(){
     <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG('t00')}"><span>スピン</span></button><button class="sideBtn" data-clr>クリア<small>チップを戻す</small></button></div>
   </div>`);
   st.appendChild(m);
-  bet=betCtl('roulette',[100,500,1000,5000,10000],100); m.querySelector('[data-betslot]').appendChild(bet.el);
-  bet.el.querySelector('small').textContent='チップ1まい';
+  bet=betCtl('roulette',[100,500,1000,5000,10000],100); m.querySelector('[data-betslot]').appendChild(bet.el); bet.onchange=()=>{};
+  bet.el.querySelector('small').textContent='チップ';
   if(streak>=2) q('[data-stk]').textContent=`${streak}連勝中`;
   m.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>place(c.dataset.k));
   m.querySelector('[data-go]').onclick=spin; m.querySelector('[data-clr]').onclick=clear;

@@ -82,7 +82,7 @@ function render(){
     <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="take" data-take style="display:none"></button><button class="bigBtn" data-go><img src="${IMG('t04')}"><span data-gol>START</span></button><button class="sideBtn" data-how>あそびかた<small>倍率</small></button></div>
   </div>`);
   st.appendChild(m);
-  bet=betCtl('shell',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el);
+  bet=betCtl('shell',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el); bet.onchange=()=>upd();
   m.querySelector('[data-go]').onclick=go;
   m.querySelector('[data-take]').onclick=()=>take(false);
   m.querySelector('[data-how]').onclick=()=>howTo('たい焼き当て',`店主がたい焼きを紙袋に入れて、袋をまぜます。<b>どの袋に入っているか</b>当ててください。袋は本当にその通りに動いています。<br><br>

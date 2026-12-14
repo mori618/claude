@@ -79,7 +79,7 @@ function render(){
     <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="lever" data-go><span class="base"></span><span class="rod"><span class="knob"></span></span><small>レバー</small></button><button class="sideBtn" data-how>あそびかた<small>配当とボーナス</small></button></div>
   </div>`);
   st.appendChild(m);
-  bet=betCtl('meoshi',[10,20,50,100,200,500],20); m.querySelector('[data-betslot]').appendChild(bet.el);
+  bet=betCtl('meoshi',[10,20,50,100,200,500],20); m.querySelector('[data-betslot]').appendChild(bet.el); bet.onchange=()=>{ if(!S().left) q('[data-bet]').textContent=fmt(bet.get()); };
   m.querySelector('[data-go]').onclick=pull;
   m.querySelectorAll('[data-s]').forEach(b=>b.onpointerdown=e=>{ e.preventDefault(); stop(+b.dataset.s); });
   const B=MO.BONUS;

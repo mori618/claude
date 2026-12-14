@@ -66,8 +66,8 @@ function render(){
   </div>`);
   st.appendChild(m);
   bet=betCtl('lineslot',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el);
-  bet.el.querySelector('small').textContent='1ラインのBET';
-  bet.el.addEventListener('click',()=>setTimeout(showLines));
+  bet.el.querySelector('small').textContent='1ライン';
+  bet.onchange=showLines;
   m.querySelector('[data-go]').onclick=go;
   m.querySelector('[data-ln]').onclick=()=>{ if(busy) return; Snd.click(); nLines=nLines===1?3:nLines===3?5:1; TI.S.last.lsLines=nLines; TI.save(); showLines(); };
   showLines(); say('idle','ラインを増やすほど当たりやすい！ 9マス全部そろうと x10');

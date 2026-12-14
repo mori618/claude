@@ -118,15 +118,36 @@ function cabinet(theme,inner){
   return `<div class="cab ${theme}"><div class="lamps top">${row}</div>${inner}<div class="lamps bot">${row}</div></div>`;
 }
 // BET の切り替え。steps は額の候補。返り値 {get(),el,lock(b)}
+/* BETのつまみ。左の「−」右の「＋」で1段ずつ、まん中をタップすると全部の段から選べる。
+   台が遊んでいるあいだ（disabled=true）も押せる。そのあいだ get() は始めたときの値を返し、
+   変えた値は次の回から使う（遊びの途中で払い戻しが変わらないように）。 */
 function betCtl(id,steps,def){
-  let i=Math.max(0,steps.indexOf(TI.S.last[id]??def)); if(i<0) i=0;
-  const el=h(`<button class="sideBtn"><span class="ud"><b>-</b><span class="bv"></span><b>+</b></span><small>BET（タップで変える）</small></button>`);
-  const fix=()=>{ while(i>0&&steps[i]>anko()) i--; el.querySelector('.bv').textContent=steps[i]==='ALL'?'ぜんぶ':fmt(steps[i]); };
-  el.onclick=e=>{ Snd.click(); const r=el.getBoundingClientRect(); const left=e.clientX<r.left+r.width*.35;
-    if(left) i=(i-1+steps.length)%steps.length; else { i=(i+1)%steps.length; if(steps[i]!=='ALL'&&steps[i]>anko()) i=0; }
-    TI.S.last[id]=steps[i]; TI.save(); fix(); };
+  let i=Math.max(0,steps.indexOf(TI.S.last[id]??def)), lock=null, dis=false;
+  const lab=v=>v==='ALL'?'ぜんぶ':fmt(v);
+  const el=h(`<div class="sideBtn betCtl"><button class="bm" aria-label="BETを下げる">−</button>
+    <button class="bc"><span class="bv"></span><small>BET</small><i class="nx">つぎから</i></button>
+    <button class="bp" aria-label="BETを上げる">＋</button></div>`);
+  const bv=el.querySelector('.bv');
+  const ok=k=>steps[k]==='ALL'||steps[k]<=Math.max(anko(),steps[0]);
+  const fix=()=>{ if(lock===null) while(i>0&&!ok(i)) i--;
+    bv.textContent=lab(steps[i]);
+    el.querySelector('.bm').disabled=i<=0; el.querySelector('.bp').disabled=i>=steps.length-1||!ok(i+1);
+    el.classList.toggle('pend',lock!==null&&lock!==steps[i]); };
+  const set=k=>{ if(k<0||k>=steps.length||k===i) return; i=k; Snd.click(); TI.S.last[id]=steps[i]; TI.save(); fix();
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+    if(lock===null){ if(api.onchange) api.onchange(); else { const d=el.closest('.machine')?.querySelector('[data-bet]'); if(d) d.textContent=fmt(api.get()); } } };
+  const close=()=>el.querySelector('.bpick')?.remove();
+  el.querySelector('.bm').onclick=e=>{ e.stopPropagation(); close(); set(i-1); };
+  el.querySelector('.bp').onclick=e=>{ e.stopPropagation(); close(); if(ok(i+1)) set(i+1); else { Snd.click(); const mm=el.closest('.machine')?.querySelector('[data-msg]'); if(mm) mm.textContent='あんこが足りないよ'; } };
+  el.querySelector('.bc').onclick=e=>{ e.stopPropagation(); if(el.querySelector('.bpick')){ close(); return; } Snd.click();
+    const pk=h(`<div class="bpick">${steps.map((v,k)=>`<button data-k="${k}" class="${k===i?'on':''}" ${ok(k)?'':'disabled'}>${lab(v)}</button>`).join('')}</div>`);
+    pk.onclick=ev=>{ ev.stopPropagation(); const b=ev.target.closest('[data-k]'); if(b&&!b.disabled){ set(+b.dataset.k); close(); } };
+    el.appendChild(pk); setTimeout(()=>document.addEventListener('pointerdown',function f(ev){ if(!el.contains(ev.target)){ close(); } document.removeEventListener('pointerdown',f,true); },true)); };
+  Object.defineProperty(el,'disabled',{get:()=>dis,set(v){ v=!!v; if(v===dis) return; dis=v;
+    if(v){ lock=steps[i]==='ALL'?anko():steps[i]; } else { const was=lock; lock=null; fix(); if(was!==null&&was!==(steps[i]==='ALL'?anko():steps[i])&&api.onchange) api.onchange(); } el.classList.toggle('playing',v); fix(); }});
+  const api={el,get(){ if(lock!==null) return lock; fix(); return steps[i]==='ALL'?anko():steps[i]; },refresh:fix,onchange:null};
   fix();
-  return {el,get(){ fix(); return steps[i]==='ALL'?anko():steps[i]; },refresh:fix};
+  return api;
 }
 function infoRow(){ return `<div class="infoRow"><div class="box"><div class="lb">BET</div><div class="v" data-bet>0</div></div><div class="box"><div class="lb">もらった</div><div class="v" id="winV" data-win>0</div></div></div>`; }
 

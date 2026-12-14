@@ -104,7 +104,7 @@ function render(){
     <div class="controls" style="margin-top:6px"><span data-betslot style="flex:1;display:flex"></span><button class="take" data-take style="display:none"></button><button class="sideBtn" data-how style="flex:.8">あそびかた<small>相手のクセ</small></button></div>
   </div>`);
   st.appendChild(m);
-  bet=betCtl('janken',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el);
+  bet=betCtl('janken',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el); bet.onchange=()=>upd();
   m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>play(b.dataset.k));
   m.querySelector('[data-take]').onclick=()=>take(false);
   m.querySelector('[data-how]').onclick=()=>howTo('たい焼きじゃんけん',`相手のたい焼きには<b>クセ</b>があります。セリフとクセを読んで手をえらぼう。<br><br>

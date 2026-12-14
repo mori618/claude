@@ -58,7 +58,7 @@ function render(){
       <button class="bigBtn" data-go><img src="${IMG('t30')}"><span>うつ</span></button><button class="sideBtn" style="flex:none;width:44px" data-how>?<small>きまり</small></button></div>
   </div>`);
   st.appendChild(m);
-  bet=betCtl('pachinko',[1,2,5,10,20],1); m.querySelector('[data-betslot]').appendChild(bet.el); bet.el.querySelector('small').textContent='1玉のあんこ';
+  bet=betCtl('pachinko',[1,2,5,10,20],1); m.querySelector('[data-betslot]').appendChild(bet.el); bet.el.querySelector('small').textContent='1玉';
   const sl=q('[data-str]'); sl.value=Math.round((TI.S.last.pcStr??.3)*100); str=sl.value/100;
   sl.oninput=()=>{ str=sl.value/100; TI.S.last.pcStr=str; TI.save(); };
   const go=q('[data-go]');

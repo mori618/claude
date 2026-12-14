@@ -68,8 +68,8 @@ function render(){
     <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG('t03')}"><span>ふる</span></button><button class="sideBtn" data-clr>クリア<small>チップを戻す</small></button></div>
   </div>`);
   st.appendChild(m);
-  bet=betCtl('sicbo',[100,500,1000,5000,10000],100); m.querySelector('[data-betslot]').appendChild(bet.el);
-  bet.el.querySelector('small').textContent='チップ1まい';
+  bet=betCtl('sicbo',[100,500,1000,5000,10000],100); m.querySelector('[data-betslot]').appendChild(bet.el); bet.onchange=()=>{};
+  bet.el.querySelector('small').textContent='チップ';
   m.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>place(c.dataset.k));
   m.querySelector('[data-go]').onclick=roll; m.querySelector('[data-clr]').onclick=clear;
   const how=h(`<button class="sideBtn" style="flex:none;width:52px" data-how>?<small>きまり</small></button>`); m.querySelector('.controls').appendChild(how);

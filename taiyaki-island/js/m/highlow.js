@@ -58,7 +58,7 @@ function render(){
     <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG('t30')}"><span>START</span></button><button class="sideBtn on" data-take style="display:none">もらう<small data-takev></small></button><button class="sideBtn" data-how>あそびかた<small>倍率のきまり</small></button></div>
   </div>`);
   st.appendChild(m);
-  bet=betCtl('highlow',[100,500,1000,5000,10000,'ALL'],100); m.querySelector('[data-betslot]').appendChild(bet.el);
+  bet=betCtl('highlow',[100,500,1000,5000,10000,'ALL'],100); m.querySelector('[data-betslot]').appendChild(bet.el); bet.onchange=()=>upd();
   m.querySelector('[data-go]').onclick=start;
   m.querySelector('[data-take]').onclick=()=>take(false);
   m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>guess(+b.dataset.d));
