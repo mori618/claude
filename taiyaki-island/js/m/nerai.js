@@ -51,7 +51,7 @@ function render(){
   q('[data-bet]').textContent=fmt(bet.get()); newLineup(); best();
   cancelAnimationFrame(raf); tBase=performance.now(); raf=requestAnimationFrame(loop);
 }
-function best(){ q('[data-best]').textContent=`さいこう x${rec('nerai','best')||0}`; }
+function best(){ q('[data-best]').textContent=`さいこう ${rec('nerai','best')?'x'+rec('nerai','best'):'まだ'}`; }
 function newLineup(){ const ks=NR.lineup(); lanes=ks.map((k,i)=>({k,start:NR.LEFT+Math.random()*(NR.RIGHT-NR.LEFT),dir:Math.random()<.5?1:-1,t0:performance.now()}));
   st.querySelectorAll('[data-l]').forEach((l,i)=>{ const T=NR.TYPES[lanes[i].k]; l.className='lane'+(lanes[i].k==='big'?' big':''); const c=l.querySelector('.cust'); c.className='cust'; c.querySelector('img').src=IMG(T.img); c.style.setProperty('--cs',(T.size/1.2).toFixed(2)); });
   // お皿の幅はレーンの幅に合わせる（cqwは紙全体なので、レーン基準で入れなおす）

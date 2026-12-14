@@ -81,7 +81,7 @@ function idleText(){ if(phase!=='idle') return; st.querySelectorAll('[data-k]').
   const s=YK.setting(0,kou); zone({c:.5,z:s.z}); pots();
   q('[data-bet]').textContent=fmt(YK.cost(bet.get(),kou));
   setMsg(`${kou}口で ${fmt(YK.cost(bet.get(),kou))} あんこ。成功で ${fmt(bet.get()*YK.POT[0])}`);
-  q('[data-best]').textContent=`さいこう x${rec('yakiage','best')||0}`; }
+  q('[data-best]').textContent=`さいこう ${rec('yakiage','best')?'x'+rec('yakiage','best'):'まだ'}`; }
 function press(){ Snd.init(); if(pressed){ const f=pressed; pressed=null; f(); return; } if(phase==='idle'&&!busy) start(); }
 function lock(on){ bet.el.disabled=on; st.querySelectorAll('[data-k]').forEach(b=>b.disabled=on); }
 async function start(){
@@ -124,7 +124,7 @@ function choose(){ phase='choice';
 }
 async function take(){ phase='done'; const m=YK.POT[lv], w=unit*m; gain(w); q('[data-win]').textContent=fmt(w);
   celebrate(w,unit*kou,q('[data-plate]')); setMsg(`x${m}！ ${fmt(w)} あんこ`,true);
-  if(m>=32) say('big','ぜんぶ焼き頃！ 名人だ！');
+  say(m>=32?'big':'joy',m>=32?'ぜんぶ焼き頃！ 名人だ！':`x${m}でうけとった！`);
   await sleep(1300); finish(); }
 function finish(){ busy=false; phase='idle'; lv=0; pressed=null; lock(false); q('[data-go]').disabled=false; q('[data-go] span').textContent='START';
   q('[data-plate]').className='plate'; place(.5); say('idle','焼き頃で止めてね'); idleText(); }
