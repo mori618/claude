@@ -8,6 +8,9 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 const ri=n=>Math.floor(Math.random()*n);
 const fmt=n=>Math.floor(n).toLocaleString('ja-JP');
 const IMG=k=>`img/${k}.png`;
+// 確認用：URLに ?slow=N をつけると、動く台の時間がN分の1の速さになる（画面を見て確かめるため。ふだんは1）
+const SLOW=Math.max(1,+new URLSearchParams(location.search).get('slow')||1);
+const clock=()=>performance.now()/SLOW;
 function h(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
 
 const KEY='taiyakiIsland.v1';

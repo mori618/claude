@@ -72,8 +72,8 @@ async function start(){
   q('[data-plate]').className='plate'; q('[data-ty]').src=IMG('t00'); q('.machine').classList.add('run'); q('[data-smoke]').className='smoke';
   q('[data-go] span').textContent='とる'; q('[data-go] img').src=IMG('t04');
   say('idle','焼きはじめるよ！'); setMsg('ほしい焼き加減で「とる」',true); lad(); q('[data-sn]').textContent='まだ生'; q('[data-sv]').textContent='';
-  t0=performance.now();
-  const loop=now=>{ if(phase!=='run') return; const t=Math.max(0,(performance.now()-t0)/1000);
+  t0=clock();
+  const loop=now=>{ if(phase!=='run') return; const t=Math.max(0,(clock()-t0)/1000);
     if(t>=burn){ stop(false); return; }
     if(t>=KG.TOP){ stg=KG.MULT.length-1; stop(true); return; }
     tint(Math.min(1,t/KG.TOP));
