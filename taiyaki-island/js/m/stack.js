@@ -1,6 +1,6 @@
-/* ゲームコーナー：たい焼き積み
+/* ゲームコーナー：タワー積み
    楽しさ：左右に動くたい焼きの列をぴたっと止めて、上へ上へ積んでいく緊張。はみ出た分はぽろっと落ちる。
-   5段目（もとどおり）と8段目（x2.5）で「もらう」か「つづける」かを決める。10段目は x12。ルールは js/logic/stack.js */
+   3段目から1段ごとに「うけとる」か「つむ」かを決める。落ちたら0。ルールは js/logic/stack.js */
 (function(){
 let st,bet,busy=false,curBet=0,timer=0,row=0,L=0,W=0,dir=1,cur={l:0,w:3},stack=[],pressed=null;
 const HOST={idle:'t02',ree:'t09',joy:'t04',big:'t03',sad:'t15',hmm:'t28'};
@@ -19,7 +19,7 @@ function css(){ if($('#skCss')) return; document.head.appendChild(h(`<style id="
 @keyframes skFall{to{transform:translateY(calc(var(--cell)*6)) rotate(140deg);opacity:0}}
 .sk .bl.set{animation:pop .2s}
 .sk .line{position:absolute;left:-4px;right:-4px;height:0;border-top:2px dashed #c8102e;pointer-events:none}
-.sk .line::after{content:attr(data-lb);position:absolute;right:3px;top:1px;font-family:"Dela Gothic One";font-size:10px;line-height:1;color:#c8102e;background:#fff8eacc;padding:1px 4px;border-radius:5px}
+.sk .line{border-top-width:1px;opacity:.75}.sk .line.got{opacity:1}.sk .line::after{content:attr(data-lb);position:absolute;right:3px;top:1px;font-family:"Dela Gothic One";font-size:9px;line-height:1;color:#c8102e;background:#fff8eacc;padding:1px 4px;border-radius:5px}
 .sk .line.got::after{background:#ffd23f;color:#6d0a1e}
 .sk .line.got{border-top-color:#ffd23f;border-top-style:solid;box-shadow:0 0 8px #ffd23f}
 .sk .side{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;justify-content:center}
@@ -30,7 +30,7 @@ function css(){ if($('#skCss')) return; document.head.appendChild(h(`<style id="
 .sk .bub{position:relative;width:100%;background:#fff;border:3px solid #5a1e00;border-radius:12px;padding:5px 8px;font-family:"Dela Gothic One";font-size:clamp(11px,3.4cqw,14px);color:#5a1e00;line-height:1.3;min-height:3.9em;display:flex;align-items:center}
 .sk .bub::before{content:"";position:absolute;left:50%;top:-13px;margin-left:-7px;border:7px solid transparent;border-bottom-color:#5a1e00}
 .sk .prz{display:flex;flex-direction:column;gap:3px}
-.sk .prz div{display:flex;justify-content:space-between;align-items:center;padding:2px 8px;border-radius:8px;background:#e8d4ac;font-family:"Dela Gothic One";font-size:clamp(11px,3.4cqw,14px);color:#8a4b0f}
+.sk .prz{gap:2px}.sk .prz div{display:flex;justify-content:space-between;align-items:center;padding:1px 8px;border-radius:7px;background:#e8d4ac;font-family:"Dela Gothic One";font-size:clamp(10px,3cqw,13px);line-height:1.25;color:#8a4b0f}
 .sk .prz div b{font-weight:400;color:#c8102e}
 .sk .prz div.on{background:#ffd23f;color:#6d0a1e;box-shadow:0 0 10px #ffd23f}
 .sk .prz div.next{box-shadow:inset 0 0 0 2px #c8102e}
@@ -51,23 +51,23 @@ function render(){
   st.innerHTML='';
   const m=h(`<div class="machine sk">${infoRow()}
     ${cabinet('t-mini',`<div class="screen"><div class="paper">
-      <div class="nHud c"><span>たい焼き積み</span></div>
-      <div class="case"><div class="grid" data-grid>${Object.keys(SK.PRIZE).map(r=>`<div class="line" data-line="${r}" data-lb="${r}段 ${SK.PRIZE[r]===1?'もとどおり':'x'+SK.PRIZE[r]}" style="top:${top(r)}"></div>`).join('')}</div>
+      <div class="nHud c"><span>タワー積み</span></div>
+      <div class="case"><div class="grid" data-grid>${Object.keys(SK.PRIZE).map(r=>`<div class="line" data-line="${r}" data-lb="${SK.PRIZE[r]===1?'もとどおり':'x'+SK.PRIZE[r]}" style="top:${top(r)}"></div>`).join('')}</div>
 </div>
       <div class="side">
         <div class="host"><img src="${IMG('t02')}"><div class="bub" data-bub>たい焼きを止めて、上へ積んでね！</div></div>
         <div class="rowN" data-rn>のこり<b>10</b>段</div>
-        <div class="choice" data-choice><div data-ct></div><button class="pill mint col" data-take>もらう<small data-tk></small></button><button class="pill pink col" data-cont>つづける<small data-cn></small></button></div>
+        <div class="choice" data-choice><div data-ct></div><button class="pill mint col" data-take>うけとる<small data-tk></small></button><button class="pill pink col" data-cont>つむ<small data-cn></small></button></div>
         <div class="prz">${Object.entries(SK.PRIZE).reverse().map(([r,m])=>`<div data-p="${r}">${r}段<b>${m===1?'もとどおり':'x'+m}</b></div>`).join('')}</div>
       </div>
     </div></div>`)}
     <div class="msg" data-msg>BETして START</div>
-    <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG('t00')}"><span>START</span></button><button class="sideBtn" data-how>あそびかた<small>さいこう ${rec('stack','row')||0}段</small></button></div>
+    <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG('t00')}"><span>START</span></button><button class="sideBtn" data-how>あそびかた<small>さいこう ${rec('tower','row')||0}段</small></button></div>
   </div>`);
   st.appendChild(m);
-  bet=betCtl('stack',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el);
+  bet=betCtl('tower',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el);
   m.querySelector('[data-go]').onpointerdown=e=>{ e.preventDefault(); press(); };
-  m.querySelector('[data-how]').onclick=()=>howTo('たい焼き積み',`左右に動くたい焼きの列を、ボタンで止めます。下の段からはみ出したたい焼きは落ちて、列が短くなります。全部落ちたらおしまい。<br>4段目まではゆっくり、5段目から速くなります。列の長さも5段目から2こ、8段目から1こまで。<table class="payTbl">${Object.entries(SK.PRIZE).map(([r,m])=>`<tr><td>${r}段目まで積む</td><td>${m===1?'もとどおり':'x'+m}</td></tr>`).join('')}</table>5段目と8段目で、<b>もらう</b>か<b>つづける</b>かを選べます。つづけて落ちたら0です。`);
+  m.querySelector('[data-how]').onclick=()=>howTo('タワー積み',`左右に動くたい焼きの列を、ボタンで止めて上へ積みます。下の段からはみ出したたい焼きは落ちて、列が短くなります。<br><br><b>3段目</b>からは、1段積むたびに<b>うけとる</b>か<b>つむ</b>かを選べます。上へ行くほど倍率が上がりますが、速くなって列も短くなります。<b>全部落ちたら、それまでの分も0</b>。<table class="payTbl">${Object.entries(SK.PRIZE).map(([r,m])=>`<tr><td>${r}段</td><td>${m===1?'もとどおり':'x'+m}</td></tr>`).join('')}</table>`);
   q('[data-bet]').textContent=fmt(bet.get());
 }
 function blocks(l,w,r,cls){ const g=q('[data-grid]'); const out=[]; for(let i=0;i<w;i++){ const e=h(`<div class="bl ${cls}" style="left:calc(var(--cell)*${l+i});top:${top(r)}"><img src="${IMG(cls==='mv'?'t02':'t00')}"></div>`); g.appendChild(e); out.push(e); } return out; }
@@ -87,10 +87,11 @@ async function start(){
   row=1; W=3; L=0; stack=[]; let result=0;
   for(;;){
     const w=SK.startW(row,W); cur={l:row===1?ri(SK.COLS-w+1):(dir>0?0:SK.COLS-w),w}; dir=ri(2)?1:-1; rowInfo(); drawMoving(); moveRow();
-    if(row===1) say('idle','まずは1段目。好きなところで止めてね');
-    else if(row===5) say('ree','ここから速くなるぞ！','ree');
-    else if(row>=8) say('ree','あと少し…ていねいに！','ree');
-    else if(row>2) say('idle',['いい調子！','そのままそのまま','まっすぐ積もう'][ri(3)]);
+    if(row===1) say('idle','まずは1段目。3段目からは、いつでもうけとれるよ');
+    else if(row===5) say('ree','列が2こになった！ 速いぞ','ree');
+    else if(row===8) say('ree','ここから1こだけ！ 落としたら0','ree');
+    else if(row>8) say('ree','てっぺんまであと少し…','ree');
+    else if(row>1) say('idle',['いい調子！','そのままそのまま','まっすぐ積もう'][ri(3)]);
     setMsg('ボタンで止める',true);
     await new Promise(r=>{ q('[data-go] span').textContent='とめる'; pressed=r; });
     clearInterval(timer); Snd.stop(); mvEls.forEach(e=>e.remove()); mvEls=[];
@@ -98,8 +99,8 @@ async function start(){
     // はみ出し
     for(let i=0;i<cur.w;i++){ const x=cur.l+i; const keep=x>=d.l&&x<d.l+d.w; const e=blocks(x,1,row,keep?'set':'fall')[0]; if(!keep) setTimeout(()=>e.remove(),750); }
     if(d.w<cur.w&&d.w>0){ Snd.draw(); say('hmm',`${cur.w-d.w}こ落ちた！ あと${d.w}こ`); await sleep(500); }
-    if(!d.w){ Snd.lose(); shake(); say('sad','あ〜っ！ 全部落ちちゃった','sad'); setMsg(`${row}段目で落ちた…`); result=0; await sleep(600); break; }
-    L=d.l; W=d.w; stack.push({...d,row}); setRec('stack','row',row);
+    if(!d.w){ Snd.lose(); shake(); say('sad',stack.length>=3?'あ〜っ！ 積んだ分もなくなった…':'あ〜っ！ 全部落ちちゃった','sad'); setMsg(`${row}段目で落ちた… 賭けたあんこはなくなった`); result=0; await sleep(600); break; }
+    L=d.l; W=d.w; stack.push({...d,row}); setRec('tower','row',row);
     const m=SK.PRIZE[row];
     if(m){ q(`[data-line="${row}"]`).classList.add('got'); q(`[data-p="${row}"]`).classList.add('on'); Snd.win(); flash(); banner(`${row}段！`,'gold small');
       if(row===SK.ROWS){ result=m; break; }
@@ -111,17 +112,17 @@ async function start(){
   const w=Math.floor(curBet*result); gain(w); q('[data-win]').textContent=fmt(w);
   if(result>=10){ celebrate(w,curBet,q('.case')); say('big','てっぺんまで積んだ！ すごい！','joy'); }
   else if(result>1){ celebrate(w,curBet,q('.case')); say('joy',`${row}段でゲット！ x${result}`,'joy'); }
-  else if(result===1){ Snd.coin(); say('idle','5段でもとどおり。つぎは上を目指そう'); }
+  else if(result===1){ Snd.coin(); say('idle','3段でもとどおり。手がたいね'); }
   if(result) setMsg(`${row}段 x${result}！ ${fmt(w)} あんこ`,true);
   busy=false; q('[data-go] span').textContent='START'; bet.el.disabled=false;
-  q('[data-how] small').textContent=`さいこう ${rec('stack','row')}段`;
+  q('[data-how] small').textContent=`さいこう ${rec('tower','row')}段`;
 }
 function choose(m,nx){ const c=q('[data-choice]'); q('.side').classList.add('ch');
   q('[data-tk]').textContent=m===1?'もとどおり':`x${m}`; q('[data-cn]').textContent=`${nx[0]}段で x${nx[1]}`; q('[data-ct]').innerHTML=`${row}段 とうたつ！<small>つづけて落ちたら0</small>`;
-  c.classList.add('on'); q('[data-go]').disabled=true; say('ree','どうする？ もらう？ つづける？','ree'); setMsg('もらう か つづける を選んでね',true);
+  c.classList.add('on'); q('[data-go]').disabled=true; say('ree','どうする？ うけとる？ もっと積む？','ree'); setMsg('うけとる か つむ を選んでね',true);
   return new Promise(res=>{ q('[data-take]').onclick=()=>{ Snd.click(); c.classList.remove('on'); q('.side').classList.remove('ch'); q('[data-go]').disabled=false; res(true); };
     q('[data-cont]').onclick=()=>{ Snd.click(); c.classList.remove('on'); q('.side').classList.remove('ch'); q('[data-go]').disabled=false; res(false); }; }); }
-TI.add({id:'stack',area:'mini',name:'たい焼き積み',
+TI.add({id:'tower',area:'mini',name:'タワー積み',
   mount(s){ st=s; css(); busy=false; pressed=null; mvEls=[]; render(); },
   unmount(){ clearInterval(timer); pressed=null; },
   busy:()=>busy,

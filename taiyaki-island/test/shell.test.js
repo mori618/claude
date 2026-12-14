@@ -1,8 +1,11 @@
-const SH=require('../js/logic/shell.js'); const assert=require('assert');
-assert.equal(SH.follow(0,[{a:0,b:2},{a:1,b:2}]),1);
-assert.equal(SH.follow(0,[{a:0,b:2,fake:true}]),0);
-for(let r=0;r<SH.ROUNDS.length;r++){ const p=SH.plan(r); assert.equal(p.length,SH.ROUNDS[r].swaps); for(const s of p){ assert(s.a!==s.b); assert(s.a<SH.ROUNDS[r].bags&&s.b<SH.ROUNDS[r].bags); } }
-// 当てられる率の見込み（目で追える人：1回目90% 2回目85% 3回目75% 4回目60% 5回目50%）での戻り率
-const P=[.9,.85,.75,.6,.5]; let c=1; const row=[];
-SH.ROUNDS.forEach((R,i)=>{ c*=P[i]; row.push(`${i+1}回目でやめる ${(c*R.mult*100).toFixed(0)}%`); });
-console.log(row.join(' / ')); console.log('ok');
+const SH=require('../js/logic/shell.js'), A=require('assert');
+const st=SH.plan(); A.equal(st.length,SH.SWAPS); st.forEach(s=>{ A.ok(s.a!==s.b); A.ok(s.a>=0&&s.a<3&&s.b>=0&&s.b<3); });
+A.equal(SH.follow(0,[{a:0,b:2}]),2); A.equal(SH.follow(0,[{a:0,b:2,fake:true}]),0);
+A.equal(SH.payout([1],1),2.7); A.equal(SH.payout([0,1],1),1.35); A.equal(SH.payout([0],1),0);
+// 当てずっぽうの戻り
+const N=6e5; let o1=0,o2=0; for(let i=0;i<N;i++){ const hit=Math.floor(Math.random()*3); o1+=SH.payout([Math.floor(Math.random()*3)],hit); const x=Math.floor(Math.random()*3); o2+=SH.payout([x,(x+1)%3],hit); }
+console.log('1つ選ぶ',(o1/N*100).toFixed(1)+'%','2つ選ぶ',(o2/N*100).toFixed(1)+'%');
+A.ok(Math.abs(o1/N-.9)<.02&&Math.abs(o2/N-.9)<.02);
+// 目で追えて7割当てられる人
+const p=.7; console.log('7割追える人: 1つ',(p*2.7*100).toFixed(0)+'%','2つ',((p+(1-p)/2)*1.35*100).toFixed(0)+'%');
+console.log('ok');

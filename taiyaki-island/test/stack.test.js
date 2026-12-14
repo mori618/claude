@@ -10,7 +10,8 @@ function climb(sigma,stopAt){ let L=2,W=3;
     const tgt=L+Math.floor((W-w)/2); const d=SK.drop(L,W,tgt+off,w); if(!d.w) return r-1; L=d.l; W=d.w; }
   return stopAt; }
 function rtp(sigma,stopAt,N=2e5){ let o=0; for(let i=0;i<N;i++) if(climb(sigma,stopAt)>=stopAt) o+=SK.PRIZE[stopAt]; return o/N; }
-const res={}; for(const [n,s] of [['うまい人',55],['ふつう',80],['にがて',110]]){ res[n]=[5,8,10].map(k=>rtp(s,k)); console.log(n,[5,8,10].map((k,i)=>`${k}段 ${(res[n][i]*100).toFixed(1)}%`).join(' / ')); }
+const res={}; for(const [n,s] of [['うまい人',55],['ふつう',80],['にがて',110]]){ res[n]=[3,4,5,6,7,8,9,10].map(k=>rtp(s,k,6e4)); console.log(n,[3,4,5,6,7,8,9,10].map((k,i)=>`${k}段 ${(res[n][i]*100).toFixed(1)}%`).join(' / ')); }
 const best=n=>Math.max(...res[n]);
-A.ok(best('うまい人')>1&&best('うまい人')<1.12,'うまい人'); A.ok(best('ふつう')>.84&&best('ふつう')<.97,'ふつう');
+// ふつうの人は3〜5段でやめるのが一番よく、平均90%前後。上へ行くほど戻りは下がる（てっぺんは一発ねらい）
+A.ok(best('ふつう')>.86&&best('ふつう')<1.02,'ふつう'); A.ok(res['ふつう'][7]<.3,'てっぺんは一発ねらい'); A.ok(best('にがて')<.8,'にがて');
 console.log('ok');

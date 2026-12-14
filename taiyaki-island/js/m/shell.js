@@ -1,13 +1,13 @@
-/* ゲームコーナー：たい焼き当て
-   楽しさ：袋を目で追う集中と、「ここだ」が当たる気持ちよさ。当て続けるほど袋が増えて速くなり、倍率が伸びる。
+/* ゲームコーナー：どっちの袋
+   楽しさ：袋を目で追う集中と、「自分の目を信じるか」の賭け。1つに絞れば x2.7、2つ選べば x1.35。
    入れかえは本当にその通りに動く（ルールは js/logic/shell.js） */
 (function(){
-let st,bet,busy=false,phase='idle',run=null,pos=[],hit=0;
+let st,bet,busy=false,phase='idle',pos=[],hit=0,sel=[],curBet=0;
 const HOST={idle:'t03',show:'t04',watch:'t28',win:'t15',lose:'t04',big:'t35'};
 function css(){ if($('#shCss')) return; document.head.appendChild(h(`<style id="shCss">
 .sh .paper{position:relative}
 .sh .lad{position:absolute;top:32px;left:8px;right:8px;display:flex;gap:4px;justify-content:center;z-index:4}
-.sh .lad span{flex:1;max-width:64px;text-align:center;font-family:"Dela Gothic One";font-size:clamp(12px,3.6cqw,16px);padding:4px 0 3px;border-radius:10px;background:#ecd8b0;color:#a07a40;box-shadow:inset 0 -3px 0 #d9b98a}
+.sh .lad span{flex:1;max-width:120px;text-align:center;font-family:"Dela Gothic One";font-size:clamp(12px,3.6cqw,16px);padding:4px 0 3px;border-radius:10px;background:#ecd8b0;color:#a07a40;box-shadow:inset 0 -3px 0 #d9b98a}
 .sh .lad span small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:9px;opacity:.8}
 .sh .lad span.on{background:linear-gradient(180deg,#fff1b8,#ffc23a);color:#6d0a1e;box-shadow:inset 0 -3px 0 #d98a00,0 0 10px #ffd23f}
 .sh .lad span.next{background:#fff;color:#c8102e;box-shadow:0 0 0 2px #c8102e;animation:pop .8s ease-in-out infinite}
@@ -53,57 +53,53 @@ function css(){ if($('#shCss')) return; document.head.appendChild(h(`<style id="
 .sh .take{flex:1.2;height:56px;border:none;border-radius:16px;font-family:"Dela Gothic One";font-size:16px;color:#6d0a1e;background:linear-gradient(180deg,#fff7c2,#ffd23f 55%,#e89a00);box-shadow:0 4px 0 #7a4a00,0 0 18px rgba(255,210,63,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .sh .take small{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:11px}
 .sh .take:active{transform:translateY(3px)}
+.sh .cup .mk{position:absolute;left:50%;top:-14%;translate:-50% 0;z-index:4;font-family:"Dela Gothic One";font-size:clamp(11px,3.4cqw,14px);color:#fff;background:#c8102e;border-radius:8px;padding:1px 8px;white-space:nowrap;box-shadow:0 2px 0 #6d0a1e;display:none}
+.sh .cup.sel .mk{display:block;animation:pop .25s}
+.sh .cup.sel .bag{box-shadow:0 6px 0 #6a4a1e,0 0 0 4px #c8102e,0 0 16px #ff6a3a}
+.sh .lad span.dim{opacity:.45}
 @container (max-height:440px){.sh .host{top:calc(30px + 42px)}.sh .host img{width:min(22cqh,26cqw)}.sh .host .bub{padding:5px 10px;font-size:14px;border-width:2px}}
 .sh .controls{justify-content:center}
 </style>`)); }
 const q=s=>st.querySelector(s);
-const R=()=>SH.ROUNDS;
 function say(face,t,anim){ const hb=q('[data-host]'); q('[data-face]').src=IMG(HOST[face]||face); const b=q('[data-bub]'); b.textContent=t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); hb.className='host'; void hb.offsetWidth; if(anim) hb.classList.add(anim); }
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 const slotX=(p,n)=>((p+.5)/n*100);
 function bags(n,anim){
   const pp=q('.paper'); st.querySelectorAll('.cup').forEach(c=>c.remove());
-  pp.style.setProperty('--bw',`min(${n<=3?27:n===4?21:17}%,${n<=3?36:30}cqh)`);
+  pp.style.setProperty('--bw',`min(27%,36cqh)`);
   pos=[]; for(let i=0;i<n;i++){ pos.push(i);
-    const c=h(`<div class="cup ${anim?'in':''}" data-i="${i}" style="left:${slotX(i,n)}%;animation-delay:${i*.08}s"><img class="ty" src="${IMG('t04')}"><div class="bag"><img src="${IMG('t00')}"><span>たいやき</span></div></div>`);
-    c.onclick=()=>pick(i); pp.insertBefore(c,q('.shelf')); }
+    const c=h(`<div class="cup ${anim?'in':''}" data-i="${i}" style="left:${slotX(i,n)}%;animation-delay:${i*.08}s"><span class="mk">えらんだ</span><img class="ty" src="${IMG('t04')}"><div class="bag"><img src="${IMG('t00')}"><span>たいやき</span></div></div>`);
+    c.onclick=()=>toggle(i); pp.insertBefore(c,q('.shelf')); }
 }
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine sh">${infoRow()}
     ${cabinet('t-mini',`<div class="screen"><div class="paper">
-      <div class="nHud"><span>ラウンド<b data-rd>1</b>/5</span><span style="font-size:11px">さいこう<b data-best>0</b></span></div>
-      <div class="lad">${R().map((r,i)=>`<span>x${r.mult}<small>${i+1}回目</small></span>`).join('')}</div>
+      <div class="nHud"><span>どっちの袋</span><span style="font-size:11px">連続あたり さいこう<b data-best>0</b></span></div>
+      <div class="lad"><span data-n="1">x${SH.MULT[1]}<small>1つに しぼる</small></span><span data-n="2">x${SH.MULT[2]}<small>2つ えらぶ</small></span></div>
       <div class="host" data-host><img data-face src="${IMG('t03')}"><div class="bub" data-bub></div></div>
       <div class="spd" data-spd>はやい！</div>
-      <div class="shelf"></div><div class="sign">たい焼き当て</div>
+      <div class="shelf"></div><div class="sign">どっちの袋</div>
     </div></div>`)}
     <div class="msg" data-msg></div>
-    <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="take" data-take style="display:none"></button><button class="bigBtn" data-go><img src="${IMG('t04')}"><span data-gol>START</span></button><button class="sideBtn" data-how>あそびかた<small>倍率</small></button></div>
+    <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG('t04')}"><span data-gol>START</span></button><button class="sideBtn" data-how>あそびかた<small>倍率</small></button></div>
   </div>`);
   st.appendChild(m);
-  bet=betCtl('shell',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el); bet.onchange=()=>upd();
+  bet=betCtl('dotchi',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el);
   m.querySelector('[data-go]').onclick=go;
-  m.querySelector('[data-take]').onclick=()=>take(false);
-  m.querySelector('[data-how]').onclick=()=>howTo('たい焼き当て',`店主がたい焼きを紙袋に入れて、袋をまぜます。<b>どの袋に入っているか</b>当ててください。袋は本当にその通りに動いています。<br><br>
-    当てるたびに「もらう」か「つぎへ」を選べます。つぎへ進むと袋が増えて速くなり、倍率が上がります。<br>${R().map((r,i)=>`${i+1}回目：袋${r.bags}つ　x${r.mult}`).join('<br>')}<br><br>外れると賭けたあんこはなくなります。`);
-  q('[data-best]').textContent=rec('shell','round');
-  bags(3,false); idle();
+  m.querySelector('[data-how]').onclick=()=>howTo('どっちの袋',`店主がたい焼きを紙袋に入れて、3つの袋をまぜます。袋は本当にその通りに動いています。<br><br>まぜ終わったら、たい焼きが入っていそうな袋を選んで<b>あける</b>。<br><b>1つだけ</b>選ぶと、当たれば BET の <b>x${SH.MULT[1]}</b>。<br><b>2つ</b>選ぶと、当たりやすいけれど <b>x${SH.MULT[2]}</b>。<br><br>当てずっぽうなら、どちらも平均でもどってくるあんこは同じ。目で追えた自信があるなら、1つにしぼるほうが得です。`);
+  q('[data-best]').textContent=rec('dotchi','streak');
+  bags(SH.BAGS,false); idle();
 }
 function upd(){
-  const r=run?run.r:0;
-  q('[data-bet]').textContent=fmt(run?run.base:bet.get());
-  q('[data-rd]').textContent=Math.min(5,r+1);
-  q('.lad').querySelectorAll('span').forEach((e,i)=>e.className=i<r?'on':(i===r&&run?'next':''));
-  const tk=q('[data-take]'), choice=phase==='choice';
-  tk.style.display=choice?'':'none'; if(choice) tk.innerHTML=`もらう<small>${fmt(Math.floor(run.base*R()[r-1].mult))} あんこ</small>`;
-  q('[data-betslot]').style.display=run?'none':'flex'; q('[data-how]').style.display=run?'none':'';
-  q('[data-gol]').textContent=choice?'つぎへ':'START';
-  q('[data-go]').disabled=!(phase==='idle'||phase==='choice');
+  q('[data-bet]').textContent=fmt(phase==='idle'?bet.get():curBet);
+  const n=sel.length; st.querySelectorAll('.lad span').forEach(e=>{ const k=+e.dataset.n; e.className=phase==='pick'?(k===n?'on':n?'dim':''):''; });
+  q('[data-gol]').textContent=phase==='pick'?'あける':'START';
+  q('[data-go]').disabled=!(phase==='idle'||(phase==='pick'&&n>0));
+  q('[data-how]').style.display=phase==='idle'?'':'none';
 }
-function idle(){ phase='idle'; say('idle','いらっしゃい！ どの袋か当ててごらん'); setMsg('BETして START'); upd(); }
+function idle(){ phase='idle'; sel=[]; say('idle','いらっしゃい！ どの袋に入るか、よーく見てな'); setMsg('BETして START'); upd(); }
 const wait=ms=>sleep(ms);
-// 1回の入れかえ。袋は弧をえがいてすれちがう
 async function swap(s,n){
   const ca=[...st.querySelectorAll('.cup')].find(c=>pos[+c.dataset.i]===s.a), cb=[...st.querySelectorAll('.cup')].find(c=>pos[+c.dataset.i]===s.b);
   const xa=slotX(s.a,n), xb=slotX(s.b,n), mid=(xa+xb)/2, d=s.ms;
@@ -121,70 +117,66 @@ async function swap(s,n){
 }
 async function go(){
   if(busy) return; Snd.init();
-  if(phase==='idle'){ const b=bet.get(); if(!pay(b)){ setMsg('あんこが足りないよ'); return; } run={base:b,r:0}; q('[data-win]').textContent='0'; }
-  else if(phase!=='choice') return;
-  busy=true; phase='shuffle'; upd(); Snd.click();
-  const r=run.r, RD=R()[r], n=RD.bags;
-  if(n!==st.querySelectorAll('.cup').length || r>0){ bags(n,true); await wait(500); }
-  // 店主がたい焼きを入れる
+  if(phase==='pick'){ open_(); return; }
+  if(phase!=='idle') return;
+  const b=bet.get(); if(!pay(b)){ setMsg('あんこが足りないよ'); return; }
+  curBet=b; busy=true; phase='shuffle'; bet.el.disabled=true; q('[data-win]').textContent='0'; upd(); Snd.click();
+  const n=SH.BAGS; bags(n,true); await wait(500);
   setMsg('袋をよーく見て！'); hit=ri(n); const cups=[...st.querySelectorAll('.cup')];
-  say('show', r?`${r+1}回目！ こんどは袋${n}つだよ`:'このたい焼きを入れるよ。よーく見てな！');
+  say('show','このたい焼きを入れるよ。よーく見てな！');
   cups[hit].classList.add('lift'); await wait(380);
   cups[hit].classList.add('show','drop'); Snd.tone(700,.08,'triangle',.06); await wait(800);
   cups[hit].classList.remove('lift'); await wait(450); cups[hit].classList.remove('show','drop');
   setMsg('目をはなさないで！');
-  const steps=SH.plan(r);
+  const steps=SH.plan();
   say('watch','それっ！');
   for(let i=0;i<steps.length;i++){
     if(i===Math.floor(steps.length*.6)) q('[data-spd]').classList.add('on');
     await swap(steps[i],n);
   }
   q('[data-spd]').classList.remove('on');
-  hit=pos[hit];   // 当たりの袋がいまいる位置
-  phase='pick'; busy=false; upd();
-  say('idle','さあ、どーれだ？'); setMsg('たい焼きが入っている袋をタップ！',true);
+  hit=pos[hit];
+  phase='pick'; busy=false; sel=[]; upd();
+  say('idle','さあ、どーれだ？ 1つでも2つでもいいよ'); setMsg(`袋をタップ。1つなら x${SH.MULT[1]}、2つなら x${SH.MULT[2]}`,true);
   st.querySelectorAll('.cup').forEach(c=>c.classList.add('pickable'));
 }
-async function pick(i){
-  if(phase!=='pick') return; phase='reveal'; busy=true; Snd.click(); upd();
-  const cups=[...st.querySelectorAll('.cup')], n=cups.length;
+function toggle(i){
+  if(phase!=='pick') return; Snd.click();
+  const k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else { if(sel.length>=2) sel.shift(); sel.push(i); }
+  st.querySelectorAll('.cup').forEach(c=>c.classList.toggle('sel',sel.includes(+c.dataset.i)));
+  const n=sel.length;
+  setMsg(n?`${n}つ選んだ。当たれば ${fmt(Math.floor(curBet*SH.MULT[n]))} あんこ。「あける」で勝負`:`袋をタップ。1つなら x${SH.MULT[1]}、2つなら x${SH.MULT[2]}`,n>0);
+  if(n===1) say('watch','1つにしぼるのかい。自信あるね？'); else if(n===2) say('idle','2つなら当たりやすいけど、x1.35 だよ');
+  upd();
+}
+async function open_(){
+  if(phase!=='pick'||!sel.length) return; phase='reveal'; busy=true; Snd.click(); upd();
+  const cups=[...st.querySelectorAll('.cup')];
   cups.forEach(c=>c.classList.remove('pickable'));
-  const chosen=cups[i], p=pos[i];
+  const picks=sel.map(i=>pos[i]), mult=SH.payout(picks,hit);
   say('watch','どれどれ…'); Snd.drum(8,.06); await wait(600);
-  const ok=p===hit;
-  if(ok) chosen.classList.add('show');
-  chosen.classList.add('lift'); await wait(380);
   const right=cups.find(c=>pos[+c.dataset.i]===hit);
-  if(ok){
-    chosen.classList.add('right'); chosen.appendChild(h(`<div class="steam"><i></i><i></i><i></i></div>`));
-    run.r++; const r=run.r, w=Math.floor(run.base*R()[r-1].mult);
-    q('[data-win]').textContent=fmt(w);
-    const nb=setRec('shell','round',r); q('[data-best]').textContent=rec('shell','round');
-    if(r>=R().length){ busy=false; await take(true); return; }
-    say('win',r>=3?'うそだろ…見えてるのか！？':'やるなあ！','hit'); celebrate(w*.3,run.base,chosen);
-    banner(r>1?`${r}回 連続あたり！`:'あたり！','gold small'); if(nb&&r>1) setTimeout(()=>banner('新記録！','gold small'),900);
-    phase='choice'; busy=false; upd();
-    setMsg(`あたり！ もらう？ つぎ（袋${R()[r].bags}つ）に当てれば x${R()[r].mult}`,true);
+  const chosen=sel.map(i=>cups[i]);
+  if(mult){
+    right.classList.add('show','lift','right'); chosen.filter(c=>c!==right).forEach(c=>c.classList.add('lift','wrong'));
+    right.appendChild(h(`<div class="steam"><i></i><i></i><i></i></div>`)); await wait(380);
+    const w=Math.floor(curBet*mult); gain(w); q('[data-win]').textContent=fmt(w);
+    const r=TI.S.shStreak=(TI.S.shStreak||0)+1; TI.save(); const nb=setRec('dotchi','streak',r); q('[data-best]').textContent=rec('dotchi','streak');
+    if(sel.length===1){ say('win',r>=3?'うそだろ…見えてるのか！？':'1つで当てた！ やるなあ','hit'); celebrate(w,curBet,right); banner(`x${mult}！`,'gold small'); }
+    else { say('win','当たり！ 2つ選んだから x1.35 だよ','hit'); Snd.coin(); burst(...Object.values(centerOf(right)),6); }
+    if(nb&&r>1) setTimeout(()=>banner('新記録！','gold small'),900);
+    setMsg(`あたり！ ${fmt(w)} あんこ（x${mult}）`,true);
   } else {
-    chosen.classList.add('wrong'); Snd.lose(); await wait(350);
+    chosen.forEach(c=>c.classList.add('lift','wrong')); Snd.lose(); await wait(450);
     right.classList.add('show','lift','right'); say('lose','ざんねん！ こっちでした','joy'); shake();
-    const r=run.r; run=null; q('[data-win]').textContent='0';
-    setMsg(r?`ざんねん… ${r}回で終わり。賭けたあんこはなくなった`:'ざんねん… 賭けたあんこはなくなった');
-    await wait(1800); busy=false; bags(3,true); idle();
+    TI.S.shStreak=0; TI.save();
+    setMsg('ざんねん… 賭けたあんこはなくなった');
   }
+  await wait(1900); busy=false; bags(SH.BAGS,true); bet.el.disabled=false; idle();
 }
-async function take(full){
-  if(!run||run.r<1||busy) return; busy=true;
-  const r=run.r, b=run.base, w=Math.floor(b*R()[r-1].mult); run=null; phase='done'; upd();
-  gain(w); q('[data-win]').textContent=fmt(w);
-  if(full){ say('big','ま、まいった…ぜんぶ当てられた！','hit'); celebrate(w,b,q('.paper')); banner('5回 全部当てた！','gold'); }
-  else { say('idle','またおいで！'); celebrate(w,b,q('[data-take]')); }
-  setMsg(full?`全部当てた！ ${fmt(w)} あんこ！`:`${fmt(w)} あんこ もらった！`,true);
-  await wait(full?2400:1300); busy=false; bags(3,true); idle();
-}
-TI.add({id:'shell',area:'mini',name:'たい焼き当て',
-  mount(s){ st=s; css(); busy=false; run=null; render(); },
-  unmount(){ if(run&&run.r>0&&phase==='choice') gain(Math.floor(run.base*R()[run.r-1].mult)); run=null; },
+TI.add({id:'dotchi',area:'mini',name:'どっちの袋',
+  mount(s){ st=s; css(); busy=false; phase='idle'; sel=[]; render(); },
+  unmount(){ if(phase==='pick'||phase==='shuffle'){ /* まぜている途中で離れたら賭けを返す */ gain(curBet); } phase='idle'; },
   busy:()=>busy||phase==='pick',
 });
 })();

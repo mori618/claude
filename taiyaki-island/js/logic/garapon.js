@@ -1,19 +1,19 @@
-/* たい焼きガラポンのルール（画面なし）。ブラウザでは window.GP、node では module.exports
-   ハンドルを回すと玉が1つ出る。玉の色で BET の何倍かが決まる（BET込み）。
-   白玉はx0だが、10こためると「おまけ1回」（BETなしで1回回せる） */
+/* 色えらびガラポンのルール（画面なし）。ブラウザでは window.GP、node では module.exports
+   回す前に、出てほしい玉の色を1つ選ぶ。出た玉が選んだ色なら当たり（BET込みの倍率）。
+   よく出る白は小さく、めったに出ない金は大きい。どの色を選んでも平均の戻りは約90%。青は誰も当たらない */
 (function(root){
 const BALLS=[
-  {id:'rainbow',name:'にじ',m:50,w:3},
-  {id:'gold',name:'金',m:10,w:25},
-  {id:'blue',name:'青',m:2,w:100},
-  {id:'red',name:'赤',m:1,w:250},
-  {id:'white',name:'白',m:0,w:622},
+  {id:'white',name:'白',m:1.5,w:60,how:'よく出る'},
+  {id:'red',  name:'赤',m:6,  w:15,how:'ときどき'},
+  {id:'gold', name:'金',m:45, w:2, how:'めったに出ない'},
+  {id:'blue', name:'青',m:0,  w:23,how:'はずれ'},
 ];
-const TOTAL=BALLS.reduce((a,b)=>a+b.w,0), WHITE_FREE=10;
+const PICKS=BALLS.filter(b=>b.m>0);
+const TOTAL=BALLS.reduce((a,b)=>a+b.w,0);
 function draw(rnd=Math.random){ let r=rnd()*TOTAL; for(const b of BALLS){ if((r-=b.w)<0) return b; } return BALLS[BALLS.length-1]; }
 const byId=id=>BALLS.find(b=>b.id===id);
-// 白玉を数える。10こたまったら0に戻して、おまけ1回
-function addWhite(n){ n++; return n>=WHITE_FREE?{n:0,free:true}:{n,free:false}; }
-const api={BALLS,TOTAL,WHITE_FREE,draw,byId,addWhite};
+// 選んだ色と出た玉から、BETの何倍もらえるか
+const payout=(pick,ball)=>ball.id===pick?ball.m:0;
+const api={BALLS,PICKS,TOTAL,draw,byId,payout};
 if(typeof module!=='undefined') module.exports=api; else root.GP=api;
 })(typeof window!=='undefined'?window:globalThis);

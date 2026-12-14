@@ -1,9 +1,8 @@
-/* ゲームコーナー：たい焼きガラポン
-   楽しさ：ハンドルを回して、ころんと出てくる玉の色を見る一瞬。金とにじは鐘が鳴って大さわぎ。
-   白玉は10こためると、おまけで1回まわせる。ルールは js/logic/garapon.js */
+/* ゲームコーナー：色えらびガラポン
+   楽しさ：回す前に色を選ぶ。手堅く白（x1.5）か、ときどきの赤（x6）か、めったに出ない金（x45）の一発か。
+   ハンドルを回して、ころんと出てくる玉の色を見る一瞬。ルールは js/logic/garapon.js */
 (function(){
-let st,bet,busy=false,hist=[];
-const S=()=>{ TI.S.gp=TI.S.gp||{white:0,free:0}; return TI.S.gp; };
+let st,bet,busy=false,hist=[],pick='white';
 const HOST={idle:'t39',joy:'t04',big:'t03',sad:'t40',hmm:'t28'};
 const ballHtml=(id,cls='')=>`<i class="gb b-${id} ${cls}"></i>`;
 function css(){ if($('#gpCss')) return; document.head.appendChild(h(`<style id="gpCss">
@@ -41,12 +40,18 @@ function css(){ if($('#gpCss')) return; document.head.appendChild(h(`<style id="
 .gp .out .gb{width:100%;height:100%}
 .gp .out.go{animation:gpOut .9s cubic-bezier(.3,.6,.5,1) forwards}
 @keyframes gpOut{0%{opacity:1;transform:translate(0,0)}40%{transform:translate(-40%,60%)}70%{transform:translate(-80%,120%)}85%{transform:translate(-80%,105%)}100%{opacity:1;transform:translate(-80%,120%)}}
-.gp .board{flex:none;width:min(40%,150px);display:flex;flex-direction:column;gap:3px;padding:6px;border-radius:10px;background:linear-gradient(180deg,#5a1e00,#3a1206);box-shadow:0 0 0 2px #ffd23f,inset 0 2px 6px #0008}
+.gp .board{flex:none;width:min(46%,170px);display:flex;flex-direction:column;gap:3px;padding:6px;border-radius:10px;background:linear-gradient(180deg,#5a1e00,#3a1206);box-shadow:0 0 0 2px #ffd23f,inset 0 2px 6px #0008}
 .gp .board .ttl{font-family:"Dela Gothic One";font-size:11px;color:#ffd23f;text-align:center;letter-spacing:2px}
-.gp .board div.r{display:flex;align-items:center;gap:6px;padding:2px 4px;border-radius:6px;font-family:"Dela Gothic One";font-size:clamp(11px,3.4cqw,14px);color:#ffe9d6}
-.gp .board div.r .gb{width:16px;height:16px}
-.gp .board div.r b{margin-left:auto;font-weight:400;color:#fff}
-.gp .board div.r.on{background:#ffd23f;color:#6d0a1e;animation:pop .3s}.gp .board div.r.on b{color:#6d0a1e}
+.gp .board .r{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:8px;border:0;background:#ffffff14;font-family:"Dela Gothic One";font-size:clamp(12px,3.6cqw,15px);color:#ffe9d6;text-align:left;line-height:1.1}
+.gp .board .r .gb{width:18px;height:18px}
+.gp .board .r b{margin-left:auto;font-weight:400;color:#fff}
+.gp .board .r small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:9px;color:#ffd9a8}
+.gp .board .r.sel{background:linear-gradient(180deg,#fff1b8,#ffc23a);color:#6d0a1e;box-shadow:0 0 0 2px #fff,0 0 12px #ffd23f}.gp .board .r.sel b,.gp .board .r.sel small{color:#6d0a1e}
+.gp .board .r.on{animation:pop .3s 3;box-shadow:0 0 0 3px #ff2b8a,0 0 16px #ffd23f}
+.gp .board .r:disabled{opacity:1}
+.gp .board .nb{display:flex;align-items:center;gap:6px;padding:0 6px;font-family:"Dela Gothic One";font-size:11px;color:#ffd9a8}
+.gp .board .nb .gb{width:14px;height:14px}
+.gp .board .nb.on{color:#fff;animation:pop .3s 3}
 .gp .tray{flex:none;display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:12px;background:linear-gradient(180deg,#7a4a1e,#5a2a08);box-shadow:inset 0 3px 6px #0008;min-height:32px;overflow:hidden}
 .gp .tray .lb{font-family:"Dela Gothic One";font-size:10px;color:#ffd9a8;flex:none}
 .gp .tray .gb{animation:pop .3s}
@@ -63,58 +68,58 @@ function render(){
   st.innerHTML='';
   const m=h(`<div class="machine gp">${infoRow()}
     ${cabinet('t-mini',`<div class="screen"><div class="paper">
-      <div class="nHud c"><span>たい焼きガラポン</span></div>
-      <div class="hrow"><img src="${IMG('t39')}"><div class="bub" data-bub>いらっしゃい！ 回して出た玉の色であんこが出るよ</div></div>
+      <div class="nHud c"><span>色えらびガラポン</span></div>
+      <div class="hrow"><img src="${IMG('t39')}"><div class="bub" data-bub>出てほしい色を選んでから回してね！</div></div>
       <div class="mid">
         <div class="rig"><div class="drumWrap"><div class="stand"></div><div class="chute"></div><div class="drum"><img src="${IMG('t00')}"></div><div class="axle"></div><div class="crank"></div><div class="out"></div></div></div>
-        <div class="board"><div class="ttl">けいひん</div>${GP.BALLS.map(b=>`<div class="r" data-r="${b.id}">${ballHtml(b.id)}${b.name}<b>${b.m?'x'+b.m:'0'}</b></div>`).join('')}</div>
+        <div class="board"><div class="ttl">色をえらぶ</div>${GP.PICKS.map(b=>`<button class="r" data-r="${b.id}">${ballHtml(b.id)}<span>${b.name}<small>${b.how}</small></span><b>x${b.m}</b></button>`).join('')}<div class="nb" data-r="blue">${ballHtml('blue')}青はみんなはずれ</div></div>
       </div>
-      <div class="wm" data-wm><span>白玉</span><span class="seg">${Array.from({length:GP.WHITE_FREE},()=>'<i></i>').join('')}</span><span data-wn></span></div>
       <div class="tray" data-tray><span class="lb">出た玉</span></div>
     </div></div>`)}
-    <div class="msg" data-msg>BETして、ハンドルを回そう</div>
-    <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG('t39')}"><span>回す</span></button><button class="sideBtn" data-how>あそびかた<small>玉の色</small></button></div>
+    <div class="msg" data-msg>色を選んで、ボタンを押しているあいだ回る</div>
+    <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG('t39')}"><span>回す</span></button><button class="sideBtn" data-how>あそびかた<small>色と倍率</small></button></div>
   </div>`);
   st.appendChild(m);
-  bet=betCtl('garapon',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el);
+  bet=betCtl('irogara',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el);
   const go=m.querySelector('[data-go]'); go.onpointerdown=e=>{ e.preventDefault(); hold(); };
-  m.querySelector('[data-how]').onclick=()=>howTo('たい焼きガラポン',`ボタンを<b>押しているあいだハンドルが回り</b>、離すと玉が1つ出てきます。<table class="payTbl">${GP.BALLS.map(b=>`<tr><td>${b.name}の玉</td><td>${b.m?'BETの x'+b.m:'0'}</td></tr>`).join('')}</table>白玉を${GP.WHITE_FREE}こためると、<b>おまけで1回</b>（BETなし）回せます。白玉の数は島を出ても残ります。`);
-  q('[data-bet]').textContent=fmt(bet.get()); meter(); drawTray();
+  m.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{ if(busy) return; Snd.click(); pick=b.dataset.r; TI.S.gpPick=pick; TI.save(); selPick(); });
+  m.querySelector('[data-how]').onclick=()=>howTo('色えらびガラポン',`回す前に、<b>出てほしい玉の色</b>を1つ選びます。ボタンを<b>押しているあいだハンドルが回り</b>、離すと玉が1つ出てきます。選んだ色が出たら当たり。<table class="payTbl">${GP.BALLS.map(b=>`<tr><td>${b.name}（${b.how}）</td><td>${b.m?'BETの x'+b.m:'0'}</td></tr>`).join('')}</table>どの色を選んでも、平均でもどってくるあんこはほぼ同じです。手堅く白で回すか、金の一発をねらうか。`);
+  pick=TI.S.gpPick||'white'; q('[data-bet]').textContent=fmt(bet.get()); selPick(); drawTray();
 }
-function meter(){ const s=S(), wm=q('[data-wm]'); [...wm.querySelectorAll('.seg i')].forEach((e,i)=>e.classList.toggle('on',i<s.white));
-  wm.classList.toggle('full',s.free>0); q('[data-wn]').textContent=s.free>0?`おまけ${s.free}回`:`${s.white} / ${GP.WHITE_FREE}`;
-  const g=q('[data-go]'); g.classList.toggle('gold',s.free>0); g.querySelector('span').textContent=s.free>0?'おまけ':'回す'; }
+function selPick(){ st.querySelectorAll('button[data-r]').forEach(b=>b.classList.toggle('sel',b.dataset.r===pick)); const p=GP.byId(pick);
+  if(!busy) say('idle',pick==='gold'?'金をねらうのかい！ 出たら x45 だよ':pick==='red'?'赤だね。出たら x6！':'白は よく出るよ。出たら x1.5'); }
 function drawTray(){ const t=q('[data-tray]'); t.querySelectorAll('.gb').forEach(e=>e.remove()); hist.slice(-12).forEach(id=>t.insertAdjacentHTML('beforeend',ballHtml(id))); }
 async function hold(){
-  if(busy) return; Snd.init(); const s=S(), free=s.free>0; const b=bet.get();
-  if(!free&&!pay(b)){ setMsg('あんこが足りないよ'); return; }
-  if(free){ s.free--; TI.save(); }
-  busy=true; bet.el.disabled=true; q('[data-bet]').textContent=free?'おまけ':fmt(b); q('[data-win]').textContent='0';
-  st.querySelectorAll('.board .r').forEach(r=>r.classList.remove('on'));
+  if(busy) return; Snd.init(); const b=bet.get(), my=GP.byId(pick);
+  if(!pay(b)){ setMsg('あんこが足りないよ'); return; }
+  busy=true; bet.el.disabled=true; st.querySelectorAll('button[data-r]').forEach(e=>e.disabled=true); q('[data-bet]').textContent=fmt(b); q('[data-win]').textContent='0';
+  st.querySelectorAll('.board [data-r]').forEach(r=>r.classList.remove('on'));
   const g=q('[data-go]'), drum=q('.drum'), out=q('.out'); out.className='out'; out.innerHTML='';
-  drum.classList.remove('slow','glow'); drum.classList.add('spin'); say('idle','がらがらがら…'); setMsg(free?'おまけの1回！ 離すと玉が出るよ':'離すと玉が出るよ',true);
+  drum.classList.remove('slow','glow'); drum.classList.add('spin'); say('idle',`がらがらがら… ${my.name}、出ろ〜！`); setMsg('離すと玉が出るよ',true);
   const t0=performance.now(); let tm=setInterval(()=>Snd.tick(),120);
   await new Promise(done=>{ const up=()=>{ removeEventListener('pointerup',up); removeEventListener('pointercancel',up); done(); }; addEventListener('pointerup',up); addEventListener('pointercancel',up); });
   const held=performance.now()-t0; if(held<700) await sleep(700-held);
-  const ball=GP.draw(), big=ball.m>=10, glow=big?Math.random()<.7:Math.random()<.04;
+  const ball=GP.draw(), mult=GP.payout(pick,ball), big=mult>=10, glow=ball.id==='gold'?Math.random()<.7:Math.random()<.05;
   clearInterval(tm); g.disabled=true;
   if(glow){ drum.classList.add('glow'); say('hmm','…ん！？ 光った！？','ree'); Snd.reach(); }
+  else if(pick!=='white'&&Math.random()<.3){ say('hmm',`${my.name}、来い…！`,'ree'); }
   drum.classList.remove('spin'); void drum.offsetWidth; drum.classList.add('slow');
   for(let i=0;i<6;i++){ Snd.tick(); await sleep(90+i*40); }
   out.innerHTML=ballHtml(ball.id); void out.offsetWidth; out.classList.add('go'); Snd.draw(); await sleep(big?1100:800);
   Snd.stop(); drum.classList.remove('glow');
   hist.push(ball.id); drawTray(); q(`[data-r="${ball.id}"]`).classList.add('on');
-  const stake=free?bet.get():b, w=Math.floor(stake*ball.m);
-  if(ball.id==='white'){ const r=GP.addWhite(s.white); s.white=r.n; if(r.free){ s.free++; banner('おまけ1回！','gold small'); Snd.win(); say('joy','白玉が10こたまった！ おまけで1回どうぞ','joy'); } else say('sad',['白玉…ざんねん。でも白玉はためておけるよ','白だ。あと'+(GP.WHITE_FREE-s.white)+'こでおまけ','白！ つぎこそ色つき'][ri(3)],'sad'); setMsg(r.free?'おまけ1回もらった！':'白玉…はずれ'); Snd.lose(); }
+  const w=Math.floor(b*mult);
+  if(!mult){ Snd.lose(); const miss=ball.id==='blue'?'青だ…はずれ':`${ball.name}が出た…選んだのは${my.name}`;
+    say('sad',ball.id==='gold'?'金が出たのに…！ 金を選んでいれば':miss,'sad'); setMsg(`${ball.name}の玉。はずれ`); }
   else { gain(w); q('[data-win]').textContent=fmt(w);
-    if(big){ const p=centerOf(q('.drumWrap')); ringBell(); say('big',ball.id==='rainbow'?'にじの玉だあ！！ 大当たり〜！':'金の玉！ 大当たり〜！','joy'); flash(ball.id==='rainbow'?'#ff86a8':'#ffd23f'); shake(true); party(3000); burst(p.x,p.y,24); rain(ball.id==='rainbow'?70:40); banner(ball.id==='rainbow'?'にじ玉 x50！':'金玉 x10！','gold'); q('.cab').classList.add('hot'); setTimeout(()=>q('.cab')&&q('.cab').classList.remove('hot'),2800); }
-    else { celebrate(w,stake,q('.drumWrap')); say('joy',ball.id==='blue'?'青！ 2倍だよ':'赤！ もとどおり','joy'); }
+    if(big){ const p=centerOf(q('.drumWrap')); ringBell(); say('big','金の玉！ 大当たり〜！','joy'); flash('#ffd23f'); shake(true); party(3000); burst(p.x,p.y,24); rain(60); banner(`金玉 x${mult}！`,'gold'); q('.cab').classList.add('hot'); setTimeout(()=>q('.cab')&&q('.cab').classList.remove('hot'),2800); }
+    else { celebrate(w,b,q('.drumWrap')); say('joy',ball.id==='red'?'赤！ x6 だよ':'白！ x1.5','joy'); }
     setMsg(`${ball.name}の玉！ ${fmt(w)} あんこ`,true);
-    if(setRec('garapon','best',ball.m)&&ball.m>=10) setTimeout(()=>banner('新記録！','gold small'),1400); }
-  TI.save(); meter(); busy=false; g.disabled=false; bet.el.disabled=false;
+    if(setRec('irogara','best',mult)&&mult>=6) setTimeout(()=>banner('新記録！','gold small'),1400); }
+  busy=false; g.disabled=false; bet.el.disabled=false; st.querySelectorAll('button[data-r]').forEach(e=>e.disabled=false);
 }
 function ringBell(){ for(let i=0;i<10;i++){ Snd.tone(1568,.12,'triangle',.06,i*.11); Snd.tone(2093,.1,'triangle',.04,i*.11+.05); } }
-TI.add({id:'garapon',area:'mini',name:'たい焼きガラポン',
+TI.add({id:'irogara',area:'mini',name:'色えらびガラポン',
   mount(s){ st=s; css(); busy=false; render(); },
   unmount(){},
   busy:()=>busy,

@@ -1,6 +1,6 @@
-/* ゲームコーナー：たい焼きじゃんけん
-   楽しさ：相手のクセを読み当てる心理戦と、連勝を積むか降りるかの判断。
-   ルールは js/logic/janken.js（相手のクセ・倍率）。ここは画面と流れだけ */
+/* ゲームコーナー：勝ちぬきじゃんけん
+   楽しさ：勝つたびに「もう1回」か「うけとる」か。続けるほど皿は倍、負ければ0。正解はなく、どこで降りるかを毎回決める。
+   ルールは js/logic/janken.js（倍率）。ここは画面と流れだけ */
 (function(){
 const HAND={
   gu:`<svg viewBox="0 0 100 100"><g fill="#ffe2bd" stroke="#5a1e00" stroke-width="4" stroke-linejoin="round"><circle cx="30" cy="40" r="11"/><circle cx="45" cy="35" r="11"/><circle cx="60" cy="35" r="11"/><circle cx="74" cy="40" r="10"/><path d="M19 46h66v16c0 18-14 26-33 26s-33-8-33-26z"/><path d="M22 58c6-8 18-8 24-2" fill="none"/></g></svg>`,
@@ -9,13 +9,13 @@ const HAND={
 };
 const NAME={gu:'グー',choki:'チョキ',pa:'パー'};
 const LINES={
-  sunao:{hint:['つぎは {h} を出すよ！','{h} でいくね！','ぼくは {h}！'],lose:['まけたー！','つよいなあ…'],win:['やったー！','ぼくの勝ち！'],tie:'あいこだ！'},
+  sunao:{hint:['よーし、勝負！','なに出そうかな','負けないぞ！'],lose:['まけたー！','つよいなあ…'],win:['やったー！','ぼくの勝ち！'],tie:'あいこだ！'},
   kimagure:{hint:['どれにしよっかな～','きぶんしだい！','うふふ、ひみつ'],lose:['えー！','うそー！'],win:['わーい！','かっちゃった！'],tie:'いっしょだね！'},
-  usotsuki:{hint:['オレは {h} を出す。ほんとだぜ','{h} だ。信じろよ？','{h} しか出さないぜ'],lose:['バレてたか…','くっ、読まれた'],win:['だまされたな！','ふっ、甘いぜ'],tie:'ちっ、あいこか'},
-  taisho:{hint:['わしは {h} じゃ','{h} で勝負じゃ！','ふふ、{h} かもしれんぞ'],lose:['む、むむっ…！','見事じゃ…'],win:['まだまだじゃ！','わっはっは！'],tie:'あいこでしょ！'},
+  usotsuki:{hint:['オレの手は読めないぜ','さあ、来な','運だめしだ'],lose:['バレてたか…','くっ、読まれた'],win:['だまされたな！','ふっ、甘いぜ'],tie:'ちっ、あいこか'},
+  taisho:{hint:['ここまで来たか。勝負じゃ！','わしに勝てば x28.8 じゃ','ふふ、運がよいのう'],lose:['む、むむっ…！','見事じゃ…'],win:['まだまだじゃ！','わっはっは！'],tie:'あいこでしょ！'},
 };
 const one=a=>a[ri(a.length)];
-let st,bet, run=null, busy=false, cur=null, hintH=null;
+let st,bet, run=null, busy=false, cur=null;
 const lastOf={}, hist={};   // 相手ごとの、前に出した手
 function css(){ if($('#jkCss')) return; document.head.appendChild(h(`<style id="jkCss">
 .jk .paper{display:flex;flex-direction:column;padding:30px 8px 10px;gap:2cqh}
@@ -101,16 +101,15 @@ function render(){
     </div></div>`)}
     <div class="msg" data-msg></div>
     <div class="hands" data-hands>${JK.KEYS.map(k=>`<button class="pill mint" data-k="${k}">${HAND[k]}${NAME[k]}</button>`).join('')}</div>
-    <div class="controls" style="margin-top:6px"><span data-betslot style="flex:1;display:flex"></span><button class="take" data-take style="display:none"></button><button class="sideBtn" data-how style="flex:.8">あそびかた<small>相手のクセ</small></button></div>
+    <div class="controls" style="margin-top:6px"><span data-betslot style="flex:1;display:flex"></span><button class="take" data-take style="display:none"></button><button class="sideBtn" data-how style="flex:.8">あそびかた<small>倍率</small></button></div>
   </div>`);
   st.appendChild(m);
-  bet=betCtl('janken',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el); bet.onchange=()=>upd();
+  bet=betCtl('kachinuki',[10,20,50,100],10); m.querySelector('[data-betslot]').appendChild(bet.el); bet.onchange=()=>upd();
   m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>play(b.dataset.k));
   m.querySelector('[data-take]').onclick=()=>take(false);
-  m.querySelector('[data-how]').onclick=()=>howTo('たい焼きじゃんけん',`相手のたい焼きには<b>クセ</b>があります。セリフとクセを読んで手をえらぼう。<br><br>
-    ${Object.values(JK.OPP).map(o=>`<b>${o.name}</b>：${o.trait}`).join('<br>')}<br><br>
-    勝つと次の相手へ。勝つほど倍率が上がります（${JK.LADDER.map(x=>'x'+x).join(' → ')}）。<br>負けると賭けたあんこはなくなります。<b>もらう</b>でいつでも終われます。あいこはもう一度。`);
-  q('[data-best]').textContent=rec('janken','streak');
+  m.querySelector('[data-how]').onclick=()=>howTo('勝ちぬきじゃんけん',`手をえらんで勝負。勝つと BET の <b>x${JK.LADDER[0]}</b> が皿に乗ります。あいこはもう一度。<br><br>
+    勝つたびに、<b>次の相手と勝負</b>するか、<b>うけとる</b>かを選べます。次も勝てば皿は2倍（${JK.LADDER.map(x=>'x'+x).join(' → ')}）。負けると皿は0。<br><br>相手の手はまったくの運です。続けても平均でもどってくるあんこは同じで、変わるのは当たったときの大きさだけ。どこでやめるかは自分しだい。`);
+  q('[data-best]').textContent=rec('kachinuki','streak');
   meet(stage(),false); upd();
 }
 function upd(){
@@ -119,18 +118,14 @@ function upd(){
   q('[data-stg]').textContent=Math.min(5,s+1);
   q('.lad').querySelectorAll('span').forEach((e,i)=>e.className=i<s?'on':(i===s?'next':''));
   const tk=q('[data-take]'); tk.style.display=playing&&s>0?'':'none';
-  if(playing&&s>0) tk.innerHTML=`もらう<small>${fmt(run.base*JK.LADDER[s-1])} あんこ</small>`;
+  if(playing&&s>0) tk.innerHTML=`うけとる<small>${fmt(run.base*JK.LADDER[s-1])} あんこ</small>`;
   q('[data-betslot]').style.display=playing?'none':'flex';
   q('[data-how]').style.display=playing&&s>0?'none':'';
 }
 const hand=k=>HAND[k];
 function setFace(kind,anim){ const o=JK.OPP[cur], fb=q('[data-facebox]'); q('[data-face]').src=IMG(o.face[kind]); fb.className='face'; void fb.offsetWidth; if(anim) fb.classList.add(anim); }
 function say(html){ const b=q('[data-bub]'); b.innerHTML=html; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
-function sayHint(){
-  const L=LINES[cur];
-  if(hintH){ const t=one(L.hint).split('{h}'); say(`${t[0]}${hand(hintH)}${NAME[hintH]}${t[1]}`); }
-  else say(one(L.hint));
-}
+function sayHint(){ say(one(LINES[cur].hint)); }
 function drawHist(){
   const a=hist[cur]||[];
   q('[data-hs]').innerHTML=`前の手 ${a.length?a.map(k=>`<i>${hand(k)}</i>`).join(''):'<span style="opacity:.6">まだなし</span>'}`;
@@ -142,11 +137,10 @@ function resetArena(){
 // 相手を出す（ステージが変わったときは横から入ってくる）
 function meet(s,slide){
   cur=JK.stageOpp(s); const o=JK.OPP[cur];
-  if(o.kind==='repeat'&&!lastOf[cur]){ lastOf[cur]=JK.KEYS[ri(3)]; hist[cur]=[lastOf[cur]]; }   // きまぐれちゃんは前の手が見えるところから
-  q('[data-name]').textContent=o.name; q('[data-trait]').innerHTML=`クセ：<b>${o.trait}</b>`;
-  hintH=JK.hint(cur); setFace('idle',slide?'in':''); sayHint(); drawHist(); resetArena();
+  q('[data-name]').textContent=o.name; q('[data-trait]').innerHTML=run&&s>0?`勝てば 皿 <b>${fmt(run.base*JK.LADDER[s])}</b>（x${JK.LADDER[s]}）`:`勝てば <b>x${JK.LADDER[s]}</b>。負けたら0`;
+  setFace('idle',slide?'in':''); sayHint(); drawHist(); resetArena();
   if(slide) Snd.tone(660,.08,'triangle',.05);
-  setMsg(run?`${s+1}人目 ${o.name}。勝てば x${JK.LADDER[s]}`:'セリフとクセを読んで、手をえらんで勝負！');
+  setMsg(run?`${s+1}人目 ${o.name}。勝てば x${JK.LADDER[s]}`:'手をえらんで勝負！ 勝つと x1.8');
 }
 function lock(b){ st.querySelectorAll('[data-k]').forEach(e=>e.disabled=b); const t=q('[data-take]'); if(t) t.disabled=b; }
 async function play(k){
@@ -158,7 +152,7 @@ async function play(k){
   me.innerHTML=`<span class="lb">あなた</span>${hand('gu')}`; op.innerHTML=`<span class="lb">${JK.OPP[cur].name}</span>${hand('gu')}`;
   me.classList.add('shake'); op.classList.add('shake'); setFace('think','think'); setMsg('');
   for(const [t,f] of [['じゃん',520],['けん',620]]){ call.textContent=t; call.classList.remove('big'); void call.offsetWidth; call.classList.add('big'); Snd.voice(f); await sleep(480); }
-  const o=JK.throwHand(cur,hintH,lastOf[cur]);
+  const o=JK.throwHand();
   lastOf[cur]=o; (hist[cur]=hist[cur]||[]).unshift(o); hist[cur].length=Math.min(3,hist[cur].length);
   me.classList.remove('shake'); op.classList.remove('shake');
   me.innerHTML=`<span class="lb">あなた</span>${hand(k)}`; op.innerHTML=`<span class="lb">${JK.OPP[cur].name}</span>${hand(o)}`;
@@ -169,23 +163,23 @@ async function play(k){
   if(r===0){
     call.textContent='あいこ'; setFace('idle','joy'); say(L.tie); Snd.reach();
     await sleep(900);
-    hintH=JK.hint(cur); sayHint(); resetArena(); setMsg('あいこ！もう一度えらんでね');
+    sayHint(); resetArena(); setMsg('あいこ！もう一度えらんでね');
     busy=false; lock(false); return;
   }
   if(r>0){
     me.classList.add('win'); op.classList.add('lose'); setFace('lose','hit'); say(one(L.lose)); call.textContent='かち！'; shake();
     run.stage++; const s=run.stage, w=run.base*JK.LADDER[s-1];
     q('[data-win]').textContent=fmt(w); upd();
-    const nb=setRec('janken','streak',s); q('[data-best]').textContent=rec('janken','streak');
+    const nb=setRec('kachinuki','streak',s); q('[data-best]').textContent=rec('kachinuki','streak');
     if(s>=JK.LADDER.length){ await sleep(500); busy=false; await take(true); return; }
     celebrate(w*.3,run.base,me); banner(`${s}連勝！`,'gold small'); if(nb&&s>1) setTimeout(()=>banner('新記録！','gold small'),900);
-    setMsg(`勝ち！ ${fmt(w)} あんこ。もらう？それとも次の相手と勝負？`,true);
+    setMsg(`勝ち！ 皿に ${fmt(w)} あんこ。うけとる？ 次と勝負？`,true);
     await sleep(1400);
-    meet(s,true); setMsg(`次は ${JK.OPP[cur].name}（勝てば x${JK.LADDER[s]}）。やめるなら「もらう」`);
+    meet(s,true); setMsg(`次も勝てば ${fmt(run.base*JK.LADDER[s])}。負けたら0。やめるなら「うけとる」`);
   } else {
     op.classList.add('win'); me.classList.add('lose'); setFace('win','joy'); say(one(L.win)); call.textContent='まけ'; Snd.lose(); shake(true);
-    const s=run.stage; run=null; q('[data-win]').textContent='0';
-    setMsg(s?`負け… ${s}連勝で終わり。賭けたあんこはなくなった`:'負け… 賭けたあんこはなくなった');
+    const s=run.stage, run0=run.base; run=null; q('[data-win]').textContent='0';
+    setMsg(s?`負け… 皿の ${fmt(run0*JK.LADDER[s-1])} あんこがなくなった`:'負け… 賭けたあんこはなくなった');
     upd(); await sleep(1600);
     meet(0,true);
   }
@@ -197,12 +191,12 @@ async function take(full){
   gain(w); q('[data-win]').textContent=fmt(w);
   if(full){ setFace('lose','hit'); say('完敗じゃ… おぬし、やるのう'); celebrate(w,b,q('.paper')); banner('5連勝 制覇！','gold'); }
   else celebrate(w,b,q('[data-me]'));
-  setMsg(full?`全員に勝った！ ${fmt(w)} あんこ！`:`${fmt(w)} あんこ もらった！`,true);
+  setMsg(full?`5連勝！ ${fmt(w)} あんこ！`:`${fmt(w)} あんこ うけとった！`,true);
   upd(); await sleep(full?2400:1200);
   meet(0,true); busy=false; lock(false); upd();
 }
 function setMsg(t,hl){ const m=q('[data-msg]'); if(!m) return; m.textContent=t; m.classList.toggle('hl',!!hl); }
-TI.add({id:'janken',area:'mini',name:'たい焼きじゃんけん',
+TI.add({id:'kachinuki',area:'mini',name:'勝ちぬきじゃんけん',
   mount(s){ st=s; css(); run=null; busy=false; render(); },
   unmount(){ if(run&&run.stage>0) gain(Math.floor(run.base*JK.LADDER[run.stage-1])); run=null; },
   busy:()=>busy,
