@@ -22,7 +22,7 @@ function css(){ if($('#gpCss')) return; document.head.appendChild(h(`<style id="
 .gp .bub::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:#5a1e00}
 .gp .mid{flex:1;min-height:0;display:flex;align-items:center;gap:8px}
 .gp .rig{position:relative;flex:1;height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
-.gp .drumWrap{position:relative;width:min(100%,42cqh);aspect-ratio:1}
+.gp .drumWrap{position:relative;width:min(100%,52cqh);aspect-ratio:1}
 .gp .stand{position:absolute;left:8%;right:8%;bottom:0;height:46%;background:linear-gradient(180deg,#a8743a,#7a4a1e);clip-path:polygon(18% 0,82% 0,100% 100%,84% 100%,50% 22%,16% 100%,0 100%);filter:drop-shadow(0 3px 0 #4a2a0a)}
 .gp .drum{position:absolute;left:12%;top:6%;width:76%;aspect-ratio:1;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);
   background:radial-gradient(circle at 50% 50%,#fff3 0 18%,transparent 19%),repeating-conic-gradient(from 22.5deg,#e0263f 0 45deg,#c8102e 45deg 90deg);transition:filter .3s}

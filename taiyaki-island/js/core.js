@@ -140,7 +140,7 @@ function betCtl(id,steps,def){
   el.querySelector('.bm').onclick=e=>{ e.stopPropagation(); close(); set(i-1); };
   el.querySelector('.bp').onclick=e=>{ e.stopPropagation(); close(); if(ok(i+1)) set(i+1); else { Snd.click(); const mm=el.closest('.machine')?.querySelector('[data-msg]'); if(mm) mm.textContent='あんこが足りないよ'; } };
   el.querySelector('.bc').onclick=e=>{ e.stopPropagation(); if(el.querySelector('.bpick')){ close(); return; } Snd.click();
-    const pk=h(`<div class="bpick">${steps.map((v,k)=>`<button data-k="${k}" class="${k===i?'on':''}" ${ok(k)?'':'disabled'}>${lab(v)}</button>`).join('')}</div>`);
+    const pk=h(`<div class="bpick" style="grid-template-columns:repeat(${steps.length<=4?steps.length:3},1fr)">${steps.map((v,k)=>`<button data-k="${k}" class="${k===i?'on':''}" ${ok(k)?'':'disabled'}>${lab(v)}</button>`).join('')}</div>`);
     pk.onclick=ev=>{ ev.stopPropagation(); const b=ev.target.closest('[data-k]'); if(b&&!b.disabled){ set(+b.dataset.k); close(); } };
     el.appendChild(pk); setTimeout(()=>document.addEventListener('pointerdown',function f(ev){ if(!el.contains(ev.target)){ close(); } document.removeEventListener('pointerdown',f,true); },true)); };
   Object.defineProperty(el,'disabled',{get:()=>dis,set(v){ v=!!v; if(v===dis) return; dis=v;
