@@ -7,26 +7,30 @@ const HOST={idle:'t02',ree:'t09',joy:'t04',big:'t03',sad:'t15',hmm:'t28'};
 const X=hh=>50+hh*4.1;                     // 半マス → 左からの%
 const Y=r=>16+r*5.6;                        // 段 → 上からの%（0..12）
 const pk=k=>k===0?'ボーナス':'x'+PY.POCKET[k];
+const pkCell=k=>k===0?`<img src="${IMG('t29')}">`:k===5?'x5':String(PY.POCKET[k]);
 function css(){ if($('#pyCss')) return; document.head.appendChild(h(`<style id="pyCss">
 .py .paper{display:flex;flex-direction:column;padding:28px 6px 6px;gap:4px}
-.py .top{display:flex;align-items:center;gap:6px;height:44px;flex:none}
-.py .top img{height:40px;filter:drop-shadow(0 2px 2px #0004);animation:bob 1.3s ease-in-out infinite}
-.py .top.ree img{animation:shk .12s linear infinite}.py .top.joy img{animation:gpJoy .45s ease-in-out 3}.py .top.sad img{animation:none;transform:rotate(-8deg)}
+.py .hrow{display:flex;align-items:center;gap:6px;height:44px;flex:none}
+.py .hrow img{height:40px;filter:drop-shadow(0 2px 2px #0004);animation:bob 1.3s ease-in-out infinite}
+.py .hrow.ree img{animation:shk .12s linear infinite}.py .hrow.joy img{animation:gpJoy .45s ease-in-out 3}.py .hrow.sad img{animation:none;transform:rotate(-8deg)}
 @keyframes shk{50%{transform:translateX(3px) rotate(3deg)}}@keyframes gpJoy{50%{transform:translateY(-16%) rotate(-6deg)}}
 .py .bub{flex:1;background:#fff;border:3px solid #5a1e00;border-radius:12px;padding:3px 8px;font-family:"Dela Gothic One";font-size:clamp(11px,3.3cqw,14px);color:#5a1e00;line-height:1.25;min-height:2.6em;display:flex;align-items:center}
 .py .bd{position:relative;flex:1;min-height:0;border-radius:12px;overflow:hidden;
   background:radial-gradient(ellipse at 50% 20%,#fff7e0,#f3dcae 60%,#e2bf83);box-shadow:inset 0 0 0 3px #8a4b0f,inset 0 0 20px #c98a3e88}
-.py .pg{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c98a3e 60%,#7a3a0a);box-shadow:0 1px 1px #0005}
+.py .pg{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c98a3e 60%,#7a3a0a);box-shadow:0 1px 1px #0005}
 .py .pg.hit{animation:pyPeg .25s}
 @keyframes pyPeg{50%{transform:scale(2);background:#ffd23f}}
-.py .sp{position:absolute;top:2.5%;width:9%;height:9%;margin-left:-4.5%;border:0;border-radius:50% 50% 40% 40%;background:#e8d4ac;box-shadow:0 0 0 2px #8a4b0f;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.py .sp{position:absolute;top:2.5%;width:7.6%;aspect-ratio:1;margin-left:-3.8%;border:0;border-radius:50% 50% 40% 40%;background:#e8d4ac;box-shadow:0 0 0 2px #8a4b0f;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .py .sp img{width:80%;opacity:.45}
 .py .sp.sel{background:#ffd23f;box-shadow:0 0 0 2px #c8102e,0 0 10px #ffb02a;animation:bob 1s ease-in-out infinite}
 .py .sp.sel img{opacity:1}
 .py .pk{position:absolute;bottom:0;height:13%;width:8.2%;margin-left:-4.1%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;
-  border-left:2px solid #8a4b0f;border-right:2px solid #8a4b0f;font-family:"Dela Gothic One";font-size:min(10px,2.6cqw);color:#8a4b0f;line-height:1;background:#f8e6c0}
+  border-left:2px solid #8a4b0f;border-right:2px solid #8a4b0f;font-family:"Dela Gothic One";font-size:9px;letter-spacing:-.5px;color:#8a4b0f;line-height:1;background:#f8e6c0}
 .py .pk.k5{background:linear-gradient(#6a9aff,#3a6ad8);color:#fff}
-.py .pk.k0{background:linear-gradient(#ffd23f,#ff6a3a);color:#6d0a1e;font-size:min(8px,2.1cqw);animation:lamp .6s steps(1) infinite}
+.py .pk.k0{background:linear-gradient(#ffd23f,#ff6a3a);animation:lamp .6s steps(1) infinite;align-items:center;padding:0}
+.py .pk.k0 img{width:90%;filter:drop-shadow(0 0 4px #fff)}
+.py .pk.k5{font-size:11px}
+.py .bdTitle{position:absolute;left:50%;bottom:13.5%;transform:translateX(-50%);font-family:"Dela Gothic One";font-size:10px;color:#c8102e;background:#fff8eacc;padding:1px 6px;border-radius:6px;white-space:nowrap;pointer-events:none}
 .py .pk.k3,.py .pk.k4{background:#fff1c8}
 .py .pk.out{background:repeating-linear-gradient(45deg,#c9b8a0 0 4px,#b3a088 4px 8px);color:#5a4a3a;width:6%;margin-left:0}
 .py .pk.on{filter:brightness(1.25);box-shadow:inset 0 0 0 3px #fff,0 0 14px #ffd23f;z-index:2}
@@ -38,11 +42,12 @@ function css(){ if($('#pyCss')) return; document.head.appendChild(h(`<style id="
 </style>`)); }
 const q=s=>st.querySelector(s);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
-function say(face,t,anim){ q('.top img').src=IMG(HOST[face]||face); q('[data-bub]').textContent=t; q('.top').className='top'+(anim?' '+anim:''); }
+function say(face,t,anim){ q('.hrow img').src=IMG(HOST[face]||face); q('[data-bub]').textContent=t; q('.hrow').className='hrow'+(anim?' '+anim:''); }
 function board(){ let s='';
   for(let r=0;r<PY.ROWS;r++) for(let hh=-PY.W;hh<=PY.W;hh++) if(((hh%2)+2)%2===r%2) s+=`<i class="pg" data-pg="${r}_${hh}" style="left:${X(hh)}%;top:${Y(r)+2.8}%"></i>`;
   PY.SPOTS.forEach((hh,i)=>s+=`<button class="sp" data-sp="${i}" style="left:${X(hh)}%"><img src="${IMG('t00')}"></button>`);
-  for(let hh=-PY.W;hh<=PY.W;hh+=2){ const k=Math.abs(hh)/2; s+=`<div class="pk k${k}" data-pk="${hh}" style="left:${X(hh)}%">${pk(k)}</div>`; }
+  for(let hh=-PY.W;hh<=PY.W;hh+=2){ const k=Math.abs(hh)/2; s+=`<div class="pk k${k}" data-pk="${hh}" style="left:${X(hh)}%">${pkCell(k)}</div>`; }
+  s+=`<div class="bdTitle">まんなか＝ボーナス（たい焼き${PY.BONUS_BALLS}こ追加）</div>`;
   s+=`<div class="pk out" style="left:0">外</div><div class="pk out" style="left:94%">外</div><div class="bonusBar" data-bb></div>`;
   return s; }
 function render(){
@@ -50,7 +55,7 @@ function render(){
   const m=h(`<div class="machine py">${infoRow()}
     ${cabinet('t-mini',`<div class="screen"><div class="paper">
       <div class="nHud c"><span>たい焼きピラミッド</span></div>
-      <div class="top"><img src="${IMG('t02')}"><div class="bub" data-bub>上の7か所から、落とす場所を選んでね</div></div>
+      <div class="hrow"><img src="${IMG('t02')}"><div class="bub" data-bub>上の7か所から、落とす場所を選んでね</div></div>
       <div class="bd" data-bd>${board()}</div>
     </div></div>`)}
     <div class="msg" data-msg>場所を選んで おとす</div>

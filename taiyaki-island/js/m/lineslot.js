@@ -7,7 +7,7 @@ const HOST={idle:'t00',hmm:'t28',reach:'t09',win:'t04',big:'t03',lose:'t05',cry:
 const LN=()=>{ const v=TI.S.last.lsLines; return [1,3,5].includes(v)?v:3; };
 const PTS=[[50,50,50],[17,17,17],[83,83,83],[17,50,83],[83,50,17]];   // ラインの縦位置（%）
 function css(){ if($('#lsCss')) return; document.head.appendChild(h(`<style id="lsCss">
-.ls{--cell:min(13.5cqh,22cqw)}
+.ls{--cell:min(16.5cqh,24cqw)}
 .ls .screen{container-type:size;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:8px}
 .ls .hd{display:flex;align-items:center;gap:8px;min-height:0}
 .ls .hd>img{height:min(16cqh,22cqw);filter:drop-shadow(0 4px 4px #0005);animation:bob 1.3s ease-in-out infinite;flex:none}
@@ -28,7 +28,7 @@ function css(){ if($('#lsCss')) return; document.head.appendChild(h(`<style id="
 .ls .cell img{width:84%;height:84%;object-fit:contain}
 .ls .cell.win img{filter:drop-shadow(0 0 8px #ffd23f) drop-shadow(0 0 4px #fff);animation:winC .5s ease-in-out infinite alternate}
 @keyframes winC{to{transform:scale(1.12) rotate(-4deg)}}
-.ls .lines{position:absolute;left:22px;right:22px;top:6px;bottom:6px;pointer-events:none;z-index:2;overflow:visible}
+.ls .lines{position:absolute;left:22px;top:6px;width:calc(100% - 44px);height:calc(100% - 12px);pointer-events:none;z-index:2;overflow:visible}
 .ls .lines polyline{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;vector-effect:non-scaling-stroke}
 .ls .lines polyline.act{opacity:.28}
 .ls .lines polyline.hit{opacity:1;stroke-width:5;filter:drop-shadow(0 0 4px #fff);animation:lnB .35s ease-in-out infinite alternate}

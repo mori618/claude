@@ -9,17 +9,17 @@ function css(){ if($('#spCss')) return; document.head.appendChild(h(`<style id="
 .sp .paper{display:flex;align-items:center;justify-content:center;padding:28px 6px 6px}
 .sp .ring{position:relative;width:min(100%,94cqh - 30px);aspect-ratio:1}
 .sp .ring::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,#fff8e6 0 52%,#f1d7a6 53% 60%,#c98a3e 61% 64%,transparent 65%)}
-.sp .c{position:absolute;width:13.5%;aspect-ratio:1;margin:-6.75% 0 0 -6.75%;border-radius:50%;display:flex;align-items:center;justify-content:center;
+.sp .sc{position:absolute;width:13.5%;aspect-ratio:1;margin:-6.75% 0 0 -6.75%;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 40% 35%,#fff,#e8d4ac);box-shadow:0 0 0 2px #8a4b0f,0 3px 0 #5a2a08;font-family:"Dela Gothic One";font-size:min(11px,2.8cqmin);color:#8a4b0f;line-height:1;text-align:center;transition:transform .08s}
-.sp .c img{width:62%;opacity:.35}
-.sp .c.v1{background:radial-gradient(circle at 40% 35%,#fff,#ffe9a8)}
-.sp .c.v2{background:radial-gradient(circle at 40% 35%,#e2ffe9,#7fe0a6);color:#0b3322}
-.sp .c.v5{background:radial-gradient(circle at 40% 35%,#e0ecff,#6a9aff);color:#0b1f5a}
-.sp .c.vch{background:radial-gradient(circle at 40% 35%,#fff,#ffd23f 50%,#ff6a3a);color:#6d0a1e;font-size:min(9px,2.3cqmin);box-shadow:0 0 0 2px #c8102e,0 0 10px #ffb02a,0 3px 0 #5a2a08;animation:lamp .6s steps(1) infinite}
-.sp .c.vup{background:radial-gradient(circle at 40% 35%,#fff,#ffd23f 50%,#ff6a3a);color:#6d0a1e}
-.sp .c.vend{background:radial-gradient(circle at 40% 35%,#eee,#a8a8b8);color:#3a3a4a;font-size:min(9px,2.3cqmin)}
-.sp .c.on{transform:scale(1.22);box-shadow:0 0 0 3px #fff,0 0 14px 4px #ff2b8a,0 0 26px 8px #ffd23f;z-index:2;filter:brightness(1.15)}
-.sp .c.hit{animation:spHit .25s ease-in-out 6}
+.sp .sc img{width:62%;opacity:.35}
+.sp .sc.v1{background:radial-gradient(circle at 40% 35%,#fff,#ffe9a8)}
+.sp .sc.v2{background:radial-gradient(circle at 40% 35%,#e2ffe9,#7fe0a6);color:#0b3322}
+.sp .sc.v5{background:radial-gradient(circle at 40% 35%,#e0ecff,#6a9aff);color:#0b1f5a}
+.sp .sc.vch{background:radial-gradient(circle at 40% 35%,#fff,#ffd23f 50%,#ff6a3a);color:#6d0a1e;font-size:min(9px,2.3cqmin);box-shadow:0 0 0 2px #c8102e,0 0 10px #ffb02a,0 3px 0 #5a2a08;animation:lamp .6s steps(1) infinite}
+.sp .sc.vup{background:radial-gradient(circle at 40% 35%,#fff,#ffd23f 50%,#ff6a3a);color:#6d0a1e}
+.sp .sc.vend{background:radial-gradient(circle at 40% 35%,#eee,#a8a8b8);color:#3a3a4a;font-size:min(9px,2.3cqmin)}
+.sp .sc.on{transform:scale(1.22);box-shadow:0 0 0 3px #fff,0 0 14px 4px #ff2b8a,0 0 26px 8px #ffd23f;z-index:2;filter:brightness(1.15)}
+.sp .sc.hit{animation:spHit .25s ease-in-out 6}
 @keyframes spHit{50%{transform:scale(1.35)}}
 .sp .ctr{position:absolute;left:24%;top:24%;width:52%;height:52%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
 .sp .ctr img{width:46%;filter:drop-shadow(0 3px 3px #0004);animation:bob 1.3s ease-in-out infinite}
@@ -36,10 +36,10 @@ function css(){ if($('#spCss')) return; document.head.appendChild(h(`<style id="
 const q=s=>st.querySelector(s);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 function say(face,t,anim){ q('.ctr img').src=IMG(HOST[face]||face); q('[data-t]').textContent=t; q('.ctr').className='ctr'+(anim?' '+anim:''); }
-function cells(arr){ const r=q('.ring'); r.querySelectorAll('.c').forEach(e=>e.remove());
+function cells(arr){ const r=q('.ring'); r.querySelectorAll('.sc').forEach(e=>e.remove());
   arr.forEach((v,i)=>{ const a=(i/arr.length)*Math.PI*2-Math.PI/2, x=50+43*Math.cos(a), y=50+43*Math.sin(a);
-    r.appendChild(h(`<div class="c v${v}" data-i="${i}" style="left:${x}%;top:${y}%">${v===0?`<img src="${IMG('t00')}">`:label(v)}</div>`)); }); }
-function light(i){ st.querySelectorAll('.sp .c.on').forEach(e=>e.classList.remove('on')); q(`.c[data-i="${i}"]`)?.classList.add('on'); }
+    r.appendChild(h(`<div class="sc v${v}" data-i="${i}" style="left:${x}%;top:${y}%">${v===0?`<img src="${IMG('t00')}">`:label(v)}</div>`)); }); }
+function light(i){ st.querySelectorAll('.sp .sc.on').forEach(e=>e.classList.remove('on')); q(`.sc[data-i="${i}"]`)?.classList.add('on'); }
 function ladder(){ const l=q('[data-lad]'); l.innerHTML=SP.LADDER.map((m,i)=>`<span class="${i===step?'on':i<step?'done':''}">x${m}</span>`).join(''); l.style.visibility=phase==='chance'?'':'hidden'; }
 function render(){
   st.innerHTML='';
@@ -71,7 +71,7 @@ async function start(){
   phase='main'; step=0; st.querySelector('.sp').classList.remove('chance'); cells(SP.RING); ladder();
   say('idle','回ってる回ってる…いまだ！'); setMsg('STOPで止める',true); run(SP.RING);
   await waitPress('STOP'); q('[data-go]').disabled=true; Snd.stop();
-  let c=await slideTo(SP.RING); q(`.c[data-i="${pos}"]`).classList.add('hit');
+  let c=await slideTo(SP.RING); q(`.sc[data-i="${pos}"]`).classList.add('hit');
   let mult=0;
   if(c==='ch'){ mult=await chance(); }
   else { mult=c; await sleep(300); }
@@ -91,7 +91,7 @@ async function chance(){
   for(;;){
     say('ree',`いま x${SP.LADDER[step]}！ UPで x${SP.LADDER[step+1]}`); setMsg('STOPで止める（UPなら倍率アップ）',true);
     q('[data-go]').disabled=false; run(SP.CH_RING); await waitPress('STOP'); q('[data-go]').disabled=true; Snd.stop();
-    const c=await slideTo(SP.CH_RING), r=SP.chance(step,c); q(`.c[data-i="${pos}"]`).classList.add('hit');
+    const c=await slideTo(SP.CH_RING), r=SP.chance(step,c); q(`.sc[data-i="${pos}"]`).classList.add('hit');
     if(c==='up'){ step=r.step; ladder(); q('[data-big]').textContent='x'+SP.LADDER[step]; Snd.win(); flash(); banner(`x${SP.LADDER[step]}！`,'gold small'); burst(...Object.values(centerOf(q('.ctr'))),10); await sleep(900); }
     else { Snd.stop(); await sleep(500); }
     if(r.end) break;

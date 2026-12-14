@@ -14,9 +14,9 @@ function css(){ if($('#gpCss')) return; document.head.appendChild(h(`<style id="
 .gp .b-blue{background:radial-gradient(circle at 35% 30%,#a8c8ff,#2a6ad8 55%,#123a8a)}
 .gp .b-gold{background:radial-gradient(circle at 35% 30%,#fffbe0,#ffd23f 45%,#c98a0a);box-shadow:0 0 10px #ffd23f,inset -3px -4px 0 #0002}
 .gp .b-rainbow{background:conic-gradient(#ff5a6a,#ffb02a,#ffe24a,#5ad86a,#4ab0ff,#a86aff,#ff5a6a);box-shadow:0 0 12px #fff,0 0 4px #ff86a8}
-.gp .top{display:flex;align-items:center;gap:6px}
-.gp .top img{width:min(54px,14cqh);flex:none;filter:drop-shadow(0 3px 3px #0004);animation:bob 1.3s ease-in-out infinite}
-.gp .top.joy img{animation:gpJoy .45s ease-in-out 3}.gp .top.sad img{animation:none;transform:rotate(-8deg) translateY(3px)}
+.gp .hrow{display:flex;align-items:center;gap:6px}
+.gp .hrow img{width:min(54px,14cqh);flex:none;filter:drop-shadow(0 3px 3px #0004);animation:bob 1.3s ease-in-out infinite}
+.gp .hrow.joy img{animation:gpJoy .45s ease-in-out 3}.gp .hrow.sad img{animation:none;transform:rotate(-8deg) translateY(3px)}
 @keyframes gpJoy{50%{transform:translateY(-16%) rotate(-6deg)}}
 .gp .bub{flex:1;position:relative;background:#fff;border:3px solid #5a1e00;border-radius:14px;padding:5px 10px;font-family:"Dela Gothic One";font-size:clamp(12px,3.8cqw,16px);color:#5a1e00;line-height:1.3;min-height:2.4em;display:flex;align-items:center}
 .gp .bub::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:#5a1e00}
@@ -58,13 +58,13 @@ function css(){ if($('#gpCss')) return; document.head.appendChild(h(`<style id="
 </style>`)); }
 const q=s=>st.querySelector(s);
 function setMsg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
-function say(face,t,anim){ q('.top img').src=IMG(HOST[face]||face); q('[data-bub]').textContent=t; q('.top').className='top'+(anim?' '+anim:''); }
+function say(face,t,anim){ q('.hrow img').src=IMG(HOST[face]||face); q('[data-bub]').textContent=t; q('.hrow').className='hrow'+(anim?' '+anim:''); }
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine gp">${infoRow()}
     ${cabinet('t-mini',`<div class="screen"><div class="paper">
       <div class="nHud c"><span>たい焼きガラポン</span></div>
-      <div class="top"><img src="${IMG('t39')}"><div class="bub" data-bub>いらっしゃい！ 回して出た玉の色であんこが出るよ</div></div>
+      <div class="hrow"><img src="${IMG('t39')}"><div class="bub" data-bub>いらっしゃい！ 回して出た玉の色であんこが出るよ</div></div>
       <div class="mid">
         <div class="rig"><div class="drumWrap"><div class="stand"></div><div class="chute"></div><div class="drum"><img src="${IMG('t00')}"></div><div class="axle"></div><div class="crank"></div><div class="out"></div></div></div>
         <div class="board"><div class="ttl">けいひん</div>${GP.BALLS.map(b=>`<div class="r" data-r="${b.id}">${ballHtml(b.id)}${b.name}<b>${b.m?'x'+b.m:'0'}</b></div>`).join('')}</div>
