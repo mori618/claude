@@ -165,6 +165,13 @@ const J={COST:10,JP0:500,
   J10(d){ if(d<=9) return {k:'jp'}; if(d<=5009) return {k:'futsu',m:10}; if(d<=5409) return {k:'kyuko',m:50}; if(d<=5429) return {k:'tokkyu',m:500}; return {k:'none',m:0}; },
   // 1回分を確定する（積立1枚を足してから判定）。jp は枚
   play(id,jp,d){ const j=jp+1, r=this[id](d); if(r.k==='jp') return {...r,m:j,jpAfter:this.JP0}; return {...r,jpAfter:j}; },
+  // J01 天空の大観覧車：街10枚60%、雲海40枚5%
+  J01(d){ if(d<=9) return {k:'jp'}; if(d<=6009) return {k:'machi',m:10}; if(d<=6509) return {k:'unkai',m:40}; return {k:'none',m:0}; },
+  // J08 雲海たい焼きレース：3位20枚20%、2位50枚6%、1位100枚1%
+  J08(d){ if(d<=9) return {k:'jp'}; if(d<=2009) return {k:'p3',m:20}; if(d<=2609) return {k:'p2',m:50}; if(d<=2709) return {k:'p1',m:100}; return {k:'none',m:0}; },
+  // J01 雲の上へ：半々で20枚か60枚。J08 最後の直線：1/4で50枚、3/4で10枚
+  J01ex(win){ return win?60:20; },
+  J08ex(win){ return win?50:10; },
   // J10 急行の挑戦：1/5で250枚、4/5で0枚
   J10ex(win){ return win?250:0; },
 };

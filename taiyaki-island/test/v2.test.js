@@ -54,3 +54,10 @@ const k=d=>V.J.J10(d).k; eq(k(0),'jp'); eq(k(9),'jp'); eq(k(10),'futsu'); eq(k(5
 { let r=V.J.play('J10',500,10); eq(r.jpAfter,501); r=V.J.play('J10',501,9); eq(r.m,502); eq(r.jpAfter,500); }
 { let e=0; for(let d=10;d<10000;d++) e+=V.J.J10(d).m; eq(e/10000,8); } // 通常賞の期待払出8枚
 console.log('v2 ok');
+// J01・J08：通常賞の期待払出は8枚、挑戦の期待値は元の賞と同じ
+{ const J=V.J; for(const id of ['J01','J08','J10']){ let s=0; for(let d=10;d<10000;d++) s+=J[id](d).m; assert(Math.abs(s/10000-8)<1e-9,id+' '+s/10000); }
+  let win=0; for(let d=0;d<10000;d++) if(J.J01(d).m>0||d<10) win++; eq(win,6510);
+  win=0; for(let d=0;d<10000;d++) if(J.J08(d).m>0||d<10) win++; eq(win,2710);
+  eq((J.J01ex(true)+J.J01ex(false))/2,40); eq((J.J08ex(true)+3*J.J08ex(false))/4,20);
+  const r=J.play('J08',600,5); eq(r.m,601); eq(r.jpAfter,500); eq(J.play('J01',600,7000).jpAfter,601); }
+console.log('v2 J ok');
