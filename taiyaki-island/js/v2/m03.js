@@ -114,7 +114,7 @@ async function section(i){
 async function autoRun(i){
   phase='auto'; msg('自動運転。駅でぴたり止まる'); Snd.tone(220,.3,'triangle',.05);
   const t0=performance.now(), dur=2200;
-  await new Promise(ok=>{ const f=n=>{ if(!st.isConnected) return ok(); const k=Math.min(1,(n-t0)/dur), e=1-(1-k)*(1-k);
+  await new Promise(ok=>{ const f=n=>{ if(!st.isConnected) return ok(); const k=Math.max(0,Math.min(1,(n-t0)/dur)), e=1-(1-k)*(1-k);
     place(e*100,e*20,i); if(k<1) raf=requestAnimationFrame(f); else ok(); }; raf=requestAnimationFrame(f); });
   const r={mode:'auto',ok:true,pt:1,err:0,t:20}; res.push(r); await arrive(i,r);
 }
@@ -124,7 +124,7 @@ async function manualRun(i){
   msg('出発！ 急行は長押し、駅で止める',true); Snd.reach();
   phase='run'; stopReq=false; let pos=0,t=0,last=performance.now();
   const r=await new Promise(ok=>{ const f=n=>{ if(!st.isConnected) return ok(null);
-    const dt=Math.min(.05,(n-last)/1000); last=n;
+    const dt=Math.max(0,Math.min(.05,(n-last)/1000)); last=Math.max(last,n);
     if(stopReq){ return ok({stop:true,pos,t}); }
     const fast=hold&&ex>0; let v=M.V;
     if(fast){ const use=Math.min(ex,dt); ex-=use; v=M.V+(M.VX-M.V)*(use/dt||0); }

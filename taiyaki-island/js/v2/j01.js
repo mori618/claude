@@ -77,7 +77,7 @@ function placeG(a){
   q('[data-sp]').setAttribute('transform',`rotate(${a} 50 50)`);
 }
 function spin(from,to,ms){ return new Promise(ok=>{ const t0=performance.now();
-  const f=n=>{ if(!st.isConnected) return ok(); const k=Math.min(1,(n-t0)/(fast?Math.min(ms,250):ms)), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; ang=from+(to-from)*e; placeG(ang); if(k<1) raf=requestAnimationFrame(f); else ok(); };
+  const f=n=>{ if(!st.isConnected) return ok(); const k=Math.max(0,Math.min(1,(n-t0)/(fast?Math.min(ms,250):ms))), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; ang=from+(to-from)*e; placeG(ang); if(k<1) raf=requestAnimationFrame(f); else ok(); };
   raf=requestAnimationFrame(f); }); }
 function sky(k){ st.querySelectorAll('[data-sk]').forEach(s=>s.classList.toggle('on',s.dataset.sk===k)); }
 async function go(){

@@ -107,7 +107,7 @@ async function playRound(){
   Snd.reach(); msg(round===0?'品を選んで焼く。焼けたら客をタップ':shelf.length?`${M.NAME[shelf[0]]}を持ち越した`:'次の客が来た',true);
   let last=performance.now();
   await new Promise(ok=>{ const f=n=>{ if(!st.isConnected) return ok();
-    const dt=Math.min(.1,(n-last)/1000); last=n; t+=dt;
+    const dt=Math.max(0,Math.min(.1,(n-last)/1000)); last=Math.max(last,n); t+=dt;
     if(cook){ cook.left-=dt; if(cook.left<=0){ shelf.push(cook.f); Snd.coin(); const over=-cook.left; cook=null; if(queue.length){ const f2=queue.shift(); cook={f:f2,left:M.T[f2]-over}; } } }
     else if(queue.length){ const f2=queue.shift(); cook={f:f2,left:M.T[f2]}; }
     q('[data-tm]').textContent=Math.max(0,Math.ceil(M.SEC-t)); drawStall(); drawCusts();

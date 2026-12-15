@@ -64,7 +64,7 @@ function place(fx){ st.querySelectorAll('.rn').forEach((r,i)=>r.style.left=X(fx(
 // 着順 order（選手の番号の並び）から各選手のゴール秒を決める
 function times(order,base){ const T=[]; let t=base; order.forEach(i=>{ T[i]=t; t+=.25+Math.random()*.25; }); return T; }
 function run(fx,from,to){ return new Promise(ok=>{ let last=performance.now(), t=from;
-  const f=n=>{ if(!st.isConnected) return ok(t); t+=Math.min(.05,(n-last)/1000)*(fast?6:1); last=n; place(i=>fx(i,t)); if(t<to) raf=requestAnimationFrame(f); else ok(t); };
+  const f=n=>{ if(!st.isConnected) return ok(t); t+=Math.max(0,Math.min(.05,(n-last)/1000))*(fast?6:1); last=Math.max(last,n); place(i=>fx(i,t)); if(t<to) raf=requestAnimationFrame(f); else ok(t); };
   raf=requestAnimationFrame(f); }); }
 async function go(){
   if(!TI.begin(ID,COST)){ msg('あんこが足りないよ'); return; }
