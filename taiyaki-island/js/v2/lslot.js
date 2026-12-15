@@ -11,7 +11,7 @@ const PAYS=[['t00','ふつう','次無料'],['t02','にっこり','2倍'],['t37'
 const FRIENDS=['t00','t02','t07','t12','t15','t29','t32','t37','t05','t23','t36','t08'];
 
 v2css('lsCss',`
-.ls .box{position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;container-type:size}
+.ls .lbox{position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;container-type:size}
 .ls .top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:6px 10px 0;font-family:"Dela Gothic One";font-size:clamp(11px,3.4cqw,14px)}
 .ls .top .fr{color:#1a1206;background:#7fe0a6;border-radius:8px;padding:0 8px;visibility:hidden}
 .ls .top .fr.on{visibility:visible;animation:blink .4s steps(2) 4}
@@ -34,7 +34,7 @@ v2css('lsCss',`
 
 /* ---- L04 蒸気機関工房 ---- */
 .l04 .screen{background:linear-gradient(180deg,#c98a3e,#5a3010)}
-.l04 .box{background:repeating-linear-gradient(90deg,transparent 0 46px,#0003 46px 48px),radial-gradient(ellipse at 50% 0,#ffb2603a,transparent 60%),linear-gradient(180deg,#3a2a1e,#221710 60%,#140d08)}
+.l04 .lbox{background:repeating-linear-gradient(90deg,transparent 0 46px,#0003 46px 48px),radial-gradient(ellipse at 50% 0,#ffb2603a,transparent 60%),linear-gradient(180deg,#3a2a1e,#221710 60%,#140d08)}
 .l04 .top{color:#ffcf8a}
 .l04 .pays{color:#f3d6b0}
 .l04 .pipe{position:absolute;left:0;right:0;height:10px;background:linear-gradient(180deg,#e0a860,#8a5a20 60%,#5a3410);z-index:1;box-shadow:0 2px 3px #0008}
@@ -65,7 +65,7 @@ v2css('lsCss',`
 
 /* ---- L05 花火百景 ---- */
 .l05 .screen{background:linear-gradient(180deg,#5a2a7a,#1f0b3a)}
-.l05 .box{background:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 30%,#fff,transparent),radial-gradient(1px 1px at 88% 40%,#fff,transparent),
+.l05 .lbox{background:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 30%,#fff,transparent),radial-gradient(1px 1px at 88% 40%,#fff,transparent),
   linear-gradient(180deg,#0b0a2a,#1f1452 55%,#3a1e5a)}
 .l05 .town{position:absolute;left:0;right:0;bottom:0;height:18%;z-index:1;
   background:linear-gradient(#0b0820,#0b0820) 0 100%/100% 40% no-repeat,
@@ -94,7 +94,7 @@ v2css('lsCss',`
 
 /* ---- L06 銀河終着駅 ---- */
 .l06 .screen{background:linear-gradient(180deg,#2a4a8a,#0b1a3a)}
-.l06 .box{background:radial-gradient(1px 1px at 8% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 8%,#fff,transparent),radial-gradient(1px 1px at 62% 26%,#cfe2ff,transparent),radial-gradient(1px 1px at 90% 14%,#fff,transparent),radial-gradient(1px 1px at 48% 46%,#fff,transparent),
+.l06 .lbox{background:radial-gradient(1px 1px at 8% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 8%,#fff,transparent),radial-gradient(1px 1px at 62% 26%,#cfe2ff,transparent),radial-gradient(1px 1px at 90% 14%,#fff,transparent),radial-gradient(1px 1px at 48% 46%,#fff,transparent),
   radial-gradient(ellipse 120% 30% at 50% 40%,#5a7aff22,transparent 70%),linear-gradient(180deg,#050a24,#0b1a4a 60%,#14205a)}
 .l06 .top{color:#cfe2ff}
 .l06 .pays{color:#cfe2ff}
@@ -127,7 +127,7 @@ function lslot(o){
   function render(){
     st.innerHTML='';
     const m=h(`<div class="machine ls ${o.cls}">${infoRow()}
-      ${cabinet('',`<div class="screen"><div class="box">${o.deco||''}
+      ${cabinet('',`<div class="screen"><div class="lbox">${o.deco||''}
         <div class="top"><span data-md></span><span class="fr" data-fr>次は無料</span></div>${o.above||''}
         <div class="grid" data-g>${[0,1,2].map(c=>`<div class="reel"><div class="strip" data-s="${c}">${[0,1,2].map(r=>`<div class="cell"><img src="${IMG(POOL[(c*3+r)%8])}"></div>`).join('')}</div></div>`).join('')}
           <svg class="ln" data-ln viewBox="0 0 300 300" preserveAspectRatio="none"></svg></div>
@@ -149,7 +149,7 @@ function lslot(o){
   function drawFree(){ q('[data-fr]').classList.toggle('on',!!free); bet.el.disabled=!!free; q('[data-bet]').textContent=fmt(free?free.bet:bet.get()); q('[data-go] span').textContent=free?'無料で回す':'スタート'; }
   function strip(c,final,n){ const s=q(`[data-s="${c}"]`); const cells=[]; for(let i=0;i<n;i++) cells.push(POOL[ri(8)]); cells.push(...final);
     s.innerHTML=cells.map(k=>`<div class="cell"><img src="${IMG(k)}"></div>`).join(''); s.style.transition='none'; s.style.transform='translateY(0)'; return s; }
-  const ctx=()=>({q,st,msg,alive:()=>st.isConnected,box:q('.box'),skip:()=>skip});
+  const ctx=()=>({q,st,msg,alive:()=>st.isConnected,box:q(".lbox"),skip:()=>skip});
   async function spin(){
     const paid=free?0:bet.get(), unit=free?free.bet:paid;
     if(!TI.begin(ID,paid)){ msg('あんこが足りないよ'); return; }
@@ -199,7 +199,7 @@ lslot({id:'L04',name:'蒸気機関工房',cls:'l04',img:'t37',order:[0,2,1],reac
   deco:'<i class="pipe a"></i><i class="pipe b"></i><i class="gear r"></i><i class="gear l"></i>',
   async fx(k,unit,cells,c){
     // 左右のたい焼きが中央に向き合う
-    if(cells.length===3){ cells[0].classList.add('pullL'); cells[2].classList.add('pullR'); }
+    if(cells.length===3&&k!=='x100'){ cells[0].classList.add('pullL'); cells[2].classList.add('pullR'); }
     Snd.tone(220,.25,'square',.06); setTimeout(()=>Snd.tone(330,.2,'square',.06),180);
     const cr=cells[1]?.getBoundingClientRect(); if(cr) steamAt(c.box,cr.left+cr.width/2,cr.top+cr.height/2,k==='x2'?2:4);
     if(k!=='x40'&&k!=='x100'){ await sleep(700); return; }
