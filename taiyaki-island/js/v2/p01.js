@@ -71,8 +71,8 @@ function chutes(){ q('[data-ch]').querySelectorAll('button').forEach((b,i)=>b.cl
 function board(newLane=-1){
   const t=s.next, bd=q('[data-bd]');
   bd.innerHTML=s.cols.map((c,ci)=>{ const fr=ci>=t.left&&ci<=t.left+2, kj=ci===t.kouji;
-    // 上が奥、下が手前。奥から詰まる
-    const cells=[]; for(let r=0;r<8;r++){ const it=c[c.length-1-r]; cells.push(`<div class="c ${r===0&&ci===newLane?'new':''}">${it?`<div class="${it}"><img src="${IMG(it==='p'?'t02':'t00')}"></div>`:''}</div>`); }
+    // 上が奥、下が手前。メダルは手前の縁に寄って並び、新しいメダルは奥（列のいちばん上）に入る
+    const cells=[]; for(let r=0;r<8;r++){ const it=c[7-r]; cells.push(`<div class="c ${r===8-c.length&&ci===newLane?'new':''}">${it?`<div class="${it}"><img src="${IMG(it==='p'?'t02':'t00')}"></div>`:''}</div>`); }
     return `<div class="col ${kj?'kouji':fr?'front':''}">${cells.join('')}</div>`; }).join('');
   q('[data-ed]').innerHTML=s.cols.map((_,ci)=>{ const fr=ci>=t.left&&ci<=t.left+2, kj=ci===t.kouji; return `<div class="${kj?'kj':fr?'rv':''}">${kj?'工事':fr?'受け口':'横穴'}</div>`; }).join('');
   const nl=P.RECV[(s.phase+1)%4]-1; q('[data-nx]').innerHTML=[0,1,2,3,4].map(i=>`<span class="${i>=nl&&i<=nl+2?'on':''}">${i===nl?'次 ▶':i===nl+1?'受け口':i===nl+2?'◀':''}</span>`).join('');
