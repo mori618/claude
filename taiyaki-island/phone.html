@@ -4,5 +4,5 @@
 // 確認用（公開前に消す）。?page=slot2/index.html&w=413&h=545 で台の中身だけも見られる
 var q=new URLSearchParams(location.search),f=document.getElementById('f');
 if(q.get('page')&&/^slot[12]\/index\.html$/.test(q.get('page'))){f.src=q.get('page');f.style.width=(+q.get('w')||413)+'px';f.style.height=(+q.get('h')||545)+'px';}
-else f.src='index.html'+location.search;
+else{f.src='index.html'+location.search;if(+q.get('w'))f.style.width=(+q.get('w'))+'px';if(+q.get('h'))f.style.height=(+q.get('h'))+'px';}
 </script></body></html>
