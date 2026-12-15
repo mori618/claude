@@ -26,7 +26,8 @@ v2css('j08Css',`
 .j08 .rn i{position:absolute;left:-13px;top:50%;transform:translateY(-50%);min-width:17px;height:17px;border-radius:50%;background:#fff;color:#0b2552;font-style:normal;font-family:"Dela Gothic One";font-size:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px #0b2552}
 .j08 .rn.me i{box-shadow:0 0 0 1.5px #0b2552,0 0 0 3px #fff,0 0 0 4.5px #c8102e}
 .j08 .rn.gold img{filter:sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 8px #ffd23f)}
-.j08 .rn b{position:absolute;right:-6px;top:-4px;font-family:"Dela Gothic One";font-weight:400;font-size:11px;color:#fff;-webkit-text-stroke:2px #0b2552;white-space:nowrap}
+.j08 .rn b{position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:3;padding:1px 5px;border-radius:8px;background:#0b2552;box-shadow:0 0 0 1.5px #fff;font-family:"Dela Gothic One";font-weight:400;font-size:10px;line-height:1.2;color:#ffe9b0;white-space:nowrap}
+.j08 .rn b.w{background:linear-gradient(180deg,#ffd23f,#e0a020);color:#5a1e00}
 .j08 .pk{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:0 6px 8px}
 .j08 .pk button{height:42px;border:none;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-weight:800;font-size:9px;color:#0b2552;background:#fff8;box-shadow:inset 0 0 0 2px #0b255233;padding:0}
 .j08 .pk img{height:22px}
@@ -99,7 +100,7 @@ async function go(){
   if(!st.isConnected) return;
   // 着順の札
   const fo=RUN.map((_,i)=>i).sort((a,b)=>T[a]-T[b]);
-  fo.slice(0,3).forEach((i,k)=>q(`[data-r="${i}"]`).insertAdjacentHTML('beforeend',`<b>${k+1}着</b>`));
+  fo.slice(0,3).forEach((i,k)=>q(`[data-r="${i}"]`).insertAdjacentHTML('beforeend',`<b${k===0?' class="w"':''}>${k+1}着</b>`));
   if(r.k==='jp'){ q('[data-rb]').classList.add('on'); await sleep(500); q(`[data-r="${pick}"]`).classList.add('gold'); }
   const title=r.k==='p3'&&chal?(fin>=500?'追い抜いて2位':'抜けずに3位'):KNAME[r.k];
   q('.course').insertAdjacentHTML('beforeend',`<div class="board ${r.k==='jp'?'jp':''}">${r.k==='none'?'入賞ならず　0':title+'　'+fmt(fin)}</div>`);
