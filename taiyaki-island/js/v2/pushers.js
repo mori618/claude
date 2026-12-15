@@ -7,9 +7,9 @@ v2css('pxCss',`
 .px .k{border-radius:50%;background:radial-gradient(circle,#3a2a10 0 52%,#ffd23f 54% 66%,#b8860b 68% 72%,transparent 73%)}
 .px .k::after{content:"";position:absolute;right:-6%;bottom:2%;width:34%;height:16%;border-radius:2px;background:linear-gradient(90deg,#ffd23f,#b8860b);transform:rotate(45deg);transform-origin:left center}
 .px .k img{width:58%;max-height:58%;object-fit:contain;position:relative;z-index:1}
-.px .t{background:linear-gradient(180deg,#9aa4b0,#5a6470);clip-path:polygon(4% 34%,96% 34%,84% 92%,16% 92%)}
-.px .t::before{content:"";position:absolute;left:18%;right:18%;bottom:0;height:12%;background:radial-gradient(circle at 20% 50%,#222 0 30%,transparent 32%),radial-gradient(circle at 80% 50%,#222 0 30%,transparent 32%)}
-.px .t img{width:68%;max-height:68%;object-fit:contain;transform:translateY(-14%)}
+.px .t::after{content:"";position:absolute;left:4%;right:4%;top:46%;bottom:8%;z-index:2;background:linear-gradient(180deg,#c9d2dc,#7a8592 40%,#4a5462);clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}
+.px .t::before{content:"";position:absolute;left:18%;right:18%;bottom:0;height:14%;z-index:3;background:radial-gradient(circle at 20% 50%,#222 0 32%,#888 34% 40%,transparent 42%),radial-gradient(circle at 80% 50%,#222 0 32%,#888 34% 40%,transparent 42%)}
+.px .t img{width:78%;max-height:78%;object-fit:contain;position:relative;z-index:1;transform:translateY(-18%);filter:drop-shadow(0 0 3px #ffd23f)}
 .px .f{border-radius:50%;background:radial-gradient(circle at 50% 14%,#ffc8dc 0 22%,transparent 23%),radial-gradient(circle at 86% 40%,#ffc8dc 0 22%,transparent 23%),radial-gradient(circle at 72% 84%,#ffc8dc 0 22%,transparent 23%),radial-gradient(circle at 28% 84%,#ffc8dc 0 22%,transparent 23%),radial-gradient(circle at 14% 40%,#ffc8dc 0 22%,transparent 23%),radial-gradient(circle,#ff8ab4 0 30%,transparent 31%)}
 .px .f img{width:52%;max-height:52%;object-fit:contain;position:relative}
 .px .hud .lamp{display:inline-block;width:11px;height:11px;border-radius:50%;background:#333;box-shadow:inset 0 0 0 1px #666;vertical-align:-1px}
@@ -158,6 +158,8 @@ function pusher(o){
 }
 const COMMON='1投<b>10あんこ</b>。上の1〜5から列を選んで投入します。投入は2秒周期で、<b>前半なら選んだ列、後半なら右どなりの列</b>に入ります（白く光る列が今入る列）。<br>各列は奥から詰まっていて、<b>9個目が入ると一番手前が落ちます</b>。落ちた先が<b>緑の受け口</b>（連続3列）ならメダル1枚＝10あんこ。ほかは横穴です。受け口は投ごとに 1→2→3→2 列目と動き、下の矢印が次の位置。受け口のうち1列は、その投だけ<b>工事中</b>で横穴扱い。<br>';
 
+/* 押したときに手前が落ちるか（満杯=8個） */
+const fillTxt=(s,cs)=>cs.map(c=>`${c+1}列目 ${s.cols[c].length>=8?'満杯（押すと落ちる）':`あと${9-s.cols[c].length}個`}`).join('／');
 /* ===== P02 時計塔の落とし物 ===== */
 pusher({id:'P02',name:'時計塔の落とし物',cls:'p02',spImg:'t03',spName:'鍵',sub:'鍵で受け口が全幅に',howSub:'鍵で全幅',
   how:'<b>8投ごとに鍵</b>が出ます（最初から2列目の手前にも1本）。鍵を正面に落とすと、メダル1枚（10）に交換するか、<b>次の有料3投の受け口を全幅</b>にするかを選べます。全幅の間は工事もなく、どの列でも落ちれば正面です。<b>3投とも落下があれば最後に＋15</b>。全幅中にまた鍵を落として使うと、残りに3投が加わります。横穴に落ちた鍵は消えます。',
@@ -181,7 +183,7 @@ pusher({id:'P03',name:'鉱山の連結トロッコ',cls:'p03',spImg:'t37',spName
   say(r,s){ if(!r.fell) return `${r.lane+1}列目に入った（あと${8-s.cols[r.lane].length+1}個で手前が落ちる）`;
     if(r.sp) return r.link?'鉱車を回収！ 連結ランプ点灯中':'鉱車を回収！'; return r.front?'正面に落ちた ＋10':'横穴に落ちた'; },
   ask:s=>{ const c=s.choice.c, nb=[c-1,c+1].filter(x=>x>=0&&x<=4).map(x=>x+1);
-    return {title:`鉱車が落ちた（${c+1}列目）`,body:`${nb.join('・')}列目を1回ずつ押せます。${s.choice.link?'\n連結ランプ点灯中：押した列はどちらも正面扱い。':'\n押した列は、さっきの受け口と工事のまま判定します。'}${s.q.length?`\nこのあと鉱車があと${s.q.length}台 待っています。`:''}`,
+    return {title:`鉱車が落ちた（${c+1}列目）`,body:`${nb.join('・')}列目を1回ずつ押せます。${s.choice.link?'\n連結ランプ点灯中：押した列はどちらも正面扱い。':'\n押した列は、さっきの受け口と工事のまま判定します。'}\n${fillTxt(s,nb.map(x=>x-1))}${s.q.length?`\nこのあと鉱車があと${s.q.length}台 待っています。`:''}`,
       buttons:[{label:'今受け取る ＋10',value:'take',cls:'mint'},{label:`隣を押す（${nb.join('・')}列目）`,value:'use'}]}; },
   said:(v,r,s)=>v==='take'?'鉱車を1枚に交換 ＋10':(r.pay?`隣を押して ＋${r.pay}`:'隣を押したけれど、正面には落ちなかった'),
 });
@@ -193,7 +195,7 @@ pusher({id:'P04',name:'満開さくら橋',cls:'p04',spImg:'t07',spName:'花び�
   draw(s,q){ q('[data-br]').innerHTML=[0,1,2,3,4].map(c=>s.marks.includes(c)?`<div><div class="f"><img src="${IMG('t07')}"></div></div>`:`<div class="aim">${c+1}</div>`).join(''); },
   say(r,s){ if(!r.fell) return `${r.lane+1}列目に入った（あと${8-s.cols[r.lane].length+1}個で手前が落ちる）`;
     if(r.sp) return `${r.lane+1}列目に花が咲いた（${s.marks.length}/3）`; if(r.dup) return 'もう咲いている列 ＋10'; return r.front?'正面に落ちた ＋10':'横穴に落ちた'; },
-  ask:s=>({title:'3列に花が咲いた',body:'メダル3枚を受け取るか、全5列を1回ずつ押すかを選んでください。\n押すときは工事なしの受け口3列で判定し、満開祝い＋10。',
+  ask:s=>({title:'3列に花が咲いた',body:`メダル3枚を受け取るか、全5列を1回ずつ押すかを選んでください。\n押すときは工事なしの受け口3列で判定し、満開祝い＋10。\n満杯の列：${[0,1,2,3,4].filter(c=>s.cols[c].length>=8).map(c=>c+1).join('・')||'なし'}（受け口は${(s.last||s.next).left+1}〜${(s.last||s.next).left+3}列目）`,
     buttons:[{label:'今受け取る ＋30',value:'take',cls:'mint'},{label:'全列を押す＋満開祝い',value:'use'}]}),
   said:(v,r)=>v==='take'?'花を摘んで ＋30':`満開！ 全列を押して ＋${r.pay}（祝い10込み）`,
 });
