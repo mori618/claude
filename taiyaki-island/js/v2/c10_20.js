@@ -28,7 +28,7 @@ v2css('c1020Css',`
 .ck .stairs i{width:9%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#ffd23f55,#ffd23f11);box-shadow:inset 0 2px 0 #ffd23f88;display:flex;justify-content:center;font-style:normal;font-family:"Dela Gothic One";font-size:10px;color:#ffe9a8aa}
 .ck .stairs i.on{background:linear-gradient(180deg,#ffd23f,#e8890c);color:#5a1e00}
 .ck .dice.up{position:relative;z-index:1;height:70%;align-self:flex-start}
-.ck .picks .mini{display:inline-grid;--d:22px;vertical-align:middle;padding:7%}
+.ck .picks .mini{display:inline-grid;--d:22px;vertical-align:middle;padding:calc(var(--d)*.07)}
 .ck .picks .die img{height:100%}
 .ck .coins{display:grid;grid-template-columns:repeat(4,1fr);gap:3cqw;align-items:center;justify-items:center;width:100%}
 .ck .coins .coin{--c:min(19cqw,52cqh)}
