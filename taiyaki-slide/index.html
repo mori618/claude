@@ -85,6 +85,7 @@ const ROLL = 12;         // 転がり抵抗
 const M = 50;            // 1m = 50ワールド単位
 const SLOPE_DOWN = 0.07; // 地形全体の下り具合
 const UPHILL_EXTRA = 0.6;
+const WAVE_MAX_M = 2500;  // 波の大きさが伸びるのはここまで
 const DRAG_MAX_M = 2000;  // 空気抵抗が距離で強くなるのはここまで（それより先は一定） // のぼり坂で余分にかかる減速（重力の何割か）
 
 // ---------- 地形 ----------
@@ -144,7 +145,7 @@ function addKey(){
   const last = keys[keys.length-1];
   const isPeak = last.y < (keys.length>1 ? keys[keys.length-2].y : 0); // 直前が山なら次は谷
   const d = last.x / M; // 距離(m)
-  const grow = Math.min(d / 2000, 4);
+  const grow = Math.min(d, WAVE_MAX_M) / 2000;   // 波が大きくなるのは2500mまで（それより先は一定）
   const A = 210 + grow*240;   // 標準の高さ
   if(pattern.length === 0){
     const name = d < 150 ? 'normal' : pickPattern();
