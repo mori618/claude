@@ -281,6 +281,8 @@ function boot(){
     TI.finish(p.id,p.bet,r?r.pay:0,{skill:r?undefined:false});
     setTimeout(()=>ask({title:'前回の続き',face:'t28',body:`${m?m.name:'前の台'}は途中で閉じられました。\n${r?`保存してあった結果で精算しました（払出 ${fmt(r.pay)}）`:'最後まで遊ばれなかったので、不成功として精算しました'}`,buttons:[{label:'OK',value:1}]}),400); }
   const q=new URLSearchParams(location.search);
+  // 確認用ページだけ：?anko=N で手持ちを置きかえて試せる（本番のドメインでは効かない）
+  if(q.get('anko')&&/^(preview-|localhost)/.test(location.hostname)){ const n=+q.get('anko'); if(n>=0&&n<=1e7){ TI.S.hand=Math.floor(n); TI.save(); } }
   if(q.get('m')&&TI.machines.some(m=>m.id===q.get('m'))) openMachine(q.get('m'));
   else if(q.get('v')==='led') showLedger(); else if(q.get('v')==='bank'){ renderIsland(); showBank(); } else renderIsland();
 }
