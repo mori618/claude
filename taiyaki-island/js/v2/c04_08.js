@@ -37,7 +37,7 @@ v2css('c0408Css',`
 .c06 .hand-name{font-family:"Dela Gothic One";font-size:clamp(14px,5cqw,19px);color:#fff;min-height:1.3em;-webkit-text-stroke:1px #3a1a00}
 /* C07 */
 .c07 .bcT{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;height:100%;gap:4px;--cw:min(14cqw,24cqh)}
-.c07 .sides{display:grid;grid-template-columns:1fr 1fr;gap:4cqw;width:100%}
+.c07 .sides{display:grid;grid-template-columns:1fr 1fr;gap:4cqw;width:100%;margin-top:clamp(30px,10cqw,46px)}
 .c07 .side{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:12px;background:#0003;box-shadow:inset 0 0 0 2px #ffffff22}
 .c07 .side.win{box-shadow:inset 0 0 0 3px var(--gold),0 0 14px #ffd23f}
 .c07 .side h4{margin:0;font-family:"Dela Gothic One";font-weight:400;font-size:13px;color:#fff}
