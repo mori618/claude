@@ -59,8 +59,9 @@ function setAnko(v,anim=true){
   if(!anim){ el.textContent=fmt(TI.S.hand); return; }
   box.classList.remove('up','down','pop'); void box.offsetWidth;
   box.classList.add(TI.S.hand>=before?'up':'down','pop');
-  const t0=performance.now(),d=Math.min(900,200+Math.abs(TI.S.hand-before)/4);
-  (function f(n){ const k=Math.max(0,Math.min(1,(n-t0)/d)); el.textContent=fmt(before+(TI.S.hand-before)*k); if(k<1) requestAnimationFrame(f); else setTimeout(()=>box.classList.remove('up','down'),400); })(t0);
+  const t0=performance.now(),d=Math.min(900,200+Math.abs(TI.S.hand-before)/4),tok=setAnko.tok=(setAnko.tok||0)+1;
+  /* 前の数え上げが遅れて終わっても古い値で上書きしないよう、最新の1本だけが書く */
+  (function f(n){ if(tok!==setAnko.tok) return; const k=Math.max(0,Math.min(1,(n-t0)/d)); el.textContent=fmt(k<1?before+(TI.S.hand-before)*k:TI.S.hand); if(k<1) requestAnimationFrame(f); else setTimeout(()=>box.classList.remove('up','down'),400); })(t0);
 }
 function pay(n){ if(TI.S.hand<n) return false; setAnko(TI.S.hand-n); return true; }
 function gain(n){ if(n>0) setAnko(TI.S.hand+n); }

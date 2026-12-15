@@ -109,7 +109,7 @@ function pusher(o){
       return `<div class="col ${wide?'wide':kj?'kouji':isF(ci)?'front':''}">${cells.join('')}</div>`; }).join('');
     q('[data-ed]').innerHTML=s.cols.map((_,ci)=>{ const kj=!wide&&ci===t.kouji;
       return wide?`<div class="wd">全幅</div>`:`<div class="${kj?'kj':isF(ci)?'rv':''}">${kj?'工事':isF(ci)?'受け口':'横穴'}</div>`; }).join('');
-    const nl=V2P.RECV[(s.phase+1)%4]-1; q('[data-nx]').innerHTML=[0,1,2,3,4].map(i=>`<span class="${i>=nl&&i<=nl+2?'on':''}">${i===nl?'次 ▶':i===nl+1?'受け口':i===nl+2?'◀':''}</span>`).join('');
+    const nl=V2P.RECV[(s.phase+1)%4]-1; if(s.wide>0){ q('[data-nx]').innerHTML=[0,1,2,3,4].map(i=>`<span class="on">${i===2?'次も全幅':''}</span>`).join(''); } else q('[data-nx]').innerHTML=[0,1,2,3,4].map(i=>`<span class="${i>=nl&&i<=nl+2?'on':''}">${i===nl?'次 ▶':i===nl+1?'受け口':i===nl+2?'◀':''}</span>`).join('');
     q('[data-in]').textContent=fmt(s.in); q('[data-out]').textContent=fmt(s.out);
     const left=P.EVERY-(s.throws%P.EVERY);
     q('[data-sp]').innerHTML=`${o.spName}まで あと<b>${left}</b>投`;

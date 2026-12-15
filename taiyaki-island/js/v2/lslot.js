@@ -78,6 +78,7 @@ v2css('lsCss',`
 .l05 .reel{border-radius:14px;background:#0b0a2acc;box-shadow:inset 0 0 0 3px #ff8ac8,inset 0 0 0 6px #5a1e5a,0 0 12px #000a}
 .l05 .cell::before{border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a2a7a,#140c3a 70%);box-shadow:inset 0 0 0 2px #ff8ac8,0 0 0 0 #fff}
 .l05 .cell.hit::before{background:radial-gradient(circle at 40% 35%,#fff,#ff8ac8 70%);box-shadow:inset 0 0 0 3px #fff,0 0 20px #ff5ab0}
+.l05 .cell img{width:58%}
 .l05 .sky{position:absolute;inset:0;z-index:7;pointer-events:none}
 .l05 .fw{position:absolute;width:0;height:0}
 .l05 .fw .tr{position:absolute;left:-2px;width:4px;height:40px;border-radius:2px;background:linear-gradient(#fff,#ffd23f00);animation:l05t .55s ease-out forwards}
@@ -88,7 +89,7 @@ v2css('lsCss',`
 .l05 .fw .core{position:absolute;width:var(--b);aspect-ratio:1;margin:calc(var(--b)/-2);opacity:0;animation:l05c 1.7s .5s ease-out forwards}
 .l05 .fw .core img{width:100%;filter:drop-shadow(0 0 12px var(--c))}
 @keyframes l05c{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.15);opacity:1}70%{opacity:1}100%{transform:scale(1);opacity:0}}
-.l05 .ov{justify-content:flex-end;padding-bottom:12%;pointer-events:none}
+.l05 .ov{justify-content:flex-end;padding:0 0 3%;gap:4px;pointer-events:none;background:linear-gradient(180deg,#0000 0 72%,#0b0420ee 84%)}
 .l05 .ov .tapBtn{pointer-events:auto}
 .l05 .ov .cnt{font-family:"Dela Gothic One";font-size:clamp(16px,5.5cqw,22px);color:#fff;text-shadow:0 2px 0 #5a1e5a,0 0 10px #ff5ab0}
 
