@@ -21,7 +21,7 @@ v2css('j08Css',`
 .j08 .rb{position:absolute;right:-8%;top:50%;width:40%;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;opacity:0;transition:opacity .6s;z-index:0;
   background:radial-gradient(circle,#0000 0 52%,#ff5a5a 52% 57%,#ffb02a 57% 62%,#ffe94a 62% 67%,#5ae07a 67% 72%,#4aa8ff 72% 77%,#9a6aff 77% 82%,#0000 82%)}
 .j08 .rb.on{opacity:1}
-.j08 .rn{position:absolute;top:50%;left:4%;height:88%;aspect-ratio:1.3;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;justify-content:center}
+.j08 .rn{position:absolute;top:50%;left:12%;height:88%;aspect-ratio:1.3;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;justify-content:center}
 .j08 .rn img{height:100%;transform:scaleX(-1);filter:drop-shadow(0 2px 1px #0004)}
 .j08 .rn i{position:absolute;left:-2px;top:50%;transform:translateY(-50%);min-width:17px;height:17px;border-radius:50%;background:#fff;color:#0b2552;font-style:normal;font-family:"Dela Gothic One";font-size:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px #0b2552}
 .j08 .rn.me i{box-shadow:0 0 0 1.5px #0b2552,0 0 0 3px #fff,0 0 0 4.5px #c8102e}
@@ -59,7 +59,7 @@ function render(){
 function drawPick(){ q('.pk').querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',+b.dataset.p===pick));
   st.querySelectorAll('.rn').forEach((r,i)=>r.classList.toggle('me',i===pick)); st.querySelectorAll('.lane').forEach((l,i)=>l.classList.toggle('me',i===pick)); }
 function drawJP(){ q('[data-jp]').textContent=fmt(TI.S.jp*10); q('[data-jn]').textContent=`この回で当たれば ${fmt((TI.S.jp+1)*10)}`; drawWallet(); }
-const X=x=>4+Math.max(0,Math.min(1.08,x))*83;
+const X=x=>12+Math.max(0,Math.min(1.08,x))*74;
 function place(fx){ st.querySelectorAll('.rn').forEach((r,i)=>r.style.left=X(fx(i))+'%'); }
 // 着順 order（選手の番号の並び）から各選手のゴール秒を決める
 function times(order,base){ const T=[]; let t=base; order.forEach(i=>{ T[i]=t; t+=.25+Math.random()*.25; }); return T; }
