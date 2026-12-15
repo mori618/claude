@@ -85,7 +85,8 @@ const ROLL = 12;         // 転がり抵抗
 const M = 50;            // 1m = 50ワールド単位
 const SLOPE_DOWN = 0.07; // 地形全体の下り具合
 const UPHILL_EXTRA = 0.6;
-const WAVE_MAX_M = 2500;  // 波の大きさが伸びるのはここまで
+const CLIMB_MAX = 1.15;    // のぼりの高さは直前のくだりの何倍までか
+const WAVE_MAX_M = 1500;  // 波の大きさが伸びるのはここまで
 const DRAG_MAX_M = 2000;  // 空気抵抗が距離で強くなるのはここまで（それより先は一定） // のぼり坂で余分にかかる減速（重力の何割か）
 
 // ---------- 地形 ----------
@@ -106,7 +107,13 @@ function genTerrain(){
 //   w < 0 : 区間の後半が急（なだらかに始まって、最後に急になる）
 let pattern = [], lastPattern = '', baseDrop = 0, keySeq = 0;
 const PATTERNS = {
-  normal(isPeak, A){ return [0,1].map(()=>({L:rand(600,1300), a:rand(100,A), w:rand(-0.5,0.5)})); },
+  normal(isPeak, A){ // 低い波・中くらいの波・高い波がまざる
+    return [0,1].map(()=>{
+      const r = Math.random();
+      const a = r < 0.4 ? rand(60, A*0.4) : r < 0.8 ? rand(A*0.4, A*0.8) : rand(A*0.8, A*1.1);
+      return {L:rand(600,1300), a, w:rand(-0.5,0.5)};
+    });
+  },
   rolling(isPeak, A){ // 小さな丘が続く
     const n = 6 + 2*Math.floor(rand(0,3));
     return Array.from({length:n}, ()=>({L:rand(260,420), a:rand(45,95), w:0}));
@@ -145,7 +152,7 @@ function addKey(){
   const last = keys[keys.length-1];
   const isPeak = last.y < (keys.length>1 ? keys[keys.length-2].y : 0); // 直前が山なら次は谷
   const d = last.x / M; // 距離(m)
-  const grow = Math.min(d, WAVE_MAX_M) / 2000;   // 波が大きくなるのは2500mまで（それより先は一定）
+  const grow = Math.min(d, WAVE_MAX_M) / 2000;   // 波が大きくなるのは1500mまで（それより先は一定）
   const A = 210 + grow*240;   // 標準の高さ
   if(pattern.length === 0){
     const name = d < 150 ? 'normal' : pickPattern();
@@ -157,7 +164,13 @@ function addKey(){
   const a = Math.min(seg.a, L*(seg.steep ? 0.75 : 0.55));
   if(seg.drop) baseDrop += seg.drop;       // 長いくだり坂のぶん、その先の地形を下げる
   const base = (last.x + L)*SLOPE_DOWN + Math.sin(last.x*0.0005)*90 + baseDrop;  // 全体はゆるい右肩下がり
-  const y = isPeak ? base + a : base - a;   // 谷: y大きい(下), 山: y小さい(上)
+  let y = isPeak ? base + a : base - a;   // 谷: y大きい(下), 山: y小さい(上)
+  if(!isPeak && keys.length > 1){
+    // のぼり坂は、直前のくだり坂で下った高さまでにする（くだりで勢いをつければ登りきれるように）
+    const prevPeak = keys[keys.length-2];
+    const drop = last.y - prevPeak.y;
+    if(drop > 0) y = Math.max(y, last.y - drop*CLIMB_MAX);
+  }
   last.w = seg.w || 0;                       // この区間のかたより
   keys.push({x:last.x + L, y, w:0, id:keySeq++});
 }
@@ -544,15 +557,19 @@ function drawSky(){
     }
     ctx.globalAlpha = 1;
   }
-  // 太陽・月
-  const r = Math.min(W,H)*0.07;
+  // 太陽・月（夜に近づくほど三日月の形にしていく）
+  const r = Math.min(W,H)*0.07, cx = W*0.8, cy = H*S.sunY;
   ctx.fillStyle = S.sun;
-  ctx.beginPath(); ctx.arc(W*0.8, H*S.sunY, r, 0, Math.PI*2); ctx.fill();
-  if(S.stars > 0.01){ // 三日月にする
-    ctx.fillStyle = S.top; ctx.globalAlpha = S.stars;
-    ctx.beginPath(); ctx.arc(W*0.8 + r*0.45, H*S.sunY - r*0.2, r*0.9, 0, Math.PI*2); ctx.fill();
-    ctx.globalAlpha = 1;
+  ctx.globalAlpha = 1 - S.stars;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+  if(S.stars > 0.01){
+    ctx.globalAlpha = S.stars;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.arc(cx + r*0.45, cy - r*0.2, r*0.9, 0, Math.PI*2, true);
+    ctx.fill('evenodd');
   }
+  ctx.globalAlpha = 1;
   // 雲
   ctx.fillStyle = S.cloud; ctx.globalAlpha = 0.8;
   for(let i=0;i<5;i++){
