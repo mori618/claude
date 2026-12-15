@@ -30,6 +30,23 @@ TI.finish=function(id,bet,payout,o={}){
   if(payout>0) gain(payout); else setAnko(TI.S.hand);
   return e;
 };
+/* プッシャーのように1投ずつ払う台。続けて遊ぶあいだは記録帳の1行にまとめる */
+TI.tally=function(id,bet,payout){
+  const m=TI.machines.find(x=>x.id===id)||{area:'?'}; const top=TI.S.ledger[0];
+  if(top&&top.id===id&&top.open&&Date.now()-top.t<30*60e3){ top.bet+=bet; top.pay+=payout; }
+  else { TI.S.ledger.unshift({t:Date.now(),id,a:m.area,bet,pay:payout,sec:0,open:1}); if(TI.S.ledger.length>100) TI.S.ledger.length=100; }
+  const L=TI.S.life; for(const k of ['all','a:'+m.area,'m:'+id]){ const x=L[k]=L[k]||{n:0,in:0,out:0,sec:0,ok:0,tries:0}; if(bet) x.n++; x.in+=bet; x.out+=payout; }
+  if(bet){ TI.S.played[id]=(TI.S.played[id]||0)+1; if(TI.S.recent[0]!==id) TI.S.recent=[id,...TI.S.recent.filter(x=>x!==id)].slice(0,5); }
+  TI.save();
+};
+/* 記録帳の続けて遊んだ行をしめる（台を離れたとき） */
+TI.closeTally=function(id){ const top=TI.S.ledger[0]; if(top&&top.id===id&&top.open){ delete top.open; TI.save(); } };
+/* 精算のあとで差額だけを同じプレイに1回足す（勝ち分だけで延長、通常賞の挑戦） */
+TI.adjust=function(id,diff){
+  const e=TI.S.ledger.find(x=>x.id===id); if(!e) return; e.pay+=diff;
+  const m=TI.machines.find(x=>x.id===id)||{area:'?'}; for(const k of ['all','a:'+m.area,'m:'+id]){ const x=TI.S.life[k]; if(x) x.out+=diff; }
+  TI.save(); if(diff>0) gain(diff); else if(diff<0) setAnko(TI.S.hand+diff);
+};
 /* 成功後の銀・金（第03章）。0〜94 通常、95〜98 銀（2倍）、99 金（5倍） */
 TI.silverGold=(r=ri(100))=>r>=99?'gold':r>=95?'silver':'normal';
 
@@ -52,7 +69,7 @@ TI.result=function(st,{bet,pay,tip,title,again,face='t02'}){
 /* ===== 上の帯 ===== */
 function drawWallet(){
   const b=$('#bankV'); if(b) b.textContent=fmt(TI.S.bank);
-  const j=$('#jpV'); if(j) j.textContent=fmt(TI.S.jp);
+  const j=$('#jpV'); if(j) j.textContent=fmt(TI.S.jp*10);
 }
 
 /* ===== 島マップ ===== */
@@ -88,7 +105,7 @@ function renderIsland(tab){
   const ms=TI.machines.filter(pass);
   const wrap=h(`<div id="island">
     <div class="isTitle"><img src="${IMG('t02')}">たい焼きアイランド<img src="${IMG('t02')}"></div>
-    <div class="jpBar">共通ジャックポット <b>${fmt(TI.S.jp)}</b></div>
+    <div class="jpBar">共通ジャックポット <b>${fmt(TI.S.jp*10)}</b></div>
     <div class="aTabs"><button data-a="all" class="${mapArea==='all'?'on':''}">すべて</button>${Object.entries(TI.AREAS).map(([k,a])=>`<button data-a="${k}" class="${mapArea===k?'on':''}">${a.name}</button>`).join('')}</div>
     <div class="fTabs">${FILTERS.map(([k,n])=>`<button data-f="${k}" class="${mapF.has(k)?'on':''}">${n}</button>`).join('')}</div>
     ${TI.S.recent.length&&mapArea==='all'&&!mapF.size?`<div class="sec">最近の台</div><div class="recent">${TI.S.recent.map(id=>TI.machines.find(m=>m.id===id)).filter(Boolean).map(m=>`<button data-go="${m.id}"><img src="${IMG(m.img||TI.AREAS[m.area].img)}">${m.name}</button>`).join('')}</div>`:''}
@@ -258,6 +275,11 @@ function boot(){
   $('#nav').addEventListener('touchend',e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>50) step(dx<0?1:-1); sx=null; });
   document.addEventListener('pointerdown',()=>Snd.init(),{once:true});
   fxInit();
+  // 精算前に閉じた台：結果を先に保存した台はその結果で、腕試しの途中なら不成功で1回だけ精算する
+  if(TI.S.pend){ const p=TI.S.pend, m=TI.machines.find(x=>x.id===p.id);
+    const r=p.res; if(r&&r.jpAfter!=null) TI.S.jp=r.jpAfter;
+    TI.finish(p.id,p.bet,r?r.pay:0,{skill:r?undefined:false});
+    setTimeout(()=>ask({title:'前回の続き',face:'t28',body:`${m?m.name:'前の台'}は途中で閉じられました。\n${r?`保存してあった結果で精算しました（払出 ${fmt(r.pay)}）`:'最後まで遊ばれなかったので、不成功として精算しました'}`,buttons:[{label:'OK',value:1}]}),400); }
   const q=new URLSearchParams(location.search);
   if(q.get('m')&&TI.machines.some(m=>m.id===q.get('m'))) openMachine(q.get('m'));
   else if(q.get('v')==='led') showLedger(); else if(q.get('v')==='bank'){ renderIsland(); showBank(); } else renderIsland();
