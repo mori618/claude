@@ -3,14 +3,15 @@
    やり直しは何度でも自由（20秒以内）。料金で正解の最初の0・2・4・6歩が見える。 */
 (function(){
 const HINT=[0,2,4,6], T=20;
-function makeMap(){ // 必ず解がある配置：ランダムな一筆の道を作り、通らなかったマスを荷物置き場にする
-  for(;;){ const st=ri(16); const path=[st], seen=new Set([st]);
-    const nb=i=>{ const r=i>>2,c=i&3; return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>a>=0&&a<4&&b>=0&&b<4).map(([a,b])=>a*4+b); };
-    for(;;){ const cur=path[path.length-1], op=nb(cur).filter(j=>!seen.has(j)); if(!op.length) break;
-      // 行き止まりを作りにくい順（ワーンスドルフ）＋少しランダム
-      op.sort((a,b)=>nb(a).filter(j=>!seen.has(j)).length-nb(b).filter(j=>!seen.has(j)).length+(Math.random()-.5)*1.2);
-      const nx=op[0]; seen.add(nx); path.push(nx); }
-    if(path.length>=13&&path.length<=15) return {path,block:[...Array(16).keys()].filter(i=>!seen.has(i))}; }
+function makeMap(){ // 必ず解がある配置：長さ13〜15のランダムな一筆の道を作り、通らなかったマスを荷物置き場にする
+  const nb=i=>{ const r=i>>2,c=i&3; return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>a>=0&&a<4&&b>=0&&b<4).map(([a,b])=>a*4+b); };
+  for(;;){ const L=13+ri(3), st=ri(16), path=[st], seen=new Set([st]); let steps=0;
+    // 戻りながら探す（4×4なので一瞬で見つかる。念のため手数に上限）
+    const dfs=()=>{ if(path.length===L) return true; if(++steps>4000) return false;
+      const op=shuffle(nb(path[path.length-1]).filter(j=>!seen.has(j)));
+      for(const j of op){ seen.add(j); path.push(j); if(dfs()) return true; path.pop(); seen.delete(j); }
+      return false; };
+    if(dfs()) return {path,block:[...Array(16).keys()].filter(i=>!seen.has(i))}; }
 }
 v2css('s38Css',`
 .s38 .paper{background:linear-gradient(180deg,#5a4a3a,#3a2e24)!important}

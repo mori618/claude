@@ -25,7 +25,7 @@ v2css('s24Css',`
 .s24 .shop{position:absolute;left:6px;bottom:30%;width:22%;opacity:.9;z-index:1}
 `);
 smallMachine({id:'S24',no:'S24',name:'焼きたて空中配達',img:'t37',btnImg:'t04',sec:20,prices:[50,100,150,200],rounds:3,
-  note:(p,k)=>`皿${WID[k]}倍`,go:'はなす',glow:'皿のふち',idleMsg:'皿の広さを選んで はじめ',
+  note:(p,k)=>`皿${WID[k]}倍`,go:'はじめ',glow:'皿のふち',idleMsg:'皿の広さを選んで はじめ',
   how:`フックが左右に揺れながら、焼きたてのたい焼きを運びます。タップ（または下の丸いボタン）で<b>はなす</b>と、揺れの勢いのまま斜めに落ちます。<br>下を走る配達皿の上に乗れば配達成功。<b>3個中2個</b>で成功です。<br>料金で皿の幅が変わります（たい焼きの1.1・1.3・1.6・2倍）。`,
   scene:()=>`<div class="rail"></div><div class="hook" data-hk><div class="cart"></div><div class="wire"></div><div class="claw"></div></div>
     <img class="ty" data-ty src="${IMG('t04')}"><div class="road"></div>

@@ -5,16 +5,17 @@
 const TOL=[5,8,12,18], WS=[1,3,2], IM={1:'t00',3:'t03',2:'t02'}, SL=[-3,-2,-1,0,1,2,3];
 v2css('s30Css',`
 .s30 .paper{background:radial-gradient(ellipse at 50% 30%,#fff6e0,#f1d7a6 70%,#d9b27a)!important}
-.s30 .stage{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 6px 10px}
-.s30 .next{position:absolute;left:8px;top:6px;display:flex;align-items:center;gap:4px;font-weight:800;font-size:clamp(11px,3.4cqw,13px);color:#6d0a1e}
+.s30 .stage{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6px 6px}
+.s30 .stage::before{content:"";position:absolute;left:50%;top:44%;width:min(70cqw,62cqh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:clamp(5px,1.8cqw,8px) solid #8a5a2a;box-shadow:inset 0 0 0 3px #c89a5a,0 3px 0 #5a3010;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),#a8743a66 calc(25% - 2px) 25%),repeating-linear-gradient(0deg,transparent 0 calc(25% - 2px),#a8743a66 calc(25% - 2px) 25%),radial-gradient(circle at 50% 40%,#fffaf0,#f3dfb4);opacity:.9}
+.s30 .next{position:absolute;z-index:2;left:8px;top:6px;display:flex;align-items:center;gap:4px;font-weight:800;font-size:clamp(11px,3.4cqw,13px);color:#6d0a1e}
 .s30 .next img{width:clamp(30px,10cqw,42px)}
 .s30 .next img.done{opacity:.25}.s30 .next img.cur{filter:drop-shadow(0 0 6px #ffd23f);animation:pop .6s ease-in-out infinite}
-.s30 .gauge{position:absolute;right:8px;top:6px;width:clamp(70px,26cqw,104px);aspect-ratio:2;overflow:hidden}
+.s30 .gauge{position:absolute;z-index:2;right:8px;top:6px;width:clamp(70px,26cqw,104px);aspect-ratio:2;overflow:hidden}
 .s30 .gauge .arc{position:absolute;left:0;right:0;top:0;aspect-ratio:1;border-radius:50%;background:conic-gradient(from -90deg,#ff6a6a 0 calc(90deg - var(--t)*1deg),#7fe0a6 0 calc(90deg + var(--t)*1deg),#ff6a6a 0 180deg,transparent 0);mask:radial-gradient(circle,transparent 55%,#000 56%)}
 .s30 .gauge .nd{position:absolute;left:50%;bottom:0;width:3px;height:92%;margin-left:-1.5px;background:#6d0a1e;border-radius:2px;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
 .s30 .gauge b{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-family:"Dela Gothic One";font-weight:400;font-size:11px;color:#6d0a1e}
-.s30 .rig{position:relative;width:min(96%,calc((100cqh - 60px)*1.6));aspect-ratio:1.6}
-.s30 .tray{position:absolute;left:3%;right:3%;bottom:30%;height:9%;transform-origin:50% 50%;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.s30 .rig{position:relative;z-index:1;width:min(96%,calc((100cqh - 40px)*1.15));aspect-ratio:1.15;margin-top:26px}
+.s30 .tray{position:absolute;left:3%;right:3%;bottom:42%;height:7%;transform-origin:50% 50%;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 .s30 .tray .board{position:absolute;inset:0;border-radius:8px;background:linear-gradient(180deg,#c8102e,#8a0a1e);box-shadow:inset 0 3px 0 #ff6a7a,0 4px 0 #4a0410}
 .s30 .slot{position:absolute;bottom:100%;width:12%;height:260%;margin-left:-6%;border:none;padding:0;background:none}
 .s30 .slot::after{content:"";position:absolute;left:20%;right:20%;bottom:0;height:10%;border-radius:4px;background:#ffffff55}
@@ -27,8 +28,8 @@ v2css('s30Css',`
 .s30 .cup.lit i::after{background:var(--gold);box-shadow:0 0 8px #ffd23f}
 .s30 .cup b{position:absolute;left:50%;top:-6%;transform:translateX(-50%);padding:0 4px;border-radius:6px;background:#fff;box-shadow:0 0 0 2px #4a5a3a;font-family:"Dela Gothic One";font-weight:400;font-size:10px;color:#4a5a3a}
 .s30 .tick{position:absolute;top:118%;width:12%;margin-left:-6%;text-align:center;font-weight:800;font-size:10px;color:#fff8}
-.s30 .stand{position:absolute;left:50%;bottom:0;width:12%;height:31%;transform:translateX(-50%);clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(180deg,#a86a2a,#5a3010)}
-.s30 .base{position:absolute;left:30%;right:30%;bottom:0;height:5%;border-radius:4px;background:#5a3010}
+.s30 .stand{position:absolute;left:50%;bottom:0;width:15%;height:43%;transform:translateX(-50%);clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(180deg,#a86a2a,#5a3010)}
+.s30 .base{position:absolute;left:28%;right:28%;bottom:0;height:4%;border-radius:4px;background:#5a3010}
 `);
 const ang=(cup,pl)=>4*(cup+pl.reduce((s,p)=>s+p.w*p.x,0));
 function solvable(cup,tol){ // 1→3→2の順に置いて、毎回許容内に収まる置き方があるか
@@ -46,12 +47,14 @@ smallMachine({id:'S30',no:'S30',name:'バランス茶屋',img:'t03',btnImg:'t03'
       ${SL.map(x=>`<span class="tick" style="left:${50+x*13.5}%">${Math.abs(x)}</span>`).join('')}</div></div>`,
   idle(ctx){ ctx.hud(`許容 ${TOL[ctx.idx]}度`); ctx.q('[data-ga]').style.setProperty('--t',TOL[ctx.idx]);
     ctx.q('[data-tr]').querySelectorAll('.slot').forEach(s=>{ s.innerHTML=''; s.classList.remove('can'); }); ctx.q('[data-tr]').style.transform=''; ctx.q('[data-nd]').style.transform='rotate(0)'; ctx.q('[data-gb]').textContent='0°';
-    ctx.q('[data-nx]').querySelectorAll('img').forEach(i=>i.className=''); },
+    ctx.q('[data-nx]').querySelectorAll('img').forEach(i=>i.className='');
+    // 待っている間も、湯飲みで傾いた盆を見せておく（遊ぶときは置き場所が変わる）
+    ctx.q('[data-tr] .slot[data-x="2"]').innerHTML=`<div class="cup"><i></i><b>1</b></div>`; ctx.q('[data-tr]').style.transform='rotate(8deg)'; ctx.q('[data-nd]').style.transform='rotate(8deg)'; ctx.q('[data-gb]').textContent='8°'; },
   async play(ctx){
     const tol=TOL[ctx.idx], tr=ctx.q('[data-tr]'), slots=[...tr.querySelectorAll('.slot')], nx=[...ctx.q('[data-nx]').querySelectorAll('img')];
     let cup; do{ cup=SL[ri(7)]; }while(cup===0||!solvable(cup,TOL[0]));
     const show=a=>{ const v=clamp(a,-30,30); tr.style.transform=`rotate(${v}deg)`; ctx.q('[data-nd]').style.transform=`rotate(${clamp(a,-90,90)}deg)`; ctx.q('[data-gb]').textContent=`${Math.round(Math.abs(a))}°`; };
-    const sl=x=>slots[x+3];
+    const sl=x=>slots[x+3]; slots.forEach(s=>s.innerHTML='');
     sl(cup).innerHTML=`<div class="cup" data-cup><i></i><b>1</b></div>`;
     show(ang(cup,[])); Snd.tone(600,.05,'triangle',.04);
     const pl=[]; const tm=ctx.timer(), T=21; const t0=clock();

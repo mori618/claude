@@ -2,9 +2,10 @@
    楽しさ：指でなぞった曲がり方で球が曲がる。一直線に並ばない3本の札を、1球のカーブで全部倒す。
    なぞった線は「始点・中間・終点」を通る放物線にまとめ、終点の向きのまま直進する。料金で投げ直し0・1・2・3回（同じ配置、前の軌跡が残る）。 */
 (function(){
-const RETRY=[0,1,2,3], BR=3.2, PW=4.2;
+const RETRY=[0,1,2,3], BR=3.2, PW=4.2, VW=6; // VW は見た目のピンの幅（当たり判定は BR+PW/2 で、見た目より少し広い）
 v2css('s61Css',`
-.s61 .paper{background:linear-gradient(180deg,#2a1a4a,#1a1030)!important}
+.s61 .paper{background:radial-gradient(ellipse at 50% -10%,#7a3aaa 0,transparent 55%),repeating-linear-gradient(90deg,transparent 0 18px,#ff4fd81c 18px 20px),linear-gradient(180deg,#2a1a4a,#1a1030)!important}
+.s61 .arw{fill:#b8783a;opacity:.7}.s61 .foul{stroke:#c8102e;stroke-width:.6}
 .s61 .stage{display:flex;align-items:center;justify-content:center;padding:2px 6px 14px;touch-action:none}
 .s61 svg{height:min(100%,calc(94cqw/.62));aspect-ratio:.62;max-width:94cqw;touch-action:none;overflow:visible}
 .s61 .lane{fill:url(#s61wood);stroke:#ffd23f;stroke-width:.8}
@@ -44,6 +45,7 @@ smallMachine({id:'S61',no:'S61',name:'カーブボウル',img:'t30',btnImg:'t30'
   scene:()=>`<svg viewBox="0 0 62 100" data-sv><defs><linearGradient id="s61wood" x1="0" x2="1"><stop offset="0" stop-color="#d9a86a"/><stop offset=".5" stop-color="#f3cf8e"/><stop offset="1" stop-color="#d9a86a"/></linearGradient>
     <radialGradient id="s61ball" cx=".35" cy=".35"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#d97a0a"/></radialGradient></defs>
     <rect class="gut" x="1" y="0" width="60" height="100" rx="4"/><rect class="lane" x="${L.x0}" y="${L.y0}" width="${L.x1-L.x0}" height="${L.y1-L.y0}" rx="2"/>
+    ${[0,1,2,3,4].map(i=>{ const x=L.x0+(L.x1-L.x0)*(i+1)/6, y=66+Math.abs(i-2)*2.2; return `<polygon class="arw" points="${x},${y-2.4} ${x+1.3},${y+1} ${x-1.3},${y+1}"/>`; }).join('')}<line class="foul" x1="${L.x0}" x2="${L.x1}" y1="79" y2="79"/>
     <g data-ghost></g><g data-pins></g><polyline class="path" data-path points=""/><polyline class="ink" data-ink points=""/><path class="fit" data-fit d=""/>
     <g data-ball><circle class="ball" r="${BR}"/></g><text class="tries" data-tries x="31" y="98" text-anchor="middle"></text></svg>`,
   idle(ctx){ ctx.hud(`投げ直し ${RETRY[ctx.idx]}回`); const P0={x:31,y:86}; if(!ctx.data.pins0) ctx.data.pins0=makePins(P0); drawPins(ctx,ctx.data.pins0); ballAt(ctx,P0); ['[data-path]','[data-ink]'].forEach(s=>ctx.q(s).setAttribute('points','')); ctx.q('[data-fit]').setAttribute('d',''); ctx.q('[data-ghost]').innerHTML=''; ctx.q('[data-tries]').textContent=''; },
@@ -83,7 +85,7 @@ smallMachine({id:'S61',no:'S61',name:'カーブボウル',img:'t30',btnImg:'t30'
     return {ok:false,face:'t14',failMsg:`${best}本まで`,tip:'なぞる線の「真ん中」がカーブのふくらみになります。最後の札の向きに、なぞり終わりを向けるのがこつです。'};
   },
 });
-function drawPins(ctx,pins){ ctx.q('[data-pins]').innerHTML=pins.map((p,j)=>`<g class="pin" data-pin="${j}" style="transform-box:fill-box;transform-origin:50% 100%"><g transform="translate(${p.x} ${p.y})"><rect x="${-PW/2}" y="-4" width="${PW}" height="8" rx="1"/><image href="${IMG(['t00','t02','t04'][j])}" x="${-PW/2+.2}" y="-2.6" width="${PW-.4}" height="4"/><polygon class="st" points="0,-6.4 .8,-5 2.2,-5 1.1,-4.2 1.5,-2.8 0,-3.6 -1.5,-2.8 -1.1,-4.2 -2.2,-5 -.8,-5"/></g></g>`).join(''); }
+function drawPins(ctx,pins){ ctx.q('[data-pins]').innerHTML=pins.map((p,j)=>`<g class="pin" data-pin="${j}" style="transform-box:fill-box;transform-origin:50% 100%"><g transform="translate(${p.x} ${p.y})"><rect x="${-VW/2}" y="-5.5" width="${VW}" height="11" rx="1.6"/><image href="${IMG(['t00','t02','t04'][j])}" x="${-VW/2+.3}" y="-3.4" width="${VW-.6}" height="5.4"/><polygon class="st" transform="translate(0 -1.6) scale(1.3)" points="0,-6.4 .8,-5 2.2,-5 1.1,-4.2 1.5,-2.8 0,-3.6 -1.5,-2.8 -1.1,-4.2 -2.2,-5 -.8,-5"/></g></g>`).join(''); }
 function knock(ctx,j,a,b){ const g=ctx.q(`[data-pin="${j}"]`); if(!g||g.dataset.down) return; g.dataset.down=1; g.classList.add('lit');
   const ang=Math.atan2(b.y-a.y,b.x-a.x)*57.3+90; g.style.transform=`rotate(${ang>180?ang-360:ang}deg) translateY(-2px)`; setTimeout(()=>{ g.style.opacity=.45; },350); Snd.tone(900,.06,'square',.05); }
 function ballAt(ctx,p){ ctx.q('[data-ball]').setAttribute('transform',`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`); }
