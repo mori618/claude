@@ -12,13 +12,13 @@ v2css('m03Css',`
 .m03 .exg{display:inline-flex;gap:2px;vertical-align:-2px}.m03 .exg i{position:relative;width:9px;height:14px;border-radius:3px;background:#0a3d4033;overflow:hidden}
 .m03 .exg i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--f,0%);background:#ff8a1b}
 .m03 .scene{position:relative;flex:1 1 40%;min-height:0;overflow:hidden}
-.m03 .scene .mt{position:absolute;left:-10%;right:-10%;bottom:30%;height:60%;background:linear-gradient(135deg,#0000 49%,#5a8a6a 50%) 0 0/50% 100%,linear-gradient(225deg,#0000 49%,#5a8a6a 50%) 0 0/50% 100%;opacity:.55}
+.m03 .scene .mt{position:absolute;left:0;right:0;bottom:28%;height:46%;background:radial-gradient(ellipse 42% 100% at 22% 100%,#8ab89a 0 70%,#0000 71%),radial-gradient(ellipse 36% 80% at 72% 100%,#7aa88a 0 70%,#0000 71%),radial-gradient(ellipse 30% 55% at 100% 100%,#9ac8a8 0 70%,#0000 71%)}
 .m03 .rail{position:absolute;left:0;right:0;bottom:22%;height:7px;background:repeating-linear-gradient(90deg,#5a3a1a 0 6px,#0000 6px 14px),linear-gradient(#6a6a6a,#6a6a6a) 0 0/100% 3px no-repeat}
 .m03 .plat{position:absolute;left:79%;width:20%;bottom:22%;height:16%;background:linear-gradient(180deg,#e8d6b0,#b09060);border-radius:4px 4px 0 0;box-shadow:inset 0 3px 0 #fff8}
-.m03 .plat img{position:absolute;left:50%;bottom:92%;transform:translateX(-50%);width:clamp(34px,11cqw,50px);filter:drop-shadow(0 3px 2px #0005);transition:transform .3s}
+.m03 .plat img{position:absolute;left:50%;bottom:92%;transform:translateX(-50%);width:clamp(40px,13cqw,58px);filter:drop-shadow(0 3px 2px #0005);transition:transform .3s}
 .m03 .plat b{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(9px,2.8cqw,11px);background:#0a3d40;color:#fff;border-radius:6px;padding:0 5px;white-space:nowrap}
 .m03 .stopline{position:absolute;left:86%;bottom:22%;width:2px;height:30%;background:repeating-linear-gradient(180deg,#c8102e 0 4px,#fff 4px 8px)}
-.m03 .train{position:absolute;bottom:calc(22% + 6px);left:6%;width:clamp(56px,17cqw,76px);height:clamp(30px,9cqw,40px);transform:translateX(-100%);z-index:2}
+.m03 .train{position:absolute;bottom:calc(22% + 6px);left:20%;width:clamp(70px,22cqw,96px);height:clamp(38px,12cqw,52px);transform:translateX(-100%);z-index:2}
 .m03 .train::before{content:"";position:absolute;inset:30% 0 10% 0;border-radius:8px 14px 4px 4px;background:linear-gradient(180deg,#c8102e,#8a0a1e);box-shadow:inset 0 3px 0 #ff8a8a}
 .m03 .train::after{content:"";position:absolute;left:12%;right:12%;bottom:-6%;height:20%;background:radial-gradient(circle at 20% 50%,#222 0 35%,#0000 38%),radial-gradient(circle at 80% 50%,#222 0 35%,#0000 38%)}
 .m03 .train img{position:absolute;left:6%;bottom:42%;width:52%;z-index:1}
@@ -73,7 +73,7 @@ function render(){
 }
 function best(){ q('[data-best]').textContent=`さいこう ${rec(ID,'pt')?rec(ID,'pt')+'点':'まだ'}`; }
 function drawEx(){ q('[data-ex]').querySelectorAll('i').forEach((e,k)=>e.style.setProperty('--f',Math.max(0,Math.min(1,ex-k))*100+'%')); }
-const X=p=>6+Math.max(-10,Math.min(112,p))/100*80;
+const X=p=>20+Math.max(-10,Math.min(112,p))/100*66;
 function place(pos,t,i){
   q('[data-tr]').style.left=X(pos)+'%';
   const mk=q('[data-mk]'); mk.style.left=Math.max(0,Math.min(100,(pos-80)/30*100))+'%';
