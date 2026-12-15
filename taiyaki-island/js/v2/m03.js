@@ -18,7 +18,7 @@ v2css('m03Css',`
 .m03 .plat img{position:absolute;left:50%;bottom:92%;transform:translateX(-50%);width:clamp(40px,13cqw,58px);filter:drop-shadow(0 3px 2px #0005);transition:transform .3s}
 .m03 .plat b{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(9px,2.8cqw,11px);background:#0a3d40;color:#fff;border-radius:6px;padding:0 5px;white-space:nowrap}
 .m03 .stopline{position:absolute;left:86%;bottom:22%;width:2px;height:30%;background:repeating-linear-gradient(180deg,#c8102e 0 4px,#fff 4px 8px)}
-.m03 .train{position:absolute;bottom:calc(22% + 6px);left:20%;width:clamp(70px,22cqw,96px);height:clamp(38px,12cqw,52px);transform:translateX(-100%);z-index:2}
+.m03 .train{position:absolute;bottom:calc(22% + 6px);left:31%;width:clamp(70px,22cqw,96px);height:clamp(38px,12cqw,52px);transform:translateX(-100%);z-index:2}
 .m03 .train::before{content:"";position:absolute;inset:30% 0 10% 0;border-radius:8px 14px 4px 4px;background:linear-gradient(180deg,#c8102e,#8a0a1e);box-shadow:inset 0 3px 0 #ff8a8a}
 .m03 .train::after{content:"";position:absolute;left:12%;right:12%;bottom:-6%;height:20%;background:radial-gradient(circle at 20% 50%,#222 0 35%,#0000 38%),radial-gradient(circle at 80% 50%,#222 0 35%,#0000 38%)}
 .m03 .train img{position:absolute;left:6%;bottom:42%;width:52%;z-index:1}
@@ -73,7 +73,7 @@ function render(){
 }
 function best(){ q('[data-best]').textContent=`さいこう ${rec(ID,'pt')?rec(ID,'pt')+'点':'まだ'}`; }
 function drawEx(){ q('[data-ex]').querySelectorAll('i').forEach((e,k)=>e.style.setProperty('--f',Math.max(0,Math.min(1,ex-k))*100+'%')); }
-const X=p=>20+Math.max(-10,Math.min(112,p))/100*66;
+const X=p=>31+Math.max(-10,Math.min(112,p))/100*55;
 function place(pos,t,i){
   q('[data-tr]').style.left=X(pos)+'%';
   const mk=q('[data-mk]'); mk.style.left=Math.max(0,Math.min(100,(pos-80)/30*100))+'%';

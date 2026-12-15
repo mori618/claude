@@ -71,7 +71,9 @@ function placeDiver(){
   const sea=q('[data-sea]'), dv=q('[data-dv]'), b=sea.getBoundingClientRect();
   let t;
   if(s.depth===0) t=q('.surf .ship'); else t=q(`[data-d="${s.depth-1}"][data-c="${s.col}"]`);
-  const r=t.getBoundingClientRect(); dv.style.left=(r.left-b.left+r.width/2)+'px'; dv.style.top=(r.top-b.top+(s.depth===0?-r.height*.3:r.height/2))+'px';
+  const r=t.getBoundingClientRect();
+  if(s.depth===0){ dv.style.left=(r.left-b.left-dv.offsetWidth*.55)+'px'; dv.style.top=(r.top-b.top+r.height*.25)+'px'; return; }
+  dv.style.left=(r.left-b.left+r.width/2)+'px'; dv.style.top=(r.top-b.top+r.height/2)+'px';
 }
 function drawSites(){
   for(let d=0;d<5;d++) for(let c=0;c<3;c++){ const e=q(`[data-d="${d}"][data-c="${c}"]`), x=map[d][c];
