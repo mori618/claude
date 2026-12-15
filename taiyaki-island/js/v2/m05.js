@@ -15,7 +15,7 @@ v2css('m05Css',`
 .m05 .cs{flex:1 1 38%;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 8px}
 .m05 .cu{position:relative;border:none;border-radius:12px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   background:linear-gradient(180deg,#3a1a5a,#24103a);box-shadow:inset 0 0 0 2px #6a3a8a;color:#ffe9d6;min-height:0}
-.m05 .cu img{height:clamp(30px,13cqh,58px);max-width:60%;object-fit:contain}
+.m05 .cu img{height:clamp(36px,17cqh,78px);max-width:70%;object-fit:contain}
 .m05 .cu .lan{display:flex;gap:3px}.m05 .cu .lan i{width:9px;height:12px;border-radius:40%;background:#ff5a3a;box-shadow:0 0 6px #ff8a3a}.m05 .cu .lan i.off{background:#3a2a40;box-shadow:none}
 .m05 .cu.ok{background:linear-gradient(180deg,#2a7a4a,#14402a);box-shadow:inset 0 0 0 2px #7fe0a6}
 .m05 .cu.gone{opacity:.4}
@@ -23,7 +23,7 @@ v2css('m05Css',`
 @keyframes m05n{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .m05 .f{display:inline-flex;align-items:center;justify-content:center;gap:2px;border-radius:9px;padding:1px 7px;font-weight:800;font-size:clamp(10px,3cqw,12px);color:#fff;white-space:nowrap;box-shadow:inset 0 -2px 0 #0004}
 .m05 .f.kushi{background:#a8501a}.m05 .f.imo{background:#7a3a9a}.m05 .f.dango{background:#d0507a}
-.m05 .f.big{font-size:clamp(12px,3.6cqw,15px);padding:2px 9px}
+.m05 .f.big{font-size:clamp(13px,4.2cqw,17px);padding:3px 12px}
 .m05 .stall{flex:none;display:grid;grid-template-columns:1.1fr 1fr;gap:6px;padding:2px 8px}
 .m05 .grill{position:relative;height:clamp(40px,13cqh,56px);border-radius:10px;background:linear-gradient(180deg,#3a2a20,#1a120c);box-shadow:inset 0 0 0 2px #8a4b0f;display:flex;align-items:center;gap:4px;padding:0 6px;overflow:hidden}
 .m05 .grill .bar{position:absolute;left:0;bottom:0;height:5px;background:#ffd23f;box-shadow:0 0 8px #ff9e1b}
@@ -37,7 +37,7 @@ v2css('m05Css',`
 .m05 .menu button small{font-weight:800;font-size:clamp(9px,2.7cqw,11px);opacity:.9}
 .m05 .menu .kushi{background:linear-gradient(180deg,#d0702a,#8a3a0a)}.m05 .menu .imo{background:linear-gradient(180deg,#9a5aba,#5a2a7a)}.m05 .menu .dango{background:linear-gradient(180deg,#f07a9a,#a83a5a)}
 .m05 .menu button:disabled{filter:grayscale(.7) brightness(.6)}
-.m05 .big{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:6;font-family:"Dela Gothic One";font-size:clamp(22px,8cqw,32px);color:#fff;-webkit-text-stroke:3px #2a1040;white-space:nowrap;animation:pop .3s;pointer-events:none}
+.m05 .rbn{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:6;font-family:"Dela Gothic One";font-size:clamp(22px,8cqw,32px);color:#fff;-webkit-text-stroke:3px #2a1040;white-space:nowrap;animation:pop .3s;pointer-events:none}
 .m05 .lbl{font-weight:800;font-size:10px;color:#bfb0d0;padding:0 10px;display:flex;justify-content:space-between}
 `);
 const q=x=>st.querySelector(x);
@@ -103,7 +103,7 @@ async function playRound(){
     if(!st.isConnected) return; setMode=v; }
   custs=ords[round].map((f,i)=>({f,face:GUEST[(round*2+i)%GUEST.length],done:false,left:false}));
   t=0; skip=false; phase='round'; drawNext(); drawCusts(); drawStall(); q('[data-sk]').disabled=false;
-  q('.paper').insertAdjacentHTML('beforeend',`<div class="big">第${round+1}回</div>`); setTimeout(()=>q('.big')?.remove(),800);
+  q('.paper').insertAdjacentHTML('beforeend',`<div class="rbn">第${round+1}回</div>`); setTimeout(()=>q('.rbn')?.remove(),800);
   Snd.reach(); msg(round===0?'品を選んで焼く。焼けたら客をタップ':shelf.length?`${M.NAME[shelf[0]]}を持ち越した`:'次の客が来た',true);
   let last=performance.now();
   await new Promise(ok=>{ const f=n=>{ if(!st.isConnected) return ok();
