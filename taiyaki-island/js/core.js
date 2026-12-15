@@ -10,6 +10,14 @@ const fmt=n=>Math.floor(n).toLocaleString('ja-JP');
 const IMG=k=>`img/${k}.png`;
 // 確認用：URLに ?slow=N をつけると、動く台の時間がN分の1の速さになる（画面を見て確かめるため。ふだんは1）
 const SLOW=Math.max(1,+new URLSearchParams(location.search).get('slow')||1);
+// 確認用：?debug=1 でエラーを画面の下に出す（ふだんは出ない）
+if(new URLSearchParams(location.search).get('debug')){
+  const box=document.createElement('pre');
+  box.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9999;max-height:30vh;overflow:auto;margin:0;padding:4px;font:10px monospace;color:#fff;background:#900c;white-space:pre-wrap;pointer-events:none';
+  const put=t=>{ if(!box.parentNode) document.documentElement.appendChild(box); box.textContent+=t+'\n'; };
+  addEventListener('error',e=>put('ERR '+e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno));
+  addEventListener('unhandledrejection',e=>put('REJ '+(e.reason&&e.reason.stack||e.reason)));
+}
 const clock=()=>performance.now()/SLOW;
 function h(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
 

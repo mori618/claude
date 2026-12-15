@@ -26,9 +26,9 @@ v2css('s41Css',`
 @keyframes s41p{from{transform:translate(-56%,-50%) rotate(-10deg)}to{transform:translate(-44%,-46%) rotate(10deg)}}
 .s41 .gauge{position:relative;flex:none;height:clamp(44px,13cqh,58px);margin:0 8px 8px;border-radius:12px;background:#12052a;box-shadow:inset 0 0 0 2px #7a4a1a;overflow:hidden}
 .s41 .gauge .zone{position:absolute;top:0;bottom:0;left:35%;width:30%;background:#7fe0a644;box-shadow:inset 0 0 0 2px #7fe0a6}
-.s41 .gauge .bar{position:absolute;left:0;top:30%;bottom:30%;width:50%;border-radius:0 8px 8px 0;background:linear-gradient(90deg,#ffd23f,#ff9e1b)}
+.s41 .gauge .bar{position:absolute;left:0;top:46%;bottom:16%;width:50%;border-radius:0 8px 8px 0;background:linear-gradient(90deg,#ffd23f,#ff9e1b)}
 .s41 .gauge .bar.hi{background:linear-gradient(90deg,#ff9e1b,#ff2b4a)}.s41 .gauge .bar.lo{background:linear-gradient(90deg,#4a7aff,#9ad0ff)}
-.s41 .gauge .lb{position:absolute;left:8px;top:3px;font-weight:800;font-size:10px;color:#ffe9d6}
+.s41 .gauge .lb{position:absolute;left:8px;top:3px;font-weight:800;font-size:10px;color:#ffe9d6;z-index:2;text-shadow:0 1px 2px #000}
 .s41 .gauge .tm{position:absolute;right:8px;top:3px;font-family:"Dela Gothic One";font-size:12px;color:var(--gold)}
 .s41 .gauge .zt{position:absolute;right:8px;bottom:3px;font-weight:800;font-size:10px;color:#7fe0a6}
 .s41 .card{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:7;width:min(62cqw,240px);padding:10px 10px 12px;border-radius:16px;text-align:center;

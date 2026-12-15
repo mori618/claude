@@ -57,7 +57,6 @@ function render(){
   m.insertAdjacentHTML('beforeend',cabinet('t-mini',`<div class="screen"><div class="paper">
     <div class="hud"><span data-st>3駅で止める</span><span class="chip3" data-chips><i></i><i></i><i></i></span></div>
     <div class="dist"><small>停止線まで</small><b data-d>18.0</b><span>m</span></div>
-    <div class="ticket" data-tk></div>
     <div class="scene" style="--tx:${TX}%">
       <div class="sun"></div><div class="hill" style="left:-10%"></div><div class="hill" style="left:50%;height:22%"></div>
       <div class="plat"></div><div class="rail"></div><div class="stname" data-sn>${STA[0]}</div>
@@ -105,7 +104,7 @@ async function start(){
   const price=crs.get();
   if(!TI.begin(ID,price)){ msg('あんこが足りないよ'); return; }
   busy=true; crs.lock(true); const t0=Date.now();
-  const res=[]; q('[data-chips]').innerHTML='<i></i><i></i><i></i>'; q('[data-tk]').innerHTML='';
+  const res=[]; q('[data-chips]').innerHTML='<i></i><i></i><i></i>';
   msg('出発進行！ 停止線の手前でブレーキ',true);
   for(let k=0;k<3;k++){
     q('[data-d]').textContent=S.DIST.toFixed(1);
@@ -115,7 +114,6 @@ async function start(){
     q('[data-go]').disabled=true; q('[data-go] span').textContent='…';
     const ok=e!=null&&S.ok(e,price); res.push({e,ok});
     q('[data-chips]').children[k].className=ok?'ok':'ng';
-    q('[data-tk]').insertAdjacentHTML('beforeend',`<i class="${ok?'':'ng'}">${ok?'○':'×'}</i>`);
     const txt=e==null?'止まれなかった':e===0?'ぴったり 0cm！':Math.abs(e)+'cm'+(e>0?'行きすぎ':'手前');
     q('.scene').insertAdjacentHTML('beforeend',`<div class="diff ${ok?'ok':'ng'}">${txt}</div>`);
     if(ok){ Snd.coin(); burst(centerOf(q('[data-tr]')).x,centerOf(q('[data-tr]')).y,6,{img:'t02'}); } else Snd.lose();

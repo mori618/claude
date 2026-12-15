@@ -7,10 +7,11 @@ let st,busy=false,amt=100,pick='r';
 v2css('c09Css',`
 .c09 .felt{display:flex;flex-direction:column;align-items:center;padding:6px 8px 8px;gap:6px}
 .c09 .dealer{position:absolute;right:6px;top:6px;width:clamp(36px,12cqw,52px);z-index:2;filter:drop-shadow(0 3px 2px #0008)}
-.c09 .wheelBox{position:relative;width:min(70cqw,46cqh);aspect-ratio:1;flex:none}
+.c09 .wheelBox{position:relative;width:min(82cqw,calc(100cqh - 150px));min-width:120px;aspect-ratio:1;flex:none}
+.c09 .wheelBox::before{content:"";position:absolute;left:50%;top:-4px;z-index:4;width:0;height:0;margin-left:-8px;border:8px solid transparent;border-top:12px solid #ffd23f;filter:drop-shadow(0 2px 1px #000a)}
 .c09 svg.wh{width:100%;height:100%;transition:transform 3.2s cubic-bezier(.15,.6,.2,1)}
-.c09 svg.wh text{font-family:"Dela Gothic One";font-size:7px;fill:#fff;text-anchor:middle}
-.c09 .runner{position:absolute;left:50%;top:50%;width:13%;margin:-6.5% 0 0 -6.5%;z-index:3;filter:drop-shadow(0 2px 2px #000a)}
+.c09 svg.wh text{font-family:"Dela Gothic One";font-size:4.6px;fill:#fff;text-anchor:middle}
+.c09 .runner{position:absolute;left:50%;top:50%;width:13%;margin:-6.5% 0 0 -6.5%;z-index:3;transform:translateY(-300%);filter:drop-shadow(0 2px 2px #000a)}
 .c09 .hub{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffd23f,#8a5a08);box-shadow:0 0 0 3px #3a1a00;display:flex;align-items:center;justify-content:center;z-index:2}
 .c09 .hub b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(18px,7cqw,28px);color:#fff;-webkit-text-stroke:2px #3a1a00}
 .c09 .hub b.r{color:#ff6b7b}.c09 .hub b.g{color:#7fe0a6}
@@ -38,7 +39,7 @@ function wheelSVG(){
     const pt=(a,rr)=>`${50+rr*Math.cos(a)},${50+rr*Math.sin(a)}`;
     const col=C.col(v)==='g'?'#2fa86c':C.col(v)==='r'?'#c8102e':'#1a1a22';
     p+=`<path d="M${pt(a0,r)} L${pt(a0,R)} A${R} ${R} 0 0 1 ${pt(a1,R)} L${pt(a1,r)} A${r} ${r} 0 0 0 ${pt(a0,r)}" fill="${col}" stroke="#d8b04a" stroke-width=".4"/>`;
-    const am=(a0+a1)/2; p+=`<text x="${50+42*Math.cos(am)}" y="${50+42*Math.sin(am)+2.4}" transform="rotate(${i*seg} ${50+42*Math.cos(am)} ${50+42*Math.sin(am)})">${v}</text>`; });
+    const am=(a0+a1)/2; p+=`<text x="${50+42*Math.cos(am)}" y="${50+42*Math.sin(am)+1.6}" transform="rotate(${i*seg} ${50+42*Math.cos(am)} ${50+42*Math.sin(am)})">${v}</text>`; });
   return `<svg class="wh" data-wh viewBox="0 0 100 100"><circle cx="50" cy="50" r="49.5" fill="#5a3a08"/>${p}</svg>`;
 }
 function render(){
@@ -97,7 +98,7 @@ async function play(){
   TI.finish(ID,bet,payout,{});
   let fin=payout;
   if(payout>bet){ celebrate(payout,bet,q('.wheelBox')); msg(`${n}　当たり！ 総払出 ${fmt(payout)}`,true); await sleep(900); fin=await extend(bet,payout); }
-  else { Snd.lose(); msg(`${n}${n===0?'（緑）':''}　はずれ`); await sleep(500); }
+  else { Snd.lose(); msg(`${n}${n===0?'（緑）':''}　はずれ`); await sleep(1300); }
   busy=false; q('[data-go]').disabled=false; amt=100; draw();
   TI.result(st,{bet,pay:fin,face:fin>bet?'t30':'t15',title:fin>bet?`＋${fmt(fin-bet)}`:undefined,tip:pick==='n'?'番号は1/37。0も同じ確率で選べます。':'赤黒は0（緑）が出ると負け。長く遊ぶと還元は97.3%です。',again:()=>{}});
 }

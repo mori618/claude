@@ -34,7 +34,7 @@ v2css('m01Css',`
 .m01 .box i{position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#c8102e;color:#fff;font-style:normal;font-family:"Dela Gothic One";font-size:11px;display:flex;align-items:center;justify-content:center}
 .m01 .box.gone{opacity:.35}
 .m01 .box:disabled{filter:none}
-.m01 .plan{flex:none;display:flex;gap:4px;justify-content:center;padding:4px 6px;background:#3a2a10;font-weight:800;font-size:clamp(10px,3cqw,12px);color:#ffe9d6;min-height:24px;flex-wrap:wrap}
+.m01 .plan{flex:none;display:flex;gap:10px;justify-content:center;padding:4px 6px;background:#3a2a10;font-weight:800;font-size:clamp(10px,3cqw,12px);color:#ffe9d6;min-height:24px;flex-wrap:wrap}
 .m01 .plan span{white-space:nowrap}.m01 .plan .ok{color:#7fe0a6}.m01 .plan .ng{color:#ffb27a}.m01 .plan .x{color:#ff6b8b}
 .m01 .wind{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:7;font-family:"Dela Gothic One";font-size:clamp(24px,8cqw,36px);color:#fff;-webkit-text-stroke:3px #0b2552;white-space:nowrap;animation:pop .3s}
 `);
@@ -51,7 +51,7 @@ function render(){
     <div class="hud"><span>燃料 <span class="fuel" data-fu>${'<i></i>'.repeat(5)}</span></span><span data-pt>0点</span><span class="tm">残り <b data-tm>60</b>秒</span></div>
     <div class="map">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">${edges.map(([a,b])=>`<line data-e="${a}_${b}" x1="${at(a)[0]}" y1="${at(a)[1]}" x2="${at(b)[0]}" y2="${at(b)[1]}" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
-      ${edges.map(([a,b])=>`<span class="dl" style="left:${(at(a)[0]+at(b)[0])/2}%;top:${(at(a)[1]+at(b)[1])/2}%">${M.leg(a,b)}</span>`).join('')}
+      ${edges.map(([a,b])=>{ const t=(a===-1&&b===2)||(a===0&&b===1)?.28:.5; return `<span class="dl" style="left:${at(a)[0]+(at(b)[0]-at(a)[0])*t}%;top:${at(a)[1]+(at(b)[1]-at(a)[1])*t}%">${M.leg(a,b)}</span>`; }).join('')}
       <div class="port home" style="left:${HOME[0]}%;top:${HOME[1]}%"><img src="${IMG('t28')}"><b>出港地</b></div>
       ${M.PORTS.map((n,i)=>`<div class="port" data-port="${i}" style="left:${PXY[i][0]}%;top:${PXY[i][1]}%"><img src="${IMG(FACE[i])}"><b>${n}</b></div>`).join('')}
       <div class="boat" data-boat style="left:${HOME[0]}%;top:${HOME[1]}%"><img src="${IMG('t04')}"></div>
@@ -60,7 +60,7 @@ function render(){
     <div class="tray" data-tray>${Array.from({length:6},()=>`<button class="box" disabled><img src="${IMG('t01')}"><div><b>鮮魚</b><small>受ける前</small></div></button>`).join('')}</div>
   </div></div>`));
   m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>BETを選んで 仕事を受ける</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>受ける</span></button><button class="sideBtn" data-redo>選び直す<small>マップへは精算後</small></button></div>`);
+    <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>受ける</span></button><button class="sideBtn" data-redo>選び直す<small>箱の順番</small></button></div>`);
   st.appendChild(m);
   q('[data-redo]').disabled=true;
   q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle') accept(); else if(phase==='pick') sail(); };
@@ -87,7 +87,7 @@ function drawPick(){
   const p=M.plan(pick); fuelBar(p.fuel);
   const pl=q('[data-plan]');
   if(!pick.length){ pl.textContent='6箱の中から3箱を、届ける順に選ぶ'; }
-  else pl.innerHTML=pick.map((b,i)=>`<span class="${p.arr[i]<=b.dl?'ok':'ng'}">${i+1}.${M.PORTS[b.port]} 燃料${p.arr[i]}/期限${b.dl} ${p.arr[i]<=b.dl?'間に合う':'遅れ'}</span>`).join('')+(p.fuel>M.FUEL?'<span class="x">燃料が足りない</span>':'');
+  else pl.innerHTML='<span>着く燃料/期限</span>'+pick.map((b,i)=>`<span class="${p.arr[i]<=b.dl?'ok':'ng'}">${i+1}.${M.PORTS[b.port]} ${p.arr[i]}/${b.dl}${p.arr[i]<=b.dl?'':' 遅れ'}</span>`).join('')+(p.fuel>M.FUEL?'<span class="x">燃料が足りない</span>':'');
   const ok=M.canSail(pick); q('[data-go]').disabled=!ok;
   if(pick.length===3) msg(ok?(new Set(pick.map(b=>b.port)).size===3?'3港めぐり。追い風なら追加2点':'この順で出港できます'):'燃料5を超える航路は選べない',ok);
 }
