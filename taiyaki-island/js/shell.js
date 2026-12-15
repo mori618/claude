@@ -158,7 +158,7 @@ function openMachine(id,dir=0){
   TI.cur?.unmount?.(); TI.area=m.area; document.body.dataset.area=m.area; document.body.dataset.view='game';
   TI.S.lastIn[m.area]=idx; TI.save(); TI.cur=m;
   $('#nav').style.display=''; $('#homeBtn').style.visibility='';
-  $('#mTitle').textContent=m.name; $('#mSub').textContent=`${TI.AREAS[m.area].name}　${m.no||''}　${idx+1} / ${ms.length}`;
+  $('#mTitle').textContent=m.name; fitTitle(); $('#mSub').textContent=`${TI.AREAS[m.area].name}　${m.no||''}　${idx+1} / ${ms.length}`;
   $('#dots').innerHTML=ms.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('');
   const st=$('#stage'); st.innerHTML=''; st.scrollTop=0; st.classList.remove('slideL','slideR'); void st.offsetWidth; if(dir) st.classList.add(dir>0?'slideL':'slideR');
   m.mount(st);
@@ -303,3 +303,6 @@ for(const [id,no,name,dir,prices,img] of [['L01','L01','たい焼きスロット
     mount(st){ st.appendChild(h(`<iframe src="${dir}/index.html" title="${name}" allow="autoplay"></iframe>`)); },
   });
 }
+
+function fitTitle(){ const el=document.getElementById('mTitle'); if(!el) return; el.style.fontSize=''; if(!el.clientWidth) return; let fs=24; while(el.scrollWidth>el.clientWidth+1&&fs>15){ fs--; el.style.fontSize=fs+'px'; } }
+addEventListener('resize',()=>fitTitle());
