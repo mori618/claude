@@ -35,8 +35,8 @@ v2css('ckitCss',`
 .ck .extShow .big{font-family:"Dela Gothic One";font-size:36px;color:#fff;-webkit-text-stroke:2px #3a1a00}
 /* サイコロ：目の数を小さなたい焼きで出す */
 .die{--d:52px;position:relative;width:var(--d);height:var(--d);flex:none;border-radius:22%;background:linear-gradient(145deg,#fffaf0,#efe0c4);box-shadow:inset 0 -3px 0 #d8c39a,0 4px 0 #8a6a3a,0 6px 10px #0006;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9%}
-.die i{display:flex;align-items:center;justify-content:center}
-.die i img{width:100%;height:100%;object-fit:contain}
+.die i{position:relative;display:block;min-width:0;min-height:0}
+.die i img{position:absolute;left:2%;top:2%;width:96%;height:96%;object-fit:contain}
 .die.roll{animation:dieRoll .18s linear infinite}
 .die.hit{box-shadow:inset 0 -3px 0 #d8c39a,0 0 0 3px var(--gold),0 0 16px #ffd23f}
 .die.dim{filter:grayscale(.6) brightness(.75)}

@@ -26,7 +26,7 @@ v2css('c0408Css',`
 .c05 .hand:empty{width:calc(var(--cw)*1.7);height:calc(var(--cw)*1.42);border:2px dashed rgba(255,236,200,.35);border-radius:10px}
 /* C06 */
 .c06 .pkT{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;width:100%;height:100%;gap:4px;--cw:min(17.5cqw,30cqh)}
-.c06 .pay{display:grid;grid-template-columns:repeat(2,1fr);gap:1px 10px;width:84%;margin-right:10%;padding:5px 8px;border-radius:10px;background:rgba(0,0,0,.32);border:1px solid rgba(255,210,63,.35);font-weight:800;font-size:clamp(9px,3cqw,11px);color:#e8c9b0;line-height:1.35;white-space:nowrap}
+.c06 .pay{display:grid;grid-template-columns:1.25fr 1fr;gap:1px 10px;width:84%;margin-right:10%;padding:5px 8px;border-radius:10px;background:rgba(0,0,0,.32);border:1px solid rgba(255,210,63,.35);font-weight:800;font-size:clamp(9px,3cqw,11px);color:#e8c9b0;line-height:1.35;white-space:nowrap}
 .c06 .pay span:first-child{grid-column:1/3;justify-content:center;gap:10px}
 .c06 .tapHint{font-size:11px;font-weight:800;color:#f5dcc0;opacity:.85;min-height:1.3em}
 .c06 .pay span{display:flex;justify-content:space-between;padding:0 4px;border-radius:4px}

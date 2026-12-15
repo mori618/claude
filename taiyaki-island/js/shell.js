@@ -283,6 +283,8 @@ function boot(){
   const q=new URLSearchParams(location.search);
   // 確認用ページだけ：?anko=N で手持ちを置きかえて試せる（本番のドメインでは効かない）
   if(q.get('anko')&&/^(preview-|localhost)/.test(location.hostname)){ const n=+q.get('anko'); if(n>=0&&n<=1e7){ TI.S.hand=Math.floor(n); TI.save(); } }
+  // 確認用ページだけ：?lk=x100 などで新作スロットの次の結果を決めて演出を試せる
+  TI.DEV=/^(preview-|localhost)/.test(location.hostname)?{lk:q.get('lk')}:{};
   if(q.get('m')&&TI.machines.some(m=>m.id===q.get('m'))) openMachine(q.get('m'));
   else if(q.get('v')==='led') showLedger(); else if(q.get('v')==='bank'){ renderIsland(); showBank(); } else renderIsland();
 }

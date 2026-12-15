@@ -154,7 +154,7 @@ function lslot(o){
     const paid=free?0:bet.get(), unit=free?free.bet:paid;
     if(!TI.begin(ID,paid)){ msg('あんこが足りないよ'); return; }
     busy=true; skip=false; bet.el.disabled=true; q('[data-win]').textContent='0'; q('[data-bet]').textContent=fmt(unit);
-    const d=ri(10000), k=V2.lDraw(T[mode],d), mult=k?V2.LMUL[k]:0, payout=unit*mult;
+    const d=ri(10000), dk=TI.DEV&&TI.DEV.lk, k=(dk&&dk in V2.LMUL)?dk:V2.lDraw(T[mode],d), mult=k?V2.LMUL[k]:0, payout=unit*mult;
     TI.S.pend.res={pay:payout,d,k}; TI.save();
     const wasFree=!!free; free=null; TI.S.last[ID+'free']=null; q('[data-fr]').classList.remove('on');
     q('[data-ln]').innerHTML=''; q('[data-g]').querySelectorAll('.cell').forEach(c=>c.classList.remove('hit','pullL','pullR'));
