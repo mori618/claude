@@ -8,9 +8,9 @@ v2css('m04Css',`
 .m04 .paper{display:flex;flex-direction:column;background:linear-gradient(180deg,#8fd8ff 0%,#3f9ad8 12%,#1a5fa8 40%,#0b2f6a 70%,#050f2a 100%);color:#e8f6ff}
 .m04 .hud{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 26px 0;font-family:"Dela Gothic One";font-size:clamp(11px,3.3cqw,14px);flex:none;color:#0b2552}
 .m04 .hud b{font-weight:400;color:#c8102e}
-.m04 .sea{position:relative;flex:1;min-height:0;display:grid;grid-template-rows:.8fr repeat(5,1fr);padding:2px 24px 4px}
-.m04 .o2{position:absolute;top:2px;bottom:4px;width:12px;display:flex;flex-direction:column-reverse;gap:2px}
-.m04 .o2.l{left:6px}.m04 .o2.r{right:6px}
+.m04 .sea{position:relative;flex:1;min-height:0;display:grid;grid-template-rows:.8fr repeat(5,1fr);padding:2px 16px 4px 34px}
+.m04 .o2{position:absolute;top:2px;bottom:4px;width:8px;display:flex;flex-direction:column-reverse;gap:2px}
+.m04 .o2.l{left:3px}.m04 .o2.r{right:4px}
 .m04 .o2 i{flex:1;border-radius:4px;background:#7fe8ff;box-shadow:0 0 6px #7fe8ffaa,inset 0 0 0 1px #fff8}
 .m04 .o2 i.u{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff22}
 .m04 .o2 i.need{background:#ff6b8b;box-shadow:0 0 6px #ff6b8baa}
@@ -19,7 +19,7 @@ v2css('m04Css',`
 .m04 .surf .ship{position:relative;width:34%;height:62%;max-height:30px;border-radius:0 0 40% 40%;background:#c8102e;box-shadow:inset 0 3px 0 #fff}
 .m04 .surf .ship b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(9px,2.8cqw,11px);color:#fff}
 .m04 .row{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:2px 0;border-top:1px dashed #ffffff26}
-.m04 .row>em{position:absolute;left:-22px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;font-size:9px;color:#bfe8ff;width:20px;text-align:center}
+.m04 .row>em{position:absolute;left:-23px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;font-size:9px;color:#bfe8ff;width:21px;text-align:center}
 .m04 .site{position:relative;border:none;border-radius:10px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:4px;line-height:1.1;
   background:linear-gradient(180deg,#2a6ab0,#163e78);box-shadow:inset 0 0 0 1px #ffffff30;color:#e8f6ff;min-height:0}
 .m04 .site b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(13px,4cqw,17px);color:#ffd23f}
@@ -55,7 +55,7 @@ function render(){
   m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>BETを選んで 潜る</div>
     <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>潜る</span></button><button class="sideBtn" data-nx disabled>次の段<small data-nx2>消費＋帰り</small></button></div>`);
   st.appendChild(m);
-  q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle') begin(); else if(phase==='dive') surface('return'); };
+  let t0=0; q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle'){ t0=Date.now(); begin(); } else if(phase==='dive'&&Date.now()-t0>900) surface('return'); };
   q('[data-sea]').addEventListener('click',e=>{ const b=e.target.closest('.site'); if(b&&phase==='dive') dive(+b.dataset.d,+b.dataset.c); });
   q('[data-how]').onclick=()=>howTo('深海調査の帰り道',`上から<b>5段</b>、各段に3つの調査地点。<b>真下か斜め下</b>へ1段ずつ潜り、着いた地点の試料を取ります。<br>酸素は<b>12</b>。各地点に「酸素いくつ使うか」と「何点か」が出ています。帰るには<b>今の深さの段の数と同じ酸素</b>が要り、帰れなくなる地点には潜れません。<br><b>浮上</b>でその場で精算。45秒たつと自動で浮上します。いちばん下の段だけ、試料の代わりに<b>化石</b>（半々で0点か3点）を選べます。最大11点。<br>得点は、0点0%・1点10%・2点25%・3点40%・4点55%・5点70%・6点85%・<b>7点100%</b>・8点105%・9点110%・10点120%・<b>11点140%</b>の率でBETにかけて払い戻し。`);
   best(); drawO2(); requestAnimationFrame(()=>placeDiver());

@@ -54,7 +54,7 @@ function render(){
     <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>はじめる</span></button><button class="sideBtn" data-tl disabled>手数<small data-tl2>8手以内で全店＋1</small></button></div>`);
   st.appendChild(m);
   drawIdle();
-  q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle') begin(); else if(phase==='play') finishNow(); };
+  let t0=0; q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle'){ t0=Date.now(); begin(); } else if(phase==='play'&&Date.now()-t0>900) finishNow(); };
   q('[data-how]').onclick=()=>howTo('地下街の停電を救え',`まん中の<b>電源</b>から、四隅の<b>4軒の店</b>まで電気を通します。配線のマスを<b>タップすると90度</b>回ります（まん中は動きません）。<br>回せるのは<b>12回まで</b>、時間は60秒。電気が通っている道を回すと、その先の店も消えます。赤い点は、電気がそこで途切れている場所です。<br>点いた店1軒<b>2点</b>、<b>8手以内</b>に4軒とも点けると<b>追加1点</b>で最大9点。<b>確定</b>ボタンでいつでも終えられます。<br>得点は、0点0%・1点10%・2点30%・3点45%・4点65%・5点80%・<b>6点100%</b>・7点110%・8点120%・<b>9点140%</b>の率でBETにかけて払い戻し。`);
   best();
 }
