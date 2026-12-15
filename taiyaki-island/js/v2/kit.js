@@ -8,6 +8,7 @@
 v2css('kitCss',`
 .sm .paper{display:flex;flex-direction:column}
 .sm .nHud .chip3 i{width:11px;height:11px}
+.sm .paper .nHud{background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),#5a0412 calc(25% - 2px) 25%),radial-gradient(circle at 50% 120%,#ffffff55 0 30%,transparent 31%) 0 0/25% 100% repeat-x,linear-gradient(180deg,#e0263f,#a8102a);box-shadow:0 3px 0 #ffd23f}
 .sm .stage{position:relative;flex:1;min-height:0;margin-top:24px}
 .sm .pop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:8;font-family:"Dela Gothic One";font-size:clamp(18px,6.4cqw,28px);color:#fff;-webkit-text-stroke:2px #6d0a1e;paint-order:stroke fill;white-space:nowrap;pointer-events:none;animation:pop .3s}
 .sm .pop.ok{color:var(--gold)}.sm .pop.ng{color:#cfe2ff;-webkit-text-stroke-color:#1f3f86}

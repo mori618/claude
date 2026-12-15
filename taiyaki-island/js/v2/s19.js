@@ -19,6 +19,13 @@ v2css('s19Css',`
 .s19 .beats i{width:clamp(22px,7cqw,30px);height:clamp(22px,7cqw,30px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:"Dela Gothic One";font-size:12px;color:#ffe9d6;background:#ffffff18;box-shadow:inset 0 0 0 2px #ffffff40;transition:all .06s}
 .s19 .beats i.on{background:#ffd23f;color:#6d0a1e;box-shadow:0 0 12px #ffd23f}
 .s19 .beats i.you{box-shadow:inset 0 0 0 2px #ffd23f}
+.s19 .hyo{position:absolute;left:50%;top:34%;width:clamp(90px,34cqw,140px);height:clamp(60px,22cqw,90px);transform:translate(-50%,-50%);pointer-events:none}
+.s19 .hyo b{position:absolute;left:8%;width:84%;height:30%;border-radius:6px;background:linear-gradient(180deg,#e8b878,#a86a2a 60%,#7a4a1a);box-shadow:inset 0 0 0 2px #5a3010,0 4px 0 #3a1a00;transition:transform .07s}
+.s19 .hyo b:first-child{top:4%;transform:rotate(-14deg)}.s19 .hyo b:last-child{bottom:4%;transform:rotate(10deg)}
+.s19 .hyo b::after{content:"";position:absolute;right:8%;top:30%;width:10%;height:40%;border-radius:50%;background:#c8102e}
+.s19 .hyo.hit b:first-child{transform:translateY(55%) rotate(0)}.s19 .hyo.hit b:last-child{transform:translateY(-55%) rotate(0)}
+.s19 .hyo.hit::after{content:"";position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffd23f66,transparent 60%)}
+.s19 .hyo.ghost{opacity:.35}
 .s19 .tap{position:absolute;inset:0;z-index:5}
 .s19 .meter{flex:none;position:relative;width:90%;height:20px;border-radius:10px;background:#0006;box-shadow:inset 0 0 0 2px #ffffff30;overflow:hidden}
 .s19 .meter .ok{position:absolute;top:0;bottom:0;left:50%;background:#7fe0a644;box-shadow:inset 0 0 0 2px #7fe0a6;transform:translateX(-50%)}
@@ -29,14 +36,14 @@ v2css('s19Css',`
 smallMachine({id:'S19',no:'S19',name:'消える拍子木',img:'t07',btnImg:'t02',sec:15,prices:[50,100,150,200],rounds:3,
   note:(p,k)=>`±${TOL[k]}ms`,go:'はじめ',glow:'祭りの提灯',idleMsg:'許容差を選んで はじめ',
   how:`3匹のたい焼きが<b>1・2・3</b>と順に跳ね、<b>4</b>拍目は全員で跳ねます。<br>5拍目は音も光も消えます。同じ間隔で<b>5拍目をタップ</b>してください（画面のどこでも、下の丸いボタンでもOK）。<br>料金でずれの許容が変わります（±60・100・160・230ミリ秒）。<b>3組中2組</b>合えば成功。組ごとに速さが変わります。`,
-  scene:()=>`<div class="lanterns">${[0,1,2,3,4].map(k=>`<i class="lan ${k===4?'you':''}"></i>`).join('')}</div>
+  scene:()=>`<div class="hyo" data-hyo><b></b><b></b></div><div class="lanterns">${[0,1,2,3,4].map(k=>`<i class="lan ${k===4?'you':''}"></i>`).join('')}</div>
     <div class="row">${WHO.map(k=>`<img src="${IMG(k)}">`).join('')}</div>
     <div class="beats">${[1,2,3,4,'?'].map((b,k)=>`<i class="${k===4?'you':''}">${b}</i>`).join('')}</div>
     <div class="meter"><div class="ok" data-ok></div><div class="c"></div><div class="m" data-m></div><span class="lb" style="left:6px">はやい</span><span class="lb" style="right:6px">おそい</span></div>
     <div class="tap" data-tap style="display:none"></div>`,
   idle(ctx){ ctx.hud(`ずれ ±${TOL[ctx.idx]}ms`); ctx.q('[data-ok]').style.width=(TOL[ctx.idx]*2/600*100)+'%'; ctx.q('[data-m]').style.display='none'; },
   async play(ctx){
-    const tol=TOL[ctx.idx]/1000, imgs=ctx.q('.row').querySelectorAll('img'), lans=ctx.q('.lanterns').children, bts=ctx.q('.beats').children, m=ctx.q('[data-m]'), tapEl=ctx.q('[data-tap]');
+    const hyo=ctx.q('[data-hyo]'), tol=TOL[ctx.idx]/1000, imgs=ctx.q('.row').querySelectorAll('img'), lans=ctx.q('.lanterns').children, bts=ctx.q('.beats').children, m=ctx.q('[data-m]'), tapEl=ctx.q('[data-tap]');
     let okN=0,ngN=0; const errs=[];
     for(let k=0;k<3;k++){
       const I=[.62,.52,.72][k]*rand(.94,1.06);
@@ -48,12 +55,12 @@ smallMachine({id:'S19',no:'S19',name:'消える拍子木',img:'t07',btnImg:'t02'
       const r=await ctx.frame(tt=>{ t=tt;
         const b=Math.floor(t/I+1e-6); // 0,1,2,3 が見える拍、4 が自分
         if(b!==lit&&b<4){ lit=b; [...bts].forEach((e,i)=>e.classList.toggle('on',i===b)); [...lans].forEach((e,i)=>e.classList.toggle('on',i===b));
-          imgs.forEach((e,i)=>{ e.classList.toggle('jump',b===3||i===b); }); Snd.tone(b===3?900:1200,.05,'square',.07); setTimeout(()=>imgs.forEach(e=>e.classList.remove('jump')),130); }
-        if(b>=4&&lit<4){ lit=4; [...bts].forEach(e=>e.classList.remove('on')); [...lans].forEach(e=>e.classList.remove('on')); }
+          imgs.forEach((e,i)=>{ e.classList.toggle('jump',b===3||i===b); }); Snd.tone(b===3?900:1200,.05,'square',.07); hyo.classList.remove('ghost'); hyo.classList.add('hit'); setTimeout(()=>{ imgs.forEach(e=>e.classList.remove('jump')); hyo.classList.remove('hit'); },130); }
+        if(b>=4&&lit<4){ lit=4; hyo.classList.add('ghost'); [...bts].forEach(e=>e.classList.remove('on')); [...lans].forEach(e=>e.classList.remove('on')); }
         if(tap!=null) return tap-I*4;
         if(t>I*4+.6) return Infinity;
       });
-      tapEl.style.display='none'; tapEl.onpointerdown=null; ctx.onBtn(null);
+      tapEl.style.display='none'; tapEl.onpointerdown=null; ctx.onBtn(null); hyo.classList.remove('ghost');
       if(r==null) return {};
       const ok=Math.abs(r)<=tol; ok?okN++:ngN++; ctx.chip(k,ok);
       bts[4].classList.add('on'); lans[4].classList.add('on'); setTimeout(()=>{ bts[4].classList.remove('on'); lans[4].classList.remove('on'); },300);
