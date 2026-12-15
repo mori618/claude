@@ -39,7 +39,7 @@ for(let k=0;k<200;k++){ const b=V.M01.boxes(rnd); eq(b.length,6); for(let p=0;p<
   assert(s3.out>0); }
 function ri(n){ return Math.floor(rnd()*n); }
 // L03：全設定で還元96%（リプレイ除く）
-for(const [k,t] of Object.entries(V.LTABLE.L03)){ const m=[0,2,4,8,40,100]; const sum=t.reduce((a,c,i)=>a+c*m[i],0); eq(Math.round(sum/(10000-t[0])*1000)/1000,0.96); }
+for(const id of ['L03','L04','L05','L06']) for(const [k,t] of Object.entries(V.LTABLE[id])){ const m=[0,2,4,8,40,100]; const sum=t.reduce((a,c,i)=>a+c*m[i],0); eq(Math.round(sum/(10000-t[0])*1000)/1000,0.96); }
 eq(V.lDraw(V.LTABLE.L03.std,0),'rep'); eq(V.lDraw(V.LTABLE.L03.std,1499),'rep'); eq(V.lDraw(V.LTABLE.L03.std,1500),'x2'); eq(V.lDraw(V.LTABLE.L03.std,2499),'x100'); eq(V.lDraw(V.LTABLE.L03.std,2500),null);
 for(let k=0;k<300;k++){ for(const kind of [null,'rep','x2','x40','x100']){ const g=V.lGrid(kind,rnd).keys;
   const lines=V.LINES.filter(l=>g[l[0]]===g[l[1]]&&g[l[1]]===g[l[2]]).length+[[0,1,2],[3,4,5],[6,7,8]].filter(l=>g[l[0]]==='head'&&g[l[1]]==='body'&&g[l[2]]==='tail').length;
