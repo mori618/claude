@@ -134,7 +134,7 @@ function hand(i,e){
   const j=shelf.indexOf(c.f);
   if(j<0){ Snd.lose(); e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); msg(`${M.NAME[c.f]}がまだない`); return; }
   shelf.splice(j,1); c.done=true; Snd.win(); const p=centerOf(e); burst(p.x,p.y,8);
-  msg(`${M.NAME[c.f]}を渡した`,true); drawCusts(); drawStall();
+  msg(`${M.NAME[c.f]}を渡した`,true); drawCusts(); drawStall(); if(!(round===M.ROUNDS-1&&setMode)) q('[data-pt]').textContent=pt+custs.filter(x=>x.done).length;
 }
 function settle(p){
   phase='done';
