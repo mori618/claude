@@ -1,0 +1,279 @@
+/* たい焼きアイランド 島のしくみ（統合仕様書2.3 第01・02章）
+   財布（手持ち・銀行）、収支帳、島マップ、絞り込み、お気に入り、開店準備、台の結果画面。
+   台は TI.add({id,area,no,name,sec,kind,prices,maxPay,desc,mount,unmount,busy}) で登録する。
+   kind: 'skill'（腕試し）/'luck'（運試し）。maxPay: 数字か '変動' */
+'use strict';
+
+/* ===== 財布と収支 ===== */
+const W={
+  total(){ return TI.S.hand+TI.S.bank; },
+  deposit(n){ n=Math.floor(n); if(n<=0||n>TI.S.hand) return false; TI.S.bank+=n; setAnko(TI.S.hand-n); drawWallet(); return true; },
+  withdraw(n){ n=Math.floor(n); if(n<=0||n>TI.S.bank) return false; TI.S.bank-=n; setAnko(TI.S.hand+n); drawWallet(); return true; },
+};
+/* 台で遊ぶ前に投入額を引く。足りなければ false。精算までは別の台へ移れない */
+TI.begin=function(id,bet){
+  if(TI.S.pend) return false;
+  if(!pay(bet)) return false;
+  TI.S.pend={id,bet,t:Date.now()}; TI.save(); return true;
+};
+/* 精算。pay は元手込みの総払出。記録してから払う */
+TI.finish=function(id,bet,payout,o={}){
+  payout=Math.max(0,Math.floor(payout));
+  const m=TI.machines.find(x=>x.id===id)||{area:'?'};
+  const e={t:Date.now(),id,a:m.area,bet,pay:payout,sec:o.sec||0};
+  if(o.skill!=null) e.ok=o.skill?1:0;
+  TI.S.ledger.unshift(e); if(TI.S.ledger.length>100) TI.S.ledger.length=100;
+  const L=TI.S.life; for(const k of ['all','a:'+m.area,'m:'+id]){ const x=L[k]=L[k]||{n:0,in:0,out:0,sec:0,ok:0,tries:0}; x.n++; x.in+=bet; x.out+=payout; x.sec+=e.sec; if(e.ok!=null){ x.tries++; x.ok+=e.ok; } }
+  TI.S.played[id]=(TI.S.played[id]||0)+1;
+  TI.S.recent=[id,...TI.S.recent.filter(x=>x!==id)].slice(0,5);
+  TI.S.pend=null; TI.save();
+  if(payout>0) gain(payout); else setAnko(TI.S.hand);
+  return e;
+};
+/* 成功後の銀・金（第03章）。0〜94 通常、95〜98 銀（2倍）、99 金（5倍） */
+TI.silverGold=(r=ri(100))=>r>=99?'gold':r>=95?'silver':'normal';
+
+/* ===== 結果画面（投入・総払出・差額・残高・改善点） ===== */
+TI.result=function(st,{bet,pay,tip,title,again,face='t02'}){
+  const d=pay-bet, cls=d>0?'plus':d<0?'minus':'even';
+  const r=h(`<div class="resCard ${cls}"><div class="rc">
+    <img class="rf" src="${IMG(face)}"><div class="rt">${title||(d>0?'＋'+fmt(d):d<0?'ざんねん':'戻った')}</div>
+    <table><tr><td>投入</td><td>${fmt(bet)}</td></tr><tr><td>総払出</td><td>${fmt(pay)}</td></tr>
+    <tr class="df"><td>差額</td><td>${d>0?'＋':d<0?'−':''}${fmt(Math.abs(d))}</td></tr><tr><td>手持ち</td><td>${fmt(TI.S.hand)}</td></tr></table>
+    ${tip?`<div class="tip">${tip}</div>`:''}
+    <div class="rb"><button class="pill" data-a>同じ台で</button><button class="pill dark" data-l>記録帳</button><button class="pill dark" data-m>マップ</button></div></div></div>`);
+  st.appendChild(r);
+  r.querySelector('[data-a]').onclick=()=>{ Snd.click(); r.remove(); again&&again(); };
+  r.querySelector('[data-l]').onclick=()=>{ Snd.click(); showLedger(); };
+  r.querySelector('[data-m]').onclick=()=>{ Snd.click(); renderIsland(); };
+  return r;
+};
+
+/* ===== 上の帯 ===== */
+function drawWallet(){
+  const b=$('#bankV'); if(b) b.textContent=fmt(TI.S.bank);
+  const j=$('#jpV'); if(j) j.textContent=fmt(TI.S.jp);
+}
+
+/* ===== 島マップ ===== */
+const FILTERS=[['now','今遊べる'],['skill','腕試し'],['luck','運試し'],['short','30秒以内'],['new','未体験']];
+let mapArea='all', mapF=new Set();
+function minPrice(m){ return Math.min(...(m.prices||[0])); }
+function pass(m){
+  for(const f of mapF){
+    if(f==='now'&&minPrice(m)>TI.S.hand) return false;
+    if(f==='skill'&&m.kind!=='skill') return false;
+    if(f==='luck'&&m.kind!=='luck') return false;
+    if(f==='short'&&!(m.sec<=30)) return false;
+    if(f==='new'&&TI.S.played[m.id]) return false;
+  }
+  return mapArea==='all'||m.area===mapArea;
+}
+function priceTxt(m){ const p=m.prices||[]; if(!p.length) return ''; return p.length===1?fmt(p[0]):`${fmt(p[0])}〜${fmt(p[p.length-1])}`; }
+function cardHTML(m){
+  const fav=TI.S.fav.includes(m.id), pend=TI.S.pend?.id===m.id;
+  return `<div class="mCard ${TI.AREAS[m.area].theme}" data-id="${m.id}">
+    <img src="${IMG(m.img||TI.AREAS[m.area].img)}"><div class="mi">
+    <div class="mn"><span class="no">${m.no||''}</span>${m.name}</div>
+    <div class="mt"><span>${priceTxt(m)}あんこ</span><span>${m.sec?'約'+m.sec+'秒':''}</span><span class="${m.kind}">${m.kind==='skill'?'腕試し':'運試し'}</span></div>
+    <div class="mm">${pend?'<b>前回の続き</b>':'最大 '+(typeof m.maxPay==='number'?fmt(m.maxPay):m.maxPay||'変動')}${TI.S.played[m.id]?'':'<i>未体験</i>'}</div></div>
+    <button class="star ${fav?'on':''}" data-star aria-label="お気に入り"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button></div>`;
+}
+function renderIsland(tab){
+  if(TI.cur?.busy?.()) return;
+  TI.cur?.unmount?.(); TI.cur=null; TI.area=null; document.body.dataset.area=''; document.body.dataset.view='map';
+  $('#nav').style.display='none'; $('#homeBtn').style.visibility='hidden';
+  const st=$('#stage'); st.innerHTML='';
+  if(tab==='fav') return renderFav(st);
+  const ms=TI.machines.filter(pass);
+  const wrap=h(`<div id="island">
+    <div class="isTitle"><img src="${IMG('t02')}">たい焼きアイランド<img src="${IMG('t02')}"></div>
+    <div class="jpBar">共通ジャックポット <b>${fmt(TI.S.jp)}</b></div>
+    <div class="aTabs"><button data-a="all" class="${mapArea==='all'?'on':''}">すべて</button>${Object.entries(TI.AREAS).map(([k,a])=>`<button data-a="${k}" class="${mapArea===k?'on':''}">${a.name}</button>`).join('')}</div>
+    <div class="fTabs">${FILTERS.map(([k,n])=>`<button data-f="${k}" class="${mapF.has(k)?'on':''}">${n}</button>`).join('')}</div>
+    ${TI.S.recent.length&&mapArea==='all'&&!mapF.size?`<div class="sec">最近の台</div><div class="recent">${TI.S.recent.map(id=>TI.machines.find(m=>m.id===id)).filter(Boolean).map(m=>`<button data-go="${m.id}"><img src="${IMG(m.img||TI.AREAS[m.area].img)}">${m.name}</button>`).join('')}</div>`:''}
+    <div class="list"></div></div>`);
+  const list=wrap.querySelector('.list');
+  for(const [k,a] of Object.entries(TI.AREAS)){
+    const am=ms.filter(m=>m.area===k); if(!am.length) continue;
+    list.appendChild(h(`<div class="sec ${a.theme}"><b>${a.name}</b><span>${a.sub}　${a.desc}</span></div>`));
+    am.forEach(m=>list.insertAdjacentHTML('beforeend',cardHTML(m)));
+  }
+  if(!ms.length) list.appendChild(h(`<div class="empty">条件に合う台がありません</div>`));
+  wrap.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ Snd.click(); mapArea=b.dataset.a; renderIsland(); });
+  wrap.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ Snd.click(); const f=b.dataset.f; mapF.has(f)?mapF.delete(f):mapF.add(f); renderIsland(); });
+  wrap.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openMachine(b.dataset.go));
+  bindCards(wrap);
+  st.appendChild(wrap); st.scrollTop=0;
+  checkBroke();
+}
+function bindCards(root){
+  root.querySelectorAll('.mCard').forEach(c=>{
+    c.onclick=e=>{ if(e.target.closest('[data-star]')) return; openMachine(c.dataset.id); };
+    c.querySelector('[data-star]').onclick=()=>{ Snd.click(); const id=c.dataset.id, f=TI.S.fav;
+      if(f.includes(id)) f.splice(f.indexOf(id),1); else { if(f.length>=8){ banner('お気に入りは8台まで','small'); return; } f.push(id); }
+      TI.save(); c.querySelector('[data-star]').classList.toggle('on',f.includes(id)); };
+  });
+}
+function renderFav(st){
+  document.body.dataset.view='fav';
+  const w=h(`<div id="island"><div class="isTitle small">お気に入り</div><div class="favNote">8台まで。上下の矢印で並べかえ</div><div class="list"></div></div>`);
+  const list=w.querySelector('.list');
+  const f=TI.S.fav.map(id=>TI.machines.find(m=>m.id===id)).filter(Boolean);
+  if(!f.length) list.appendChild(h(`<div class="empty">台のカードの星を押すと、ここに並びます</div>`));
+  f.forEach((m,i)=>{ const row=h(`<div class="favRow">${cardHTML(m)}<div class="ud"><button data-u ${i?'':'disabled'}>上</button><button data-d ${i<f.length-1?'':'disabled'}>下</button></div></div>`);
+    row.querySelector('[data-u]').onclick=()=>{ const a=TI.S.fav; [a[i-1],a[i]]=[a[i],a[i-1]]; TI.save(); renderIsland('fav'); };
+    row.querySelector('[data-d]').onclick=()=>{ const a=TI.S.fav; [a[i+1],a[i]]=[a[i],a[i+1]]; TI.save(); renderIsland('fav'); };
+    list.appendChild(row); });
+  bindCards(w); st.appendChild(w);
+}
+
+/* ===== 台を開く ===== */
+function areaMachines(a){ return TI.machines.filter(m=>m.area===a); }
+function openMachine(id,dir=0){
+  const m=TI.machines.find(x=>x.id===id); if(!m) return;
+  if(TI.S.pend&&TI.S.pend.id!==id){ const p=TI.machines.find(x=>x.id===TI.S.pend.id);
+    ask({title:'精算がまだの台があります',body:`${p?p.name:'前の台'}の続きを先に終えてください`,face:'t14',buttons:[{label:'その台へ',value:1},{label:'とじる',value:0,cls:'dark'}]}).then(v=>{ if(v&&p) openMachine(p.id); });
+    return; }
+  const ms=areaMachines(m.area), idx=ms.indexOf(m);
+  if(TI.cur?.busy?.()) return;
+  Snd.init(); Snd.click();
+  TI.cur?.unmount?.(); TI.area=m.area; document.body.dataset.area=m.area; document.body.dataset.view='game';
+  TI.S.lastIn[m.area]=idx; TI.save(); TI.cur=m;
+  $('#nav').style.display=''; $('#homeBtn').style.visibility='';
+  $('#mTitle').textContent=m.name; $('#mSub').textContent=`${TI.AREAS[m.area].name}　${m.no||''}　${idx+1} / ${ms.length}`;
+  $('#dots').innerHTML=ms.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('');
+  const st=$('#stage'); st.innerHTML=''; st.scrollTop=0; st.classList.remove('slideL','slideR'); void st.offsetWidth; if(dir) st.classList.add(dir>0?'slideL':'slideR');
+  m.mount(st);
+  checkBroke();
+}
+function step(d){ if(!TI.area||TI.cur?.busy?.()||TI.S.pend) return; const ms=areaMachines(TI.area); const i=(ms.indexOf(TI.cur)+d+ms.length)%ms.length; openMachine(ms[i].id,d); }
+
+/* ===== 銀行 ===== */
+function showBank(){
+  const a=$('#ask'); a.innerHTML='';
+  let v=0;
+  const d=h(`<div class="dlg bank"><h2>銀行</h2>
+    <div class="bk"><div><small>手持ち</small><b data-h>${fmt(TI.S.hand)}</b></div><div><small>銀行</small><b data-b>${fmt(TI.S.bank)}</b></div></div>
+    <div class="amt"><button data-s="-1000">−1000</button><button data-s="-100">−100</button><b data-v>0</b><button data-s="100">＋100</button><button data-s="1000">＋1000</button></div>
+    <div class="btns"><button class="pill" data-dep>預ける</button><button class="pill mint" data-wd>引き出す</button></div>
+    <p class="bn">手数料なし。銀行のあんこは台で自動では使いません</p>
+    <div class="btns"><button class="pill dark" data-x>とじる</button></div></div>`);
+  const show=()=>{ d.querySelector('[data-v]').textContent=fmt(v); d.querySelector('[data-h]').textContent=fmt(TI.S.hand); d.querySelector('[data-b]').textContent=fmt(TI.S.bank); };
+  d.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ Snd.click(); v=Math.max(0,v+ +b.dataset.s); show(); });
+  d.querySelector('[data-dep]').onclick=()=>{ const n=Math.min(v,TI.S.hand); if(W.deposit(n)){ Snd.coin(); v=0; show(); } };
+  d.querySelector('[data-wd]').onclick=()=>{ const n=Math.min(v,TI.S.bank); if(W.withdraw(n)){ Snd.coin(); v=0; show(); } };
+  d.querySelector('[data-x]').onclick=()=>{ Snd.click(); a.classList.remove('show'); checkBroke(); };
+  a.appendChild(d); a.classList.add('show');
+  // はじめて開いたときだけ、手持ちが1,300以上なら1,000預けるのを提案
+  if(!TI.S.bankHint&&TI.S.hand>=1300){ TI.S.bankHint=true; TI.save(); v=1000; show();
+    d.querySelector('.bn').textContent='1,000あんこを預けてみませんか。残り300あんこで、新作スロットのBET100を3回、または小型の最低額を6回遊べます'; }
+}
+
+/* ===== 記録帳（収支帳） ===== */
+let ledScope='all';
+function showLedger(){
+  if(TI.cur?.busy?.()) return;
+  TI.cur?.unmount?.(); TI.cur=null; TI.area=null; document.body.dataset.area=''; document.body.dataset.view='led';
+  $('#nav').style.display='none'; $('#homeBtn').style.visibility='hidden';
+  const st=$('#stage'); st.innerHTML='';
+  const life=k=>TI.S.life[k]||{n:0,in:0,out:0,sec:0,ok:0,tries:0};
+  const rate=x=>x.in?(x.out/x.in*100).toFixed(1)+'%':'未計測';
+  const name=id=>TI.machines.find(m=>m.id===id)?.name||id;
+  const rows=TI.S.ledger.filter(e=>ledScope==='all'||e.a===ledScope);
+  const L=life(ledScope==='all'?'all':'a:'+ledScope);
+  const played=Object.keys(TI.S.played).filter(id=>TI.machines.some(m=>m.id===id)).length;
+  const LV=[[58,'島の主'],[45,'親方'],[30,'名人'],[15,'案内人'],[5,'常連'],[0,'見習い']];
+  const lv=LV.find(([n])=>played>=n)[1];
+  const w=h(`<div id="island" class="ledger"><div class="isTitle small">記録帳</div>
+    <div class="lvRow">島レベル <b>${lv}</b>　遊んだ台 ${played} / ${TI.machines.length}</div>
+    <div class="aTabs"><button data-s="all" class="${ledScope==='all'?'on':''}">全館</button>${Object.entries(TI.AREAS).map(([k,a])=>`<button data-s="${k}" class="${ledScope===k?'on':''}">${a.name}</button>`).join('')}</div>
+    <div class="sum"><div><small>回数</small><b>${fmt(L.n)}</b></div><div><small>投入</small><b>${fmt(L.in)}</b></div><div><small>払出</small><b>${fmt(L.out)}</b></div><div><small>純増</small><b class="${L.out-L.in>=0?'p':'m'}">${L.out-L.in>=0?'＋':'−'}${fmt(Math.abs(L.out-L.in))}</b></div><div><small>還元率</small><b>${rate(L)}</b></div><div><small>技術成功率</small><b>${L.tries?Math.round(L.ok/L.tries*100)+'%':'未計測'}</b></div></div>
+    <div class="sec">直近の${rows.length}件（最大100件）</div>
+    <div class="led">${rows.map(e=>{ const d=e.pay-e.bet; return `<div><span>${name(e.id)}</span><span>${fmt(e.bet)} → ${fmt(e.pay)}</span><b class="${d>=0?'p':'m'}">${d>0?'＋':d<0?'−':''}${fmt(Math.abs(d))}</b></div>`; }).join('')||'<p class="empty">まだ記録がありません</p>'}</div>
+    <p class="bn">銀行への出し入れと開店準備は収支に入りません${TI.S.gift?`（開店準備で受け取った合計 ${fmt(TI.S.gift)}）`:''}</p>
+  </div>`);
+  w.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ Snd.click(); ledScope=b.dataset.s; showLedger(); });
+  st.appendChild(w);
+}
+
+/* ===== 開店準備（手持ち＋銀行が10未満、精算待ちなし） ===== */
+async function checkBroke(){
+  await sleep(300);
+  if(TI.S.pend||$('#ask').classList.contains('show')) return;
+  if(TI.S.hand>=10) return;
+  if(TI.S.bank>0){ const v=await ask({title:'手持ちが少なくなりました',body:`銀行に ${fmt(TI.S.bank)} あんこあります`,face:'t13',buttons:[{label:'銀行を開く',value:1},{label:'あとで',value:0,cls:'dark'}]}); if(v) showBank(); return; }
+  openShop();
+}
+function openShop(){
+  // 見本の看板3枚を順に並べると500あんこ。時間制限なし
+  const SIGNS=[['t00','たい焼き'],['t02','焼きたて'],['t08','あまあま']];
+  const order=[0,1,2], shown=[0,1,2].sort(()=>Math.random()-.5); let got=[];
+  const a=$('#ask'); a.innerHTML='';
+  const d=h(`<div class="dlg shop"><h2>開店準備</h2><p>見本と同じ順に看板を並べると、500あんこで屋台を開けます</p>
+    <div class="smp">${order.map(i=>`<div><img src="${IMG(SIGNS[i][0])}"><span>${SIGNS[i][1]}</span></div>`).join('')}</div>
+    <div class="slots">${order.map(()=>`<div></div>`).join('')}</div>
+    <div class="pool">${shown.map(i=>`<button data-k="${i}"><img src="${IMG(SIGNS[i][0])}"><span>${SIGNS[i][1]}</span></button>`).join('')}</div>
+    <div class="btns"><button class="pill dark" data-r>やり直す</button></div></div>`);
+  const slots=d.querySelectorAll('.slots div');
+  d.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{ if(b.disabled) return; Snd.click(); b.disabled=true; got.push(+b.dataset.k);
+    slots[got.length-1].innerHTML=b.innerHTML;
+    if(got.length===3){
+      if(got.every((k,i)=>k===order[i])){
+        if(W.total()>=10||TI.S.pend){ a.classList.remove('show'); return; } // 二重受取を防ぐ
+        a.classList.remove('show'); TI.S.gift=(TI.S.gift||0)+500; gain(500); Snd.win(); banner('開店！　＋500','gold small');
+      } else { Snd.lose(); d.querySelector('p').textContent='順番がちがいます。やり直してください'; }
+    } });
+  d.querySelector('[data-r]').onclick=()=>{ Snd.click(); got=[]; slots.forEach(s=>s.innerHTML=''); d.querySelectorAll('[data-k]').forEach(b=>b.disabled=false); };
+  a.appendChild(d); a.classList.add('show');
+}
+
+/* ===== 起動 ===== */
+function boot(){
+  TI.load();
+  document.body.insertAdjacentHTML('afterbegin',`<div id="bg"></div><div id="bgPattern"></div>`);
+  $('#app').innerHTML=`
+    <div id="top">
+      <button class="iconBtn" id="homeBtn"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>島へ</button>
+      <div class="box" id="ankoBox"><div class="lb"><img src="${IMG('t00')}">手持ち</div><div class="v" id="ankoV">0</div></div>
+      <button class="box sub" id="bankBox"><div class="lb">銀行</div><div class="v" id="bankV">0</div><div class="lb jp">JP <span id="jpV">0</span></div></button>
+      <button class="iconBtn" id="sndBtn"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg></button>
+    </div>
+    <div id="nav">
+      <button class="arrow" id="prevBtn"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <div id="navMid"><div id="mTitle"></div><div id="mSub"></div><div id="dots"></div></div>
+      <button class="arrow" id="nextBtn"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+    </div>
+    <div id="stage"></div>
+    <div id="bottom"><button data-v="map">マップ</button><button data-v="led">記録帳</button><button data-v="fav">お気に入り</button></div>`;
+  setAnko(TI.S.hand,false); drawWallet();
+  $('#homeBtn').onclick=()=>{ if(TI.cur?.busy?.()||TI.S.pend) return; Snd.click(); renderIsland(); };
+  $('#bankBox').onclick=()=>{ if(TI.cur?.busy?.()||TI.S.pend) return; Snd.click(); showBank(); };
+  $('#prevBtn').onclick=()=>step(-1); $('#nextBtn').onclick=()=>step(1);
+  $('#bottom').onclick=e=>{ const b=e.target.closest('[data-v]'); if(!b) return; Snd.init(); Snd.click(); b.dataset.v==='led'?showLedger():renderIsland(b.dataset.v==='fav'?'fav':undefined); };
+  Snd.on=TI.S.snd!==false;
+  const sb=$('#sndBtn'); const upd=()=>{ sb.querySelector('.w').style.display=Snd.on?'':'none'; sb.style.opacity=Snd.on?1:.6; };
+  sb.onclick=()=>{ Snd.init(); Snd.on=!Snd.on; TI.S.snd=Snd.on; TI.save(); upd(); Snd.click(); }; upd();
+  let sx=null; $('#nav').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+  $('#nav').addEventListener('touchend',e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>50) step(dx<0?1:-1); sx=null; });
+  document.addEventListener('pointerdown',()=>Snd.init(),{once:true});
+  fxInit();
+  const q=new URLSearchParams(location.search);
+  if(q.get('m')&&TI.machines.some(m=>m.id===q.get('m'))) openMachine(q.get('m'));
+  else if(q.get('v')==='led') showLedger(); else if(q.get('v')==='bank'){ renderIsland(); showBank(); } else renderIsland();
+}
+
+/* ===== L01・L02（無印と2の島用コピー）。中身はそのまま、財布だけ島とつなぐ ===== */
+window.TI_syncAnko=(v,id)=>{ if(!Number.isFinite(v)) return; const before=TI.S.hand; if(v===before) return;
+  // 島用コピーの手持ちの増減を、その台の収支として記録する（投入と払出は差額から分ける）
+  if(id){ const d=v-before, k=['all','a:L','m:'+id], L=TI.S.life;
+    for(const x of k){ const o=L[x]=L[x]||{n:0,in:0,out:0,sec:0,ok:0,tries:0}; if(d<0) o.in+=-d; else o.out+=d; }
+    TI.S.played[id]=(TI.S.played[id]||0)+1; TI.S.recent=[id,...TI.S.recent.filter(x=>x!==id)].slice(0,5); }
+  setAnko(v); };
+window.TI_broke=()=>{ renderIsland(); };
+addEventListener('storage',e=>{ if(e.key!==KEY||!e.newValue) return; try{ const s=JSON.parse(e.newValue); if(Number.isFinite(s.hand)&&s.hand!==TI.S.hand){ TI.S.hand=s.hand; setAnko(s.hand); } }catch(_){} });
+for(const [id,no,name,dir,prices,img] of [['L01','L01','たい焼きスロット','slot1',[50,100,150,200,300,500,1000],'t00'],['L02','L02','たい焼きスロット2','slot2',[50],'t30']]){
+  TI.add({id,no,area:'L',name,dir,img,sec:0,kind:'luck',prices,maxPay:'変動',desc:'公開中の台の島用コピー',
+    mount(st){ st.appendChild(h(`<iframe src="${dir}/index.html" title="${name}" allow="autoplay"></iframe>`)); },
+  });
+}

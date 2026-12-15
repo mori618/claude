@@ -1,0 +1,135 @@
+/* たい焼きアイランド 島のしくみ（地図・財布・記録帳・結果） 統合仕様書2.3 第01・02章 */
+.t-port{--c1:#2f7fd0;--c2:#1a4f96;--c3:#0b2552;--rim:#7a5a12;--glow:90,170,255}
+.t-pier{--c1:#2bb3b0;--c2:#16807e;--c3:#0a3d40;--rim:#7a5a12;--glow:70,230,220}
+.t-jp{--c1:#e0a020;--c2:#a86a08;--c3:#4a2a02;--rim:#9a2a10;--glow:255,200,60}
+body[data-area=M] #bg{background:radial-gradient(circle at 50% 25%,rgba(80,160,255,.32),transparent 60%),radial-gradient(circle at 10% 90%,rgba(255,170,40,.2),transparent 50%),#081a33}
+body[data-area=P] #bg{background:radial-gradient(circle at 50% 25%,rgba(60,220,210,.3),transparent 60%),radial-gradient(circle at 90% 85%,rgba(255,210,63,.18),transparent 50%),#071f22}
+body[data-area=J] #bg{background:radial-gradient(circle at 50% 25%,rgba(255,200,60,.32),transparent 60%),radial-gradient(circle at 10% 90%,rgba(255,60,90,.22),transparent 50%),#1e0f05}
+body[data-area=S] #bg{background:radial-gradient(circle at 50% 30%,rgba(75,215,147,.32),transparent 60%),radial-gradient(circle at 10% 90%,rgba(255,170,40,.28),transparent 50%),#0b1f18}
+body[data-area=C] #bg{background:radial-gradient(circle at 50% 25%,rgba(150,60,255,.32),transparent 60%),radial-gradient(circle at 10% 90%,rgba(255,43,138,.25),transparent 50%),#0d0620}
+
+/* 上の帯：手持ちを大きく、銀行とJPは小さく */
+#top{gap:5px}
+#homeBtn{padding:0 8px}
+.box.sub{flex:none;border:2px solid #4a6a9a;background:linear-gradient(180deg,#14223a,#0a1222);color:inherit;text-align:right;padding:1px 7px;min-width:78px;font:inherit;cursor:pointer}
+.box.sub .lb{color:#9cc3ff;justify-content:flex-end}
+.box.sub .v{font-size:14px;color:#cfe2ff;text-shadow:none}
+.box.sub .lb.jp{color:#ffd23f;font-size:9px;letter-spacing:0}
+.box.sub:active{transform:translateY(2px)}
+
+/* 下の帯 */
+#bottom{flex:none;display:flex;gap:6px;width:100%;margin-top:6px}
+#bottom button{flex:1;height:42px;border:none;border-radius:12px;font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:13px;letter-spacing:1px;color:#ffd9c2;
+  background:linear-gradient(180deg,#4a2a5a,#2a1033);box-shadow:0 3px 0 #120616}
+#bottom button:active{transform:translateY(2px);box-shadow:0 1px 0 #120616}
+body[data-view=map] #bottom [data-v=map],body[data-view=led] #bottom [data-v=led],body[data-view=fav] #bottom [data-v=fav]{color:#5a1e00;background:linear-gradient(180deg,#fff1b8,#ffc23a 60%,#e8890c);box-shadow:0 3px 0 #8a4b0f}
+body[data-view=game] #bottom{display:none}
+
+/* 地図 */
+#island{width:100%;align-items:stretch;gap:8px}
+#island .isTitle{align-self:center;font-size:clamp(22px,7.4vw,32px)}
+#island .isTitle img{width:clamp(30px,9vw,40px)}
+.isTitle.small{font-size:24px!important}
+.jpBar{align-self:center;padding:4px 14px;border-radius:999px;font-weight:800;font-size:12px;color:#ffe9b0;background:linear-gradient(180deg,#5a2a05,#2a1003);box-shadow:0 0 0 2px #e0a020,0 0 14px rgba(255,190,60,.4)}
+.jpBar b{font-family:"Dela Gothic One";font-weight:400;font-size:17px;color:var(--gold);margin-left:4px}
+.aTabs,.fTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px;flex:none}
+.aTabs::-webkit-scrollbar,.fTabs::-webkit-scrollbar{display:none}
+.aTabs button,.fTabs button{flex:none;height:34px;padding:0 12px;border:none;border-radius:999px;font-weight:800;font-size:12px;color:#ffd9c2;background:#2a1033;box-shadow:inset 0 0 0 2px #5a3a6a;white-space:nowrap}
+.fTabs button{height:30px;font-size:11px;padding:0 10px}
+.aTabs button.on{color:#5a1e00;background:linear-gradient(180deg,#fff1b8,#ffc23a);box-shadow:0 0 0 2px #8a4b0f}
+.fTabs button.on{color:#0b3322;background:linear-gradient(180deg,#e2ffe9,#7fe0a6);box-shadow:0 0 0 2px #11573a}
+.sec{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:8px 2px 0;font-weight:800;font-size:11px;color:#ffb27a}
+.sec b{font-family:"Dela Gothic One";font-weight:400;font-size:17px;letter-spacing:1px;color:var(--gold);text-shadow:0 2px 0 var(--deep)}
+.sec span{color:#e8c9b0;font-size:11px}
+.recent{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}
+.recent button{flex:none;display:flex;align-items:center;gap:4px;height:38px;padding:0 10px 0 4px;border:none;border-radius:12px;font-weight:800;font-size:11px;color:#fff;background:#3a1a46;box-shadow:inset 0 0 0 2px #7a4a8a}
+.recent img{width:30px;height:30px;object-fit:contain}
+.list{display:flex;flex-direction:column;gap:8px;padding-bottom:10px}
+.mCard{position:relative;display:flex;align-items:center;gap:10px;padding:8px 44px 8px 8px;border-radius:16px;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,var(--c1),var(--c2) 50%,var(--c3));box-shadow:0 0 0 2px var(--gold),0 0 0 4px var(--rim),0 6px 12px rgba(0,0,0,.45)}
+.mCard:active{transform:translateY(2px)}
+.mCard>img{width:58px;height:58px;flex:none;object-fit:contain;filter:drop-shadow(0 3px 4px #0007)}
+.mi{flex:1;min-width:0}
+.mn{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:16px;line-height:1.25;text-shadow:0 2px 0 rgba(0,0,0,.45);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mn .no{font-family:inherit;font-size:10px;margin-right:6px;padding:1px 5px;border-radius:6px;background:rgba(0,0,0,.35);color:#ffe9b0;vertical-align:2px}
+.mt{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:2px;font-weight:800;font-size:11px;color:#fff3df}
+.mt .skill{color:#0b3322;background:#bff5d4;border-radius:6px;padding:0 5px}
+.mt .luck{color:#4a0a1e;background:#ffd0dd;border-radius:6px;padding:0 5px}
+.mm{margin-top:2px;font-weight:800;font-size:11px;color:#ffe08a}
+.mm b{color:#fff;background:#c8102e;border-radius:6px;padding:0 6px}
+.mm i{font-style:normal;margin-left:8px;color:#bfe0ff}
+.star{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;border-radius:50%;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
+.star svg{width:22px;height:22px;fill:none;stroke:#ffe9b0;stroke-width:2;stroke-linejoin:round}
+.star.on svg{fill:var(--gold);stroke:#8a4b0f}
+.empty{padding:24px 10px;text-align:center;font-weight:800;font-size:13px;color:#e8c9b0}
+.favNote{text-align:center;font-weight:800;font-size:11px;color:#e8c9b0;margin-top:-4px}
+.favRow{display:flex;gap:6px;align-items:stretch}
+.favRow .mCard{flex:1;min-width:0}
+.ud{display:flex;flex-direction:column;gap:4px}
+.ud button{flex:1;width:40px;border:none;border-radius:10px;font-weight:800;font-size:12px;color:#ffd9c2;background:#3a1a46}
+.ud button:disabled{opacity:.3}
+
+/* 結果カード */
+.resCard{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,4,20,.6);backdrop-filter:blur(2px)}
+.resCard .rc{width:min(340px,100%);padding:16px 16px 14px;border-radius:24px;text-align:center;background:linear-gradient(160deg,rgba(70,16,46,.97),rgba(22,8,40,.98));
+  box-shadow:0 0 0 2px rgba(255,210,63,.85),0 0 0 7px rgba(255,210,63,.14),0 0 50px rgba(255,140,40,.45);animation:dlgIn .35s cubic-bezier(.2,1.5,.4,1) forwards;transform:scale(.4);opacity:0}
+.resCard .rf{width:84px;height:84px;object-fit:contain;margin-top:-50px;filter:drop-shadow(0 6px 8px #0008);animation:bob 1.2s ease-in-out infinite}
+.resCard .rt{font-family:"Dela Gothic One";font-size:28px;color:var(--gold);text-shadow:0 3px 0 #6d0a1e,0 0 14px rgba(255,160,40,.6);margin:2px 0 8px}
+.resCard.minus .rt{color:#cfe2ff;text-shadow:0 3px 0 #1f3f86}
+.resCard table{width:100%;border-collapse:collapse;font-weight:800;font-size:14px;color:#ffe9d6}
+.resCard td{padding:4px 6px;border-bottom:1px solid rgba(255,210,63,.15)}
+.resCard td:last-child{text-align:right;font-family:"Dela Gothic One";font-weight:400;font-size:16px}
+.resCard tr.df td:last-child{font-size:20px;color:var(--gold)}
+.resCard.minus tr.df td:last-child{color:#ff9db0}
+.resCard .tip{margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07);font-weight:800;font-size:12px;line-height:1.6;color:#ffe9b0;text-align:left}
+.resCard .rb{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.resCard .rb .pill{flex:none;height:44px}
+.resCard .rb .pill.dark{height:38px;font-size:14px}
+.resCard .rb>div{display:flex;gap:8px}
+
+/* 銀行 */
+.dlg.bank .bk{display:flex;gap:8px;margin:4px 0 12px}
+.dlg.bank .bk div{flex:1;padding:6px;border-radius:12px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px #7a4a1a}
+.dlg.bank .bk small{display:block;font-weight:800;font-size:11px;color:#ffb27a}
+.dlg.bank .bk b{font-family:"Dela Gothic One";font-weight:400;font-size:22px;color:var(--gold)}
+.dlg.bank .amt{display:flex;align-items:center;gap:4px;margin-bottom:12px}
+.dlg.bank .amt button{flex:1;min-width:0;height:40px;border:none;border-radius:10px;font-weight:800;font-size:12px;color:#ffd9c2;background:#3a1a46;box-shadow:0 3px 0 #120616}
+.dlg.bank .amt button:active{transform:translateY(2px);box-shadow:0 1px 0 #120616}
+.dlg.bank .amt b{flex:1.3;font-family:"Dela Gothic One";font-weight:400;font-size:20px;color:#fff}
+.dlg.bank .btns{flex-direction:row}
+.dlg.bank .btns+.bn+.btns{margin-top:0}
+.dlg .bn{font-size:12px!important;color:#e8c9b0!important;margin:10px 0!important}
+
+/* 開店準備 */
+.dlg.shop .smp,.dlg.shop .slots,.dlg.shop .pool{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.dlg.shop .smp div,.dlg.shop .slots div,.dlg.shop .pool button{width:30%;max-width:96px;aspect-ratio:1/1.15;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:11px;color:#5a1e00}
+.dlg.shop .smp div{background:#fff1d6;box-shadow:0 0 0 2px #e8890c}
+.dlg.shop .slots div{background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px dashed #7a4a1a;outline:2px dashed rgba(255,210,63,.35);outline-offset:-4px}
+.dlg.shop .slots div:not(:empty){background:#fff1d6;outline:none}
+.dlg.shop .pool button{border:none;background:linear-gradient(180deg,#fff1b8,#ffc23a);box-shadow:0 4px 0 #8a4b0f}
+.dlg.shop .pool button:disabled{opacity:.25}
+.dlg.shop img{width:70%;object-fit:contain}
+
+/* 記録帳 */
+.lvRow{text-align:center;font-weight:800;font-size:13px;color:#ffe9d6}
+.lvRow b{font-family:"Dela Gothic One";font-weight:400;font-size:18px;color:var(--gold);margin:0 4px}
+.ledger .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ledger .sum div{padding:6px 4px;border-radius:12px;text-align:center;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px #5a3a6a}
+.ledger .sum small{display:block;font-weight:800;font-size:10px;color:#ffb27a}
+.ledger .sum b{font-family:"Dela Gothic One";font-weight:400;font-size:15px;color:#fff}
+.ledger b.p{color:#7fe0a6}.ledger b.m{color:#ff9db0}
+.led{display:flex;flex-direction:column;gap:3px;padding-bottom:6px}
+.led div{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.25);font-weight:800;font-size:12px;color:#ffe9d6}
+.led div span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.led div span:nth-child(2){color:#e8c9b0;font-size:11px}
+.led div b{min-width:56px;text-align:right;font-family:"Dela Gothic One";font-weight:400}
+.ledger .bn{text-align:center;font-weight:800;font-size:11px;color:#e8c9b0}
+
+@media (max-width:340px){
+  .box.sub{min-width:66px}
+  #homeBtn{font-size:0;gap:0}
+  .mCard>img{width:46px;height:46px}
+  .mn{font-size:14px}
+  .ledger .sum{grid-template-columns:repeat(2,1fr)}
+  .dlg.bank .amt button{font-size:11px}
+}

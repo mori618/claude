@@ -940,12 +940,13 @@ function weighted(w){ let t=0; for(const k in w) t+=w[k]; let r=Math.random()*t;
 /* ========== 保存 ========== */
 const store = {
   // 無印の保存データとまざらないよう、別の名前で保存する
-  // たい焼きアイランド用: あんこは島と共通（taiyakiIsland.v1 の anko）、それ以外はこの台だけの保存
+  // たい焼きアイランド用: あんこは島の財布（taiyakiIsland.v2 の手持ち hand）、それ以外はこの台だけの保存
   load(){ let d={}; try{ d=JSON.parse(localStorage.getItem('taiyakiIsland.slot2')||'{}'); }catch(e){}
-    try{ const i=JSON.parse(localStorage.getItem('taiyakiIsland.v1')||'{}'); d.credits=Number.isFinite(i.anko)?i.anko:1000; }catch(e){ d.credits=1000; } return d; },
+    try{ const i=JSON.parse(localStorage.getItem('taiyakiIsland.v2')||'{}'); d.credits=Number.isFinite(i.hand)?i.hand:0; }catch(e){ d.credits=0; } return d; },
   save(d){ try{ const {credits,...rest}=d; localStorage.setItem('taiyakiIsland.slot2',JSON.stringify(rest));
-    const i=JSON.parse(localStorage.getItem('taiyakiIsland.v1')||'{}'); i.anko=Math.max(0,Math.floor(credits)); localStorage.setItem('taiyakiIsland.v1',JSON.stringify(i));
-    if(window.parent!==window && window.parent.TI_syncAnko) window.parent.TI_syncAnko(i.anko); }catch(e){} }
+    const v=Math.max(0,Math.floor(credits));
+    if(window.parent!==window && window.parent.TI_syncAnko) window.parent.TI_syncAnko(v,'L02');
+    else { const i=JSON.parse(localStorage.getItem('taiyakiIsland.v2')||'{}'); i.hand=v; localStorage.setItem('taiyakiIsland.v2',JSON.stringify(i)); } }catch(e){} }
 };
 const saved = store.load();
 const S = {
@@ -2000,9 +2001,10 @@ async function gameOver(){
   dexEvent('t13');
   Snd.lose(); Snd.tone(330,.5,'triangle',.12,.25,.35); Snd.tone(220,.8,'triangle',.12,.7,.5); shake(false);
   await ask({title:'あんこがなくなった！',
-    body:'<div class="broke"><img src="img/t16.png" alt=""></div><div class="askNote">島のたい焼きたちが あんこを 500 わけてくれた！</div>',
-    buttons:[{k:'re',label:'ありがとう',cls:'hot'}]});
-  S.credits+=500; S.betIdx=DEFAULT_BET_IDX; S.gauge=0; S.chain=0; S.pot=POT_BASE; S.free=0; S.boost=0; S.fire=0; S.wide=0; S.fg=0; S.fx=[]; renderFx(); S.mode='normal'; S.life=MODE_LIFE; applyMode(); renderLamps(); reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1)); S.over=false;
+    body:'<div class="broke"><img src="img/t16.png" alt=""></div><div class="askNote">島へ戻ると、銀行や開店準備であんこを用意できます</div>',
+    buttons:[{k:'re',label:'島へ戻る',cls:'hot'}]});
+  if(window.parent!==window && window.parent.TI_broke){ S.over=false; window.parent.TI_broke(); return; }
+  S.credits+=0; S.betIdx=DEFAULT_BET_IDX; S.gauge=0; S.chain=0; S.pot=POT_BASE; S.free=0; S.boost=0; S.fire=0; S.wide=0; S.fg=0; S.fx=[]; renderFx(); S.mode='normal'; S.life=MODE_LIFE; applyMode(); renderLamps(); reels.forEach(r=>r.setStrip([0,1,2,3,4].map(()=>r.rnd()),1)); S.over=false;
   updateHud(); updateChain(); persist();
   Snd.win(1); school(14); const {x,y}=reelsCenter(); burst(x,y,20);
   setMsg('あんこを 500 もらった！ また焼こう',true);
