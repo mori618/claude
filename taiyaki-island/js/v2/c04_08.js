@@ -22,10 +22,13 @@ v2css('c0408Css',`
 .c04 .ladder i.on{background:linear-gradient(90deg,#ffd23f,#ff9e1b);box-shadow:0 0 6px #ffd23f}
 .c04 .now{font-weight:800;font-size:12px;color:#ffe9d6}.c04 .now b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(16px,6cqw,22px);color:var(--gold)}
 /* C05 */
-.c05 .bjT{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;width:100%;height:100%;--cw:min(17cqw,27cqh)}
+.c05 .bjT{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;width:100%;height:100%;--cw:min(21cqw,25cqh)}
+.c05 .hand:empty{width:calc(var(--cw)*1.7);height:calc(var(--cw)*1.42);border:2px dashed rgba(255,236,200,.35);border-radius:10px}
 /* C06 */
-.c06 .pkT{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;height:100%;gap:4px;--cw:min(17.5cqw,40cqh)}
-.c06 .pay{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 6px;width:100%;font-weight:800;font-size:10px;color:#e8c9b0;line-height:1.3}
+.c06 .pkT{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;width:100%;height:100%;gap:4px;--cw:min(17.5cqw,30cqh)}
+.c06 .pay{display:grid;grid-template-columns:repeat(2,1fr);gap:1px 10px;width:84%;margin-right:10%;padding:5px 8px;border-radius:10px;background:rgba(0,0,0,.32);border:1px solid rgba(255,210,63,.35);font-weight:800;font-size:clamp(9px,3cqw,11px);color:#e8c9b0;line-height:1.35;white-space:nowrap}
+.c06 .pay span:first-child{grid-column:1/3;justify-content:center;gap:10px}
+.c06 .tapHint{font-size:11px;font-weight:800;color:#f5dcc0;opacity:.85;min-height:1.3em}
 .c06 .pay span{display:flex;justify-content:space-between;padding:0 4px;border-radius:4px}
 .c06 .pay b{font-family:"Dela Gothic One";font-weight:400;color:var(--gold)}
 .c06 .pay span.hit{background:#ffd23f;color:#5a1e00}.c06 .pay span.hit b{color:#6d0a1e}
@@ -153,8 +156,8 @@ casinoCustom({id:'C06',name:'たい焼きポーカー',cap:100,sec:15,ext:'card'
   how:'5枚配られます。残したい札をタップして選び、残りを1回だけ交換します。交換した札は山に戻しません。<br>役は一番上のものだけ。払出（総払出）はロイヤル250倍、ストレートフラッシュ50倍、フォーカード25倍、フルハウス9倍、フラッシュ6倍、ストレート4倍、スリーカード3倍、ツーペア2倍、J以上のペア1倍（戻る）。<br>最初は、よく知られたかんたん戦略のおすすめが選ばれています。タップで変えられます。',
   odds:'J以上のペアで戻る　ツーペア 2倍　ロイヤル 250倍',
   tip:'おすすめはジャックス・オア・ベターのかんたん戦略です。',
-  scene:()=>`<div class="pkT"><div class="pay" data-pay>${PK.PAY.map((p,i)=>`<span data-i="${i}">${V2C.PKNAME[i]}<b>${p[1]}</b></span>`).join('')}</div><div class="hand-name" data-hn></div><div class="five" data-f></div></div>`,
-  idle(ctx){ const f=ctx.q('[data-f]'); f.innerHTML=''; for(let i=0;i<5;i++) f.appendChild(cardEl(null,{back:true})); ctx.q('[data-hn]').textContent=''; ctx.q('[data-pay]').querySelectorAll('span').forEach(s=>s.classList.remove('hit')); },
+  scene:()=>`<div class="pkT"><div class="pay" data-pay>${PK.PAY.map((p,i)=>`<span data-i="${i}">${V2C.PKNAME[i]}<b>${p[1]}</b></span>`).join('')}</div><div class="hand-name" data-hn></div><div class="five" data-f></div><div class="tapHint" data-th></div></div>`,
+  idle(ctx){ const f=ctx.q('[data-f]'); f.innerHTML=''; for(let i=0;i<5;i++) f.appendChild(cardEl(null,{back:true})); ctx.q('[data-hn]').textContent=''; ctx.q('[data-th]').textContent=''; ctx.q('[data-pay]').querySelectorAll('span').forEach(s=>s.classList.remove('hit')); },
   async run(ctx,bet){
     const deck=newDeck(1), F=ctx.q('[data-f]'), hn=ctx.q('[data-hn]');
     let hand=[0,1,2,3,4].map(()=>deck.pop()), held=PK.suggest(hand);
@@ -165,7 +168,7 @@ casinoCustom({id:'C06',name:'たい焼きポーカー',cap:100,sec:15,ext:'card'
     const sync=()=>{ [...F.children].forEach((el,i)=>el.classList.toggle('hold',held[i])); const r=PK.evalHand(hand); hn.textContent=`いま ${name(r)}`; lit(r);
       const k=held.filter(Boolean).length, ch=PK.chase(hand,held); ctx.msg(k===5?'全部残す':`${5-k}枚を交換${ch?`　あと1枚で${ch}`:''}`); };
     sync(); ctx.hold(Math.floor(bet*(PK.PAY[PK.evalHand(hand)]?.[1]||0)));
-    let tapOn=true;
+    let tapOn=true; ctx.q('[data-th]').textContent='札をタップで 残す／交換 を切り替え';
     F.onclick=e=>{ if(!tapOn) return; const el=e.target.closest('.card'); if(!el) return; const i=[...F.children].indexOf(el); held[i]=!held[i]; Snd.click(); sync(); };
     const rec=PK.suggest(hand);
     for(;;){
@@ -175,7 +178,7 @@ casinoCustom({id:'C06',name:'たい焼きポーカー',cap:100,sec:15,ext:'card'
       if(a==='rec'){ held=[...rec]; sync(); continue; }
       break;
     }
-    tapOn=false;
+    tapOn=false; ctx.q('[data-th]').textContent='';
     for(let i=0;i<5;i++){ if(held[i]) continue; const c=deck.pop(); hand[i]=c; F.children[i].replaceWith(cardEl(null,{back:true})); }
     if(!await ctx.wait(300)) return;
     for(let i=0;i<5;i++){ if(held[i]) continue; F.children[i].replaceWith(cardEl(hand[i],{cls:'flip'})); Snd.stop(); if(!await ctx.wait(260)) return; }

@@ -11,7 +11,7 @@ v2css('c1020Css',`
 .ck .hub{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffd23f,#8a5a08);box-shadow:0 0 0 3px #3a1a00;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;line-height:1}
 .ck .hub b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(18px,10cqh,28px);color:#fff;-webkit-text-stroke:2px #3a1a00}
 .ck .hub small{font-weight:800;font-size:9px;color:#3a1a00}
-.ck .goal button{margin-left:6px;height:30px;padding:0 12px;border:none;border-radius:9px;font-family:"Dela Gothic One";font-size:14px;color:#fff;background:linear-gradient(180deg,#2fa86c,#11573a);box-shadow:0 2px 0 #0008}
+.ck .goal button{margin-left:6px;height:30px;padding:0 12px;border:none;border-radius:9px;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(180deg,#2fa86c,#11573a);box-shadow:0 2px 0 #0008}
 .ck .nums{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:10px}
 .ck .nums button{height:34px;border:none;border-radius:8px;font-family:"Dela Gothic One";font-size:13px;color:#fff;background:#3a2a5a}
 .ck .nums .z{background:#2fa86c;grid-column:span 6}
@@ -33,12 +33,13 @@ v2css('c1020Css',`
 .ck .coins{display:grid;grid-template-columns:repeat(4,1fr);gap:3cqw;align-items:center;justify-items:center;width:100%}
 .ck .coins .coin{--c:min(19cqw,52cqh)}
 .ck .coins .coin.hit>div{box-shadow:inset 0 0 0 3px #8a5a08,inset 0 0 0 6px #ffd23f,0 0 14px #ffd23f}
-.ck .guests{display:grid;grid-template-columns:repeat(5,1fr);gap:2cqw;width:100%;align-items:center}
+.ck .guests{display:grid;grid-template-columns:repeat(5,1fr);gap:3cqw 2cqw;width:100%;align-items:center}
+.ck .guests button{width:100%;height:auto}
 .ck .guests button{position:relative;aspect-ratio:1;border:none;border-radius:50%;padding:6%;background:radial-gradient(circle at 50% 35%,#5a3a8a,#1a0830);box-shadow:inset 0 0 0 2px #9a6add55,0 3px 6px #0008;transition:transform .2s}
 .ck .guests button img{width:100%;height:100%;object-fit:contain}
-.ck .guests button::after{content:"";position:absolute;left:14%;right:14%;top:30%;height:22%;border-radius:40% 40% 50% 50%;background:linear-gradient(90deg,#1a0830,#3a1a60 50%,#1a0830);box-shadow:0 0 0 1px #ffd23f88;-webkit-mask:radial-gradient(circle at 32% 55%,#0000 22%,#000 24%) ,radial-gradient(circle at 68% 55%,#0000 22%,#000 24%);-webkit-mask-composite:source-in;mask-composite:intersect;transition:opacity .3s}
+.ck .guests button::after{content:"";position:absolute;left:6%;right:6%;top:24%;height:32%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 44'%3E%3Cpath fill-rule='evenodd' d='M3 12 Q50 -6 97 12 Q98 30 86 38 Q68 46 54 32 Q50 28 46 32 Q32 46 14 38 Q2 30 3 12 Z M20 22 a11 8 0 1 0 22 0 a11 8 0 1 0 -22 0 Z M58 22 a11 8 0 1 0 22 0 a11 8 0 1 0 -22 0 Z' fill='%232a0f4a' stroke='%23ffd23f' stroke-width='2.5'/%3E%3Cpath d='M3 14 L-4 8 M97 14 L104 8' stroke='%23ffd23f' stroke-width='2'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 2px 1px #000a);transition:opacity .3s,transform .3s}
 .ck .guests button.on{transform:translateY(-4px);box-shadow:0 0 0 3px var(--gold),0 3px 6px #0008}
-.ck .guests button.open::after{opacity:0}
+.ck .guests button.open::after{opacity:0;transform:translateY(-60%) rotate(-12deg)}
 .ck .guests button.gold{background:radial-gradient(circle at 50% 35%,#fff1b8,#e8a820 70%,#8a5a08);box-shadow:0 0 0 3px #ffd23f,0 0 16px #ffd23f}
 .ck .guests button.plain{filter:grayscale(.5) brightness(.65)}
 .ck .guests button.gold.on{animation:pop .5s ease-in-out 2}
@@ -180,6 +181,7 @@ const GUEST=['t00','t07','t29','t23','t02','t15','t32','t37','t12','t05'];
 casinoTable({id:'C18',rtp:'還元 95.3%',pick0:[],
   how:'仮面をつけた10人の招待客のうち、3人が金の客です。2人を招いて仮面をとり、金が2人なら総払出7.4倍、1人なら1倍（掛け金が戻る）。',
   idleMsg:'招待客を2人選んで 決定',
+  goal:'10人のうち 金の客は <b>3人</b>　2人を招いて仮面をとる',
   scene:()=>`<div class="guests" data-g>${GUEST.map((g,i)=>`<button data-i="${i}"><img src="${IMG(g)}"></button>`).join('')}</div>`,
   idle(ctx){ ctx.q('[data-g]').querySelectorAll('button').forEach(b=>b.className=''); ctx.pick=[];
     ctx.q('[data-g]').onclick=e=>{ const b=e.target.closest('[data-i]'); if(!b||ctx.busy()) return; Snd.click(); const i=+b.dataset.i, p=[...ctx.pick];
