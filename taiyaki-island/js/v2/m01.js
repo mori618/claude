@@ -36,6 +36,7 @@ v2css('m01Css',`
 .m01 .box:disabled{filter:none}
 .m01 .plan{flex:none;display:flex;gap:10px;justify-content:center;padding:4px 6px;background:#3a2a10;font-weight:800;font-size:clamp(10px,3cqw,12px);color:#ffe9d6;min-height:24px;flex-wrap:wrap}
 .m01 .plan span{white-space:nowrap}.m01 .plan .ok{color:#7fe0a6}.m01 .plan .ng{color:#ffb27a}.m01 .plan .x{color:#ff6b8b}
+@container (max-height:300px){.m01 .box{height:36px}.m01 .box img{width:22px}.m01 .box small{font-size:9px}.m01 .port img{width:28px}.m01 .port b{font-size:9px;padding:0 4px}.m01 .map .dl{font-size:9px;padding:0 4px}.m01 .tray{gap:4px;padding:3px 5px 4px}}
 .m01 .wind{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:7;font-family:"Dela Gothic One";font-size:clamp(24px,8cqw,36px);color:#fff;-webkit-text-stroke:3px #0b2552;white-space:nowrap;animation:pop .3s}
 `);
 const q=s=>st.querySelector(s);
