@@ -29,6 +29,7 @@
   .rule b{color:#d2451f;}
   .btn{pointer-events:auto;font:inherit;font-size:22px;font-weight:900;color:#fff;background:#e2662c;border:none;
     border-radius:999px;padding:14px 46px;box-shadow:0 5px 0 #a8431a;cursor:pointer;}
+  .sbtn{pointer-events:auto;display:block;margin:10px auto 0;font:inherit;font-size:14px;font-weight:800;color:#7a4518;background:#fff;border:3px solid #7a4518;border-radius:12px;padding:4px 14px;cursor:pointer}
   .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a8431a;}
   .result{font-size:64px;font-weight:900;line-height:1;margin:6px 0;}
   .result small{font-size:24px;}
@@ -54,6 +55,7 @@
     坂を登りきれず止まったらおしまい。
   </div>
   <button class="btn" id="startBtn">スタート</button>
+  <button class="sbtn" id="bgmBtn">BGM オン</button>
 </div>
 <div class="overlay hide" id="over">
   <div class="sub" style="margin-bottom:4px">きろく</div>
@@ -739,6 +741,24 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+})();
+</script>
+<script>
+// BGM（たい焼きスロットの曲）。スタートを押したときに流しはじめる
+(()=>{let ctx=null,out=null,buf=null,src=null,want=false,silent=null,on=true;
+try{on=localStorage.getItem('taiyakiHillBgm')!=='0';}catch(e){}
+const btn=document.getElementById('bgmBtn');const show=()=>{btn.textContent='BGM '+(on?'オン':'オフ');};show();
+function play(){if(!ctx||!out||!buf||src)return;src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(out);src.start();}
+function begin(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+  try{if(!silent){silent=document.createElement('audio');silent.setAttribute('playsinline','');silent.volume=0.01;silent.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';}silent.play().catch(()=>{});}catch(e){}
+  try{if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=on?0.35:0;out.connect(ctx.destination);
+    fetch('sound/bgm.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>ctx.decodeAudioData(a,ok,ng))).then(b=>{buf=b;if(want)play();}).catch(e=>console.warn('BGM',e));}
+    if(ctx.state==='suspended')ctx.resume();}catch(e){}
+  want=true;play();}
+document.getElementById('startBtn').addEventListener('click',begin);
+document.getElementById('retryBtn').addEventListener('click',begin);
+btn.addEventListener('click',e=>{e.stopPropagation();on=!on;try{localStorage.setItem('taiyakiHillBgm',on?'1':'0');}catch(e){}if(out)out.gain.value=on?0.35:0;show();});
 })();
 </script>
 </body>
