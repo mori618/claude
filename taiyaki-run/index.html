@@ -285,7 +285,7 @@ function nextMode(sd){
 }
 function makeSeg(prev,dir,mode){
   const seg={dir,mode,first:!prev,start:prev?prev.end.clone():new THREE.Vector3(0,0,8),obs:[],holes:[],decks:[],rails:[],crowd:[],group:new THREE.Group(),
-    startDist:prev?prev.startDist+prev.len:0,len:!prev?90:mode==='normal'?Math.round(rnd(190,260)):mode==='fever'?150:0};
+    startDist:prev?prev.startDist+prev.len:0,len:!prev?90:mode==='normal'?Math.round(rnd(520,680)):mode==='fever'?150:0};
   buildSeg(seg);
   world.add(seg.group);
   return seg;
@@ -299,7 +299,7 @@ function addSeg(){
   segs.push(seg);
   // T字路（左右どちらに曲がってもいい）
   const sd=seg.startDist+seg.len;
-  if(seg.mode!=='fever'&&sd>TEE_FROM&&gen.feverLeft===0&&Math.random()<0.25){
+  if(seg.mode!=='fever'&&sd>TEE_FROM&&gen.feverLeft===0&&Math.random()<0.15){
     const mode=nextMode(sd);seg.tee=true;
     seg.branches=[makeSeg(seg,(seg.dir+3)%4,mode),makeSeg(seg,(seg.dir+1)%4,mode)];
     addTee(seg);
@@ -324,7 +324,7 @@ function buildSeg(seg){
   }else{
     // ゾーン: 中身を置いてから、まっすぐな道を残して曲がり角にする
     // 曲がり角を減らすため、ゾーンの前にふつうの道を少し続ける
-    seg.len=9999;const lead=Math.round(rnd(60,100));buildNormal(seg,startD,startD+lead);
+    seg.len=9999;const lead=Math.round(rnd(220,300));buildNormal(seg,startD,startD+lead);
     const zs=startD+lead+speedAt(seg.startDist+startD+lead)*1.3;
     const e=ZONES[seg.mode](seg,zs);
     seg.len=Math.round(e+ext+Math.max(8,speedAt(seg.startDist+e)*1.2)+2);
