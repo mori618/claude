@@ -93,6 +93,7 @@ canvas{display:block;width:100%;height:100%}
     <div class="sub">あつめたあんこ　ごうけい <span id="ftotal">0</span>こ</div>
     <div id="newskin" class="newskin hide"></div>
     <div><button class="btn" id="retry">もういちど</button></div>
+    <div><button class="tbtn" id="overLook">見た目をかえる</button></div>
   </div></div>
 </div></div>
 
@@ -867,8 +868,11 @@ async function drawSkinList(){
 function addTotal(n){const before=ankoTotal;ankoTotal+=n;try{if(!QS.has('lookview'))localStorage.setItem(LS_TOTAL,ankoTotal);}catch(e){}
   $('ftotal').textContent=ankoTotal;const got=SKINS.filter(k=>k.need>before&&k.need<=ankoTotal);
   const ns=$('newskin');if(got.length){ns.textContent='新しい見た目「'+got.map(k=>k.name).join('」「')+'」がつかえるようになった';ns.classList.remove('hide');}else ns.classList.add('hide');}
-$('skinBtn').onclick=()=>{$('title').classList.add('hide');$('skins').classList.remove('hide');drawSkinList();};
-$('skinBack').onclick=()=>{$('skins').classList.add('hide');$('title').classList.remove('hide');};
+let lookFrom='title';
+function openLook(from){lookFrom=from;$(from).classList.add('hide');$('skins').classList.remove('hide');drawSkinList();}
+$('skinBtn').onclick=()=>openLook('title');
+$('overLook').onclick=()=>openLook('over');
+$('skinBack').onclick=()=>{$('skins').classList.add('hide');$(lookFrom).classList.remove('hide');};
 if(skinId!=='base')applySkin(skinId);
 $('fn').textContent=FEVER_NEED;
 const bgmBtn=$('bgm');const showBgm=()=>{bgmBtn.textContent='BGM '+(Bgm.on?'オン':'オフ');};showBgm();
