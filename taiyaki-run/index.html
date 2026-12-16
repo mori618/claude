@@ -840,6 +840,7 @@ const SKINS=[
 ];
 const LS_TOTAL='taiyakiRunAnkoTotal',LS_SKIN='taiyakiRunSkin';
 let ankoTotal=0,skinId='base';try{ankoTotal=+localStorage.getItem(LS_TOTAL)||0;skinId=localStorage.getItem(LS_SKIN)||'base';}catch(e){}
+if(QS.has('skinview'))ankoTotal=+QS.get('skinview')||0; // 確認用: 合計を仮に決めて見る（保存はしない）
 if(!SKINS.some(k=>k.id===skinId&&ankoTotal>=k.need))skinId='base';
 function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
   if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;}return[h,s,l];}
@@ -871,7 +872,7 @@ async function drawSkinList(){
     const nm=document.createElement('div');nm.className='nm';nm.textContent=sk.name;
     const stx=document.createElement('div');stx.className='st';stx.textContent=!ok?'あと'+(sk.need-ankoTotal)+'こ':sk.id===skinId?'つかっている':'えらぶ';
     b.append(im,nm,stx);if(ok)b.onclick=async()=>{await applySkin(sk.id);drawSkinList();};box.appendChild(b);}}
-function addTotal(n){const before=ankoTotal;ankoTotal+=n;try{localStorage.setItem(LS_TOTAL,ankoTotal);}catch(e){}
+function addTotal(n){const before=ankoTotal;ankoTotal+=n;try{if(!QS.has('skinview'))localStorage.setItem(LS_TOTAL,ankoTotal);}catch(e){}
   $('ftotal').textContent=ankoTotal;const got=SKINS.filter(k=>k.need>before&&k.need<=ankoTotal);
   const ns=$('newskin');if(got.length){ns.textContent='新しいスキン「'+got.map(k=>k.name).join('」「')+'」がつかえるようになった';ns.classList.remove('hide');}else ns.classList.add('hide');}
 $('skinBtn').onclick=()=>{$('title').classList.add('hide');$('skins').classList.remove('hide');drawSkinList();};
