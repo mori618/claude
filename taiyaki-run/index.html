@@ -753,7 +753,7 @@ function step(dt){
       if(nx){
         const before=segPos(st.seg,st.d,st.laneX,0);
         if(st.seg.tee){for(const b of st.seg.branches)if(b!==nx)world.remove(b.group);st.seg.branches=null;st.seg.tee=false;st.seg.next=nx;segs.push(nx);}
-        st.d-=st.seg.len;st.seg=nx;st.queued=0;st.off=before.sub(segPos(st.seg,st.d,st.laneX,0));snd('turn');flash('ナイス',true);emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,1,0)),5,{size:.35,spread:3,up:2,life:.5});
+        st.d-=st.seg.len;st.seg=nx;st.queued=0;st.off=before.sub(segPos(st.seg,st.d,st.laneX,0));snd('turn');emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,1,0)),5,{size:.35,spread:3,up:2,life:.5});
         // 古い道を消して先を作る
         while(segs.length&&segs[0]!==st.seg&&segs[1]!==st.seg){world.remove(segs[0].group);segs.shift();}
         fill();
