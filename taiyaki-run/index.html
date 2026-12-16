@@ -115,6 +115,9 @@ const M={
   post:new THREE.MeshLambertMaterial({color:0x6a3a14}),
   trim:new THREE.MeshLambertMaterial({color:0x8a4a1c}),
   post2:new THREE.MeshLambertMaterial({color:0x5a3010}),
+  railTop:new THREE.MeshLambertMaterial({color:0xe23a24,emissive:0x5a0c04}),
+  railPost:new THREE.MeshLambertMaterial({color:0xfff4e0,emissive:0x3a3020}),
+  railBody:new THREE.MeshLambertMaterial({color:0xc9661c}),
   wall:new THREE.MeshLambertMaterial({color:0xf0e0c0}),
   wallTop:new THREE.MeshLambertMaterial({color:0xc9661c}),
   anko:new THREE.MeshLambertMaterial({color:0x4a1a10}),
@@ -183,6 +186,7 @@ const FEVER_NEED=+(QS.get('fever')||200); // フィーバーまでのあんこ
 const FEVER_SEGS=2;                       // フィーバーの道の本数（今の道のあと）
 const SOLID_FROM=250, TEE_FROM=300, ZONE_FROM=+(QS.get('zonefrom')||450);
 const FORCE_ZONE=QS.get('zone');
+const STONE_SLOW=0.88; // 飛び石ゾーンは少しゆっくり走る
 // 雲
 const sky=new THREE.Group();scene.add(sky);
 for(let i=0;i<14;i++){const c=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.cloud,fog:false,transparent:true,opacity:.95,depthWrite:false}));
@@ -281,7 +285,7 @@ function nextMode(sd){
 }
 function makeSeg(prev,dir,mode){
   const seg={dir,mode,first:!prev,start:prev?prev.end.clone():new THREE.Vector3(0,0,8),obs:[],holes:[],decks:[],rails:[],crowd:[],group:new THREE.Group(),
-    startDist:prev?prev.startDist+prev.len:0,len:!prev?90:mode==='normal'?Math.round(rnd(105,165)):mode==='fever'?150:0};
+    startDist:prev?prev.startDist+prev.len:0,len:!prev?90:mode==='normal'?Math.round(rnd(190,260)):mode==='fever'?150:0};
   buildSeg(seg);
   world.add(seg.group);
   return seg;
@@ -295,7 +299,7 @@ function addSeg(){
   segs.push(seg);
   // T字路（左右どちらに曲がってもいい）
   const sd=seg.startDist+seg.len;
-  if(seg.mode!=='fever'&&sd>TEE_FROM&&gen.feverLeft===0&&Math.random()<0.35){
+  if(seg.mode!=='fever'&&sd>TEE_FROM&&gen.feverLeft===0&&Math.random()<0.25){
     const mode=nextMode(sd);seg.tee=true;
     seg.branches=[makeSeg(seg,(seg.dir+3)%4,mode),makeSeg(seg,(seg.dir+1)%4,mode)];
     addTee(seg);
@@ -319,8 +323,11 @@ function buildSeg(seg){
     buildFever(seg,startD);
   }else{
     // ゾーン: 中身を置いてから、まっすぐな道を残して曲がり角にする
-    seg.len=9999;const e=ZONES[seg.mode](seg,startD);
-    seg.len=Math.round(e+ext+Math.max(12,speedAt(seg.startDist+e)*2.2)+4);
+    // 曲がり角を減らすため、ゾーンの前にふつうの道を少し続ける
+    seg.len=9999;const lead=Math.round(rnd(60,100));buildNormal(seg,startD,startD+lead);
+    const zs=startD+lead+speedAt(seg.startDist+startD+lead)*1.3;
+    const e=ZONES[seg.mode](seg,zs);
+    seg.len=Math.round(e+ext+Math.max(8,speedAt(seg.startDist+e)*1.2)+2);
   }
   const d=DIRS[seg.dir];seg.end=seg.start.clone().add(new THREE.Vector3(d[0]*seg.len,0,d[1]*seg.len));
   buildRoad(seg);buildSide(seg);
@@ -349,9 +356,12 @@ function addDeck(seg,d0,d1,lanes,h,up,down,solid){
       const hh=h+1.1;const p=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.15,hh,8),M.post2);placeLocal(p,seg,d,px/LANE,h-0.45-hh/2);g.add(p);}}
   }
   return k;}
-function addRail(seg,d0,d1,b){ // レーンの間の柵（地面では横に移れない）
-  seg.rails.push({d0,d1,b});
-  for(let d=d0+0.9;d<d1-0.4;d+=1.8){const fw=1.8,fh=fw*329/640*0.85;const m=flat(MAT.fence,fw,fh);placeLocal(m,seg,d,b,fh/2);m.rotation.y+=Math.PI/2;seg.group.add(m);}}
+function addRail(seg,d0,d1,b){ // レーンの間の柵（地面では横に移れない）。うしろから見ても分かるよう、赤い手すりと白い柱の立体にする
+  seg.rails.push({d0,d1,b});const g=seg.group,L=d1-d0,mid=(d0+d1)/2;
+  const body=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.5,L),M.railBody);placeLocal(body,seg,mid,b,0.25);g.add(body);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.16,L),M.railTop);placeLocal(top,seg,mid,b,0.92);g.add(top);
+  for(let d=d0;d<=d1+0.01;d+=1.8){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.12,1.0,8),M.railPost);placeLocal(p,seg,Math.min(d,d1),b,0.5);g.add(p);}
+  for(let d=d0+0.9;d<d1-0.4;d+=1.8){const fw=1.8,fh=fw*329/640*0.85;for(const o of[-0.08,0.08]){const m=flat(MAT.fence,fw,fh);placeLocal(m,seg,d,b+o/LANE,fh/2);m.rotation.y+=Math.PI/2;g.add(m);}}}
 function railBetween(seg,d,a,b){return seg.rails.some(r=>d>r.d0-0.6&&d<r.d1+0.3&&r.b>Math.min(a,b)&&r.b<Math.max(a,b));}
 function ankoAt(seg,d,l,h){const a=new THREE.Sprite(ANKO_S);a.scale.set(0.6,0.57,1);a.position.copy(segPos(seg,d,l,h));seg.group.add(a);const o={type:'anko',d,lane:l,h,mesh:a};seg.obs.push(o);return o;}
 function ankoLine(seg,d,l,n,h=0.6,step=1.3){for(let k=0;k<n;k++){const dd=d+k*step;if(segBlocked(seg,dd,l))continue;ankoAt(seg,dd,l,h);}}
@@ -375,6 +385,7 @@ function solidPiece(seg,d,kind,free){
   const F=free!=null?free:rl(),L=v*1.3+5;
   addRail(seg,d,d+L,-0.5);addRail(seg,d,d+L,0.5);
   const lanes=[-1,0,1].filter(l=>l!==F);seg.holes.push({d0:d+L,d1:d+L+9,lanes});
+  for(let dd=d+3;dd<d+L-5;dd+=2.4)ankoAt(seg,dd,F,0.6);
   for(let k=0;k<5;k++)ankoAt(seg,d+L-4+k*1.4,F,0.6);
   return {type:'rail',end:d+L+9,free:F};
 }
@@ -426,14 +437,14 @@ function buildNormal(seg,startD,endD){
 // ゾーン（名前は出さない。なんとなくそういう道が続く）
 const ZONES={
   stones(seg,d){ // 飛び石: ジャンプしつづける。石が横にずれたらジャンプ中に横へ
-    let lane=rl();const n=8+Math.floor(Math.random()*3),st=[];
-    for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d),J=v*0.643,S=Math.max(4.5,J*0.6),G=J*0.5;
+    let lane=rl();const n=6+Math.floor(Math.random()*2),st=[];let moved=false;
+    for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d)*STONE_SLOW,J=v*0.643,S=Math.max(6,J*0.85),G=J*0.36;
       st.push({d0:d,d1:d+S,lane:i===0?null:lane});
       if(i>0)ankoLine(seg,d+1,lane,2,0.6,1.4);
       d+=S+G;
-      const nl=i<n-1&&Math.random()<.55?Math.max(-1,Math.min(1,lane+(Math.random()<.5?-1:1))):lane;
+      const nl=i>=1&&i<n-1&&!moved&&Math.random()<.4?Math.max(-1,Math.min(1,lane+(Math.random()<.5?-1:1))):lane;
       if(i<n-1)airAnkoArc(seg,d-G/2,nl);
-      lane=nl;}
+      moved=nl!==lane;lane=nl;}
     const z0=st[0].d1,z1=d;
     for(const l of[-1,0,1]){let a=z0;for(const s of st.slice(1)){if(s.lane!==l)continue;if(s.d0>a)seg.holes.push({d0:a,d1:s.d0,lanes:[l]});a=s.d1;}if(z1>a)seg.holes.push({d0:a,d1:z1,lanes:[l]});}
     return d+4;},
@@ -674,7 +685,7 @@ function step(dt){
   st.t+=dt;
   let gh=groundAt(st.seg,st.d,st.laneX);
   if(st.alive&&state==='play'){
-    st.speed=speedAt(st.dist)*(st.power>0&&st.seg.mode!=='stones'?1.25:1);
+    st.speed=speedAt(st.dist)*(st.seg.mode==='stones'?STONE_SLOW:(st.power>0?1.25:1));
     const mv=st.speed*dt;st.d+=mv;st.dist+=mv;
     const rem=st.seg.len-st.d;
     if(TEST&&!st.queued&&rem<6&&(st.seg.turn||st.seg.tee))st.queued=st.seg.tee?(Math.random()<.5?-1:1):st.seg.turn;
