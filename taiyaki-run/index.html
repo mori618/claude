@@ -100,7 +100,6 @@ canvas{display:block;width:100%;height:100%}
       <b>左右スライド</b>　レーンを移動<br>
       <b>曲がり角で左右スライド</b>　曲がる<br>
       <b>タップ</b>　ジャンプ<br>
-      <b>ジャンプ中に左右スライド</b>　くるっと横へ<br>
       <b>下スライド</b>　しゃがむ<br>
       <b>サングラス</b>　障害物をはじき飛ばす<br>
       <b>あんこ<span id="fn">200</span>こ</b>　フィーバー
@@ -1097,7 +1096,10 @@ const pb=$('pauseBtn');pb.addEventListener('touchstart',e=>e.stopPropagation());
 pb.addEventListener('mousedown',e=>e.stopPropagation());pb.onclick=e=>{e.stopPropagation();pauseGame();};
 $('pResume').onclick=resumeGame;
 $('pRestart').onclick=()=>{$('pause').classList.add('hide');try{if(AC)AC.resume();}catch(e){}if(st.anko)addTotal(st.anko);go();};
-$('pHow').innerHTML=document.querySelector('#title .how').outerHTML;
+// 一時停止の「そうさ」は、最初の説明に書かないジャンプ中の操作も入れた一覧
+$('pHow').innerHTML='<div class="how"><b>左右スライド</b>　レーンを移動<br><b>曲がり角で左右スライド</b>　曲がる<br><b>タップ</b>　ジャンプ<br><b>下スライド</b>　しゃがむ<br>'
+  +'<b>ジャンプ中に左右スライド</b>　くるっと横へ<br><b>ジャンプ中にタップ</b>　空中のあんこ集め<br><b>ジャンプ中に下スライド</b>　地面のあんこ集め<br>'
+  +'<b>サングラス</b>　障害物をはじき飛ばす<br><b>あんこ'+FEVER_NEED+'こ</b>　フィーバー</div>';
 $('pHowBtn').onclick=()=>$('pHow').classList.toggle('hide');
 const showPBgm=()=>{$('pBgm').textContent='BGM '+(Bgm.on?'オン':'オフ');};
 $('pBgm').onclick=()=>{Bgm.setOn(!Bgm.on);showPBgm();showBgm();};
