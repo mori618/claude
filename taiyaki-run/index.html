@@ -158,7 +158,7 @@ const seaTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128
   for(const[X,Y]of[[20,24],[84,56],[36,96],[100,116]]){x.beginPath();x.arc(X,Y,10,Math.PI*1.1,Math.PI*1.9);x.stroke();x.beginPath();x.arc(X+18,Y,10,Math.PI*1.1,Math.PI*1.9);x.stroke();}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(60,60);return t;})();
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(400,400,1,1),new THREE.MeshBasicMaterial({map:seaTex}));
-sea.rotation.x=-Math.PI/2;sea.position.y=-1.2;scene.add(sea);
+const SEA_Y=-1.2;sea.rotation.x=-Math.PI/2;sea.position.y=SEA_Y;scene.add(sea);
 
 // マテリアル
 const M={
@@ -256,7 +256,7 @@ function ropeBar(len,kind){const cg=new THREE.CylinderGeometry(ROPE_R,ROPE_R,len
   return new THREE.Mesh(cg,ROPE[kind].v);}
 function ropeAlongMesh(x,s0,len,kind){const m=ropeBar(len,kind);m.rotation.x=Math.PI/2;m.position.set(x,0.05,0);return m;}
 function ropeAcrossMesh(w,kind){const m=ropeBar(w,kind);m.rotation.z=Math.PI/2;m.position.y=0.05;return m;}
-function ropeAt(g,seg,d,lane,m){const gr=new THREE.Group();gr.add(m);placeLocal(gr,seg,d,lane,0);g.add(gr);}
+function ropeAt(g,seg,d,lane,m,y){const gr=new THREE.Group();gr.add(m);placeLocal(gr,seg,d,lane,y||0);g.add(gr);}
 function bandBox(sx,sy,sz,mat){ // 横の面の帯の絵を、箱の高さに合わせて横にくり返す
   const g=new THREE.BoxGeometry(sx,sy,sz);const uv=g.attributes.uv,T=sy*1.5;
   for(let f=0;f<6;f++){const k=f<2?sz:sx;for(let i=f*4;i<f*4+4;i++)uv.setX(i,uv.getX(i)*k/T);}
@@ -323,6 +323,7 @@ function snd(type){try{if(!ensureAC())return;const t=AC.currentTime;
   else if(type==='bonk')tone(180,120,.12,'square',.1);
   else if(type==='anko'){tone(988,1320,.08,'square',.06);tone(1320,1760,.1,'square',.05,.06);}
   else if(type==='turn'){tone(660,990,.1,'triangle',.12);tone(990,1320,.12,'triangle',.1,.08);}
+  else if(type==='splash'){const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*.6|0,AC.sampleRate),dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,2);n.buffer=b;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(1800,t);lp.frequency.exponentialRampToValueAtTime(300,t+.5);const g=AC.createGain();g.gain.value=.35;n.connect(lp).connect(g).connect(AC.destination);n.start(t);tone(500,110,.3,'sine',.14);}
   else if(type==='crash'){tone(220,50,.45,'sawtooth',.2);tone(140,40,.5,'square',.12,.03);}
   else if(type==='count')tone(660,660,.12,'sine',.15);
   else if(type==='go')tone(990,990,.25,'sine',.18);
@@ -480,7 +481,7 @@ function slab(g,seg,x0,x1,s0,s1,y0,y1,th,mat,kind,ends){
     if(ends&2){const r=ropeAcrossMesh(w,kind||'wood');r.position.z=-len/2+ROPE_IN;tl.add(r);}}
   const b=bandBox(w,th,len,mat||EDGE_M);b.position.y=-th/2-0.01;tl.add(b);
   g.add(hd);}
-function addDeck(seg,d0,d1,lanes,h,up,down,solid){
+function addDeck(seg,d0,d1,lanes,h,up,down,solid,openEnd){
   const k={d0,d1,lanes:lanes.slice().sort((a,b)=>a-b),h,up,down};seg.decks.push(k);const g=seg.group;
   // 立体の台は、下の道をなくして海の上に浮いた板にする（下に小さな雲）
   if(solid){seg.holes.push({d0:d0+up,d1:d1-down,lanes:k.lanes});
@@ -489,7 +490,7 @@ function addDeck(seg,d0,d1,lanes,h,up,down,solid){
   const kd=solid?(seg.mode==='stones3d'?'stone':'sky'):(seg.mode==='climb'||seg.base>0?'sky':'wood'),sm=kd==='sky'?SKYSIDE_M:EDGE_M; // 空へのぼる床も空の道と同じ絵にする
   for(const[a,b]of runs){const x0=LX[a+1][0],x1=LX[b+1][1];
     if(up>0)slab(g,seg,x0,x1,d0,d0+up,0,h,0.35,null,kd);
-    slab(g,seg,x0,x1,d0+up,d1-down,h,h,solid?0.55:0.45,sm,kd,(up>0?0:1)|(down>0?0:2));
+    slab(g,seg,x0,x1,d0+up,d1-down,h,h,solid?0.55:0.45,sm,kd,(up>0?0:1)|(down>0||openEnd?0:2));
     if(down>0)slab(g,seg,x0,x1,d1-down,d1,h,0,0.35,null,kd);
     if(!solid)for(let d=d0+up;d<=d1-down+0.01;d+=Math.max(4,(d1-down-d0-up)/2)){for(const px of[x0+0.25,x1-0.25]){
       const hh=h+1.1;const p=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.15,hh,8),M.post2);placeLocal(p,seg,d,px/LANE,h-0.45-hh/2);g.add(p);}}
@@ -637,7 +638,8 @@ const ZONES={
     for(let j=0;j<fl.length;j++){const f=fl[j],nl=j+1<fl.length?fl[j+1].l:0;airAnkoArc(seg,f.b+f.g/2,nl,f.k);}
     // 最後の床: 曲がり角の先まで（buildSegの長さの決め方と同じ式）
     const e=d+4,len=Math.round(e+ROADW/2+Math.max(8,speedAt(seg.startDist+e)*1.2)+2);
-    addDeck(seg,d,len+ROADW/2,[-1,0,1],h,0,0,true);
+    addDeck(seg,d,len-ROADW/2,[-1,0,1],h,0,0,true,true);
+    seg.decks.push({d0:len-ROADW/2-0.01,d1:len+ROADW/2,lanes:[-1,0,1],h,up:0,down:0}); // 曲がり角の四角の足場（絵はbuildRoadで、曲がる向きが決まってから作る）
     seg.holes.push({d0:d0,d1:len+ROADW/2+1,lanes:[-1,0,1]});
     return e;},
   noren(seg,d){ // 暖簾がいっぱい: しゃがみつづける
@@ -709,13 +711,17 @@ function buildFever(seg,startD){ // お祭り屋台の間をずんずん進む�
     else{for(let r=0;r<3;r++)for(const l of[-1,0,1])if(!seg.obs.some(o=>o.type==='anko'&&o.lane===l&&Math.abs(o.d-(d+r*1.6))<0.7))ankoAt(seg,d+r*1.6,l,0.6);}}
 }
 function buildRoad(seg){
-  const g=seg.group,ext=ROADW/2,D0=seg.first?-20:ext;
+  // 曲がる向きは次の道を作るときに決まるので、決まったらこの関数でもう一度作り直す（そのため道の部品はまとめて1つのグループに入れる）
+  if(seg.roadG){seg.group.remove(seg.roadG);seg.roadG.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
+  const g=seg.roadG=new THREE.Group();seg.group.add(g);const ext=ROADW/2,D0=seg.first?-20:ext;
   // 曲がり角: 最後の四角は線も縄もない1枚の床にし、閉じた辺（曲がらない側と奥）にだけ縄を置く
-  const corner=!!(seg.turn||seg.tee)&&!seg.holes.some(h=>h.d1>seg.len-ext-0.3),D1=corner?seg.len-ext:seg.len+ext;
-  if(corner){const L=ROADW,ck=seg.base>0?'sky':'wood';const box=bandBox(ROADW,0.8,L,ck==='sky'?SKYSIDE_M:EDGE_M);placeLocal(box,seg,seg.len,0,-0.41);g.add(box);
-    const top=topPlane(ROADW,seg.len-ext,L,PLAIN[ck],ROADW/1.9);const tg=new THREE.Group();tg.add(top);placeLocal(tg,seg,seg.len,0,0);g.add(tg);
-    if(seg.turn)ropeAt(g,seg,seg.len,-seg.turn*(ext-ROPE_IN)/LANE,ropeAlongMesh(0,seg.len-ext,L,ck));
-    ropeAt(g,seg,seg.len+ext-ROPE_IN,0,ropeAcrossMesh(ROADW,ck));}
+  const cl=seg.mode==='climb',ch=cl?SKY_H:0; // 空へのぼる道は、のぼりきった床の高さで曲がり角を作る
+  const corner=!!(seg.turn||seg.tee)&&(cl||!seg.holes.some(h=>h.d1>seg.len-ext-0.3)),D1=corner?seg.len-ext:seg.len+ext;
+  if(corner){const L=ROADW,ck=seg.base>0||cl?'sky':'wood';const box=bandBox(ROADW,0.8,L,ck==='sky'?SKYSIDE_M:EDGE_M);placeLocal(box,seg,seg.len,0,ch-0.41);g.add(box);
+    const top=topPlane(ROADW,seg.len-ext,L,PLAIN[ck],ROADW/1.9);const tg=new THREE.Group();tg.add(top);placeLocal(tg,seg,seg.len,0,ch);g.add(tg);
+    if(seg.turn)ropeAt(g,seg,seg.len,-seg.turn*(ext-ROPE_IN)/LANE,ropeAlongMesh(0,seg.len-ext,L,ck),ch);
+    ropeAt(g,seg,seg.len+ext-ROPE_IN,0,ropeAcrossMesh(ROADW,ck),ch);}
+  else if(cl)slab(g,seg,-ext,ext,seg.len-ext,seg.len+ext,ch,ch,0.55,SKYSIDE_M,'sky',0); // まっすぐつづくとき（念のため）
   for(let li=0;li<3;li++){
     const l=li-1,[x0,x1]=LX[li],w=x1-x0,cx=(x0+x1)/2/LANE;
     const cuts=seg.holes.filter(h=>h.lanes.includes(l)).sort((a,b)=>a.d0-b.d0);
@@ -803,9 +809,10 @@ function arrowMesh(seg,d,lane,turn){
 function addArrow(prev,next){
   const turn=(next.dir-prev.dir+4)%4===1?1:-1;
   for(const k of[0,1])arrowMesh(prev,prev.len-ROADW/2-3-k*3,0,turn);
-  prev.turn=turn;
+  prev.turn=turn;buildRoad(prev); // 曲がる向きが決まったので、曲がり角の四角と縄を付けて作り直す
 }
 function addTee(seg){ // T字路: 左右の矢印と、正面の柵
+  buildRoad(seg); // T字路の四角（左右は開いて、奥にだけ縄）で作り直す
   for(const k of[0,1]){arrowMesh(seg,seg.len-ROADW/2-3-k*3,-1,-1);arrowMesh(seg,seg.len-ROADW/2-3-k*3,1,1);}
   for(const l of[-1,0,1]){const fw=LANE*1.2,fh=fw*329/640;const b=flat(MAT.fence,fw,fh);placeLocal(b,seg,seg.len+ROADW/2-0.35,l,fh/2);seg.group.add(b);}
 }
@@ -893,9 +900,14 @@ addEventListener('keydown',e=>{const k={ArrowLeft:'left',ArrowRight:'right',Arro
 
 // ループ
 let state='title',last=performance.now();
+// 穴や道の先から落ちたら、すぐには終わらず海まで落ちていき、海に着いたところで倒れたことにする
+function startFall(reason){
+  if(TEST||st.falling)return;
+  st.alive=false;st.falling=true;st.fallReason=reason;st.fallVy=Math.max(-3,Math.min(0,st.vy||0));st.fallT=0;$('pauseBtn').classList.add('hide');
+}
 function gameOver(reason){
   if(TEST)return;
-  st.alive=false;state='over';snd('crash');st.shake=0.45;$('pauseBtn').classList.add('hide');
+  st.alive=false;state='over';snd(st.falling?'splash':'crash');st.shake=0.45;$('pauseBtn').classList.add('hide');
   if(!st.falling){st.knock=1;emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,1,0)),8,{size:.45,spread:5,up:3,life:.7});}
   const f=$('hit');f.style.transition='none';f.style.opacity=.7;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0;});
   let best=0;try{best=+localStorage.getItem('taiyakiRunBest')||0;}catch(e){}
@@ -933,7 +945,7 @@ function step(dt){
         fill();
         if(st.fever&&st.seg.mode!=='fever')endFever();
       }else if(st.d>st.seg.len+ROADW/2-0.3){
-        st.falling=true;gameOver(st.seg.base>0?'空から落ちた':'海に落ちた');
+        startFall(st.seg.base>0?'空から落ちた':'海に落ちた');
       }
     }
     st.laneX+=(st.lane-st.laneX)*Math.min(1,dt*14);
@@ -952,7 +964,7 @@ function step(dt){
     if(st.top){st.topT+=dt;if(st.topT>=0.42)st.top=0;}
     if(st.wob>0)st.wob-=dt;
     // 穴
-    if(st.alive&&gh===null&&st.y<0.05){st.falling=true;gameOver(st.seg.base>0?'空から落ちた':'海に落ちた');}
+    if(st.alive&&gh===null&&st.y<0.05){startFall(st.seg.base>0?'空から落ちた':'海に落ちた');}
     // 当たり判定
     if(st.alive)for(const o of st.seg.obs){
       if(Math.abs(o.d-st.d)>0.6)continue;
@@ -988,8 +1000,11 @@ function step(dt){
       st.trailT=(st.trailT||0)-dt;if(st.trailT<=0){st.trailT=0.05;emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,0.6,0)),1,{size:.25,spread:1,up:.5,life:.4,g:0});}}
     $('pw').classList.toggle('hide',!(st.power>0));$('pwbar').style.width=(st.power/7*100)+'%';
     updateHUD();
-  }else if(st.falling&&st.y+(st.seg.base||0)>-1.5){ // 海の下まで落ちたら止める（止めないと前へ進みつづける）
-    st.y-=dt*6;st.d+=st.speed*dt*0.5;st.fallT=(st.fallT||0)+dt;
+  }else if(st.falling&&st.y+(st.seg.base||0)>-1.5){ // 海まで落ちていく。海に着いたら倒れたことにし、少し沈んだら止める
+    st.fallVy-=dt*16;st.y+=Math.max(st.fallVy,-16)*dt;st.d+=st.speed*dt*(st.splashed?0.1:0.5);st.fallT+=dt;
+    if(!st.splashed&&st.y+(st.seg.base||0)<=SEA_Y){st.splashed=true;
+      const sp=player.position.clone();sp.y=SEA_Y+0.2;emit(TEX.puff,sp,10,{size:.6,spread:5,up:4,life:.7});
+      gameOver(st.fallReason);}
   }
   // 配置
   const p=segPos(st.seg,st.d,st.laneX,st.y);
@@ -1020,12 +1035,13 @@ function step(dt){
   for(const s of segs.slice(0,3))for(const c of s.crowd)c.s.position.y=c.base+Math.abs(Math.sin(st.t*c.f+c.ph))*0.45;
   // カメラ（台にのると少し上がる）
   const B=st.seg.base||0; // カメラの高さは、空の道でも続くように地面からの高さで持つ
-  st.camH+=((gh===null?Math.min(st.camH,st.y+B):Math.min(gh,Math.max(st.y,0))+B)-st.camH)*Math.min(1,dt*4);
+  st.camH+=((gh===null||st.falling?Math.min(st.camH,st.y+B):Math.min(gh,Math.max(st.y,0))+B)-st.camH)*Math.min(1,dt*(st.falling?8:4));
   const back=new THREE.Vector3(Math.sin(st.camYaw),0,Math.cos(st.camYaw));
-  const cp=new THREE.Vector3(p.x,0,p.z).addScaledVector(back,5.6);cp.y=4.3+Math.max(B,st.camH);
+  const camB=st.falling?Math.max(SEA_Y,st.camH):Math.max(B,st.camH); // 落ちているときは、海までカメラもついていく
+  const cp=new THREE.Vector3(p.x,0,p.z).addScaledVector(back,5.6);cp.y=4.3+camB;
   if(st.shake>0){st.shake-=dt;cp.x+=(Math.random()-.5)*st.shake;cp.y+=(Math.random()-.5)*st.shake;}
   camera.position.copy(cp);
-  camera.lookAt(p.x-back.x*6,0.4+Math.max(B,st.camH),p.z-back.z*6);
+  camera.lookAt(p.x-back.x*6,0.4+camB,p.z-back.z*6);
   const fov=62+(st.speed-11)*0.6;if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix();}
   sea.position.x=p.x;sea.position.z=p.z;sea.material.map.offset.set(p.x/400*40,-p.z/400*40+st.t*0.02);
   sky.position.set(p.x,0,p.z);
