@@ -237,6 +237,7 @@ const LANT_S=new THREE.SpriteMaterial({map:TEX.lantern,alphaTest:.1});
 const ROADTOP=new THREE.MeshLambertMaterial({map:TEX.plank});
 // 道の上の面の絵。レーンごとに1枚ずつ貼り、左のレーンは左はし、右のレーンは右はしが丸い絵にする
 const TILE_L=1.9;
+Object.assign(IMGS,{kohaku:'UklGRvAAAABXRUJQVlA4IOQAAADwDQCdASoAAYAAPlEmkEWjoiGTJAA4BQSyt3C5PwAM02U/8B+IGoA/ED8Va/8AtUv6gzle8dsCmXtMRf60Pf7x+rLsbL/GeQuR3GMpei4w8+wGmbZ2TVJKt/rRDNnv94uxsv8Z7ymCLnfl6LjD1Z+fYDOZNUkq3wAA/tyn9Km7hZbPNHtM41lH8D3vtxZSScXyDyc05x1j+dhte6RFNFznWylQBL9+g+fFKU/R2uR5Rin+rnYYGeIUKZEYkM4FOrRZup0g2rFWtWyp9rpoCJIwk/tIr/Za1046Kjla9x3+y1gAAAA='}); // 応援の台の横の紅白幕
 const repT=t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;};
 const tmat=(n,cut)=>new THREE.MeshLambertMaterial({map:repT(IMG(n)),alphaTest:cut?0.5:0});
 // 床の絵: 地面・飛び石・空の道で別の絵。どれも列の間は白い線、両はしは縄
@@ -244,18 +245,19 @@ const TOPS={wood:[tmat('runL'),tmat('runM'),tmat('runR')],stone:[tmat('stL'),tma
 const PLAIN={wood:tmat('runP'),stone:tmat('stP'),sky:tmat('skP')},ROPE_W=0.2;
 // 縄の色: 地面は焦げ茶、飛び石は濃い灰色、空の道は紅白（2026-12-17 森さん）
 const ROPE={wood:{v:tmat('ropeVw'),h:tmat('ropeHw')},stone:{v:tmat('ropeVs'),h:tmat('ropeHs')},sky:{v:tmat('ropeV'),h:tmat('ropeH')}}; // 曲がり角の四角は線なしの床、閉じた辺に縄
-const EDGE_M=tmat('sideLog'),SKYSIDE_M=tmat('skySide'); // 道の切り口（横の面）。前の茶色い帯は外した
+const KOHAKU_M=new THREE.MeshBasicMaterial({map:repT(IMG('kohaku'))}),EDGE_M=tmat('sideLog'),SKYSIDE_M=tmat('skySide'); // 道の切り口（横の面）。前の茶色い帯は外した
 function topPlane(w,s0,len,mat,rx){const tg=new THREE.PlaneGeometry(w,len);const uv=tg.attributes.uv;
   for(let i=0;i<uv.count;i++){uv.setY(i,(s0+uv.getY(i)*len)/TILE_L);if(rx)uv.setX(i,uv.getX(i)*rx);}
   const m=new THREE.Mesh(tg,mat);m.rotation.x=-Math.PI/2;return m;}
-// 縄: d方向にのびる縄（はしの線）と、横にわたる縄（穴の手前と奥）
-// 縄は床の端にかぶせて置く、少し盛り上がった立体（上からも、穴の側面からも見えるように。2026-12-17 森さん「横向きの縄見にくい」）
-const ROPE_R=0.09,ROPE_IN=0.03;
-function ropeBar(len,kind){const cg=new THREE.CylinderGeometry(ROPE_R,ROPE_R,len,10,1,false),uv=cg.attributes.uv;
-  for(let i=0;i<uv.count;i++){uv.setX(i,uv.getX(i)*2);uv.setY(i,uv.getY(i)*len/TILE_L);}
-  return new THREE.Mesh(cg,ROPE[kind].v);}
-function ropeAlongMesh(x,s0,len,kind){const m=ropeBar(len,kind);m.rotation.x=Math.PI/2;m.position.set(x,0.05,0);return m;}
-function ropeAcrossMesh(w,kind){const m=ropeBar(w,kind);m.rotation.z=Math.PI/2;m.position.y=0.05;return m;}
+// 縄: d方向にのびる縄（はしの線）と、横にわたる縄（穴の手前と奥）。床に描いた平らな縄（立体にしない。2026-12-17 森さん）
+function ropeAlongMesh(x,s0,len,kind){const m=topPlane(ROPE_W,s0,len,ROPE[kind].v);m.position.x=x;m.position.y=0.012;return m;}
+function ropeAcrossMesh(w,kind){const hg=new THREE.PlaneGeometry(w,ROPE_W),uv=hg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*w/TILE_L);
+  const m=new THREE.Mesh(hg,ROPE[kind].h);m.rotation.x=-Math.PI/2;m.position.y=0.012;return m;}
+// 穴の側面の上のところに、横向きの縄の絵を貼る（穴をのぞいたときにも縄が見えるように）。face: 'f'=前を向く面 'b'=後ろ 'l'=左 'r'=右
+function ropeSideMesh(w,kind,face){const hg=new THREE.PlaneGeometry(w,ROPE_W),uv=hg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*w/TILE_L);
+  const m=new THREE.Mesh(hg,ROPE[kind].h);m.position.y=-ROPE_W/2;const o=0.006;
+  if(face==='f'){m.rotation.y=Math.PI;m.position.z=-o;}else if(face==='b'){m.position.z=o;}else if(face==='l'){m.rotation.y=-Math.PI/2;m.position.x=-o;}else{m.rotation.y=Math.PI/2;m.position.x=o;}
+  return m;}
 function ropeAt(g,seg,d,lane,m,y){const gr=new THREE.Group();gr.add(m);placeLocal(gr,seg,d,lane,y||0);g.add(gr);}
 function bandBox(sx,sy,sz,mat){ // 横の面の帯の絵を、箱の高さに合わせて横にくり返す
   const g=new THREE.BoxGeometry(sx,sy,sz);const uv=g.attributes.uv,T=sy*1.5;
@@ -471,15 +473,17 @@ function slab(g,seg,x0,x1,s0,s1,y0,y1,th,mat,kind,ends){
   const w=x1-x0,cx=(x0+x1)/2/LANE,L=s1-s0;if(L<=0.01)return;const len=Math.hypot(L,y1-y0),ang=Math.atan2(y1-y0,L);
   const hd=new THREE.Group();placeLocal(hd,seg,(s0+s1)/2,cx,(y0+y1)/2);const tl=new THREE.Group();tl.rotation.x=ang;hd.add(tl);
   const K=TOPS[kind||'wood'];
-  if(kind==='cheer')tl.add(topPlane(w,s0,len,K[1]));
+  if(kind==='cheer'){tl.add(topPlane(w,s0,len,K[1])); // 応援の台: 上のまわりに紅白の縄（2026-12-17 森さん）
+    tl.add(ropeAlongMesh(-w/2+ROPE_W/2,s0,len,'sky'));tl.add(ropeAlongMesh(w/2-ROPE_W/2,s0,len,'sky'));
+    for(const z of[len/2-ROPE_W/2,-len/2+ROPE_W/2]){const r=ropeAcrossMesh(w,'sky');r.position.z=z;tl.add(r);}}
   else{const ps=[];LX.forEach(([a,b],li)=>{const p0=Math.max(a,x0),p1=Math.min(b,x1);if(p1-p0>0.05)ps.push([p0,p1,li]);});
     for(const[p0,p1,li]of ps){const e=ps.length===1?li:li===ps[0][2]?0:li===ps[ps.length-1][2]?2:1;
       const m=topPlane(p1-p0,s0,len,K[e]);m.position.x=(p0+p1)/2-(x0+x1)/2;tl.add(m);}
     const e0=ps.length===1?ps[0][2]:0,e1=ps.length===1?ps[0][2]:2;
-    if(e0!==0)tl.add(ropeAlongMesh(-w/2+ROPE_IN,s0,len,kind||'wood'));
-    if(e1!==2)tl.add(ropeAlongMesh(w/2-ROPE_IN,s0,len,kind||'wood'));
-    if(ends&1){const r=ropeAcrossMesh(w,kind||'wood');r.position.z=len/2-ROPE_IN;tl.add(r);}
-    if(ends&2){const r=ropeAcrossMesh(w,kind||'wood');r.position.z=-len/2+ROPE_IN;tl.add(r);}}
+    if(e0!==0)tl.add(ropeAlongMesh(-w/2+ROPE_W/2,s0,len,kind||'wood'));
+    if(e1!==2)tl.add(ropeAlongMesh(w/2-ROPE_W/2,s0,len,kind||'wood'));
+    if(ends&1){const r=ropeAcrossMesh(w,kind||'wood');r.position.z=len/2-ROPE_W/2;tl.add(r);}
+    if(ends&2){const r=ropeAcrossMesh(w,kind||'wood');r.position.z=-len/2+ROPE_W/2;tl.add(r);}}
   const b=bandBox(w,th,len,mat||EDGE_M);b.position.y=-th/2-0.01;tl.add(b);
   g.add(hd);}
 function addDeck(seg,d0,d1,lanes,h,up,down,solid,openEnd){
@@ -719,9 +723,13 @@ function buildRoad(seg){
   const cl=seg.mode==='climb',ch=cl?SKY_H:0; // 空へのぼる道は、のぼりきった床の高さで曲がり角を作る
   const corner=!!(seg.turn||seg.tee)&&(cl||!seg.holes.some(h=>h.d1>seg.len-ext-0.3)),D1=corner?seg.len-ext:seg.len+ext;
   if(corner){const L=ROADW,ck=seg.base>0||cl?'sky':'wood';const box=bandBox(ROADW,0.8,L,ck==='sky'?SKYSIDE_M:EDGE_M);placeLocal(box,seg,seg.len,0,ch-0.41);g.add(box);
-    const top=topPlane(ROADW,seg.len-ext,L,PLAIN[ck],ROADW/1.9);const tg=new THREE.Group();tg.add(top);placeLocal(tg,seg,seg.len,0,ch);g.add(tg);
-    if(seg.turn)ropeAt(g,seg,seg.len,-seg.turn*(ext-ROPE_IN)/LANE,ropeAlongMesh(0,seg.len-ext,L,ck),ch);
-    ropeAt(g,seg,seg.len+ext-ROPE_IN,0,ropeAcrossMesh(ROADW,ck),ch);}
+    // 床はほかの道と同じ3列の絵をそのまま続ける（2026-12-17 森さん「曲がり角の床の見た目が、ほかの床と違いすぎて変」）
+    // 曲がる側（T字路は左右とも）は、はしに描いた縄の部分を切って開ける。閉じた側は絵の縄のまま、奥にだけ縄を置く
+    for(let li=0;li<3;li++){const[x0,x1]=LX[li],open=li!==1&&(seg.tee||li-1===seg.turn);
+      const top=topPlane(x1-x0,seg.len-ext,L,TOPS[ck][li]);
+      if(open){const uv=top.geometry.attributes.uv,u0=li===0?0.12:0,u1=li===0?1:0.88;for(let i=0;i<uv.count;i++)uv.setX(i,u0+uv.getX(i)*(u1-u0));}
+      const tg=new THREE.Group();tg.add(top);placeLocal(tg,seg,seg.len,(x0+x1)/2/LANE,ch);g.add(tg);}
+    ropeAt(g,seg,seg.len+ext-ROPE_W/2,0,ropeAcrossMesh(ROADW,ck),ch);}
   else if(cl)slab(g,seg,-ext,ext,seg.len-ext,seg.len+ext,ch,ch,0.55,SKYSIDE_M,'sky',0); // まっすぐつづくとき（念のため）
   for(let li=0;li<3;li++){
     const l=li-1,[x0,x1]=LX[li],w=x1-x0,cx=(x0+x1)/2/LANE;
@@ -732,12 +740,13 @@ function buildRoad(seg){
       const kind=seg.base>0?'sky':(seg.stoneR||[]).some(r=>s0>=r[0]-0.01&&s1<=r[1]+0.01)?'stone':'wood';
       const top=topPlane(w,s0,L,TOPS[kind][li]);const th=new THREE.Group();th.add(top);placeLocal(th,seg,mid,cx,0);g.add(th);
       if(L<ROPE_W*2)continue;
-      if(s0>D0+0.01)ropeAt(g,seg,s0+ROPE_IN,cx,ropeAcrossMesh(w,kind)); // 穴の奥のはし
-      if(s1<D1-0.01)ropeAt(g,seg,s1-ROPE_IN,cx,ropeAcrossMesh(w,kind)); // 穴の手前のはし
+      if(s0>D0+0.01){ropeAt(g,seg,s0+ROPE_W/2,cx,ropeAcrossMesh(w,kind));ropeAt(g,seg,s0,cx,ropeSideMesh(w,kind,'b'));} // 穴の奥のはし（上と側面の上）
+      if(s1<D1-0.01){ropeAt(g,seg,s1-ROPE_W/2,cx,ropeAcrossMesh(w,kind));ropeAt(g,seg,s1,cx,ropeSideMesh(w,kind,'f'));} // 穴の手前のはし
       for(const sd of[-1,1]){const nl=l+sd;if(nl<-1||nl>1)continue; // となりの列が穴（すきま）になっているところ
-        const x=sd<0?x0+ROPE_IN:x1-ROPE_IN;
+        const x=sd<0?x0+ROPE_W/2:x1-ROPE_W/2;
         for(const h of seg.holes){if(!h.lanes.includes(nl))continue;const a0=Math.max(s0,h.d0),a1=Math.min(s1,h.d1);if(a1-a0<0.3)continue;
-          ropeAt(g,seg,(a0+a1)/2,x/LANE,ropeAlongMesh(0,a0,a1-a0,kind));}}
+          ropeAt(g,seg,(a0+a1)/2,x/LANE,ropeAlongMesh(0,a0,a1-a0,kind));
+          ropeAt(g,seg,(a0+a1)/2,(sd<0?x0:x1)/LANE,ropeSideMesh(a1-a0,kind,sd<0?'l':'r'));}}
     }
   }
   if(seg.base>=SKY_H*2)for(let d=ext-4;d<seg.len+4;d+=4.5)for(const sd of[-1,1]){ // 雲の上: 道の両わきから下に雲の海
@@ -751,16 +760,17 @@ function buildRoad(seg){
     const m=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.02,1.8),M.line);placeLocal(m,seg,d,l,0.01);g.add(m);}}
 }
 // 道の外: 屋台と応援のたい焼き
-function cheer(seg,d,side,n){const g=seg.group;
+function cheer(seg,d,side,n,tiers){const g=seg.group;
   for(let i=0;i<n;i++){const m=CROWD_M[Math.floor(Math.random()*CROWD_M.length)];const s=new THREE.Sprite(m);const sz=0.95+Math.random()*0.25;s.scale.set(sz,sz,1);
-    const dd=d+(i-(n-1)/2)*1.1,x=side*(ROADW/2+0.7+(i%2)*0.6)/LANE;const p=segPos(seg,dd,x,0.5);s.position.copy(p);g.add(s);
-    seg.crowd.push({s,base:0.5+(seg.base||0),ph:Math.random()*6,f:8+Math.random()*4});}}
+    const back=i%2===1,y=tiers?(back?1.25:0.8):0.5; // ひな壇ではうしろの列を一段高く
+    const dd=d+(i-(n-1)/2)*(tiers?1.2:1.1),x=side*(ROADW/2+(tiers?(back?1.45:0.5):0.7+(i%2)*0.6))/LANE;const p=segPos(seg,dd,x,y);s.position.copy(p);g.add(s);
+    seg.crowd.push({s,base:y+(seg.base||0),ph:Math.random()*6,f:8+Math.random()*4});}}
 function buildSide(seg){
   const g=seg.group,ext=ROADW/2,a=ext+2,b=seg.len-ext-2;
   if(seg.mode==='fever'){
     for(const side of[-1,1]){
       const x0=side<0?-ROADW/2-3.4:ROADW/2,x1=side<0?-ROADW/2:ROADW/2+3.4;
-      slab(g,seg,x0,x1,a,b,-0.05,-0.05,0.75,null,'cheer');
+      slab(g,seg,x0,x1,a,b,-0.05,-0.05,0.75,KOHAKU_M,'cheer');
       let ci=0;for(let d=a+3;d<b-2;d+=9){ci++;
         const sg=new THREE.Group();placeLocal(sg,seg,d,side*(ROADW/2+2.3)/LANE,0);sg.rotateY(side<0?Math.PI/2:-Math.PI/2);g.add(sg);
         const c=new THREE.Mesh(STALL.counter,STALL.body[ci%3]);c.position.set(0,0.45,0.3);sg.add(c);
@@ -774,9 +784,12 @@ function buildSide(seg){
     for(let d=a+8;d<b-8;d+=40){if(Math.random()>.45)continue;const side=Math.random()<.5?-1:1;
       if(inHole(seg,d,side,3)||deckH(seg,d,side)!==null)continue;
       const x0=side<0?-ROADW/2-1.9:ROADW/2,x1=side<0?-ROADW/2:ROADW/2+1.9;
-      slab(g,seg,x0,x1,d-2.6,d+2.6,-0.05,-0.05,0.6,null,'cheer');
+      // 2段のひな壇。横は紅白幕、上のふちに紅白の縄。うしろの段の応援は一段高く立つ
+      const xm=side<0?-ROADW/2-0.95:ROADW/2+0.95,bx0=side<0?x0:xm,bx1=side<0?xm:x1;
+      slab(g,seg,x0,x1,d-2.6,d+2.6,0.25,0.25,0.9,KOHAKU_M,'cheer');
+      slab(g,seg,bx0,bx1,d-2.6,d+2.6,0.7,0.7,0.45,KOHAKU_M,'cheer');
       for(const pd of[d-2.2,d+2.2]){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.14,1.6,8),M.post2);placeLocal(p,seg,pd,(x0+x1)/2/LANE,-0.85);g.add(p);}
-      cheer(seg,d,side,3);}
+      cheer(seg,d,side,4,true);}
   }
 }
 function speedAt(dist){return Math.min(21,10+dist/110);}
