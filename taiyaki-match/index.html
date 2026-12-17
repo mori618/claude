@@ -170,7 +170,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 'use strict';
 /* ===== 設定 ===== */
 const N = 8;              // 盤の大きさ（8×8）
-const MOVES = 30;         // 手数
+const MOVES = Math.max(1, +(new URLSearchParams(location.search).get('moves')) || 30); // 手数（確認用に ?moves=数 で変えられる）
 // たい焼きの種類。4種類は本人の案（ふつう・抹茶・ピンク・こげ）。5・6種類は形で見分ける絵を足す
 const KINDS = [
   {img:'t00', name:'ふつう'},
