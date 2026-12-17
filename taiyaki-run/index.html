@@ -324,6 +324,7 @@ function snd(type){try{if(!ensureAC())return;const t=AC.currentTime;
   else if(type==='anko'){tone(988,1320,.08,'square',.06);tone(1320,1760,.1,'square',.05,.06);}
   else if(type==='turn'){tone(660,990,.1,'triangle',.12);tone(990,1320,.12,'triangle',.1,.08);}
   else if(type==='splash'){const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*.6|0,AC.sampleRate),dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,2);n.buffer=b;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(1800,t);lp.frequency.exponentialRampToValueAtTime(300,t+.5);const g=AC.createGain();g.gain.value=.35;n.connect(lp).connect(g).connect(AC.destination);n.start(t);tone(500,110,.3,'sine',.14);}
+  else if(type==='fallout'){tone(700,90,.7,'triangle',.16);}
   else if(type==='crash'){tone(220,50,.45,'sawtooth',.2);tone(140,40,.5,'square',.12,.03);}
   else if(type==='count')tone(660,660,.12,'sine',.15);
   else if(type==='go')tone(990,990,.25,'sine',.18);
@@ -903,11 +904,12 @@ let state='title',last=performance.now();
 // 穴や道の先から落ちたら、すぐには終わらず海まで落ちていき、海に着いたところで倒れたことにする
 function startFall(reason){
   if(TEST||st.falling)return;
-  st.alive=false;st.falling=true;st.fallReason=reason;st.fallVy=Math.max(-3,Math.min(0,st.vy||0));st.fallT=0;$('pauseBtn').classList.add('hide');
+  st.alive=false;st.falling=true;st.fallReason=reason;st.fallVy=Math.max(-3,Math.min(0,st.vy||0));st.fallT=0;
+  st.fallSky=st.y+(st.seg.base||0)>1; // 空からは0.25秒落ちたところで終わり、地面からは海に着いたところで終わり$('pauseBtn').classList.add('hide');
 }
 function gameOver(reason){
   if(TEST)return;
-  st.alive=false;state='over';snd(st.falling?'splash':'crash');st.shake=0.45;$('pauseBtn').classList.add('hide');
+  st.alive=false;state='over';snd(st.falling?(st.sky?'fallout':'splash'):'crash');st.shake=0.45;$('pauseBtn').classList.add('hide');
   if(!st.falling){st.knock=1;emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,1,0)),8,{size:.45,spread:5,up:3,life:.7});}
   const f=$('hit');f.style.transition='none';f.style.opacity=.7;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0;});
   let best=0;try{best=+localStorage.getItem('taiyakiRunBest')||0;}catch(e){}
@@ -1001,9 +1003,9 @@ function step(dt){
     $('pw').classList.toggle('hide',!(st.power>0));$('pwbar').style.width=(st.power/7*100)+'%';
     updateHUD();
   }else if(st.falling&&st.y+(st.seg.base||0)>-1.5){ // 海まで落ちていく。海に着いたら倒れたことにし、少し沈んだら止める
-    st.fallVy-=dt*16;st.y+=Math.max(st.fallVy,-16)*dt;st.d+=st.speed*dt*(st.splashed?0.1:0.5);st.fallT+=dt;
-    if(!st.splashed&&st.y+(st.seg.base||0)<=SEA_Y){st.splashed=true;
-      const sp=player.position.clone();sp.y=SEA_Y+0.2;emit(TEX.puff,sp,10,{size:.6,spread:5,up:4,life:.7});
+    st.fallVy-=dt*16;st.y+=Math.max(st.fallVy,-16)*dt;st.d+=st.speed*dt*(st.splashed&&!st.sky?0.1:0.5);st.fallT+=dt;
+    if(!st.splashed&&(st.fallSky?st.fallT>=0.25:st.y+(st.seg.base||0)<=SEA_Y)){st.splashed=true;st.sky=st.fallSky;
+      if(!st.sky){const sp=player.position.clone();sp.y=SEA_Y+0.2;emit(TEX.puff,sp,10,{size:.6,spread:5,up:4,life:.7});}
       gameOver(st.fallReason);}
   }
   // 配置
@@ -1037,7 +1039,7 @@ function step(dt){
   const B=st.seg.base||0; // カメラの高さは、空の道でも続くように地面からの高さで持つ
   st.camH+=((gh===null||st.falling?Math.min(st.camH,st.y+B):Math.min(gh,Math.max(st.y,0))+B)-st.camH)*Math.min(1,dt*(st.falling?8:4));
   const back=new THREE.Vector3(Math.sin(st.camYaw),0,Math.cos(st.camYaw));
-  const camB=st.falling?Math.max(SEA_Y,st.camH):Math.max(B,st.camH); // 落ちているときは、海までカメラもついていく
+  const camB=st.falling&&!st.fallSky?Math.max(SEA_Y,st.camH):Math.max(B,st.camH); // 地面から落ちたときは海までカメラもついていく // 落ちているときは、海までカメラもついていく
   const cp=new THREE.Vector3(p.x,0,p.z).addScaledVector(back,5.6);cp.y=4.3+camB;
   if(st.shake>0){st.shake-=dt;cp.x+=(Math.random()-.5)*st.shake;cp.y+=(Math.random()-.5)*st.shake;}
   camera.position.copy(cp);
