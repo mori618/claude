@@ -149,7 +149,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
     <div class="box" id="bestBox"><div class="lb">さいこう</div><div class="v" id="best">0</div></div>
   </div>
   <div id="boardWrap"><div id="board"></div><div id="combo"></div></div>
-  <div id="msg">2つえらんで入れかえて、3つ以上そろえよう</div>
+  <div id="msg">となりと入れかえて、3つ以上そろえよう</div>
   <div id="powers"></div>
   <div id="foot">
     <button class="btn" id="sndBtn">音 オフ</button>
@@ -167,7 +167,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
     <div class="best" id="titleBest"></div>
   </div>
   <div class="panel how">
-    同じたい焼きを縦か横に3つ以上ならべると消えます。スワイプでとなりと、2つタップすると離れたたい焼きとも入れかえられます。<br>
+    同じたい焼きを縦か横に3つ以上ならべると消えます。となりどうしをスワイプするか、2つタップすると入れかえられます。<br>
     同じたい焼きを<span id="needTxt">20</span>こ消すと下のボタンが使えるようになり、押すと盤にあるそのたい焼きがぜんぶ消えます。<br>
     30手でどこまでスコアをのばせるか。れんさすると点数がふえます。
   </div>
@@ -207,14 +207,13 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 /* ===== 設定 ===== */
 const N = 8;              // 盤の大きさ（8×8）
 const MOVES = Math.max(1, +(new URLSearchParams(location.search).get('moves')) || 30); // 手数（確認用に ?moves=数 で変えられる）
-// たい焼きの種類。4種類は本人の案（ふつう・抹茶・ピンク・こげ）。5・6種類は形で見分ける絵を足す
+// たい焼きの種類。本人がえらんだ5種類（2026-12-17）が標準
 const KINDS = [
-  {img:'t00', name:'ふつう'},
+  {img:'t04', name:'にっこり'},
+  {img:'t15', name:'なみだ'},
   {img:'t29', name:'抹茶'},
-  {img:'t07', name:'ピンク'},
-  {img:'t23', name:'こげ'},
+  {img:'t08', name:'あまあま'},
   {img:'t37', name:'おさんぽ'},
-  {img:'t36', name:'ひとやすみ'},
 ];
 // 試し用（?try）：43枚の絵から自由にえらべる。3〜8種類
 const TRY = /[?&]try\b/.test(location.search);
@@ -263,13 +262,13 @@ const Snd = (() => {
 })();
 
 /* ===== 盤のデータ ===== */
-let K = store.get('kinds', 4);        // 種類の数
+let K = KINDS.length;                // 種類の数
 let custom = store.get('custom', []).filter(i => ALL_IMGS.includes(i)).slice(0, PICK_MAX); // 試し用にえらんだ絵
 let useCustom = TRY && store.get('useCustom', false) && custom.length >= PICK_MIN;
 let TYPES = KINDS;                   // いま盤で使う絵
 function applyTypes(){
   if(useCustom){ TYPES = custom.map(i => ({img:i, name:(KINDS.find(k=>k.img===i)||{name:'たい焼き'}).name})); K = TYPES.length; }
-  else { TYPES = KINDS; K = Math.min(Math.max(store.get('kinds', 4), 4), 6); }
+  else { TYPES = KINDS; K = KINDS.length; }
 }
 applyTypes();
 let grid = [];                       // grid[r][c] = {t, el}
@@ -277,7 +276,7 @@ let score = 0, moves = MOVES, busy = true, playing = false, sel = null, hintTime
 let charge = [];                     // charge[t] = その種類を消した数（ボタンを使うと0にもどる）
 const board = $('#board');
 const rnd = n => Math.floor(Math.random()*n);
-const bestKey = () => useCustom ? 'bestTry.' + custom.join('-') : 'best'+K;
+const bestKey = () => useCustom ? 'bestTry.' + custom.join('-') : 'bestStd5';
 
 function cellSize(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell')) || 44; }
 function layout(){
@@ -564,17 +563,17 @@ board.addEventListener('pointerup', () => {
   if(d.moved || busy || !playing) return;
   const p = grid[d.r][d.c];
   if(sel && sel !== p){
-    // 2つめにタップしたたい焼きと入れかえる（離れていてもよい）
+    // 2つめにタップしたたい焼きがとなりなら入れかえる。離れていたら、そちらをえらび直す
     let sr=-1, sc=-1;
     for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(grid[r][c]===sel){ sr=r; sc=c; }
-    if(sr >= 0){ trySwap(sr, sc, d.r, d.c); return; }
+    if(sr >= 0 && Math.abs(sr-d.r) + Math.abs(sc-d.c) === 1){ trySwap(sr, sc, d.r, d.c); return; }
   }
   select(sel === p ? null : p);
   cur = [d.r, d.c];
 });
 board.addEventListener('pointercancel', () => { drag = null; });
 
-/* キーボード：矢印でカーソル、Enterかスペースでえらぶ。えらんだあと別のマスでEnterを押すと入れかえ（離れていてもよい）。数字キーでたい焼きボタン */
+/* キーボード：矢印でカーソル、Enterかスペースでえらぶ。えらんだあと、となりのマスでEnterを押すと入れかえ。数字キーでたい焼きボタン */
 function showCur(){ document.querySelectorAll('.p.cur').forEach(e=>e.classList.remove('cur')); if(cur && grid[cur[0]] && grid[cur[0]][cur[1]]) grid[cur[0]][cur[1]].el.classList.add('cur'); }
 addEventListener('keydown', e => {
   if(!playing) { if((e.key==='Enter'||e.key===' ') && !$('#titleScreen').classList.contains('hide')){ e.preventDefault(); startGame(); } return; }
@@ -591,8 +590,7 @@ addEventListener('keydown', e => {
     if(sel && sel !== p){
       let sr=-1, sc=-1;
       for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(grid[r][c]===sel){ sr=r; sc=c; }
-      trySwap(sr, sc, cur[0], cur[1]).then(showCur);
-      return;
+      if(sr >= 0 && Math.abs(sr-cur[0]) + Math.abs(sc-cur[1]) === 1){ trySwap(sr, sc, cur[0], cur[1]).then(showCur); return; }
     }
     select(sel===p ? null : p);
   }
@@ -602,12 +600,11 @@ addEventListener('keydown', e => {
 /* ===== 画面の切りかえ ===== */
 function renderTitle(){
   const kb = $('#kinds'); kb.innerHTML = '';
-  [4,5,6].forEach(n => {
-    const b = document.createElement('button'); b.textContent = n + '種類'; b.className = (!useCustom && n===K) ? 'on' : '';
-    b.onclick = () => { useCustom = false; store.set('useCustom', false); store.set('kinds', n); applyTypes(); renderTitle(); };
-    kb.appendChild(b);
-  });
+  kb.style.display = TRY ? '' : 'none';
   if(TRY){
+    const s = document.createElement('button'); s.textContent = 'いつもの5種類'; s.className = useCustom ? '' : 'on';
+    s.onclick = () => { useCustom = false; store.set('useCustom', false); applyTypes(); renderTitle(); };
+    kb.appendChild(s);
     const b = document.createElement('button'); b.textContent = 'えらぶ'; b.className = useCustom ? 'on' : '';
     b.onclick = openPick;
     kb.appendChild(b);
@@ -615,9 +612,8 @@ function renderTitle(){
   $('#kindImgs').innerHTML = TYPES.slice(0,K).map(k=>`<img src="img/${k.img}.png" alt="${k.name}">`).join('');
   $('#kindImgs').style.flexWrap = 'wrap';
   $('#kindImgs').querySelectorAll('img').forEach(i => i.style.width = K > 6 ? '34px' : '');
-  $('#titleBest').textContent = useCustom ? `えらんだ${K}種類のさいこう記録　${store.get(bestKey(),0).toLocaleString()}`
-                                          : `${K}種類のさいこう記録　${store.get(bestKey(),0).toLocaleString()}`;
-  $('#heroes').innerHTML = ['t00','t29','t07','t23','t37'].map(i=>`<img src="img/${i}.png" alt="">`).join('');
+  $('#titleBest').textContent = (useCustom ? `えらんだ${K}種類の` : '') + `さいこう記録　${store.get(bestKey(),0).toLocaleString()}`;
+  $('#heroes').innerHTML = KINDS.map(k=>`<img src="img/${k.img}.png" alt="">`).join('');
 }
 function startGame(){
   Snd.unlock();
@@ -625,7 +621,7 @@ function startGame(){
   $('#powers').innerHTML = '';
   document.body.classList.remove('onTitle');
   $('#titleScreen').classList.add('hide'); $('#endScreen').classList.add('hide');
-  $('#msg').textContent = '2つえらんで入れかえて、3つ以上そろえよう';
+  $('#msg').textContent = 'となりと入れかえて、3つ以上そろえよう';
   renderPowers(); layout(); newBoard(); updateInfo();
   busy = false; armHint();
 }
@@ -636,7 +632,7 @@ function endGame(){
   updateInfo();
   $('#endScore').textContent = score.toLocaleString();
   $('#endNew').textContent = isNew ? 'さいこう記録！' : '';
-  $('#endInfo').textContent = `${useCustom?'えらんだ':''}${K}種類のさいこう記録　${Math.max(best,score).toLocaleString()}`;
+  $('#endInfo').textContent = `${useCustom?`えらんだ${K}種類の`:''}さいこう記録　${Math.max(best,score).toLocaleString()}`;
   $('#endFace').src = 'img/' + (isNew ? 't39' : score >= best*.6 ? 't11' : 't13') + '.png';
   $('#endScreen').classList.remove('hide');
   Snd.end();
