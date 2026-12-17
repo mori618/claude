@@ -149,7 +149,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
     <div class="box" id="bestBox"><div class="lb">さいこう</div><div class="v" id="best">0</div></div>
   </div>
   <div id="boardWrap"><div id="board"></div><div id="combo"></div></div>
-  <div id="msg">たい焼きをとなりと入れかえて、3つ以上そろえよう</div>
+  <div id="msg">2つえらんで入れかえて、3つ以上そろえよう</div>
   <div id="powers"></div>
   <div id="foot">
     <button class="btn" id="sndBtn">音 オフ</button>
@@ -614,6 +614,7 @@ function renderTitle(){
   }
   $('#kindImgs').innerHTML = TYPES.slice(0,K).map(k=>`<img src="img/${k.img}.png" alt="${k.name}">`).join('');
   $('#kindImgs').style.flexWrap = 'wrap';
+  $('#kindImgs').querySelectorAll('img').forEach(i => i.style.width = K > 6 ? '34px' : '');
   $('#titleBest').textContent = useCustom ? `えらんだ${K}種類のさいこう記録　${store.get(bestKey(),0).toLocaleString()}`
                                           : `${K}種類のさいこう記録　${store.get(bestKey(),0).toLocaleString()}`;
   $('#heroes').innerHTML = ['t00','t29','t07','t23','t37'].map(i=>`<img src="img/${i}.png" alt="">`).join('');
@@ -624,7 +625,7 @@ function startGame(){
   $('#powers').innerHTML = '';
   document.body.classList.remove('onTitle');
   $('#titleScreen').classList.add('hide'); $('#endScreen').classList.add('hide');
-  $('#msg').textContent = 'たい焼きをとなりと入れかえて、3つ以上そろえよう';
+  $('#msg').textContent = '2つえらんで入れかえて、3つ以上そろえよう';
   renderPowers(); layout(); newBoard(); updateInfo();
   busy = false; armHint();
 }
