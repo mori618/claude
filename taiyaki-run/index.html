@@ -268,7 +268,7 @@ const QS=new URLSearchParams(location.search);
 const TEST=QS.has('test');               // 確認用: ぶつからずに自動で走る
 const FEVER_NEED=+(QS.get('fever')||200); // フィーバーまでのあんこ
 const FEVER_SEGS=1;                       // フィーバーの道の本数（今の道のあと）。2本と今の道の残り全部だと約400〜900mあって長かった
-const SOLID_FROM=250, TEE_FROM=300, ZONE_FROM=+(QS.get('zonefrom')||450);
+const SOLID_FROM=250, TEE_FROM=300, MOVE_FROM=+(QS.get('movefrom')||400), ZONE_FROM=+(QS.get('zonefrom')||450);
 const FORCE_ZONE=QS.get('zone');
 // 空の道: この距離をこえたら、浮いた床をのぼって空へ。そこから先はずっと高さSKY_Hの道（?sky=500 で早く来る）
 const SKY_FROM=+(QS.get('sky')||2500), SKY_H=8, SKY2_AFTER=500, SKY_MAX=2; // 1段目の高さを約500m走ったら2段目（雲の上）へ
@@ -552,10 +552,13 @@ function buildNormal(seg,startD,endD){
     if(prev){const v=speedAt((seg.startDist||0)+d);
       let need=v*(0.75-0.15*densAt(seg.startDist+d)); // 反応できる時間（走るほど少し短く、0.6秒まで）
       if(prev.type==='low'||prev.type==='gap'||prev.type==='step'||prev.type==='bridge'||prev.type==='hop')need+=v*(0.55-0.1*densAt(seg.startDist+d)); // 着地まで
-      if(prev.type==='wall'||prev.type==='lanehole'||prev.type==='rail')need+=v*0.15;
+      if(prev.type==='wall'||prev.type==='lanehole'||prev.type==='rail'||prev.type==='cart'||prev.type==='mikoshi')need+=v*0.15;
       d=Math.max(d,prev.end+need);if(d>=endD)break;}
-    const t=Math.random();let cur;
-    if(solidOK&&t<0.2&&d+75<endD){
+    const t=Math.random();let cur=null;
+    const mdist=(seg.startDist||0)+d;
+    if(mdist>MOVE_FROM&&Math.random()<0.1+0.08*densAt(mdist)&&d+14<endD)cur=moverPiece(seg,d,prev); // 動く障害物（400mから。遠くへ行くほど少し増える）
+    if(cur){}
+    else if(solidOK&&t<0.2&&d+75<endD){
       const r=Math.random();cur=solidPiece(seg,d,r<.3?'step':r<.6?'bridge':'hop',prev&&prev.free!=null?prev.free:rl());
     }else{const t2=Math.random();
     if(t2<0.14){ // 道がとぎれている（ジャンプ）
@@ -817,6 +820,88 @@ function addObs(seg,type,d,lanes){
   }
   seg.obs.push({type,d,lanes:lanes.slice(),ms});
 }
+// 動く障害物（2026-12-17 森さん「動く障害物欲しい」）
+// cart: 横に動く屋台車（近づくとレーンを移る）、mikoshi: 向かってくる神輿、lantern: 左右に揺れるちょうちん（自分のレーンに来たときだけしゃがむ）
+const MV={red:new THREE.MeshLambertMaterial({color:0xb8231a}),gold:new THREE.MeshLambertMaterial({color:0xe8b830,emissive:0x5a3a00}),dark:new THREE.MeshLambertMaterial({color:0x3a2210}),
+  wheel:new THREE.CylinderGeometry(0.27,0.27,0.12,14),cpost:new THREE.CylinderGeometry(0.05,0.05,1.05,6)};
+const LANT_R=1.8,LANT_AMP=0.98,LANT_W=Math.PI*2/1.9; // ちょうちんのつり下げの長さ・揺れの角度・揺れの速さ（1往復1.9秒）
+function cartMesh(){const g=new THREE.Group(),k=Math.floor(Math.random()*3);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(1.25,0.7,1.0),STALL.body[k]);b.position.y=0.62;g.add(b);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(1.35,0.08,1.1),M.post2);top.position.y=1.0;g.add(top);
+  for(const x of[-0.66,0.66])for(const z of[-0.3,0.3]){const w=new THREE.Mesh(MV.wheel,MV.dark);w.rotation.z=Math.PI/2;w.position.set(x,0.27,z);g.add(w);}
+  for(const x of[-0.6,0.6])for(const z of[-0.45,0.45]){const p=new THREE.Mesh(MV.cpost,M.post2);p.position.set(x,1.5,z);g.add(p);}
+  const r=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.2),STALL.roof);r.position.set(0,2.08,0.05);r.rotation.x=-Math.PI/2+0.3;g.add(r);
+  const lt=new THREE.Sprite(LANT_S);lt.scale.set(0.34,0.34*297/160,1);lt.position.set(0,1.62,0.55);g.add(lt);
+  return g;}
+function mikoshiMesh(){const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+  for(const x of[-0.5,0.5]){const p=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.09,2.8),M.post2);p.position.set(x,0.95,0);body.add(p);}
+  const base=new THREE.Mesh(CRATE_GEO,CRATE_M);base.scale.set(1.0,0.4,1.0);base.position.y=1.15;body.add(base);
+  const sh=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.62,0.72),MV.red);sh.position.y=1.66;body.add(sh);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(0.82,0.55,4),MV.gold);roof.rotation.y=Math.PI/4;roof.position.y=2.25;body.add(roof);
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(0.11,10,8),MV.gold);ball.position.y=2.6;body.add(ball);
+  for(const z of[-1.05,1.05])for(const x of[-0.5,0.5]){ // 担いでいるたい焼き
+    const s=new THREE.Sprite(CROWD_M[Math.floor(Math.random()*CROWD_M.length)]);s.scale.set(0.72,0.72,1);s.position.set(x,0.5,z);g.add(s);}
+  g.userData.body=body;return g;}
+function lanternMesh(seg){const g=new THREE.Group(),H=3.7;
+  for(const x of[-ROADW/2-0.1,ROADW/2+0.1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.14,H+1.2,8),M.post2);p.position.set(x,H/2-0.6,0);g.add(p);}
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(ROADW+0.6,0.18,0.18),M.post2);bar.position.y=H;g.add(bar);
+  const piv=new THREE.Group();piv.position.y=H;g.add(piv);
+  const cord=new THREE.Mesh(new THREE.BoxGeometry(0.04,LANT_R-0.7,0.04),MV.dark);cord.position.y=-(LANT_R-0.7)/2;piv.add(cord);
+  const lw=0.95,lh=lw*297/160;const lt=flat(MAT.lantern,lw,lh);lt.position.y=-LANT_R+0.05;piv.add(lt);
+  g.userData.piv=piv;return g;}
+function addMover(seg,type,d,o){
+  const m=type==='cart'?cartMesh():type==='mikoshi'?mikoshiMesh():lanternMesh(seg);
+  const ob=Object.assign({type,mv:true,d,m,ms:[{m,lane:null}],go:false},o);
+  if(type==='cart'){ob.lx=o.from;ob.lanes=[Math.min(o.from,o.to),Math.max(o.from,o.to)];}
+  if(type==='mikoshi'){ob.lx=o.lane;ob.lanes=[o.lane];}
+  if(type==='lantern')ob.lx=0;
+  placeLocal(m,seg,d,ob.lx,0);seg.group.add(m);seg.obs.push(ob);return ob;}
+function laneClear(seg,d0,d1,lanes){for(const l of lanes)for(let d=d0;d<=d1;d+=0.8)if(inHole(seg,d,l,0.6)||deckH(seg,d,l)!==null)return false;return true;}
+function moverPiece(seg,d,prev){ // 置けたら cur を返す。置けなければ null
+  const dist=seg.startDist+d,v=speedAt(dist),k=Math.random(),was=prev&&prev.free!=null?prev.free:null;
+  if(k<0.36){ // 屋台車: 見えているレーン a から、近づくと b へ移る。あいたレーン a を通る
+    const a=rl();let b=rl();while(b===a)b=rl();
+    if(!laneClear(seg,d-1.5,d+1.5,[-1,0,1]))return null;
+    addMover(seg,'cart',d,{from:a,to:b});
+    if(Math.abs(a-b)===1&&dist>1200&&Math.random()<.5){const c=[-1,0,1].find(l=>l!==a&&l!==b);addObs(seg,'wall',d,[c]);}
+    return {type:'cart',end:d,free:a};
+  }
+  if(k<0.68){ // 神輿: さっき通ったレーンを向かってくる。ほかのレーンへよける
+    const lane=was!==null?was:rl(),d0=d+v*0.35,dMin=Math.max(d0-9,(prev?prev.end:d-v)+v*0.8);
+    if(!laneClear(seg,dMin-1.5,d0+1.5,[lane]))return null;
+    addMover(seg,'mikoshi',d0,{lane,dMin});
+    return {type:'mikoshi',end:d0,free:lane===0?(Math.random()<.5?-1:1):0};
+  }
+  // ちょうちん: 3レーンの上を左右に揺れる。自分のレーンに来るときだけしゃがむ
+  if(!laneClear(seg,d-2,d+2,[-1,0,1]))return null;
+  addMover(seg,'lantern',d,{ph:Math.random()*Math.PI*2});
+  return {type:'high',end:d};
+}
+function moveMovers(dt){
+  for(const s of segs.slice(0,3))for(const o of s.obs){if(!o.mv||o.type==='gone'||o.fly)continue;
+    const near=s===st.seg?o.d-st.d:Infinity;
+    if(o.type==='lantern'){const a=LANT_AMP*Math.sin(st.t*LANT_W+o.ph);o.m.userData.piv.rotation.z=a;o.lx=-LANT_R*Math.sin(a)/LANE;continue;}
+    if(o.type==='cart'){
+      if(!o.go&&near<st.speed*2.0){o.go=true;snd('cart');}
+      if(o.go&&o.lx!==o.to){const r=Math.abs(o.to-o.from)/0.85*dt;o.lx=o.lx<o.to?Math.min(o.to,o.lx+r):Math.max(o.to,o.lx-r);
+        for(const c of o.m.children)if(c.geometry===MV.wheel)c.rotation.x+=dt*8;}
+      placeLocal(o.m,s,o.d,o.lx,0);continue;}
+    if(o.type==='mikoshi'){
+      if(!o.go&&near<st.speed*2.6){o.go=true;snd('cart');}
+      if(o.go&&o.d>o.dMin){o.d=Math.max(o.dMin,o.d-4.2*dt);}
+      placeLocal(o.m,s,o.d,o.lx,0);o.m.userData.body.position.y=o.go&&o.d>o.dMin?Math.abs(Math.sin(st.t*7))*0.18:0;}
+  }}
+function moverHit(o){ // 動く障害物との当たり判定
+  if(o.type==='gone'||o.fly)return;
+  const dd=Math.abs(o.d-st.d),dl=Math.abs(o.lx-st.laneX);let hit=false,why='';
+  if(o.type==='cart'&&dd<0.75&&dl<0.62){hit=true;why='屋台にぶつかった';}
+  if(o.type==='mikoshi'&&dd<0.95&&dl<0.55){hit=true;why='おみこしにぶつかった';}
+  if(o.type==='lantern'&&dd<0.45&&dl<0.6&&st.slide<=0){hit=true;why='ちょうちんにぶつかった';}
+  if(!hit)return;
+  if(st.power>0){o.fly=true;o.type='gone';popAnko(o.ms[0]);const f=DIRS[st.seg.dir],rv=DIRS[(st.seg.dir+1)%4],side=(Math.random()-.5)*10;
+    flying.push({m:o.type==='lantern'?o.m.userData.piv:o.m,v:new THREE.Vector3(f[0]*18+rv[0]*side,9+Math.random()*4,f[1]*18+rv[1]*side),spin:(Math.random()-.5)*14,life:1.4});
+    snd('smash');st.shake=0.25;emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,0.8,0)),7,{size:.45,spread:6,up:3,life:.6});return;}
+  gameOver(why);}
 function arrowMesh(seg,d,lane,turn){
   const sh=new THREE.Shape();
   sh.moveTo(-0.5,-0.8);sh.lineTo(-0.5,0.2);sh.lineTo(-1.1,0.2);sh.lineTo(0,1.2);sh.lineTo(1.1,0.2);sh.lineTo(0.5,0.2);sh.lineTo(0.5,-0.8);
@@ -982,8 +1067,10 @@ function step(dt){
     if(st.wob>0)st.wob-=dt;
     // 穴
     if(st.alive&&gh===null&&st.y<0.05){startFall(st.seg.base>0?'空から落ちた':'海に落ちた');}
+    moveMovers(dt);
     // 当たり判定
     if(st.alive)for(const o of st.seg.obs){
+      if(o.mv){moverHit(o);if(!st.alive)break;continue;}
       if(Math.abs(o.d-st.d)>0.6)continue;
       if(o.type==='anko'){
         if(!o.got&&Math.abs(o.lane-st.laneX)<0.5&&Math.abs(st.y+0.62-(o.h||0.6))<0.8){o.got=true;o.mesh.visible=false;st.anko++;if(!st.fever)st.fevA++;else st.fevGot=(st.fevGot||0)+1;snd('anko');emit(TEX.star,o.mesh.position,4,{size:.3,spread:2,up:2,life:.4});bump('akp');}
