@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1220">
+<title>たい焼きならべ</title>
+<link rel="icon" href="img/t00.png">
+<link rel="apple-touch-icon" href="img/t00.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#ffd23f; --gold2:#ff9e1b; --red:#c8102e; --deep:#6d0a1e;
+  --cream:#fff6e2; --navy:#2a1220; --cell:44px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--navy);font-family:"M PLUS Rounded 1c",sans-serif;color:#fff;touch-action:none}
+body{display:flex;justify-content:center}
+.dg{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif}
+
+/* 背景：夜店の通り（たい焼きバトルの絵）＋たい焼きの柄 */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:url(img/bg-street.webp) center top/cover no-repeat}
+#bgDim{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(30,8,24,.55),rgba(30,8,24,.82));transition:opacity .4s}
+#bgPattern{position:fixed;inset:-200px;z-index:0;pointer-events:none;opacity:.08;
+  background-image:url(img/bg-pattern.png);background-size:168px 168px;animation:bgScroll 22s linear infinite;transform:rotate(-12deg)}
+@keyframes bgScroll{from{background-position:0 0}to{background-position:168px 168px}}
+body.onTitle #bgDim{opacity:.35}
+
+#app{position:relative;z-index:1;width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px);gap:8px}
+
+/* 見出しと情報 */
+.title{font-size:26px;line-height:1.1;letter-spacing:2px;
+  background:linear-gradient(180deg,#fffbe0 0%,var(--gold) 45%,var(--gold2) 60%,#ffe58a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 var(--deep)) drop-shadow(0 0 10px rgba(255,160,40,.6));
+  display:flex;align-items:center;justify-content:center;gap:6px}
+.title img{width:32px;filter:none;animation:bob 1.2s ease-in-out infinite}
+.title img:last-child{transform:scaleX(-1);animation-delay:.6s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+
+#info{width:100%;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px}
+.box{background:linear-gradient(180deg,#3a1428,#1c0814);border:2px solid #8a4b0f;border-radius:10px;padding:3px 8px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.box .lb{font-size:10px;color:#ffb27a;font-weight:800;letter-spacing:1px}
+.box .v{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:20px;color:var(--gold);text-align:right;line-height:1.15;text-shadow:0 0 8px rgba(255,200,60,.5)}
+#movesBox.low .v{color:#ff6b8b;animation:blink .6s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+.box.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.1)}}
+
+/* 盤：木の台に、クリーム色のマス */
+#boardWrap{position:relative;padding:8px;border-radius:16px;
+  background:url(img/wood.webp) center/cover;
+  box-shadow:0 0 0 3px #5a2e0a,0 0 0 6px var(--gold),0 0 0 9px #8a4b0f,0 12px 28px rgba(0,0,0,.6)}
+#board{position:relative;width:calc(var(--cell)*8);height:calc(var(--cell)*8);border-radius:10px;overflow:hidden;
+  background:
+    repeating-conic-gradient(#fff6e2 0 25%,#f6e3bd 0 50%) 0 0/calc(var(--cell)*2) calc(var(--cell)*2);
+  box-shadow:inset 0 0 0 2px #b0742a,inset 0 4px 10px rgba(90,40,0,.35)}
+.p{position:absolute;left:0;top:0;width:var(--cell);height:var(--cell);display:flex;align-items:center;justify-content:center;will-change:transform;pointer-events:none}
+.p img{width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 2px 1px rgba(80,30,0,.35));transition:transform .12s}
+.p.sel img{transform:scale(1.14);filter:drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 3px #fff)}
+.p.sel::before{content:"";position:absolute;inset:2px;border-radius:10px;border:3px solid var(--gold);box-shadow:0 0 8px rgba(255,200,60,.9)}
+.p.hint img{animation:hint .6s ease-in-out infinite alternate}
+@keyframes hint{from{transform:scale(1)}to{transform:scale(1.15) rotate(-6deg)}}
+.p.pop img{animation:popOut .26s ease-in forwards}
+@keyframes popOut{0%{transform:scale(1)}40%{transform:scale(1.3);filter:brightness(1.4) drop-shadow(0 0 8px #fff)}100%{transform:scale(0);opacity:0}}
+.spark{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;background:radial-gradient(#fff,#ffd23f 50%,transparent 70%);animation:spark .5s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.gain{position:absolute;pointer-events:none;font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:18px;color:#fff;
+  -webkit-text-stroke:3px #8a3a0a;paint-order:stroke fill;animation:gain .8s ease-out forwards;white-space:nowrap;transform:translate(-50%,-50%)}
+@keyframes gain{0%{opacity:0;margin-top:6px}20%{opacity:1}100%{opacity:0;margin-top:-30px}}
+
+/* 連鎖の文字 */
+#combo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;opacity:0;white-space:nowrap;
+  font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:40px;color:var(--gold);-webkit-text-stroke:4px var(--deep);paint-order:stroke fill;
+  text-shadow:0 0 16px rgba(255,160,40,.9)}
+#combo.on{animation:comboIn .9s ease-out forwards}
+@keyframes comboIn{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(.92)}30%{transform:translate(-50%,-50%) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+#msg{min-height:22px;font-size:13px;font-weight:800;color:#ffe0b0;text-align:center;text-shadow:0 1px 3px #000}
+
+/* 下のボタン */
+#foot{display:flex;gap:8px;width:100%;justify-content:center;margin-top:auto}
+button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cursor:pointer;color:#fff}
+.btn{padding:9px 16px;border-radius:999px;font-size:14px;background:linear-gradient(180deg,#7a3e1a,#4a1e0a);box-shadow:0 0 0 2px #c58a3a,0 3px 0 #2a0e04}
+.btn:active{transform:translateY(2px);box-shadow:0 0 0 2px #c58a3a,0 1px 0 #2a0e04}
+.btn.on{background:linear-gradient(180deg,#e0263f,var(--deep));box-shadow:0 0 0 2px var(--gold),0 3px 0 #3a0410}
+
+/* タイトル画面と結果画面 */
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.screen.hide{display:none}
+#titleScreen .big{font-size:40px;line-height:1.15}
+#titleScreen .heroes{display:flex;gap:2px;justify-content:center;margin:4px 0}
+#titleScreen .heroes img{width:58px;animation:bob 1.4s ease-in-out infinite}
+#titleScreen .heroes img:nth-child(2n){animation-delay:.35s}
+#titleScreen .heroes img:nth-child(3n){animation-delay:.7s}
+.panel{background:rgba(40,12,26,.82);border:2px solid #c58a3a;border-radius:16px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.5);width:min(330px,100%)}
+.panel h3{font-size:13px;color:#ffb27a;letter-spacing:1px;margin-bottom:8px}
+.kinds{display:flex;gap:8px;justify-content:center}
+.kinds button{flex:1;padding:8px 0;border-radius:12px;font-size:15px;background:#4a1e0a;box-shadow:0 0 0 2px #8a5a2a}
+.kinds button.on{background:linear-gradient(180deg,#e0263f,var(--deep));box-shadow:0 0 0 2px var(--gold)}
+.kindImgs{display:flex;justify-content:center;gap:2px;margin-top:10px;min-height:40px}
+.kindImgs img{width:40px}
+.best{font-size:12px;color:#ffe0b0;margin-top:8px}
+.how{font-size:12px;line-height:1.7;color:#ffe9cc;text-align:left}
+.start{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:22px;padding:12px 44px;border-radius:999px;color:#5a1e00;
+  background:linear-gradient(180deg,#fff3a0,var(--gold) 45%,var(--gold2));box-shadow:0 0 0 3px #fff6d0,0 0 0 6px #8a4b0f,0 6px 0 #5a2e0a,0 0 24px rgba(255,180,60,.7);animation:pulse 1.4s ease-in-out infinite}
+.start:active{transform:translateY(3px)}
+@keyframes pulse{50%{transform:scale(1.04)}}
+#endScreen{background:rgba(20,6,14,.72)}
+#endScreen .panel{padding:18px 16px}
+#endScreen .face{width:110px;margin:0 auto 4px;display:block;animation:bob 1.2s ease-in-out infinite}
+#endScreen .score{font-size:44px;color:var(--gold);text-shadow:0 0 12px rgba(255,200,60,.6);line-height:1.1}
+#endScreen .newBest{color:#ff6b8b;font-weight:800;font-size:15px;animation:blink .5s steps(2) infinite}
+#endScreen .row{display:flex;gap:10px;justify-content:center;margin-top:14px}
+</style>
+</head>
+<body class="onTitle">
+<div id="bg"></div><div id="bgDim"></div><div id="bgPattern"></div>
+
+<div id="app">
+  <div class="title dg"><img src="img/t04.png" alt="">たい焼きならべ<img src="img/t04.png" alt=""></div>
+  <div id="info">
+    <div class="box" id="scoreBox"><div class="lb">スコア</div><div class="v" id="score">0</div></div>
+    <div class="box" id="movesBox"><div class="lb">のこり</div><div class="v" id="moves">30</div></div>
+    <div class="box" id="bestBox"><div class="lb">さいこう</div><div class="v" id="best">0</div></div>
+  </div>
+  <div id="boardWrap"><div id="board"></div><div id="combo"></div></div>
+  <div id="msg">たい焼きをとなりと入れかえて、3つ以上そろえよう</div>
+  <div id="foot">
+    <button class="btn" id="sndBtn">音 オフ</button>
+    <button class="btn" id="quitBtn">タイトルへ</button>
+  </div>
+</div>
+
+<div class="screen" id="titleScreen">
+  <div class="title big dg">たい焼きならべ</div>
+  <div class="heroes" id="heroes"></div>
+  <div class="panel">
+    <h3>たい焼きの種類</h3>
+    <div class="kinds" id="kinds"></div>
+    <div class="kindImgs" id="kindImgs"></div>
+    <div class="best" id="titleBest"></div>
+  </div>
+  <div class="panel how">
+    となりのたい焼きとスワイプで入れかえて、同じたい焼きを縦か横に3つ以上ならべると消えます。<br>
+    30手でどこまでスコアをのばせるか。れんさすると点数がふえます。
+  </div>
+  <button class="start" id="startBtn">はじめる</button>
+</div>
+
+<div class="screen hide" id="endScreen">
+  <div class="panel">
+    <img class="face" id="endFace" src="img/t39.png" alt="">
+    <div style="font-size:14px;color:#ffb27a;font-weight:800">焼き上がり</div>
+    <div class="score dg" id="endScore">0</div>
+    <div class="newBest" id="endNew"></div>
+    <div class="best" id="endInfo"></div>
+    <div class="row">
+      <button class="btn" id="toTitle">タイトルへ</button>
+      <button class="btn on" id="again">もういちど</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ===== 設定 ===== */
+const N = 8;              // 盤の大きさ（8×8）
+const MOVES = 30;         // 手数
+// たい焼きの種類。4種類は本人の案（ふつう・抹茶・ピンク・こげ）。5・6種類は形で見分ける絵を足す
+const KINDS = [
+  {img:'t00', name:'ふつう'},
+  {img:'t29', name:'抹茶'},
+  {img:'t07', name:'ピンク'},
+  {img:'t23', name:'こげ'},
+  {img:'t37', name:'おさんぽ'},
+  {img:'t36', name:'ひとやすみ'},
+];
+const RUN_POINT = {3:30, 4:60, 5:100}; // 1列の長さごとの点（6以上は5と同じ扱いに＋20ずつ）
+const runPoint = len => RUN_POINT[len] ?? (100 + (len-5)*20);
+
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('taiyakiMatch.'+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('taiyakiMatch.'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ===== 音 ===== */
+const Snd = (() => {
+  let ctx = null, on = store.get('sound', false), bgm = null;
+  const ac = () => { if(!ctx){ try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(ctx && ctx.state==='suspended') ctx.resume(); return ctx; };
+  function tone(freq, dur, type='sine', vol=.18, slide=0, delay=0){
+    if(!on) return; const c = ac(); if(!c) return;
+    const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if(slide) o.frequency.exponentialRampToValueAtTime(freq*slide, t+dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.02);
+  }
+  function playBgm(){
+    if(!on) return;
+    if(!bgm){ bgm = new Audio('sound/bgm.mp3'); bgm.loop = true; bgm.volume = .35; }
+    bgm.play().catch(()=>{});
+  }
+  return {
+    get on(){ return on; },
+    toggle(){ on = !on; store.set('sound', on); if(on){ ac(); playBgm(); } else if(bgm){ bgm.pause(); } return on; },
+    unlock(){ if(on){ ac(); playBgm(); } },
+    swap(){ tone(520, .07, 'triangle', .12, 1.4); },
+    bad(){ tone(220, .12, 'square', .07, .8); tone(180, .14, 'square', .06, .8, .09); },
+    pop(chain){ const b = 440 * Math.pow(1.122, Math.min(chain-1, 10)); tone(b, .12, 'triangle', .16, 1.5); tone(b*1.5, .1, 'sine', .08, 1.2, .04); },
+    land(){ tone(140, .06, 'sine', .08, .7); },
+    shuffle(){ for(let i=0;i<5;i++) tone(300+i*80, .06, 'triangle', .07, 1.2, i*.05); },
+    end(){ [523,659,784,1046].forEach((f,i)=>tone(f, .22, 'triangle', .14, 1, i*.12)); },
+  };
+})();
+
+/* ===== 盤のデータ ===== */
+let K = store.get('kinds', 4);        // 種類の数
+let grid = [];                       // grid[r][c] = {t, el}
+let score = 0, moves = MOVES, busy = true, playing = false, sel = null, hintTimer = 0;
+const board = $('#board');
+const rnd = n => Math.floor(Math.random()*n);
+const bestKey = () => 'best'+K;
+
+function cellSize(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell')) || 44; }
+function layout(){
+  // 画面の幅と高さの両方に収まる大きさにする
+  const app = $('#app');
+  const w = Math.min(app.clientWidth - 20 - 18, 440);
+  const used = $('.title').offsetHeight + $('#info').offsetHeight + $('#msg').offsetHeight + $('#foot').offsetHeight + 8*5 + 18 + 30;
+  const h = app.clientHeight - used;
+  const side = Math.max(240, Math.min(w, h));
+  document.documentElement.style.setProperty('--cell', Math.floor(side / N) + 'px');
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(grid[r] && grid[r][c]) place(grid[r][c], r, c, false);
+}
+function place(p, r, c, anim, dur=180){
+  const s = cellSize();
+  p.el.style.transition = anim ? `transform ${dur}ms cubic-bezier(.3,.1,.4,1)` : 'none';
+  p.el.style.transform = `translate(${c*s}px,${r*s}px)`;
+}
+function makePiece(t){
+  const el = document.createElement('div'); el.className = 'p';
+  el.innerHTML = `<img src="img/${KINDS[t].img}.png" alt="${KINDS[t].name}" draggable="false">`;
+  board.appendChild(el);
+  return {t, el};
+}
+// 置いた瞬間にそろわない種類を選ぶ
+function safeType(r, c){
+  for(let i=0;i<20;i++){
+    const t = rnd(K);
+    if(c>=2 && grid[r][c-1] && grid[r][c-2] && grid[r][c-1].t===t && grid[r][c-2].t===t) continue;
+    if(r>=2 && grid[r-1][c] && grid[r-2][c] && grid[r-1][c].t===t && grid[r-2][c].t===t) continue;
+    return t;
+  }
+  return rnd(K);
+}
+function newBoard(){
+  board.innerHTML = '';
+  do{
+    grid = Array.from({length:N}, () => Array(N).fill(null));
+    for(let r=0;r<N;r++) for(let c=0;c<N;c++) grid[r][c] = {t:safeType(r,c)};
+  }while(!findMove());
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++){ const p = makePiece(grid[r][c].t); grid[r][c] = p; place(p, r, c, false); }
+}
+
+/* そろった列を探す。runs は列ごとの長さと場所、cells は消すマス */
+function findMatches(){
+  const runs = [], cells = new Set();
+  const scan = (get, isRow) => {
+    for(let a=0;a<N;a++){
+      let start = 0;
+      for(let b=1;b<=N;b++){
+        const cur = b<N ? get(a,b) : null, prev = get(a,start);
+        if(b<N && cur && prev && cur.t===prev.t) continue;
+        const len = b - start;
+        if(len>=3 && prev){
+          const list = [];
+          for(let k=start;k<b;k++){ const [r,c] = isRow ? [a,k] : [k,a]; list.push([r,c]); cells.add(r*N+c); }
+          runs.push({len, list});
+        }
+        start = b;
+      }
+    }
+  };
+  scan((r,c)=>grid[r][c], true);
+  scan((c,r)=>grid[r][c], false);
+  return {runs, cells};
+}
+// 入れかえて1つでもそろう手があるか
+function findMove(){
+  const t = (r,c) => grid[r][c].t;
+  const lineAt = (r,c) => {
+    const v = t(r,c); let h = 1, k;
+    for(k=c-1;k>=0&&t(r,k)===v;k--) h++; for(k=c+1;k<N&&t(r,k)===v;k++) h++;
+    let w = 1;
+    for(k=r-1;k>=0&&t(k,c)===v;k--) w++; for(k=r+1;k<N&&t(k,c)===v;k++) w++;
+    return h>=3 || w>=3;
+  };
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++){
+    for(const [dr,dc] of [[0,1],[1,0]]){
+      const r2 = r+dr, c2 = c+dc; if(r2>=N||c2>=N) continue;
+      if(t(r,c)===t(r2,c2)) continue;
+      swapData(r,c,r2,c2);
+      const ok = lineAt(r,c) || lineAt(r2,c2);
+      swapData(r,c,r2,c2);
+      if(ok) return [[r,c],[r2,c2]];
+    }
+  }
+  return null;
+}
+function swapData(r1,c1,r2,c2){ const a = grid[r1][c1]; grid[r1][c1] = grid[r2][c2]; grid[r2][c2] = a; }
+
+/* ===== 演出 ===== */
+function sparks(r, c){
+  const s = cellSize();
+  for(let i=0;i<4;i++){
+    const d = document.createElement('div'); d.className = 'spark';
+    const a = Math.random()*Math.PI*2, dist = s*(.5+Math.random()*.5);
+    d.style.left = (c*s + s/2 - 5)+'px'; d.style.top = (r*s + s/2 - 5)+'px';
+    d.style.setProperty('--dx', Math.cos(a)*dist+'px'); d.style.setProperty('--dy', Math.sin(a)*dist+'px');
+    board.appendChild(d); setTimeout(()=>d.remove(), 520);
+  }
+}
+function gainText(r, c, txt){
+  const s = cellSize(), d = document.createElement('div'); d.className = 'gain'; d.textContent = txt;
+  d.style.left = (c*s + s/2)+'px'; d.style.top = (r*s + s/2)+'px';
+  board.appendChild(d); setTimeout(()=>d.remove(), 820);
+}
+function showCombo(n){
+  const el = $('#combo'); el.textContent = n + 'れんさ！';
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+}
+function bump(id){ const el = $(id); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+function updateInfo(){
+  $('#score').textContent = score.toLocaleString();
+  $('#moves').textContent = moves;
+  $('#movesBox').classList.toggle('low', moves<=5 && playing);
+  $('#best').textContent = store.get(bestKey(), 0).toLocaleString();
+}
+function clearHint(){ clearTimeout(hintTimer); document.querySelectorAll('.p.hint').forEach(e=>e.classList.remove('hint')); }
+function armHint(){
+  clearHint();
+  hintTimer = setTimeout(() => {
+    if(busy || !playing) return;
+    const m = findMove(); if(!m) return;
+    m.forEach(([r,c]) => grid[r][c].el.classList.add('hint'));
+  }, 6000);
+}
+function select(p){
+  if(sel) sel.el.classList.remove('sel');
+  sel = p; if(sel) sel.el.classList.add('sel');
+}
+
+/* ===== 入れかえと消える流れ ===== */
+async function trySwap(r1,c1,r2,c2){
+  if(busy || !playing) return;
+  if(r2<0||r2>=N||c2<0||c2>=N) return;
+  busy = true; select(null); clearHint();
+  const a = grid[r1][c1], b = grid[r2][c2];
+  swapData(r1,c1,r2,c2); place(a, r2, c2, true); place(b, r1, c1, true); Snd.swap();
+  await sleep(190);
+  if(findMatches().cells.size === 0){
+    // そろわないときは元にもどす
+    swapData(r1,c1,r2,c2); place(a, r1, c1, true); place(b, r2, c2, true); Snd.bad();
+    $('#msg').textContent = 'そろわないので、もとにもどったよ';
+    await sleep(200); busy = false; armHint(); return;
+  }
+  moves--; updateInfo();
+  await resolve();
+  if(moves <= 0){ await sleep(300); endGame(); return; }
+  if(!findMove()) await shuffle();
+  busy = false; armHint();
+}
+
+async function resolve(){
+  let chain = 0;
+  for(;;){
+    const {runs, cells} = findMatches();
+    if(!cells.size) break;
+    chain++;
+    let gained = 0;
+    for(const run of runs){
+      const pts = runPoint(run.len) * chain; gained += pts;
+      const [r,c] = run.list[Math.floor(run.list.length/2)];
+      gainText(r, c, '+'+pts);
+    }
+    score += gained; updateInfo(); bump('#scoreBox');
+    if(chain >= 2) showCombo(chain);
+    $('#msg').textContent = chain>=2 ? `${chain}れんさ　+${gained}` : (runs.some(x=>x.len>=4) ? `${Math.max(...runs.map(x=>x.len))}つそろった！　+${gained}` : `+${gained}`);
+    Snd.pop(chain);
+    for(const k of cells){ const r = Math.floor(k/N), c = k%N; grid[r][c].el.classList.add('pop'); sparks(r,c); }
+    await sleep(270);
+    for(const k of cells){ const r = Math.floor(k/N), c = k%N; grid[r][c].el.remove(); grid[r][c] = null; }
+    await drop();
+  }
+}
+
+// 上のたい焼きを下に落とし、空いたところに新しいたい焼きを上から入れる
+async function drop(){
+  let maxFall = 0;
+  for(let c=0;c<N;c++){
+    let w = N-1;
+    for(let r=N-1;r>=0;r--){
+      if(grid[r][c]){
+        if(w !== r){ grid[w][c] = grid[r][c]; grid[r][c] = null; maxFall = Math.max(maxFall, w-r); }
+        w--;
+      }
+    }
+    const empty = w+1;
+    for(let i=0;i<empty;i++){
+      const r = w - i;           // 新しいたい焼きを置く行（下から）
+      const p = makePiece(rnd(K));
+      place(p, r - empty, c, false); // 盤の上から
+      grid[r][c] = p;
+      maxFall = Math.max(maxFall, empty);
+    }
+  }
+  void board.offsetWidth;
+  const dur = 120 + maxFall*55;
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++) place(grid[r][c], r, c, true, dur);
+  await sleep(dur + 30);
+  Snd.land();
+}
+
+async function shuffle(){
+  $('#msg').textContent = '動かせる手がないので、まぜなおすね';
+  Snd.shuffle();
+  const all = grid.flat();
+  all.forEach(p => { p.el.style.transition = 'transform .25s, opacity .25s'; p.el.style.opacity = '0'; });
+  await sleep(260);
+  all.forEach(p => p.el.remove());
+  newBoard();
+  board.querySelectorAll('.p').forEach(e => { e.style.opacity = '0'; });
+  void board.offsetWidth;
+  board.querySelectorAll('.p').forEach(e => { e.style.transition = 'opacity .25s'; e.style.opacity = '1'; });
+  await sleep(260);
+}
+
+/* ===== 操作：スワイプ、またはタップで2つえらぶ ===== */
+let drag = null;
+function cellAt(e){
+  const rect = board.getBoundingClientRect(), s = rect.width / N;
+  const c = Math.floor((e.clientX - rect.left)/s), r = Math.floor((e.clientY - rect.top)/s);
+  if(r<0||r>=N||c<0||c>=N) return null;
+  return [r,c];
+}
+board.addEventListener('pointerdown', e => {
+  if(busy || !playing) return;
+  const rc = cellAt(e); if(!rc) return;
+  drag = {r:rc[0], c:rc[1], x:e.clientX, y:e.clientY, moved:false};
+  board.setPointerCapture?.(e.pointerId);
+});
+board.addEventListener('pointermove', e => {
+  if(!drag || drag.moved) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, th = board.getBoundingClientRect().width / N * .35;
+  if(Math.max(Math.abs(dx), Math.abs(dy)) < th) return;
+  drag.moved = true;
+  const [dr,dc] = Math.abs(dx) > Math.abs(dy) ? [0, Math.sign(dx)] : [Math.sign(dy), 0];
+  trySwap(drag.r, drag.c, drag.r+dr, drag.c+dc);
+});
+board.addEventListener('pointerup', () => {
+  if(!drag) return;
+  const d = drag; drag = null;
+  if(d.moved || busy || !playing) return;
+  const p = grid[d.r][d.c];
+  if(sel && sel !== p){
+    // えらんだたい焼きのとなりなら入れかえ、そうでなければえらび直し
+    let sr=-1, sc=-1;
+    for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(grid[r][c]===sel){ sr=r; sc=c; }
+    if(Math.abs(sr-d.r) + Math.abs(sc-d.c) === 1){ trySwap(sr, sc, d.r, d.c); return; }
+  }
+  select(sel === p ? null : p);
+});
+board.addEventListener('pointercancel', () => { drag = null; });
+
+/* ===== 画面の切りかえ ===== */
+function renderTitle(){
+  const kb = $('#kinds'); kb.innerHTML = '';
+  [4,5,6].forEach(n => {
+    const b = document.createElement('button'); b.textContent = n + '種類'; b.className = n===K ? 'on' : '';
+    b.onclick = () => { K = n; store.set('kinds', K); renderTitle(); };
+    kb.appendChild(b);
+  });
+  $('#kindImgs').innerHTML = KINDS.slice(0,K).map(k=>`<img src="img/${k.img}.png" alt="${k.name}">`).join('');
+  $('#titleBest').textContent = `${K}種類のさいこう記録　${store.get(bestKey(),0).toLocaleString()}`;
+  $('#heroes').innerHTML = ['t00','t29','t07','t23','t37'].map(i=>`<img src="img/${i}.png" alt="">`).join('');
+}
+function startGame(){
+  Snd.unlock();
+  score = 0; moves = MOVES; playing = true; sel = null;
+  document.body.classList.remove('onTitle');
+  $('#titleScreen').classList.add('hide'); $('#endScreen').classList.add('hide');
+  $('#msg').textContent = 'たい焼きをとなりと入れかえて、3つ以上そろえよう';
+  layout(); newBoard(); updateInfo();
+  busy = false; armHint();
+}
+function endGame(){
+  playing = false; busy = true; clearHint();
+  const best = store.get(bestKey(), 0), isNew = score > best;
+  if(isNew) store.set(bestKey(), score);
+  updateInfo();
+  $('#endScore').textContent = score.toLocaleString();
+  $('#endNew').textContent = isNew ? 'さいこう記録！' : '';
+  $('#endInfo').textContent = `${K}種類のさいこう記録　${Math.max(best,score).toLocaleString()}`;
+  $('#endFace').src = 'img/' + (isNew ? 't39' : score >= best*.6 ? 't11' : 't13') + '.png';
+  $('#endScreen').classList.remove('hide');
+  Snd.end();
+}
+function toTitle(){
+  playing = false; busy = true; clearHint();
+  document.body.classList.add('onTitle');
+  $('#endScreen').classList.add('hide'); $('#titleScreen').classList.remove('hide');
+  renderTitle();
+}
+
+$('#startBtn').onclick = startGame;
+$('#again').onclick = startGame;
+$('#toTitle').onclick = toTitle;
+$('#quitBtn').onclick = toTitle;
+const sndLabel = () => { $('#sndBtn').textContent = Snd.on ? '音 オン' : '音 オフ'; $('#sndBtn').classList.toggle('on', Snd.on); };
+$('#sndBtn').onclick = () => { Snd.toggle(); sndLabel(); };
+sndLabel();
+addEventListener('resize', layout);
+renderTitle(); updateInfo();
+// 確認用：?play で、すぐに遊ぶ画面を開く
+if(/[?&]play\b/.test(location.search)) startGame();
+</script>
+</body>
+</html>
