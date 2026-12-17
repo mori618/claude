@@ -924,7 +924,7 @@ function addMover(seg,type,d,o){
   if(type==='lantern'){ob.lx=0;ob.ly=LANT_H-LANT_R;}
   placeLocal(m,seg,d,ob.lx,0);seg.group.add(m);seg.obs.push(ob);return ob;}
 function laneClear(seg,d0,d1,lanes){for(const l of lanes)for(let d=d0;d<=d1;d+=0.8)if(inHole(seg,d,l,0.6)||deckH(seg,d,l)!==null)return false;return true;}
-// 屋台車は道のはしからはしまで長く走る（遠くからは折り返すことも）。走りおわってから0.6秒あとにたどり着くように、早めに動きだす（2026-12-17 森さん「屋台車もっと長く動いたり」）
+// 屋台車ははしからはしまで長く走るものと、途中で止まるものがある（遠くからは折り返すことも）。走りおわってから0.6秒あとにたどり着くように、早めに動きだす（2026-12-17 森さん「屋台車もっと長く動いたり」）
 // おみこしは1200mから速くなり、900mからは2台ならんで来ることもある（森さん「後半もう少し動き早くなったり、複数台あったり」）
 const CART_LT=0.75; // 屋台車が1レーン動く秒数
 function mikoshiSpeed(dist){return 4.2+3.6*Math.max(0,Math.min(1,(dist-1200)/1500));}
@@ -932,8 +932,11 @@ function moverPiece(seg,d,prev,only,zone){ // 置けたら cur を返す。置�
   const dist=seg.startDist+d,v=speedAt(dist),k=only==='cart'?0:only==='mikoshi'?0.5:only==='lantern'?0.9:Math.random(),was=prev&&prev.free!=null?prev.free:null;
   if(k<0.36){ // 屋台車: 見えているレーンから動きだし、道を横切って止まる。止まったレーン以外を通る
     if(!laneClear(seg,d-1.5,d+1.5,[-1,0,1]))return null;
-    const a=Math.random()<.5?-1:1,b=-a;let path=[a,b];
-    if(dist>900&&Math.random()<(zone?.5:.35))path=[a,b,Math.random()<.5?0:a]; // 折り返す
+    // どれも必ず動いてから止まる（2026-12-17 森さん「途中で止まったりするように ただ必ず動く」）
+    // はしからはし／はしから真ん中で止まる／真ん中からはしへ。900mからは折り返しも
+    const a=Math.random()<.5?-1:1,r=Math.random();let path;
+    if(dist>900&&r<(zone?.3:.2))path=[a,-a,Math.random()<.5?0:a];
+    else{const r2=Math.random();path=r2<.4?[a,-a]:r2<.7?[a,0]:[0,a];}
     addMover(seg,'cart',d,{path});
     const e=path[path.length-1],fr=[-1,0,1].filter(l=>l!==e);
     return {type:'cart',end:d,free:fr[Math.floor(Math.random()*fr.length)]};
