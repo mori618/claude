@@ -394,14 +394,14 @@ let segs=[], world=new THREE.Group();scene.add(world);
 let gen={feverLeft:0,lastZone:null,count:0};
 function rnd(a,b){return a+Math.random()*(b-a)}
 function rl(){return Math.floor(Math.random()*3)-1}
-const ZONE_LIST=['stones','stones3d','noren','crates','solid','glasses','holes'];
+const ZONE_LIST=['stones','stones3d','noren','crates','solid','glasses','holes','carts','lanterns','mikoshis']; // 屋台車・ちょうちん・おみこしのゾーン（2026-12-17 森さん）
 function nextMode(sd,prev){
   if(gen.feverLeft>0){gen.feverLeft--;return 'fever';}
   if(prev){const lv=skyLv(prev); // 前の道の高さの段（のぼる道なら、のぼりきった段）で決める
     if(lv===0&&sd>=SKY_FROM)return 'climb';
     if(lv>0&&lv<SKY_MAX&&sd-skyFrom(prev)>=SKY2_AFTER)return 'climb';}
   gen.count++;
-  if(FORCE_ZONE&&ZONE_LIST.includes(FORCE_ZONE)&&gen.count>=2)return FORCE_ZONE;
+  if(FORCE_ZONE&&ZONE_LIST.includes(FORCE_ZONE)&&gen.count>=1)return FORCE_ZONE; // 確認用: 2本目の道からずっとそのゾーン
   if(sd>=ZONE_FROM&&gen.count%2===0){const zs=ZONE_LIST.filter(z=>z!==gen.lastZone);const z=zs[Math.floor(Math.random()*zs.length)];gen.lastZone=z;return z;}
   return 'normal';
 }
@@ -599,6 +599,9 @@ function buildNormal(seg,startD,endD){
 }
 // ゾーン（名前は出さない。なんとなくそういう道が続く）
 const ZONES={
+  carts(seg,d){return moverZone(seg,d,'cart');},
+  lanterns(seg,d){return moverZone(seg,d,'lantern');},
+  mikoshis(seg,d){return moverZone(seg,d,'mikoshi');},
   stones(seg,d){ // 飛び石: ジャンプしつづける。石が横にずれたらジャンプ中に横へ
     let lane=rl();const n=6+Math.floor(Math.random()*2),st=[];let moved=false;
     for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d)*STONE_SLOW,J=v*0.643,S=Math.max(6,J*0.85),G=J*0.36;
@@ -915,43 +918,60 @@ function lanternMesh(seg){const g=new THREE.Group(),H=LANT_H,px=ROADW/2+0.2;
 function addMover(seg,type,d,o){
   const m=type==='cart'?cartMesh():type==='mikoshi'?mikoshiMesh():lanternMesh(seg);
   const ob=Object.assign({type,mv:true,d,m,ms:[{m,lane:null}],go:false},o);
-  if(type==='cart'){ob.lx=o.from;ob.lanes=[Math.min(o.from,o.to),Math.max(o.from,o.to)];}
+  if(type==='cart'){ob.path=o.path;ob.lx=o.path[0];ob.pi=1;ob.lanes=[-1,0,1].filter(l=>l>=Math.min(...o.path)&&l<=Math.max(...o.path));
+    let n=0;for(let i=1;i<o.path.length;i++)n+=Math.abs(o.path[i]-o.path[i-1]);ob.T=n*CART_LT;}
   if(type==='mikoshi'){ob.lx=o.lane;ob.lanes=[o.lane];}
   if(type==='lantern'){ob.lx=0;ob.ly=LANT_H-LANT_R;}
   placeLocal(m,seg,d,ob.lx,0);seg.group.add(m);seg.obs.push(ob);return ob;}
 function laneClear(seg,d0,d1,lanes){for(const l of lanes)for(let d=d0;d<=d1;d+=0.8)if(inHole(seg,d,l,0.6)||deckH(seg,d,l)!==null)return false;return true;}
-function moverPiece(seg,d,prev){ // 置けたら cur を返す。置けなければ null
-  const dist=seg.startDist+d,v=speedAt(dist),k=Math.random(),was=prev&&prev.free!=null?prev.free:null;
-  if(k<0.36){ // 屋台車: 見えているレーン a から、近づくと b へ移る。あいたレーン a を通る
-    const a=rl();let b=rl();while(b===a)b=rl();
+// 屋台車は道のはしからはしまで長く走る（遠くからは折り返すことも）。走りおわってから0.6秒あとにたどり着くように、早めに動きだす（2026-12-17 森さん「屋台車もっと長く動いたり」）
+// おみこしは1200mから速くなり、900mからは2台ならんで来ることもある（森さん「後半もう少し動き早くなったり、複数台あったり」）
+const CART_LT=0.75; // 屋台車が1レーン動く秒数
+function mikoshiSpeed(dist){return 4.2+3.6*Math.max(0,Math.min(1,(dist-1200)/1500));}
+function moverPiece(seg,d,prev,only,zone){ // 置けたら cur を返す。置けなければ null。only で種類を決める（ゾーン）
+  const dist=seg.startDist+d,v=speedAt(dist),k=only==='cart'?0:only==='mikoshi'?0.5:only==='lantern'?0.9:Math.random(),was=prev&&prev.free!=null?prev.free:null;
+  if(k<0.36){ // 屋台車: 見えているレーンから動きだし、道を横切って止まる。止まったレーン以外を通る
     if(!laneClear(seg,d-1.5,d+1.5,[-1,0,1]))return null;
-    addMover(seg,'cart',d,{from:a,to:b});
-    if(Math.abs(a-b)===1&&dist>1200&&Math.random()<.5){const c=[-1,0,1].find(l=>l!==a&&l!==b);addObs(seg,'wall',d,[c]);}
-    return {type:'cart',end:d,free:a};
+    const a=Math.random()<.5?-1:1,b=-a;let path=[a,b];
+    if(dist>900&&Math.random()<(zone?.5:.35))path=[a,b,Math.random()<.5?0:a]; // 折り返す
+    addMover(seg,'cart',d,{path});
+    const e=path[path.length-1],fr=[-1,0,1].filter(l=>l!==e);
+    return {type:'cart',end:d,free:fr[Math.floor(Math.random()*fr.length)]};
   }
-  if(k<0.68){ // 神輿: さっき通ったレーンを向かってくる。ほかのレーンへよける
-    const lane=was!==null?was:rl(),d0=d+v*0.35,dMin=Math.max(d0-9,(prev?prev.end:d-v)+v*0.8);
-    if(!laneClear(seg,dMin-1.5,d0+1.5,[lane]))return null;
-    addMover(seg,'mikoshi',d0,{lane,dMin});
-    return {type:'mikoshi',end:d0,free:lane===0?(Math.random()<.5?-1:1):0};
+  if(k<0.68){ // 神輿: さっき通ったレーンを向かってくる。ほかのレーンへよける。2台のときは残りの1レーンへ
+    const sp=mikoshiSpeed(dist),lane=was!==null?was:rl(),d0=d+v*0.35,dMin=Math.max(d0-Math.min(16,9*sp/4.2),(prev?prev.end:d-v)+v*0.8);
+    let lanes=[lane];
+    if(dist>900&&Math.random()<(zone?.5:.3)){const o=[-1,0,1].filter(l=>l!==lane);lanes.push(o[Math.floor(Math.random()*2)]);}
+    if(!laneClear(seg,dMin-1.5,d0+1.5,lanes))return null;
+    for(const l of lanes)addMover(seg,'mikoshi',d0,{lane:l,dMin,sp});
+    const fr=[-1,0,1].filter(l=>!lanes.includes(l));
+    return {type:'mikoshi',end:d0,free:fr.length===1?fr[0]:fr[Math.floor(Math.random()*fr.length)]};
   }
   // ちょうちん: 3レーンの上を左右に揺れる。自分のレーンに来るときだけしゃがむ
   if(!laneClear(seg,d-2,d+2,[-1,0,1]))return null;
   addMover(seg,'lantern',d,{ph:Math.random()*Math.PI*2});
   return {type:'high',end:d};
 }
+function moverZone(seg,d,type){ // 同じ動く障害物がまとまって出る道
+  const n=6+Math.floor(Math.random()*2);let prev=null;
+  for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d);
+    const cur=moverPiece(seg,d,prev,type,true);if(!cur){d+=3;continue;}
+    const gap=v*(type==='cart'?1.0:type==='mikoshi'?1.05:0.8);
+    if(i<n-1)ankoLine(seg,cur.end+gap*0.4,cur.free!=null?cur.free:rl(),3,0.6,1.3);
+    d=cur.end+gap;prev=cur;}
+  return d;}
 function moveMovers(dt){
   for(const s of segs.slice(0,3))for(const o of s.obs){if(!o.mv||o.type==='gone'||o.fly)continue;
     const near=s===st.seg?o.d-st.d:Infinity;
     if(o.type==='lantern'){const b=lanternBulb(o);o.m.userData.piv.rotation.z=b.a;o.lx=b.x/LANE;o.ly=b.y;continue;}
     if(o.type==='cart'){
-      if(!o.go&&near<st.speed*2.0){o.go=true;snd('cart');}
-      if(o.go&&o.lx!==o.to){const r=Math.abs(o.to-o.from)/0.85*dt;o.lx=o.lx<o.to?Math.min(o.to,o.lx+r):Math.max(o.to,o.lx-r);
-        for(const w of o.m.userData.wheels)w.rotation.z-=Math.sign(o.to-o.from)*dt*7;}
+      if(!o.go&&near<st.speed*(o.T+0.6)){o.go=true;snd('cart');}
+      if(o.go&&o.pi<o.path.length){const to=o.path[o.pi],r=dt/CART_LT,sg=Math.sign(to-o.lx);o.lx=sg>0?Math.min(to,o.lx+r):Math.max(to,o.lx-r);
+        for(const w of o.m.userData.wheels)w.rotation.z-=sg*dt*7;if(o.lx===to)o.pi++;}
       placeLocal(o.m,s,o.d,o.lx,0);continue;}
     if(o.type==='mikoshi'){
       if(!o.go&&near<st.speed*2.6){o.go=true;snd('cart');}
-      if(o.go&&o.d>o.dMin){o.d=Math.max(o.dMin,o.d-4.2*dt);}
+      if(o.go&&o.d>o.dMin){o.d=Math.max(o.dMin,o.d-(o.sp||4.2)*dt);}
       placeLocal(o.m,s,o.d,o.lx,0);o.m.userData.body.position.y=o.go&&o.d>o.dMin?Math.abs(Math.sin(st.t*7))*0.18:0;}
   }}
 function moverHit(o){ // 動く障害物との当たり判定
