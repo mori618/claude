@@ -110,6 +110,15 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
   background:linear-gradient(180deg,#fff3a0,var(--gold) 45%,var(--gold2));box-shadow:0 0 0 3px #fff6d0,0 0 0 6px #8a4b0f,0 6px 0 #5a2e0a,0 0 24px rgba(255,180,60,.7);animation:pulse 1.4s ease-in-out infinite}
 .start:active{transform:translateY(3px)}
 @keyframes pulse{50%{transform:scale(1.04)}}
+#pickScreen{background:rgba(20,6,14,.9);justify-content:flex-start;padding-top:max(12px,env(safe-area-inset-top))}
+#pickScreen .panel{width:min(360px,100%);padding:10px 10px 12px}
+.pickGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-height:calc(100dvh - 250px);overflow-y:auto;padding:2px}
+.pickGrid button{position:relative;aspect-ratio:1;border-radius:8px;background:#3a1408;box-shadow:0 0 0 1px #6a3a1a;padding:2px}
+.pickGrid button img{width:100%;height:100%;object-fit:contain;display:block}
+.pickGrid button.on{background:#7a2a10;box-shadow:0 0 0 2px var(--gold)}
+.pickGrid button i{position:absolute;right:1px;top:0;font-style:normal;font-size:11px;font-weight:800;color:#5a1e00;background:var(--gold);border-radius:999px;min-width:15px;line-height:15px}
+.pickInfo{font-size:12px;color:#ffe0b0;margin:6px 0 2px}
+#pickScreen .row{display:flex;gap:8px;justify-content:center;margin-top:8px}
 #endScreen{background:rgba(20,6,14,.72)}
 #endScreen .panel{padding:18px 16px}
 #endScreen .face{width:110px;margin:0 auto 4px;display:block;animation:bob 1.2s ease-in-out infinite}
@@ -152,6 +161,20 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
   <button class="start" id="startBtn">はじめる</button>
 </div>
 
+<div class="screen hide" id="pickScreen">
+  <div class="panel">
+    <h3>盤に入れるたい焼きをえらぶ（試し用）</h3>
+    <div class="pickGrid" id="pickGrid"></div>
+    <div class="pickInfo" id="pickInfo"></div>
+    <div class="kindImgs" id="pickImgs"></div>
+    <div class="row">
+      <button class="btn" id="pickClear">ぜんぶ外す</button>
+      <button class="btn" id="pickBack">もどる</button>
+      <button class="btn on" id="pickOk">この絵で遊ぶ</button>
+    </div>
+  </div>
+</div>
+
 <div class="screen hide" id="endScreen">
   <div class="panel">
     <img class="face" id="endFace" src="img/t39.png" alt="">
@@ -180,6 +203,10 @@ const KINDS = [
   {img:'t37', name:'おさんぽ'},
   {img:'t36', name:'ひとやすみ'},
 ];
+// 試し用（?try）：43枚の絵から自由にえらべる。3〜8種類
+const TRY = /[?&]try\b/.test(location.search);
+const ALL_IMGS = Array.from({length:43}, (_,i) => 't' + String(i).padStart(2,'0'));
+const PICK_MIN = 3, PICK_MAX = 8;
 const RUN_POINT = {3:30, 4:60, 5:100}; // 1列の長さごとの点（6以上は5と同じ扱いに＋20ずつ）
 const runPoint = len => RUN_POINT[len] ?? (100 + (len-5)*20);
 
@@ -221,11 +248,19 @@ const Snd = (() => {
 
 /* ===== 盤のデータ ===== */
 let K = store.get('kinds', 4);        // 種類の数
+let custom = store.get('custom', []).filter(i => ALL_IMGS.includes(i)).slice(0, PICK_MAX); // 試し用にえらんだ絵
+let useCustom = TRY && store.get('useCustom', false) && custom.length >= PICK_MIN;
+let TYPES = KINDS;                   // いま盤で使う絵
+function applyTypes(){
+  if(useCustom){ TYPES = custom.map(i => ({img:i, name:(KINDS.find(k=>k.img===i)||{name:'たい焼き'}).name})); K = TYPES.length; }
+  else { TYPES = KINDS; K = Math.min(Math.max(store.get('kinds', 4), 4), 6); }
+}
+applyTypes();
 let grid = [];                       // grid[r][c] = {t, el}
 let score = 0, moves = MOVES, busy = true, playing = false, sel = null, hintTimer = 0;
 const board = $('#board');
 const rnd = n => Math.floor(Math.random()*n);
-const bestKey = () => 'best'+K;
+const bestKey = () => useCustom ? 'bestTry.' + custom.join('-') : 'best'+K;
 
 function cellSize(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell')) || 44; }
 function layout(){
@@ -245,7 +280,7 @@ function place(p, r, c, anim, dur=180){
 }
 function makePiece(t){
   const el = document.createElement('div'); el.className = 'p';
-  el.innerHTML = `<img src="img/${KINDS[t].img}.png" alt="${KINDS[t].name}" draggable="false">`;
+  el.innerHTML = `<img src="img/${TYPES[t].img}.png" alt="${TYPES[t].name}" draggable="false">`;
   board.appendChild(el);
   return {t, el};
 }
@@ -505,12 +540,19 @@ addEventListener('keydown', e => {
 function renderTitle(){
   const kb = $('#kinds'); kb.innerHTML = '';
   [4,5,6].forEach(n => {
-    const b = document.createElement('button'); b.textContent = n + '種類'; b.className = n===K ? 'on' : '';
-    b.onclick = () => { K = n; store.set('kinds', K); renderTitle(); };
+    const b = document.createElement('button'); b.textContent = n + '種類'; b.className = (!useCustom && n===K) ? 'on' : '';
+    b.onclick = () => { useCustom = false; store.set('useCustom', false); store.set('kinds', n); applyTypes(); renderTitle(); };
     kb.appendChild(b);
   });
-  $('#kindImgs').innerHTML = KINDS.slice(0,K).map(k=>`<img src="img/${k.img}.png" alt="${k.name}">`).join('');
-  $('#titleBest').textContent = `${K}種類のさいこう記録　${store.get(bestKey(),0).toLocaleString()}`;
+  if(TRY){
+    const b = document.createElement('button'); b.textContent = 'えらぶ'; b.className = useCustom ? 'on' : '';
+    b.onclick = openPick;
+    kb.appendChild(b);
+  }
+  $('#kindImgs').innerHTML = TYPES.slice(0,K).map(k=>`<img src="img/${k.img}.png" alt="${k.name}">`).join('');
+  $('#kindImgs').style.flexWrap = 'wrap';
+  $('#titleBest').textContent = useCustom ? `えらんだ${K}種類のさいこう記録　${store.get(bestKey(),0).toLocaleString()}`
+                                          : `${K}種類のさいこう記録　${store.get(bestKey(),0).toLocaleString()}`;
   $('#heroes').innerHTML = ['t00','t29','t07','t23','t37'].map(i=>`<img src="img/${i}.png" alt="">`).join('');
 }
 function startGame(){
@@ -529,7 +571,7 @@ function endGame(){
   updateInfo();
   $('#endScore').textContent = score.toLocaleString();
   $('#endNew').textContent = isNew ? 'さいこう記録！' : '';
-  $('#endInfo').textContent = `${K}種類のさいこう記録　${Math.max(best,score).toLocaleString()}`;
+  $('#endInfo').textContent = `${useCustom?'えらんだ':''}${K}種類のさいこう記録　${Math.max(best,score).toLocaleString()}`;
   $('#endFace').src = 'img/' + (isNew ? 't39' : score >= best*.6 ? 't11' : 't13') + '.png';
   $('#endScreen').classList.remove('hide');
   Snd.end();
@@ -540,6 +582,43 @@ function toTitle(){
   $('#endScreen').classList.add('hide'); $('#titleScreen').classList.remove('hide');
   renderTitle();
 }
+
+/* ===== 試し用：絵をえらぶ画面（?try のときだけ） ===== */
+let picking = [];
+function openPick(){
+  picking = custom.slice();
+  $('#pickGrid').innerHTML = ALL_IMGS.map(i => `<button data-i="${i}"><img src="img/${i}.png" alt="" loading="lazy" draggable="false"><i></i></button>`).join('');
+  $('#pickGrid').onclick = e => {
+    const b = e.target.closest('button'); if(!b) return;
+    const i = b.dataset.i, at = picking.indexOf(i);
+    if(at >= 0) picking.splice(at, 1);
+    else if(picking.length < PICK_MAX) picking.push(i);
+    renderPick();
+  };
+  renderPick();
+  $('#titleScreen').classList.add('hide'); $('#pickScreen').classList.remove('hide');
+}
+function renderPick(){
+  document.querySelectorAll('#pickGrid button').forEach(b => {
+    const n = picking.indexOf(b.dataset.i);
+    b.classList.toggle('on', n >= 0); b.querySelector('i').textContent = n >= 0 ? n+1 : '';
+    b.querySelector('i').style.display = n >= 0 ? '' : 'none';
+  });
+  const n = picking.length;
+  $('#pickInfo').textContent = n < PICK_MIN ? `えらんだ数 ${n}　あと${PICK_MIN-n}つえらんでください（${PICK_MIN}〜${PICK_MAX}種類）`
+                                            : `えらんだ数 ${n}（${PICK_MIN}〜${PICK_MAX}種類）`;
+  $('#pickImgs').innerHTML = picking.map(i => `<img src="img/${i}.png" alt="">`).join('');
+  $('#pickOk').disabled = n < PICK_MIN; $('#pickOk').style.opacity = n < PICK_MIN ? .45 : 1;
+}
+$('#pickClear').onclick = () => { picking = []; renderPick(); };
+$('#pickBack').onclick = () => { $('#pickScreen').classList.add('hide'); $('#titleScreen').classList.remove('hide'); };
+$('#pickOk').onclick = () => {
+  if(picking.length < PICK_MIN) return;
+  custom = picking.slice(); useCustom = true;
+  store.set('custom', custom); store.set('useCustom', true);
+  applyTypes(); renderTitle();
+  $('#pickScreen').classList.add('hide'); $('#titleScreen').classList.remove('hide');
+};
 
 $('#startBtn').onclick = startGame;
 $('#again').onclick = startGame;
