@@ -848,9 +848,9 @@ const MODE_ODDS = {
 // ひえひえのときは、基本のたい焼きが元気のない子に入れかわる（役と配当は同じ）
 const MODE_IMG = {cool:{basic:'t13',smile:'t05',walk:'t35',tea:'t16'}};
 const symImg = k=>(MODE_IMG[S.mode]&&MODE_IMG[S.mode][k])||SYM[k].img;
-const MODE_PAY = {normal:1,happy:1.3,cool:.7};     // 配当の倍率
+const MODE_PAY = {normal:1,happy:1.5,cool:.7};     // 配当の倍率（12-18 ほかほか1.3→1.5）
 const MODE_FG  = {normal:1,happy:3,cool:.55};    // フィーバーゲージのたまりやすさ（12-18 ほかほか1.5→3）
-const HAPPY_HIT = 1.6;     // ほかほか中は当たりやすさも上がる（12-18 1.3→1.6）
+const HAPPY_HIT = 1.5;     // ほかほか中は当たりやすさも上がる（12-18 1.3→1.5）
 /* モードの残り：上下のランプが5セット。ほかほかはハズレのときに、ときどき1セット消える。ひえひえは当たるたびに1セット消える。
    全部消えたら、いつものスロットにもどる */
 const MODE_LIFE = 5, HAPPY_LOSE = .3, COOL_LOSE = .6;    // COOL_LOSE: ひえひえで当たったときにランプが消える確率（フィーバー中は必ず消える）。12-18 .5→.6
@@ -1155,15 +1155,21 @@ const YOKOKU_ODDS = {jumbo:.85,wild:.7,love:.6,matcha:.45,tea:.35,walk:.2,smile:
 const ODDS = {jumbo:.001,wild:.001,love:.0008,matcha:.0022,tea:.0045,walk:.011,smile:.054,basic:.125,fake:.06};
 // フィーバー中の当選確率（配当はFEVER_MULの倍率）
 const FEVER_BOOST = 2.4;   // 12-18 フィーバー中は当たりやすさ2.4倍（約20.8%→約50%）
+const FEVER_BOOST_HAPPY = 3.2;   // 12-18 ほかほかフィーバーは約70%（ほかほかの当たりやすさは上乗せしない）
 // フィーバー中の配当倍率（モードの配当倍率にさらに掛かる）。ほかほかフィーバーは特別に高い
 const FEVER_MUL = {normal:2,happy:2.5,cool:2};
 const FEVER_NAME = {normal:'たい焼き',happy:'ほかほか',cool:'ひえひえ'};
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
 function lottery(){
-  const m=(S.fever>0?FEVER_BOOST:CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)])*(S.boost>0?BOOST_RATE:1)*(S.mode==='happy'?HAPPY_HIT:1);
+  const happy=S.mode==='happy';
+  const m=(S.fever>0?(happy?FEVER_BOOST_HAPPY:FEVER_BOOST):CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)]*(happy?HAPPY_HIT:1))*(S.boost>0?BOOST_RATE:1);
   let r=Math.random();
   const odds={...ODDS,...MODE_ODDS[S.mode]};
-  for(const k in odds){ r-=odds[k]*(k==='fake'?1:m*fxOdds(k)); if(r<0) return k; }
+  const p=k=>odds[k]*(k==='fake'?1:m*fxOdds(k));
+  // 倍率が重なって合計が100%近くになったら、全体をちぢめる（あとの絵柄が出なくなるのを防ぐ）
+  let tot=0; for(const k in odds) tot+=p(k);
+  const sc=tot>.95?.95/tot:1;
+  for(const k in odds){ r-=p(k)*sc; if(r<0) return k; }
   return 'lose';
 }
 // 1本のラインを左から見て、どこまでつながっているか（n列ぶん）
@@ -1428,7 +1434,7 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
       +'<h3>連チャン・フィーバー</h3><table>'
       +[1,2,3,4].map(c=>tr(`${c}連チャン中`,'当たり '+CHAIN_BOOST[c]+'倍')).join('')
       +tt('フィーバーゲージ','当たるとたまる・満タンで突入')
-      +tt('フィーバー中','配当2倍（ほかほか中は2.5倍）・何本も同時にそろいやすい')
+      +tt('フィーバー中',`当たり約${pct(.2075*FEVER_BOOST)}（ほかほか約${pct(.22*FEVER_BOOST_HAPPY)}）・配当2倍（ほかほか中は2.5倍）・何本も同時にそろいやすい`)
       +tr('フィーバー継続',`${pct(CONT_RATE(0))}〜${pct(CONT_RATE(99))}`)
       +`</table><p>当たりの倍率は、通常時と比べた当たりやすさです。フィーバー継続は、フィーバー中の当たり1回ごとに+${pct(CONT_RATE(1)-CONT_RATE(0))}されます。</p><h3>そのほか</h3><table>`
       +tr('焼き直しでそろう',pct(RESPIN_RATE))+tr('もうひと焼きで焼きたて（2倍）','50%')
