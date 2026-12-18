@@ -1,0 +1,78 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>限界テストの画面確認</title><style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b3a5c;font-family:"Hiragino Maru Gothic ProN","Rounded Mplus 1c","Hiragino Sans",sans-serif;touch-action:none;color:#4a2a10}
+#wrap{position:fixed;inset:0;display:flex;justify-content:center;align-items:center}
+#stage{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none}
+.bar{display:inline-block;width:54px;height:10px;border:2px solid #7a4518;border-radius:6px;background:#fff;overflow:hidden}
+#pwbar{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3a3a48,#ffcc33)}
+.pill{background:rgba(255,246,228,.92);border:3px solid #7a4518;border-radius:16px;padding:4px 12px;font-weight:800;font-size:18px;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 #7a4518}
+.pill small{font-size:11px;color:#9a6a3a}
+.anko{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8a3a2a,#3a1208)}
+#msg{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:44px;font-weight:900;color:#fff4d8;-webkit-text-stroke:2px #7a4518;opacity:0;transition:opacity .2s;pointer-events:none}
+.small{font-size:26px!important}
+#hit{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,0) 40%,rgba(220,60,30,.8));opacity:0;pointer-events:none}
+#newrec{display:inline-block;margin-top:6px;background:#e2452c;color:#fff;font-weight:900;border:3px solid #7a4518;border-radius:12px;padding:2px 14px;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes bump{50%{transform:scale(1.2)}}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle,rgba(255,240,210,.15),rgba(60,30,10,.55))}
+.hide{display:none!important}
+.card{background:#fff6e4;border:4px solid #7a4518;border-radius:24px;padding:22px 20px;width:84%;text-align:center;box-shadow:0 6px 0 #7a4518}
+.card h1{font-size:34px;font-weight:900;color:#c9661c;letter-spacing:2px;-webkit-text-stroke:1px #7a4518}
+.card img{width:110px;margin:4px auto;display:block;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.how{font-size:14px;line-height:1.8;margin:10px 0 4px;text-align:left;display:inline-block}
+.how b{color:#c9661c}
+.card{max-height:94%;overflow:auto}
+@media (max-width:350px){.card{padding:16px 12px;width:90%}.how{font-size:12.5px}}
+@media (max-height:700px){.card h1{font-size:28px}.card img{width:80px}.how{line-height:1.6;margin:6px 0 2px}}
+.btn{margin-top:14px;font-family:inherit;font-size:22px;font-weight:900;color:#fff;background:#e9862c;border:4px solid #7a4518;border-radius:18px;padding:10px 40px;box-shadow:0 5px 0 #7a4518;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #7a4518}
+.big{font-size:42px;font-weight:900;color:#c9661c;margin:6px 0}
+.sub{font-size:15px}
+#fev{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 54px);padding:2px 10px;font-size:12px;pointer-events:none}
+#fev .bar{width:60px;height:8px}
+#fvbar{display:block;height:100%;width:0;background:linear-gradient(90deg,#e9862c,#e2452c);transition:width .2s}
+.fever #fev{background:#ffe066;animation:glow .6s ease-in-out infinite alternate}
+.fever #fvbar{background:linear-gradient(90deg,#e2452c,#ffcc33,#e2452c)}
+/* フィーバーの始まりと終わりの演出 */
+#fevfx{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;visibility:hidden}
+#fevfx.on{visibility:visible;animation:fxfade 1.9s forwards}
+#fevfx .rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;border-radius:50%;background:repeating-conic-gradient(rgba(255,224,102,.55) 0 9deg,rgba(226,69,44,.28) 9deg 18deg);animation:fxspin 3s linear infinite}
+#fevfx .ban{position:relative;max-width:92%;box-sizing:border-box;background:#e2452c;color:#fff6e4;border:4px solid #7a4518;border-radius:18px;padding:8px 20px;font-weight:900;font-size:clamp(30px,11vw,54px);line-height:1.2;text-align:center;box-shadow:0 5px 0 #7a4518;text-shadow:0 3px 0 #7a4518;white-space:nowrap}
+#fevfx .sub{position:relative;margin-top:12px;background:#fff6e4;color:#7a4518;border:3px solid #7a4518;border-radius:14px;padding:4px 14px;font-weight:800;font-size:clamp(16px,5vw,22px);box-shadow:0 3px 0 #7a4518;white-space:nowrap}
+#fevfx.on .ban{animation:fxin .45s cubic-bezier(.2,1.6,.4,1) both,fxout .35s ease-in 1.5s forwards}
+#fevfx.on .sub{animation:fxin .45s .15s cubic-bezier(.2,1.6,.4,1) both,fxout .35s ease-in 1.5s forwards}
+#fevfx.end .rays{display:none}
+#fevfx.end .ban{background:#fff6e4;color:#7a4518;text-shadow:none;font-size:clamp(24px,8vw,44px)} /* 文字が多いので小さめ（幅320でも収まる） */
+#fevfx.end.on .ban{animation:fxdrop .5s cubic-bezier(.2,1.4,.4,1) both,fxout .35s ease-in 1.5s forwards}
+@keyframes fxfade{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes fxspin{to{transform:rotate(360deg)}}
+@keyframes fxin{0%{transform:scale(.2) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+@keyframes fxdrop{0%{transform:translateY(-60vh)}100%{transform:translateY(0)}}
+@keyframes fxout{to{transform:scale(1.3);opacity:0}}
+@keyframes glow{to{box-shadow:0 3px 0 #7a4518,0 0 14px #ffcc33}}
+#fvfl{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,250,220,.95) 30%,rgba(255,200,80,.85));opacity:0;pointer-events:none}
+.sh2{font-size:24px;font-weight:900;color:#c9661c;margin-bottom:2px}
+.skinList{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.skin{font-family:inherit;background:#fff;border:3px solid #d9b98a;border-radius:14px;padding:6px 2px 5px;color:#7a4518;cursor:pointer}
+.skin img{width:56px;height:56px;margin:0 auto;display:block;animation:none}
+.skin .nm{font-size:13px;font-weight:900}.skin .st{font-size:11px;font-weight:700}
+.skin.on{border-color:#e9862c;background:#ffe9c4}.skin.lock{cursor:default;color:#a08a70}.skin.lock img{filter:grayscale(1) brightness(.6);opacity:.55}
+.newskin{margin-top:6px;font-size:15px;font-weight:900;color:#c9661c}
+@media (max-width:350px){.skin img{width:46px;height:46px}.skin .nm{font-size:12px}}
+.tbtn{margin-top:10px;font-family:inherit;font-size:14px;font-weight:800;color:#7a4518;background:#fff;border:3px solid #7a4518;border-radius:12px;padding:4px 14px;cursor:pointer}
+/* 一時停止ボタンと一時停止画面、大きいカウント */
+#pauseBtn{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 54px);width:44px;height:40px;border-radius:12px;background:rgba(255,246,228,.92);border:3px solid #7a4518;box-shadow:0 3px 0 #7a4518;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0}
+#pauseBtn i{display:block;width:6px;height:16px;background:#7a4518;border-radius:2px}
+#cnt{position:absolute;left:50%;top:42%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:rgba(255,246,228,.95);border:6px solid #7a4518;box-shadow:0 7px 0 #7a4518;display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:900;color:#e9862c;-webkit-text-stroke:3px #7a4518;pointer-events:none;visibility:hidden}
+#cnt.on{visibility:visible;animation:cntpop .9s ease-out forwards}
+@keyframes cntpop{0%{transform:scale(.3);opacity:0}18%{transform:scale(1.12);opacity:1}30%{transform:scale(1)}80%{opacity:1}100%{opacity:.25}}
+.pbtns{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pbtns .btn{margin-top:8px;padding:8px 30px;font-size:20px}
+.pbtns .tbtn{min-width:150px}
+.vol{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:14px;font-weight:800}
+.vol input{width:130px;accent-color:#e9862c;touch-action:auto}
+#pHow .how{margin-top:4px}
+#lab .card,#labRes .card{padding:16px 12px;width:92%}.labT{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.labT th{color:#7a4518;font-size:12px;font-weight:800;padding:2px}.labT td{border-top:2px solid #ecd3b0;padding:4px 2px;font-weight:700}.labT td:first-child{text-align:left}.labT .na{color:#bba78f;font-size:12px}.labT .dn{color:#2f8a3a}.labGo{font-family:inherit;font-weight:800;font-size:14px;color:#7a4518;background:#fff;border:2px solid #7a4518;border-radius:10px;padding:2px 10px;min-width:56px}#labTag{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;background:rgba(255,246,228,.92);color:#7a4518;border:2px solid #7a4518;border-radius:12px;padding:3px 12px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none}#labMsg{min-height:18px;font-size:13px;color:#2f8a3a;font-weight:700;transition:opacity .3s}#labTxt{width:100%;height:120px;font-size:11px;margin-top:6px}.labRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.labRow .tbtn{margin-top:6px}#lab .btn,#labRes .btn{margin-top:6px;padding:8px 26px;font-size:20px}body{background:#333;margin:0;display:flex;gap:20px;padding:10px}.fr{flex:none}</style></head><body><div class="fr"><div id="stage" style="position:relative;width:390px;height:844px;overflow:hidden;background:linear-gradient(#9cc9ec,#3d7fb6)"><div id="labTag"></div><div id="lab" class="screen"><div class="card"><h2 class="sh2">限界テスト</h2><div class="sub" style="font-size:13px;text-align:left">1回ごとにゾーンを1つ走ります。よけきったら次は1段むずかしく、同じ段で2回アウトになったら、そのゾーンはそこまでです。表の数字をおすと、そのテストを走ります。</div><div id="labTable"><table class="labT"><tr><th>ゾーン</th><th>速さ</th><th>間隔</th></tr><tr><td>ふつうの道</td><td class="dn">21m</td><td><button class="labGo" data-k="gap" data-z="normal" data-i="2">70%</button></td></tr><tr><td>飛び石</td><td class="dn">18m</td><td class="na">なし</td></tr><tr><td>高さのちがう飛び石</td><td><button class="labGo" data-k="spd" data-z="stones3d" data-i="1">18m</button></td><td class="na">なし</td></tr><tr><td>のれん</td><td><button class="labGo" data-k="spd" data-z="noren" data-i="0">15m</button></td><td><button class="labGo" data-k="gap" data-z="noren" data-i="0">100%</button></td></tr><tr><td>箱</td><td><button class="labGo" data-k="spd" data-z="crates" data-i="0">15m</button></td><td><button class="labGo" data-k="gap" data-z="crates" data-i="0">100%</button></td></tr><tr><td>立体の道</td><td><button class="labGo" data-k="spd" data-z="solid" data-i="0">15m</button></td><td class="na">なし</td></tr><tr><td>穴だらけ</td><td><button class="labGo" data-k="spd" data-z="holes" data-i="0">15m</button></td><td><button class="labGo" data-k="gap" data-z="holes" data-i="0">100%</button></td></tr><tr><td>屋台車</td><td><button class="labGo" data-k="spd" data-z="carts" data-i="0">15m</button></td><td><button class="labGo" data-k="gap" data-z="carts" data-i="0">100%</button></td></tr><tr><td>ちょうちん</td><td><button class="labGo" data-k="spd" data-z="lanterns" data-i="0">15m</button></td><td><button class="labGo" data-k="gap" data-z="lanterns" data-i="0">100%</button></td></tr><tr><td>おみこし</td><td><button class="labGo" data-k="spd" data-z="mikoshis" data-i="0">15m</button></td><td><button class="labGo" data-k="gap" data-z="mikoshis" data-i="0">100%</button></td></tr></table></div><div class="sub" style="font-size:12px">速さは秒速（m）、間隔はいまのゲームを100%とした広さ。これまで <span id="labCount">12</span>回</div><div><button class="btn" id="labAuto">おまかせで続ける</button></div><div class="labRow"><button class="tbtn" id="labCopyB">結果をコピー</button><button class="tbtn" id="labFileB">ファイルに保存</button><button class="tbtn" id="labClearB">結果を消す</button></div><div id="labMsg"></div><textarea id="labTxt" class="hide" readonly></textarea></div></div></div></div><div class="fr"><div id="stage" style="position:relative;width:390px;height:844px;overflow:hidden;background:linear-gradient(#9cc9ec,#3d7fb6)"><div id="labTag">飛び石　秒速21m</div><div id="labRes" class="screen"><div class="card"><h2 class="sh2" id="labResH" style="color:#c0392b">アウト</h2><div class="sub" id="labResSub">飛び石　秒速21m　海に落ちた（ゾーンの14m／105m）</div><div class="sub" id="labResNext" style="font-size:13px;margin-top:6px">飛び石の速さのテストはここまで（秒速18mまでクリア）</div><div><button class="btn" id="labNextB">つぎへ</button></div><div><button class="tbtn" id="labMenuB">メニュー</button></div></div></div></div></div></body></html>
