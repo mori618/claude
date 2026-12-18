@@ -55,7 +55,7 @@ body.onTitle #app{visibility:hidden}
 #boardWrap{position:relative;margin-top:auto;padding:8px;border-radius:16px;
   background:url(img/wood.webp) center/cover;
   box-shadow:0 0 0 3px #5a2e0a,0 0 0 6px var(--gold),0 0 0 9px #8a4b0f,0 12px 28px rgba(0,0,0,.6)}
-#board{position:relative;width:calc(var(--cell)*8);height:calc(var(--cell)*8);border-radius:10px;overflow:hidden;
+#board{position:relative;width:calc(var(--cell)*var(--cols,7));height:calc(var(--cell)*var(--rows,8));border-radius:10px;overflow:hidden;
   background:
     repeating-conic-gradient(#fff6e2 0 25%,#f6e3bd 0 50%) 0 0/calc(var(--cell)*2) calc(var(--cell)*2);
   box-shadow:inset 0 0 0 2px #b0742a,inset 0 4px 10px rgba(90,40,0,.35)}
@@ -215,8 +215,9 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 <script>
 'use strict';
 /* ===== 設定 ===== */
-const N = 8;              // 盤の大きさ（8×8）
 const QS = new URLSearchParams(location.search);
+const ROWS = Math.min(9, Math.max(5, +QS.get('rows') || 8)); // 盤の縦の数
+const COLS = Math.min(9, Math.max(5, +QS.get('cols') || 7)); // 盤の横の数（8→7にして、たい焼きを大きく）
 const TIME_LIMIT = Math.max(5, +QS.get('time') || 90); // 「じかん」モードの秒数（確認用に ?time=秒 で変えられる）
 const COMBO_KEEP = 1200; // 消えて落ち終わってから、この時間（ミリ秒）のうちに次をそろえると、れんさがつながる
 const SWAP_MS = 170, POP_MS = 260;
@@ -303,9 +304,10 @@ function layout(){
   const w = Math.min(app.clientWidth - 20 - 18, 440);
   const used = $('.title').offsetHeight + $('#info').offsetHeight + $('#msg').offsetHeight + $('#comboBar').offsetHeight + 8 + $('#powers').offsetHeight + $('#foot').offsetHeight + 8*6 + 18 + 30;
   const h = app.clientHeight - used;
-  const side = Math.max(240, Math.min(w, h));
-  document.documentElement.style.setProperty('--cell', Math.floor(side / N) + 'px');
-  for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(grid[r] && grid[r][c]) place(grid[r][c], r, c, false);
+  const cell = Math.max(30, Math.floor(Math.min(w / COLS, h / ROWS)));
+  const ds = document.documentElement.style;
+  ds.setProperty('--cell', cell + 'px'); ds.setProperty('--cols', COLS); ds.setProperty('--rows', ROWS);
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(grid[r] && grid[r][c]) place(grid[r][c], r, c, false);
 }
 function place(p, r, c, anim, dur=180){
   const s = cellSize();
@@ -331,25 +333,26 @@ function safeType(r, c){
 function newBoard(){
   board.innerHTML = '';
   do{
-    grid = Array.from({length:N}, () => Array(N).fill(null));
-    for(let r=0;r<N;r++) for(let c=0;c<N;c++) grid[r][c] = {t:safeType(r,c)};
+    grid = Array.from({length:ROWS}, () => Array(COLS).fill(null));
+    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) grid[r][c] = {t:safeType(r,c)};
   }while(!findMove());
-  for(let r=0;r<N;r++) for(let c=0;c<N;c++){ const p = makePiece(grid[r][c].t); grid[r][c] = p; place(p, r, c, false); }
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const p = makePiece(grid[r][c].t); grid[r][c] = p; place(p, r, c, false); }
 }
 
 /* そろった列を探す。runs は列ごとの長さと場所、cells は消すマス */
 function findMatches(){
   const runs = [], cells = new Set();
   const scan = (get, isRow) => {
-    for(let a=0;a<N;a++){
+    const A = isRow ? ROWS : COLS, B = isRow ? COLS : ROWS;
+    for(let a=0;a<A;a++){
       let start = 0;
-      for(let b=1;b<=N;b++){
-        const cur = b<N ? get(a,b) : null, prev = get(a,start);
-        if(b<N && cur && prev && cur.t===prev.t) continue;
+      for(let b=1;b<=B;b++){
+        const cur = b<B ? get(a,b) : null, prev = get(a,start);
+        if(b<B && cur && prev && cur.t===prev.t) continue;
         const len = b - start;
         if(len>=3 && prev){
           const list = [];
-          for(let k=start;k<b;k++){ const [r,c] = isRow ? [a,k] : [k,a]; list.push([r,c]); cells.add(r*N+c); }
+          for(let k=start;k<b;k++){ const [r,c] = isRow ? [a,k] : [k,a]; list.push([r,c]); cells.add(r*COLS+c); }
           runs.push({len, list});
         }
         start = b;
@@ -366,14 +369,14 @@ function findMove(){
   const t = (r,c) => grid[r][c].t;
   const lineAt = (r,c) => {
     const v = t(r,c); let h = 1, k;
-    for(k=c-1;k>=0&&t(r,k)===v;k--) h++; for(k=c+1;k<N&&t(r,k)===v;k++) h++;
+    for(k=c-1;k>=0&&t(r,k)===v;k--) h++; for(k=c+1;k<COLS&&t(r,k)===v;k++) h++;
     let w = 1;
-    for(k=r-1;k>=0&&t(k,c)===v;k--) w++; for(k=r+1;k<N&&t(k,c)===v;k++) w++;
+    for(k=r-1;k>=0&&t(k,c)===v;k--) w++; for(k=r+1;k<ROWS&&t(k,c)===v;k++) w++;
     return h>=3 || w>=3;
   };
-  for(let r=0;r<N;r++) for(let c=0;c<N;c++){
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
     for(const [dr,dc] of [[0,1],[1,0]]){
-      const r2 = r+dr, c2 = c+dc; if(r2>=N||c2>=N) continue;
+      const r2 = r+dr, c2 = c+dc; if(r2>=ROWS||c2>=COLS) continue;
       if(t(r,c)===t(r2,c2)) continue;
       swapData(r,c,r2,c2);
       const ok = lineAt(r,c) || lineAt(r2,c2);
@@ -426,7 +429,7 @@ function select(p){
   sel = p; if(sel) sel.el.classList.add('sel');
 }
 function posOf(p){
-  for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(grid[r][c]===p) return [r,c];
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(grid[r][c]===p) return [r,c];
   return null;
 }
 function move(p, r, c, dur){ place(p, r, c, true, dur); p.busyUntil = now() + dur; }
@@ -434,7 +437,7 @@ const timeLeft = () => TIME_LIMIT*1000 - (now() - startT);
 // 盤が止まっている（消えている途中・落ちている途中・入れかえ中のたい焼きがない）
 function isIdle(){
   if(locked || pendings.length) return false;
-  for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(!settled(grid[r][c])) return false;
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(!settled(grid[r][c])) return false;
   return true;
 }
 
@@ -442,7 +445,7 @@ function isIdle(){
 // となりどうしで、どちらも止まっているたい焼きなら入れかえる。落ちている間や、れんさの最中でもよい
 function trySwap(r1,c1,r2,c2){
   if(!playing || locked || ending) return;
-  if(r2<0||r2>=N||c2<0||c2>=N) return;
+  if(r2<0||r2>=ROWS||c2<0||c2>=COLS) return;
   if(Math.abs(r1-r2) + Math.abs(c1-c2) !== 1) return;
   const a = grid[r1][c1], b = grid[r2][c2];
   if(!settled(a) || !settled(b)) return;
@@ -462,7 +465,7 @@ function checkPendings(){
     const pa = posOf(pd.a), pb = posOf(pd.b);
     if(!pa || !pb || Math.abs(pa[0]-pb[0]) + Math.abs(pa[1]-pb[1]) !== 1) continue;
     if(!cells) cells = findMatches().cells;
-    if(cells.has(pa[0]*N+pa[1]) || cells.has(pb[0]*N+pb[1])) continue;
+    if(cells.has(pa[0]*COLS+pa[1]) || cells.has(pb[0]*COLS+pb[1])) continue;
     swapData(pa[0],pa[1],pb[0],pb[1]); move(pd.a, pb[0], pb[1], SWAP_MS); move(pd.b, pa[0], pa[1], SWAP_MS); Snd.bad();
     if(combo < 2) $('#msg').textContent = 'そろわないので、もとにもどったよ';
   }
@@ -479,11 +482,11 @@ function popRuns(runs, cells){
     const pts = runPoint(run.len) * Math.min(combo, COMBO_MAX); gained += pts;
     const [r,c] = run.list[Math.floor(run.list.length/2)];
     gainText(r, c, '+'+pts);
-    if(!run.list.some(([r,c]) => grid[r][c].noCharge)) run.list.forEach(([r,c]) => chargeCells.add(r*N+c));
+    if(!run.list.some(([r,c]) => grid[r][c].noCharge)) run.list.forEach(([r,c]) => chargeCells.add(r*COLS+c));
   }
   score += gained; cleared += cells.size; bump('#scoreBox');
   for(const k of cells){
-    const r = Math.floor(k/N), c = k%N, p = grid[r][c];
+    const r = Math.floor(k/COLS), c = k%COLS, p = grid[r][c];
     if(chargeCells.has(k)) charge[p.t] = (charge[p.t]||0) + 1; else p.noCharge = true;
     p.popping = true; p.popEnd = t + POP_MS; p.el.classList.add('pop'); sparks(r,c);
     if(p === sel) select(null);
@@ -498,9 +501,9 @@ function popRuns(runs, cells){
 // 空いたところへ上のたい焼きを落とし、上から新しいたい焼きを入れる。消えている途中のたい焼きは、その場でせき止める
 function gravity(ncCols){
   const t = now(), moved = [], fresh = [];
-  for(let c=0;c<N;c++){
-    let w = N-1;
-    for(let r=N-1;r>=0;r--){
+  for(let c=0;c<COLS;c++){
+    let w = ROWS-1;
+    for(let r=ROWS-1;r>=0;r--){
       const p = grid[r][c];
       if(!p) continue;
       if(p.popping){ w = r-1; continue; }
@@ -529,7 +532,7 @@ function tick(){
   const t = now();
   // 1) 消え終わったたい焼きをとりのぞいて、落とす
   let removed = false; const ncCols = new Set();
-  for(let r=0;r<N;r++) for(let c=0;c<N;c++){
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
     const p = grid[r][c];
     if(p && p.popping && t >= p.popEnd){ p.el.remove(); if(p.noCharge) ncCols.add(c); grid[r][c] = null; removed = true; }
   }
@@ -559,7 +562,7 @@ function tick(){
   // 6) 盤が止まっているとき：終わり、まぜなおし、ヒント
   if(!active && !locked){
     if(ending){ playing = false; setTimeout(endGame, 500); return; }
-    for(let r=0;r<N;r++) for(let c=0;c<N;c++) grid[r][c].noCharge = false;
+    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) grid[r][c].noCharge = false;
     if(!findMove()){ shuffle(); }
     else if(!hinted && t - lastAct > 6000){ hinted = true; findMove().forEach(([r,c]) => grid[r][c].el.classList.add('hint')); }
   }
@@ -568,7 +571,7 @@ function tick(){
 // 消えている途中・落ちている途中のたい焼きがあるか（入れかえ中はのぞく）
 function anyFalling(){
   const t = now(), sw = new Set(pendings.flatMap(pd => [pd.a, pd.b]));
-  for(let r=0;r<N;r++) for(let c=0;c<N;c++){ const p = grid[r][c]; if(!p || p.popping || (t < p.busyUntil && !sw.has(p))) return true; }
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const p = grid[r][c]; if(!p || p.popping || (t < p.busyUntil && !sw.has(p))) return true; }
   return false;
 }
 
@@ -595,7 +598,7 @@ function renderPowers(){
 function usePower(t){
   if(!playing || locked || ending || (charge[t]||0) < POWER_NEED) return;
   const list = [];
-  for(let r=0;r<N;r++) for(let c=0;c<N;c++){ const p = grid[r][c]; if(p && p.t === t && !p.popping) list.push([r,c]); }
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const p = grid[r][c]; if(p && p.t === t && !p.popping) list.push([r,c]); }
   if(!list.length){ $('#msg').textContent = `いまは盤に${TYPES[t].name}がないよ`; return; }
   select(null); clearHint(); lastAct = now(); hinted = false;
   charge[t] = 0; renderPowers();
@@ -605,7 +608,7 @@ function usePower(t){
   Snd.pop(3);
   const end = now() + 300;
   list.forEach(([r,c]) => { const p = grid[r][c]; p.popping = true; p.popEnd = end; p.noCharge = true; p.el.classList.add('pop'); sparks(r,c); });
-  gainText(N/2-.5, N/2-.5, '+'+gained);
+  gainText(ROWS/2-.5, COLS/2-.5, '+'+gained);
 }
 
 async function shuffle(){
@@ -628,9 +631,9 @@ async function shuffle(){
 /* ===== 操作：スワイプ、またはタップで2つえらぶ ===== */
 let drag = null, cur = null;
 function cellAt(e){
-  const rect = board.getBoundingClientRect(), s = rect.width / N;
+  const rect = board.getBoundingClientRect(), s = rect.width / COLS;
   const c = Math.floor((e.clientX - rect.left)/s), r = Math.floor((e.clientY - rect.top)/s);
-  if(r<0||r>=N||c<0||c>=N) return null;
+  if(r<0||r>=ROWS||c<0||c>=COLS) return null;
   return [r,c];
 }
 const canTouch = () => playing && !locked && !ending;
@@ -642,7 +645,7 @@ board.addEventListener('pointerdown', e => {
 });
 board.addEventListener('pointermove', e => {
   if(!drag || drag.moved) return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, th = board.getBoundingClientRect().width / N * .35;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, th = board.getBoundingClientRect().width / COLS * .35;
   if(Math.max(Math.abs(dx), Math.abs(dy)) < th) return;
   drag.moved = true;
   const [dr,dc] = Math.abs(dx) > Math.abs(dy) ? [0, Math.sign(dx)] : [Math.sign(dy), 0];
@@ -675,8 +678,8 @@ addEventListener('keydown', e => {
   if(!dir && e.key!=='Enter' && e.key!==' ') return;
   e.preventDefault();
   if(!canTouch()) return;
-  if(!cur) cur = [Math.floor(N/2), Math.floor(N/2)];
-  if(dir) cur = [Math.min(N-1,Math.max(0,cur[0]+dir[0])), Math.min(N-1,Math.max(0,cur[1]+dir[1]))];
+  if(!cur) cur = [Math.floor(ROWS/2), Math.floor(COLS/2)];
+  if(dir) cur = [Math.min(ROWS-1,Math.max(0,cur[0]+dir[0])), Math.min(COLS-1,Math.max(0,cur[1]+dir[1]))];
   else tapCell(cur[0], cur[1]);
   showCur();
 });
