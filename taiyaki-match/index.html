@@ -75,6 +75,12 @@ body.onTitle #app{visibility:hidden}
 @keyframes gain{0%{opacity:0;margin-top:6px}20%{opacity:1}100%{opacity:0;margin-top:-30px}}
 
 /* 連鎖の文字 */
+#count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:6;pointer-events:none;border-radius:14px;background:rgba(30,8,18,.45);
+  font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:96px;color:var(--gold);-webkit-text-stroke:6px var(--deep);paint-order:stroke fill;text-shadow:0 0 20px rgba(255,160,40,.9)}
+#count.on{display:flex}
+#count span{animation:countPop .9s ease-out both}
+#count span.go{font-size:52px}
+@keyframes countPop{0%{transform:scale(1.8);opacity:0}25%{transform:scale(1);opacity:1}80%{transform:scale(1);opacity:1}100%{transform:scale(.85);opacity:.2}}
 #combo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;opacity:0;white-space:nowrap;
   font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:40px;color:var(--gold);-webkit-text-stroke:4px var(--deep);paint-order:stroke fill;
   text-shadow:0 0 16px rgba(255,160,40,.9)}
@@ -155,7 +161,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
     <div class="box" id="movesBox"><div class="lb" id="movesLb">のこり</div><div class="v" id="moves">1:30</div></div>
     <div class="box" id="bestBox"><div class="lb">さいこう</div><div class="v" id="best">0</div></div>
   </div>
-  <div id="boardWrap"><div id="board"></div><div id="combo"></div></div>
+  <div id="boardWrap"><div id="board"></div><div id="combo"></div><div id="count"></div></div>
   <div id="comboBar"><b></b><span></span></div>
   <div id="msg">となりと入れかえて、3つ以上そろえよう</div>
   <div id="powers"></div>
@@ -731,17 +737,34 @@ function startGame(){
   Snd.unlock();
   clearTimeout(loopT);
   score = 0; cleared = 0; playing = true; locked = false; ending = false; sel = null; charge = [];
-  combo = 0; comboUntil = 0; pendings = []; hinted = false; startT = now(); lastAct = startT;
+  combo = 0; comboUntil = 0; pendings = []; hinted = false; startT = 0; lastAct = now();
+  locked = true; // 3・2・1のカウントのあいだは盤にさわれない。時間もまだ減らない
   $('#powers').innerHTML = '';
   $('#quitBtn').textContent = mode === 'free' ? 'おわる' : 'タイトルへ';
   document.body.classList.remove('onTitle');
   $('#titleScreen').classList.add('hide'); $('#endScreen').classList.add('hide');
   $('#msg').textContent = 'となりと入れかえて、3つ以上そろえよう';
-  renderPowers(); layout(); newBoard(); updateInfo();
-  tick();
+  renderPowers(); layout(); newBoard(); locked = true; updateInfo();
+  countdown();
 }
+// スタート前の3・2・1。おわったら時間を動かしはじめる
+let cdId = 0;
+function countdown(){
+  const id = ++cdId, el = $('#count');
+  const show = (txt, go) => { el.innerHTML = `<span class="${go ? 'go' : ''}">${txt}</span>`; };
+  el.classList.add('on');
+  const step = n => {
+    if(id !== cdId || !playing) return;
+    if(n > 0){ show(n); Snd.swap(); setTimeout(() => step(n-1), 900); return; }
+    show('スタート！', true); Snd.shuffle();
+    startT = now(); lastAct = startT; locked = false; updateInfo(); tick();
+    setTimeout(() => { if(id === cdId) el.classList.remove('on'); }, 550);
+  };
+  step(3);
+}
+function stopCountdown(){ cdId++; $('#count').classList.remove('on'); }
 function endGame(){
-  playing = false; clearTimeout(loopT); clearHint(); select(null);
+  playing = false; clearTimeout(loopT); clearHint(); select(null); stopCountdown();
   $('#comboBar').classList.remove('on');
   const best = store.get(bestKey(), 0), isNew = score > best;
   if(isNew) store.set(bestKey(), score);
@@ -754,7 +777,7 @@ function endGame(){
   Snd.end();
 }
 function toTitle(){
-  playing = false; clearTimeout(loopT); clearHint();
+  playing = false; clearTimeout(loopT); clearHint(); stopCountdown();
   $('#comboBar').classList.remove('on');
   document.body.classList.add('onTitle');
   $('#endScreen').classList.add('hide'); $('#titleScreen').classList.remove('hide');
