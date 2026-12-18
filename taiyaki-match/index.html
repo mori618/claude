@@ -285,7 +285,7 @@ let K = KINDS.length;                // 種類の数
 let custom = store.get('custom', []).filter(i => ALL_IMGS.includes(i)).slice(0, PICK_MAX); // 試し用にえらんだ絵
 let useCustom = TRY && store.get('useCustom', false) && custom.length >= PICK_MIN;
 let TYPES = KINDS;                   // いま盤で使う絵
-const FOUR = KINDS.filter(k => k.img !== 't15'); // 4種類モード：黄色が重なる「なみだ」を外す
+const FOUR = KINDS.filter(k => k.img !== 't37'); // 4種類モード：にっこり・なみだ・抹茶・あまあま（おさんぽを外す。本人の指定）
 let kindCount = store.get('kindCount', 5) === 4 ? 4 : 5;
 function applyTypes(){
   if(useCustom){ TYPES = custom.map(i => ({img:i, name:(KINDS.find(k=>k.img===i)||{name:'たい焼き'}).name})); K = TYPES.length; }
