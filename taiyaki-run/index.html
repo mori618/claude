@@ -1099,9 +1099,7 @@ function misHit(o){const dd=Math.abs(o.d-st.d);let why='';
     else if(Math.abs(o.d-2.7-st.d)<0.45&&st.slide<=0&&st.y<1.2)why='担ぎ棒にぶつかった';}
   if(why)gameOver(why);}
 function misStep(dt){
-  // 区間の名前
-  const si=st.seg.secI;if(si!==st.secI){st.secI=si;st.secT=st.t+(st.t<1?0.8:0);}
-  if(st.secT&&st.t>=st.secT){st.secT=0;flash(st.seg.sec.n,true);}
+  // 区間の場所名は出さない（2026-12-18 森さん「屋台通りとかの場所名出さなくていい」）
   // 崩れる段: 乗ってから0.5秒で落ちる（半分の時間からゆれる）
   for(const s of segs.slice(0,2))for(const k of s.decks){if(!k.crk)continue;
     if(!k.t0&&s===st.seg&&st.grounded&&st.d>=k.d0&&st.d<=k.d1&&k.lanes.includes(Math.round(st.laneX))&&Math.abs(st.y-k.h)<0.05)k.t0=st.t;
