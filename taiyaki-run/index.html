@@ -1489,7 +1489,7 @@ $('misBtn').onclick=()=>{unlockAudio();misOn=true;MIS_FROM=+(QS.get('misfrom')||
 $('overTitle').onclick=()=>{$('over').classList.add('hide');$('title').classList.remove('hide');};
 // ?mis の確認ページだけ、区間を選んで始めるボタンを出す
 if(QS.has('mis')){const w=$('misCh');w.classList.remove('hide');const t=document.createElement('div');t.textContent='確認用　区間からはじめる';w.appendChild(t);const g=document.createElement('div');g.className='chs';w.appendChild(g);
-  MIS1.forEach((S,i)=>{const b=document.createElement('button');b.className='tbtn';b.textContent=(i+1)+'. '+S.a+'m';b.title=S.n||'';b.onclick=()=>{unlockAudio();misOn=true;MIS_FROM=S.a;$('title').classList.add('hide');go();};g.appendChild(b);});}
+  MIS1.forEach((S,i)=>{const b=document.createElement('button');b.className='tbtn';b.innerHTML='<span style="font-size:11px">'+(i+1)+'区間</span><br>'+S.a+'m';b.title=S.n||'';b.onclick=()=>{unlockAudio();misOn=true;MIS_FROM=S.a;$('title').classList.add('hide');go();};g.appendChild(b);});}
 $('retry').onclick=()=>{unlockAudio();$('over').classList.add('hide');go();};
 if(TEST&&QS.has('auto'))setTimeout(()=>$('start').onclick(),300);
 window.__dbg={get st(){return st},act,step,render:()=>renderer.render(scene,camera),start:()=>{$("start").onclick();cd=0.001;},addObs,get segs(){return segs},startFever,groundAt};
