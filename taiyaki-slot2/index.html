@@ -848,8 +848,8 @@ const MODE_ODDS = {
 // ひえひえのときは、基本のたい焼きが元気のない子に入れかわる（役と配当は同じ）
 const MODE_IMG = {cool:{basic:'t13',smile:'t05',walk:'t35',tea:'t16'}};
 const symImg = k=>(MODE_IMG[S.mode]&&MODE_IMG[S.mode][k])||SYM[k].img;
-const MODE_PAY = {normal:1,happy:1.5,cool:.7};     // 配当の倍率（12-18 ほかほか1.3→1.5）
-const MODE_FG  = {normal:1,happy:3,cool:.55};    // フィーバーゲージのたまりやすさ（12-18 ほかほか1.5→3）
+const MODE_PAY = {normal:.8,happy:1.5,cool:.5};     // 配当の倍率（12-18 ほかほか1.3→1.5。釣り合いはいつも1→.8、ひえひえ.7→.5でとる）
+const MODE_FG  = {normal:.35,happy:3,cool:.2};    // フィーバーゲージのたまりやすさ（12-18 ほかほか1.5→3。いつも1→.35、ひえひえ.55→.2）
 const HAPPY_HIT = 1.5;     // ほかほか中は当たりやすさも上がる（12-18 1.3→1.5）
 /* モードの残り：上下のランプが5セット。ほかほかはハズレのときに、ときどき1セット消える。ひえひえは当たるたびに1セット消える。
    全部消えたら、いつものスロットにもどる */
@@ -913,7 +913,7 @@ const RESPIN_OFFER_RATE = 1/3;          // リーチがはずれたとき、焼�
 // 連チャン：当たりが続くほど次が当たりやすく、3連以上でフィーバーチャンス
 const CHAIN_BOOST = [1,1.25,1.5,1.75,2];
 const CHAIN_START = 3;
-const CHAIN_FEVER_RATE = c => c>=5 ? 1 : c===4 ? .5 : .3;
+const CHAIN_FEVER_RATE = c => c>=5 ? .3 : c===4 ? .15 : .08;   // 12-18 フィーバーが強くなったぶん、連チャンからの突入を減らした（1/.5/.3から）
 const CHAIN_FEVER_SPINS = FEVER_SPINS;
 // フィーバー継続：フィーバー中の当たりが多いほど継続しやすい
 const CONT_RATE = h => Math.min(.6,.3+.03*h);   // 12-18 15%〜40% → 30%〜60%
