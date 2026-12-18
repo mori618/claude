@@ -168,6 +168,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
   <div class="panel">
     <h3>あそびかた</h3>
     <div class="kinds" id="modes"></div>
+    <div class="kinds" id="counts" style="margin-top:8px"></div>
     <div class="best" id="modeHow"></div>
     <div class="best" id="titleBest"></div>
   </div>
@@ -281,9 +282,11 @@ let K = KINDS.length;                // 種類の数
 let custom = store.get('custom', []).filter(i => ALL_IMGS.includes(i)).slice(0, PICK_MAX); // 試し用にえらんだ絵
 let useCustom = TRY && store.get('useCustom', false) && custom.length >= PICK_MIN;
 let TYPES = KINDS;                   // いま盤で使う絵
+const FOUR = KINDS.filter(k => k.img !== 't15'); // 4種類モード：黄色が重なる「なみだ」を外す
+let kindCount = store.get('kindCount', 5) === 4 ? 4 : 5;
 function applyTypes(){
   if(useCustom){ TYPES = custom.map(i => ({img:i, name:(KINDS.find(k=>k.img===i)||{name:'たい焼き'}).name})); K = TYPES.length; }
-  else { TYPES = KINDS; K = KINDS.length; }
+  else { TYPES = kindCount === 4 ? FOUR : KINDS; K = TYPES.length; }
 }
 applyTypes();
 let grid = [];                       // grid[r][c] = {t, el}
@@ -295,7 +298,7 @@ const settled = p => !!p && !p.popping && now() >= p.busyUntil; // 止まって�
 let charge = [];                     // charge[t] = その種類を消した数（ボタンを使うと0にもどる）
 const board = $('#board');
 const rnd = n => Math.floor(Math.random()*n);
-const bestKey = () => (useCustom ? 'bestTry.' + custom.join('-') : 'best5') + '.' + mode;
+const bestKey = () => (useCustom ? 'bestTry.' + custom.join('-') : 'best' + kindCount) + '.' + mode;
 
 function cellSize(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell')) || 44; }
 function layout(){
@@ -693,11 +696,17 @@ function renderTitle(){
     b.onclick = () => { mode = m; store.set('mode', m); renderTitle(); };
     mb.appendChild(b);
   });
+  const cb = $('#counts'); cb.innerHTML = '';
+  [5, 4].forEach(n => {
+    const b = document.createElement('button'); b.textContent = n + '種類'; b.className = (!useCustom && kindCount === n) ? 'on' : '';
+    b.onclick = () => { kindCount = n; store.set('kindCount', n); useCustom = false; store.set('useCustom', false); applyTypes(); renderTitle(); };
+    cb.appendChild(b);
+  });
   $('#modeHow').textContent = mode === 'time' ? `${TIME_LIMIT}秒でどこまでスコアをのばせるか` : '時間なし。やめたいときは「おわる」';
   $('#kindPanel').style.display = TRY ? '' : 'none';
   const kb = $('#kinds'); kb.innerHTML = '';
   if(TRY){
-    const s = document.createElement('button'); s.textContent = 'いつもの5種類'; s.className = useCustom ? '' : 'on';
+    const s = document.createElement('button'); s.textContent = 'いつもの'; s.className = useCustom ? '' : 'on';
     s.onclick = () => { useCustom = false; store.set('useCustom', false); applyTypes(); renderTitle(); };
     kb.appendChild(s);
     const b = document.createElement('button'); b.textContent = 'えらぶ'; b.className = useCustom ? 'on' : '';
@@ -707,7 +716,7 @@ function renderTitle(){
   $('#kindImgs').innerHTML = TYPES.slice(0,K).map(k=>`<img src="img/${k.img}.png" alt="${k.name}">`).join('');
   $('#kindImgs').style.flexWrap = 'wrap';
   $('#kindImgs').querySelectorAll('img').forEach(i => i.style.width = K > 6 ? '34px' : '');
-  $('#titleBest').textContent = (useCustom ? `えらんだ${K}種類の` : '') + `さいこう記録　${store.get(bestKey(),0).toLocaleString()}`;
+  $('#titleBest').textContent = (useCustom ? `えらんだ${K}種類の` : `${K}種類の`) + `さいこう記録　${store.get(bestKey(),0).toLocaleString()}`;
   $('#heroes').innerHTML = TYPES.slice(0,K).map(k=>`<img src="img/${k.img}.png" alt="${k.name}">`).join('');
   $('#heroes').querySelectorAll('img').forEach(i => i.style.width = K > 5 ? Math.floor(290/K)+'px' : '');
 }
@@ -732,7 +741,7 @@ function endGame(){
   updateInfo();
   $('#endScore').textContent = score.toLocaleString();
   $('#endNew').textContent = isNew ? 'さいこう記録！' : '';
-  $('#endInfo').textContent = `${MODE_NAME[mode]}　${useCustom?`えらんだ${K}種類の`:''}さいこう記録　${Math.max(best,score).toLocaleString()}`;
+  $('#endInfo').textContent = `${MODE_NAME[mode]}　${useCustom?`えらんだ${K}種類の`:`${K}種類の`}さいこう記録　${Math.max(best,score).toLocaleString()}`;
   $('#endFace').src = 'img/' + (isNew ? 't39' : score >= best*.6 ? 't11' : 't13') + '.png';
   $('#endScreen').classList.remove('hide');
   Snd.end();
