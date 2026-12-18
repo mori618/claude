@@ -503,7 +503,7 @@ function slab(g,seg,x0,x1,s0,s1,y0,y1,th,mat,kind,ends){
   const b=bandBox(w,th,len,mat||EDGE_M);b.position.y=-th/2-0.01;tl.add(b);
   g.add(hd);}
 function addDeck(seg,d0,d1,lanes,h,up,down,solid,openEnd,opt){
-  const k={d0,d1,lanes:lanes.slice().sort((a,b)=>a-b),h,up,down};seg.decks.push(k);if(opt&&opt.crk){k.crk=true;k.g=new THREE.Group();seg.group.add(k.g);}const g=k.g||seg.group; // opt: ミッションの石段（見た目・厚み・崩れる段）
+  const k={d0,d1,lanes:lanes.slice().sort((a,b)=>a-b),h,up,down};seg.decks.push(k);if(opt&&opt.crk){k.crk=true;k.fall=opt.fall;k.g=new THREE.Group();seg.group.add(k.g);}const g=k.g||seg.group; // opt: ミッションの石段（見た目・厚み・崩れる段）
   // 立体の台は、下の道をなくして海の上に浮いた板にする（下に小さな雲）
   if(solid){seg.holes.push({d0:d0+up,d1:d1-down,lanes:k.lanes});
     if(!(opt&&opt.mis))for(let dd=d0+up+2;dd<d1-down-1;dd+=5){const c=new THREE.Sprite(FLOAT_CLOUD);c.scale.set(2.2,1.1,1);c.position.copy(segPos(seg,dd,k.lanes[Math.floor(Math.random()*k.lanes.length)],h-1.15));g.add(c);}}
@@ -857,7 +857,7 @@ const MV={red:new THREE.MeshLambertMaterial({color:0xb8231a}),gold:new THREE.Mes
 // ちょうちん: さおの高さ・さおから丸い胴の中心までの長さ・揺れの角度・揺れの速さ（1往復2.1秒）
 // 当たり判定は、見えている丸い胴（横0.38・縦0.46のだ円）と、たい焼きの体（しゃがむと低くなる）が重なったときだけ（2026-12-17 森さん「何も無いところでアウトになるのはダメ」）
 const LANT_H=5.36,LANT_R=4.1,LANT_AMP=0.5,LANT_W=Math.PI*2/2.1,LANT_BR=0.38,LANT_BRY=0.46;
-function lanternBulb(o){const a=LANT_AMP*Math.sin(st.t*LANT_W+o.ph);return {a,x:LANT_R*Math.sin(a),y:LANT_H-LANT_R*Math.cos(a)};} // 道の中心からの横（m）と高さ
+function lanternBulb(o){const a=LANT_AMP*Math.sin(o.arr!=null?o.ph0-LANT_W*(o.arr-st.dist)/Math.max(1,st.speed):st.t*LANT_W+o.ph);return {a,x:LANT_R*Math.sin(a),y:LANT_H-LANT_R*Math.cos(a)};} // 道の中心からの横（m）と高さ
 // 動く障害物の絵（2026-12-17 森さん「フィグマの画像生成使ってクオリティ上げて」）。前から見た絵を板にして立てる
 const MVM={};for(const k of['mvlantern']){const t=IMG(k);MVM[k]=new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.1,side:THREE.DoubleSide});}
 // 屋台車とおみこしは部品ごとに立体で組む（2026-12-17 森さん「絵を貼り付けたハリボテでしかない」）。絵は鳳凰と鉄板の上のたい焼きだけ
@@ -996,7 +996,7 @@ function moveMovers(dt){
     if(o.mis){misMove(o,s,dt,near);continue;}
     if(o.type==='lantern'){const b=lanternBulb(o);o.m.userData.piv.rotation.z=b.a;o.lx=b.x/LANE;o.ly=b.y+(o.h||0);continue;}
     if(o.type==='cart'){
-      if(!o.go&&near<st.speed*(o.T+0.6)){o.go=true;snd('cart');}
+      if(!o.go&&near<st.speed*(o.lead||o.T+0.6)){o.go=true;snd('cart');}
       if(o.go&&o.pi<o.path.length){const to=o.path[o.pi],r=dt/CART_LT,sg=Math.sign(to-o.lx);o.lx=sg>0?Math.min(to,o.lx+r):Math.max(to,o.lx-r);
         for(const w of o.m.userData.wheels)w.rotation.z-=sg*dt*7;if(o.lx===to)o.pi++;}
       placeLocal(o.m,s,o.d,o.lx,0);continue;}
@@ -1004,6 +1004,7 @@ function moveMovers(dt){
       // すれちがう場所（dMin）にたい焼きが着くまでの時間から、いまの位置を決める（霧の先にいる間は止まって待つ）
       const g=(s.startDist+o.dMin)-st.dist,nd=Math.max(o.dMin-30,Math.min(o.dMin+o.run,o.dMin+o.sp*g/Math.max(1,st.speed))),mov=nd!==o.d;o.d=nd;
       if(!o.go&&g<st.speed*2.2){o.go=true;snd('cart');}
+      if(o.shift&&o.lx!==o.lane&&g<st.speed*o.shift){const r=dt/0.3;o.lx=o.lane>o.lx?Math.min(o.lane,o.lx+r):Math.max(o.lane,o.lx-r);}
       placeLocal(o.m,s,o.d,o.lx,0);o.m.userData.body.position.y=mov?Math.abs(Math.sin(st.t*7))*0.18:0;}
   }}
 function moverHit(o){ // 動く障害物との当たり判定
@@ -1023,15 +1024,11 @@ function moverHit(o){ // 動く障害物との当たり判定
 // ===== ミッション「夏祭りの一夜」（2026-12-18 森さん「それ作ってみよう」）=====
 // コースは毎回同じ。8つの区間をそれぞれ1本の道にして、曲がらずにまっすぐつなぐ。フィーバー・サングラス・ふつうのゾーンは出ない
 // 新しいしかけ: 飛び出す屋台・花火の影・停電・崩れる段・大みこし。屋台の正面と崩れる段の石、夜空の絵はFigmaの画像生成で作った
-const MIS1=[{"n":"夕方の参道","a":0,"b":500,"it":[[20,"anko",[0],40],[80,"noren",null,0],[130,"fence",null,0],[165,"anko",[1],30],[180,"box",[-1,0],0],[230,"box",[0,1],0],[280,"noren",null,0],[320,"fence",null,0],[342,"box",[-1,1],0],[385,"box",[-1,0],0],[405,"box",[0,1],0],[425,"box",[-1,0],0],[445,"noren",null,0],[462,"fence",null,0],[475,"anko",[0],25]],"dark":[]},{"n":"屋台通り","a":500,"b":1200,"it":[[520,"stall",[-1],0],[580,"stall",[1],0],[640,"stall",[-1],0],[690,"stall",[1],0],[740,"cart",[-1,1],0],[790,"cart",[-1,0],0],[830,"box",[1],0],[880,"stall",[-1],0],[880,"stall",[1],0],[905,"box",[0],0],[950,"cart",[1,-1],0],[1010,"anko",[1],30],[1060,"stall",[1],0],[1085,"cart",[-1,0],0],[1110,"stall",[-1],0],[1110,"box",[0],0],[1170,"anko",[0],25]],"dark":[]},{"n":"鳥居くぐり","a":1200,"b":1800,"it":[[1210,"anko",[0],35],[1260,"lantern",null,0],[1310,"noren",null,0],[1340,"fence",null,0],[1380,"fence",null,0],[1389,"box",[-1,0],0],[1440,"noren",null,0],[1470,"fence",null,0],[1510,"fence",null,0],[1519,"box",[0,1],0],[1560,"lantern",null,0],[1580,"lantern",null,0],[1620,"noren",null,0],[1690,"noren",null,0],[1702,"fence",null,0],[1722,"fence",null,0],[1731,"box",[-1,1],0],[1760,"anko",[0],30]],"dark":[]},{"n":"帰りの人混み","a":1800,"b":2500,"it":[[1880,"mikoshi",[0],0],[1940,"mikoshi",[-1],0],[1990,"mikoshi",[1],0],[1995,"box",[0],0],[2050,"cart",[-1,1],0],[2100,"mikoshi",[-1],0],[2100,"mikoshi",[0],0],[2160,"mikoshi",[1],0],[2175,"cart",[1,0],0],[2230,"noren",null,0],[2290,"anko",[0],20],[2320,"mikoshi",[-1],0],[2320,"mikoshi",[1],0],[2338,"cart",[-1,0],0],[2380,"mikoshi",[0],0],[2410,"mikoshi",[-1],0,1.4]],"dark":[]},{"n":"花火","a":2500,"b":3200,"it":[[2540,"fire",[0],0],[2590,"fire",[-1],0],[2640,"fire",[1],0],[2690,"fire",[-1,0],0],[2740,"fire",[0,1],0],[2800,"fire",[-1,1],0],[2830,"noren",null,0],[2900,"fire",[-1,0],0],[2913,"fire",[-1,1],0],[2926,"fire",[0,1],0],[2939,"fire",[-1,1],0],[2952,"fire",[-1,0],0],[3010,"fence",null,0],[3040,"fire",[0],0],[3080,"fire",[-1,1],0],[3100,"fire",[0,1],0],[3120,"fire",[-1,0],0],[3170,"anko",[0],25]],"dark":[]},{"n":"停電の参道","a":3200,"b":3800,"it":[[3270,"box",[-1,0],0],[3290,"fence",null,0],[3310,"noren",null,0],[3350,"box",[0,1],0],[3380,"noren",null,0],[3410,"box",[-1,1],0],[3430,"box",[-1,0],0],[3450,"fence",null,0],[3490,"stall",[1],0],[3535,"box",[0],0],[3610,"noren",null,0],[3627,"box",[-1,0],0],[3645,"box",[0,1],0],[3664,"fence",null,0],[3720,"anko",[0],40]],"dark":[[3265,3320],[3400,3460],[3520,3550],[3600,3680]]},{"n":"石段のぼり","a":3800,"b":4400,"it":[[3950,"lantern",null,0],[4060,"lantern",null,0],[4110,"noren",null,0],[4240,"lantern",null,0],[4330,"noren",null,0],[4350,"anko",[0],30]],"dark":[],"stair":[[3840,3862,[-1,0,1],1],[3862,3884,[-1,0,1],2],[3884,3906,[-1,0,1],3],[3906,3928,[-1,0,1],4,1],[3928,3975,[-1,0,1],5],[3975,3997,[-1,0],6],[3997,4019,[0,1],7],[4019,4136,[-1,0,1],8],[4136,4158,[-1,0,1],8,1],[4162,4184,[-1,0],8,1],[4188,4210,[0],8,1],[4214,4400,[-1,0,1],8]]},{"n":"大みこしの正面突破","a":4400,"b":5000,"it":[[4480,"giant",[0,1],0],[4520,"stall",[1],0],[4545,"lantern",null,0],[4570,"fire",[-1,0],0],[4630,"giant",[-1,0],0],[4665,"dark",null,40],[4675,"box",[0,1],0],[4720,"mikoshi",[0],0],[4740,"cart",[1,-1],0],[4820,"giant",[0,1],0],[4862,"giant",[-1,0],0],[4930,"anko",[0],60],[5000,"goal",null,0]],"dark":[],"base":8}];
+const MIS1=[{"n":"夕方の参道","a":0,"b":500,"v":18,"l0":0,"dark":[],"it":[["box",50,[-1,0]],["box",57.5,[0,1]],["box",65,[-1,1]],["box",72.5,[-1,0]],["box",80,[0,1]],["fence",130],["noren",137],["fence",170],["noren",176],["box",225,[-1,1]],["rail",230,310,-0.5],["rail",230,310,0.5],["box",245,[0]],["box",268,[0,1]],["box",290,[-1,0]],["fence",305],["noren",400],["fence",408],["noren",415],["box",423,[-1,0]],["fence",431],["box",440,[0,1]]]},{"n":"屋台通り","a":500,"b":1200,"v":19,"l0":-1,"dark":[],"it":[["box",540,[-1,1]],["rail",550,630,-0.5],["rail",550,630,0.5],["cart",575,[0],-1],["stall",600,[-1]],["stall",600,[1]],["fence",620],["cart",710,[0],-1],["cart",722,[1],0],["stall",722,[-1]],["noren",850],["noren",856],["stall",858,[1]],["noren",862],["box",866,[0]],["fence",875],["noren",882],["hole",1050,1054.5,[-1,0,1]],["noren",1061],["box",1068,[0,1]],["rail",1072,1110,-0.5],["box",1090,[-1]],["box",1100,[0]],["fence",1108]]},{"n":"鳥居くぐり","a":1200,"b":1800,"v":19,"l0":1,"dark":[],"it":[["fence",1300],["lantern",1307,[-1,0]],["fence",1314],["lantern",1321,[0,1]],["fence",1328],["lantern",1335,[-1,0]],["fence",1450],["box",1457,[0,1]],["fence",1470],["box",1477,[-1,0]],["noren",1690],["fence",1696],["box",1704,[0,1]],["noren",1712]]},{"n":"帰りの人混み","a":1800,"b":2500,"v":19.5,"l0":-1,"dark":[],"it":[["mikoshi",1900,[-1],-0.45],["mikoshi",1900,[1],0.45],["cart",1907,[0],1],["box",2095,[-1,1]],["rail",2100,2200,-0.5],["rail",2100,2200,0.5],["mikoshi",2130,[0],null],["mikoshi",2150,[-1],null],["mikoshi",2170,[1],null],["fence",2185],["mikoshi",2320,[-1],null],["mikoshi",2320,[1],null],["cart",2338,[0],-1],["stall",2338,[-1]]]},{"n":"花火","a":2500,"b":3200,"v":20,"l0":1,"dark":[],"it":[["hole",2600,2605,[-1,0,1]],["spark",2607,2622,[-1,0,1]],["fence",2626],["spark",2700,2760,[0,1]],["fence",2720],["box",2733,[-1]],["fence",2745],["spark",2902,2910,[-1,0]],["fence",2906],["spark",2918,2926,[-1,1]],["fence",2922],["spark",2934,2942,[0,1]],["fence",2938],["spark",2950,2958,[-1,1]],["fence",2954],["spark",2966,2974,[-1,0]],["fence",2970]]},{"n":"停電の参道","a":3200,"b":3800,"v":20,"l0":1,"dark":[[3300,3360],[3600,3690]],"it":[["box",3310,[-1,0]],["noren",3320],["box",3330,[0,1]],["fence",3342],["box",3352,[-1,1]],["noren",3610],["fence",3618],["noren",3625],["box",3633,[-1,0]],["box",3642,[0,1]],["fence",3652],["box",3662,[-1,1]],["noren",3672],["box",3680,[0,1]]]},{"n":"石段のぼり","a":3800,"b":4400,"v":20,"l0":0,"dark":[],"it":[["hole",3840,4400,[-1,0,1]],["deck",3840,3862,[-1,0,1],1],["deck",3862,3884,[-1,0,1],2],["deck",3884,3906,[-1,0,1],3],["deck",3906,3928,[-1],4],["deck",3928,3950,[1],5],["deck",3950,4100,[-1,0,1],6],["crumble",4100,4114,[-1,0,1],6,0.5],["crumble",4118,4132,[-1,0,1],6,0.5],["crumble",4136,4150,[-1,0],6,0.5],["crumble",4154,4168,[0],6,0.5],["deck",4172,4400,[-1,0,1],6],["lantern",4000,[-1,0]],["fence",4007],["lantern",4014,[-1,0]],["lantern",4184,[-1,0]],["noren",4190]]},{"n":"大みこしの正面突破","a":4400,"b":5000,"v":20,"l0":1,"dark":[],"it":[["giant",4480,[0,1]],["fence",4490],["giant",4600,[-1,0]],["fence",4608],["giant",4820,[0,1]],["giant",4829,[-1,0]],["fence",4836]],"base":6}];
 let misOn=QS.has('mis');
 const MSM={stall:new THREE.MeshBasicMaterial({map:IMG('msStall'),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),
   stoneSide:new THREE.MeshLambertMaterial({color:0x8d8984,emissive:0x1c1a18})};
 {const m=tmat('msStone');TOPS.crk=[m,m,m];ROPE.crk=ROPE.stone;}
-const FLAME_T=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');
-  const g=x.createRadialGradient(32,96,4,32,82,62);g.addColorStop(0,'rgba(255,252,210,1)');g.addColorStop(.35,'rgba(255,196,64,.96)');g.addColorStop(.7,'rgba(240,86,30,.8)');g.addColorStop(1,'rgba(200,30,20,0)');
-  x.fillStyle=g;x.beginPath();x.moveTo(32,2);x.bezierCurveTo(54,40,63,70,59,98);x.bezierCurveTo(55,124,9,124,5,98);x.bezierCurveTo(1,70,10,40,32,2);x.fill();return new THREE.CanvasTexture(c);})();
-const SHADOW_G=new THREE.CircleGeometry(0.62,24);
 // 屋台: Figmaで作った正面の絵を、台と屋根の立体の前に立てる
 const STALL_W=1.4,STALL_H=STALL_W*400/392;
 function stallMesh(){const g=new THREE.Group();
@@ -1048,53 +1045,53 @@ function bigTorii(seg,d,h){const g=new THREE.Group(),px=ROADW/2+0.55,H=6.2;
 function misAdd(seg,type,d,m,o){const ob=Object.assign({type,mis:true,mv:true,d,m,ms:[{m,lane:null}]},o);seg.group.add(m);seg.obs.push(ob);placeLocal(m,seg,d,ob.lx||0,ob.h||0);return ob;}
 function misSegInit(seg){const i=gen.misIdx++,S=MIS1[i];
   Object.assign(seg,{sec:S,secI:i,startDist:S.a,len:S.b-S.a+(i===MIS1.length-1?80:0),base:S.base||0,hill:!!S.base,lvFrom:0,noCheer:i===1||!!S.base});}
-let lantI=0;const LANT_PH=[0,1.3,1.3+Math.PI,2.6,0.7,3.9,5.0,2.0];
-function buildMission(seg){const S=seg.sec,a=S.a,A=[-1,0,1];
-  if(S.stair){seg.holes.push({d0:S.stair[0][0]-a,d1:seg.len+ROADW/2+1,lanes:A});
-    for(const[s0,s1,ln,h,crk]of S.stair)addDeck(seg,s0-a,s1-a+(s1>=S.b?ROADW/2+0.5:0),ln,h,0,0,true,false,crk?{mis:1,crk:1,kind:'crk',th:0.9,side:MSM.stoneSide}:{mis:1,kind:'stone',th:h+2.2,side:MSM.stoneSide});}
+// 配置図（夏祭りの一夜・作り直し）の1行がそのまま1つのしかけ。動くしかけは、たい焼きが着いたときに配置図のレーンにいるように動く
+function buildMission(seg){const S=seg.sec,a=S.a,A=[-1,0,1],ext=d1=>d1>=S.b?seg.len-(S.b-a)+ROADW/2+1:0;
+  for(const i of S.it){const k=i[0];
+    if(k==='hole')seg.holes.push({d0:i[1]-a,d1:i[2]-a+ext(i[2]),lanes:i[3]});
+    else if(k==='deck'||k==='crumble')addDeck(seg,i[1]-a,i[2]-a+(i[2]>=S.b?ROADW/2+0.5:0),i[3],i[4],0,0,true,false,k==='crumble'?{mis:1,crk:1,kind:'crk',th:0.9,side:MSM.stoneSide,fall:i[5]}:{mis:1,kind:'stone',th:i[4]+2.2,side:MSM.stoneSide});}
   if(seg.secI===1)for(let d=8;d<seg.len-6;d+=16)for(const sd of[-1,1]){const m=stallMesh();placeLocal(m,seg,d+(sd>0?8:0),sd*(ROADW/2+2.1)/LANE,0);m.rotation.y+=sd<0?Math.PI/2:-Math.PI/2;seg.group.add(m);}
   if(seg.secI===2)bigTorii(seg,6);
-  for(const[m,k,ln,len,fast]of S.it){const d=m-a,lanes=ln||A,gh=l=>deckH(seg,d,l)||0;
-    if(k==='noren'||k==='fence'||k==='box'){addObs(seg,k==='noren'?'high':k==='fence'?'low':'wall',d,lanes);const o=seg.obs[seg.obs.length-1],h=gh(lanes[0]);if(h){o.h=h;for(const it of o.ms)it.m.position.y+=h;}}
-    else if(k==='anko')ankoLine(seg,d,lanes[0],Math.max(3,Math.round(len/1.3)),gh(lanes[0])+0.6);
-    else if(k==='cart')addMover(seg,'cart',d,{path:lanes});
-    else if(k==='mikoshi'){const v=speedAt(m),sp=mikoshiSpeed(m)*(fast||1),run=82*sp/(v+sp)+2;for(const l of lanes)addMover(seg,'mikoshi',d+run,{lane:l,dMin:d,run,sp});}
-    else if(k==='lantern'){const h=gh(0),o=addMover(seg,'lantern',d,{ph:LANT_PH[lantI++%LANT_PH.length],h});if(h)o.m.position.y+=h;}
-    else if(k==='stall')misAdd(seg,'stall',d,stallMesh(),{side:lanes[0],lx:lanes[0]*2.25,lanes:[lanes[0]]});
-    else if(k==='fire')for(const l of lanes){const g=new THREE.Group(),sm=new THREE.Mesh(SHADOW_G,new THREE.MeshBasicMaterial({color:0x14081c,transparent:true,opacity:0,depthWrite:false}));
-      sm.rotation.x=-Math.PI/2;sm.scale.set(1,1.5,1);sm.position.y=0.03;g.add(sm);
-      const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:FLAME_T,transparent:true,depthWrite:false}));fl.scale.set(1.3,2.3,1);fl.position.y=1.1;fl.visible=false;g.add(fl);
-      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.star,transparent:true,depthWrite:false,color:0xffd080}));sp.scale.set(1,1,1);sp.visible=false;g.add(sp);
-      misAdd(seg,'fire',d,g,{lane:l,lx:l,lanes:[l],sh:sm,fl,sp});}
-    else if(k==='giant'){const v=speedAt(m),sp=7,run=82*sp/(v+sp)+2,g=new THREE.Group(),mk=mikoshiMesh();mk.scale.set(2.1,1.6,1.6);g.add(mk);
+  if(seg.secI===MIS1.length-1)bigTorii(seg,S.b-a);
+  for(const i of S.it){const k=i[0],m=i[1],d=m-a,gh=l=>deckH(seg,d,l)||0;
+    if(k==='noren'||k==='fence'||k==='box'){const lanes=k==='box'?i[2]:A;addObs(seg,k==='noren'?'high':k==='fence'?'low':'wall',d,lanes);const o=seg.obs[seg.obs.length-1],h=gh(lanes[0]);if(h){o.h=h;for(const it of o.ms)it.m.position.y+=h;}}
+    else if(k==='rail'){let rs=[[i[1],i[2]]];
+      for(const c of S.it)if(c[0]==='cart'&&Math.min(c[3],c[2][0])<i[3]&&Math.max(c[3],c[2][0])>i[3])rs=rs.flatMap(([p,q])=>c[1]>p&&c[1]<q?[[p,c[1]-0.8],[c[1]+0.8,q]]:[[p,q]]); // 屋台車が横切るところだけ柵を切る
+      for(const[p,q]of rs)addRail(seg,p-a,q-a,i[3]);}
+    else if(k==='cart')addMover(seg,'cart',d,{path:[i[3],i[2][0]],lead:0.8}); // 0.8秒前に動きだし、着いたときには止まっている
+    else if(k==='mikoshi'){const v=S.v,sp=mikoshiSpeed(m),run=82*sp/(v+sp)+2,o=addMover(seg,'mikoshi',d+run,{lane:i[2][0],dMin:d,run,sp});if(i[3]!=null){o.lx=i[3];o.shift=0.6;}} // 寄るおみこしは0.6秒前に寄る
+    else if(k==='lantern'){const h=gh(i[2][0]),o=addMover(seg,'lantern',d,{h,arr:m,ph0:Math.asin(Math.asin((i[2].includes(1)?1:-1)*0.75/LANT_R)/LANT_AMP)});if(h)o.m.position.y+=h;}
+    else if(k==='stall')misAdd(seg,'stall',d,stallMesh(),{side:i[2][0],lx:i[2][0]*2.25,lanes:[i[2][0]]});
+    else if(k==='spark'){const len=i[2]-m;for(const l of i[3]){const g=new THREE.Group(),sm=new THREE.Mesh(new THREE.PlaneGeometry(LANE*0.8,len),new THREE.MeshBasicMaterial({color:0x14081c,transparent:true,opacity:0,depthWrite:false}));
+      sm.rotation.x=-Math.PI/2;sm.position.y=0.03;g.add(sm);const sps=[];
+      for(let j=0,n=Math.max(4,Math.round(len/1.2));j<n;j++){const p=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.star,transparent:true,depthWrite:false,color:0xffc060}));const z=0.35+((j*0.37)%1)*0.25;p.scale.set(z,z,1);
+        p.position.set((((j*0.618)%1)-.5)*LANE*0.7,0,((j+0.5)/n-0.5)*len);p.userData.ph=(j*0.43)%1;p.visible=false;g.add(p);sps.push(p);}
+      misAdd(seg,'spark',d+len/2,g,{lane:l,lx:l,lanes:[l],d0:d,d1:d+len,sh:sm,sps,h:gh(l)});}}
+    else if(k==='giant'){const v=S.v,sp=7,run=82*sp/(v+sp)+2,g=new THREE.Group(),mk=mikoshiMesh();mk.scale.set(2.1,1.6,1.6);g.add(mk);
       part(g,bx(7.6,0.2,0.2),M3.wood2,0,1.0,2.7,{line:1});for(const x of[-2.9,-1.6,1.6,2.9]){const s=new THREE.Sprite(CROWD_M[Math.abs(Math.round(x*7))%CROWD_M.length]);s.scale.set(0.8,0.8,1);s.position.set(x,0.46,3.1);g.add(s);}
-      misAdd(seg,'giant',d+run,g,{dMin:d,run,sp,tx:lanes.includes(1)?0.5:-0.5,lx:0,lanes,body:mk.userData.body});}
-    else if(k==='goal')bigTorii(seg,d);
+      const dm=d-2.7*sp/(v+sp); // 担ぎ棒が配置図の位置（本体の2.7m手前）でたい焼きとすれちがうように
+      misAdd(seg,'giant',dm+run,g,{dMin:dm,run,sp,tx:i[2].includes(1)?0.5:-0.5,lx:0,lanes:i[2],body:mk.userData.body});}
   }}
-function misDarkK(dist){let k=0;for(const S of MIS1)for(const[a,b]of S.dark)k=Math.max(k,Math.min(1,(dist-a+3)/6,(b+3-dist)/6));
-  if(dist>=4665&&dist<=4705)k=Math.max(k,Math.min(1,(dist-4662)/6,(4708-dist)/6));
-  if(dist>3570&&dist<3600&&Math.floor(st.t*9)%3===0)k=Math.max(k,0.65); // 長い停電の前に明かりがちらつく
-  return Math.max(0,k);}
+function misDarkK(dist){let k=0;for(const S of MIS1)for(const[a,b]of S.dark)k=Math.max(k,Math.min(1,(dist-a+3)/6,(b+3-dist)/6));return Math.max(0,k);}
 function misMove(o,s,dt,near){const v=st.speed;
-  if(o.type==='stall'){
-    if(!o.out&&near<v*1.1){o.out=true;snd('cart');}
+  if(o.type==='stall'){ // 着く1.0秒前にせり出す（前ぶれのゆれはなし）
+    if(!o.out&&near<v*1.0){o.out=true;snd('cart');}
     if(o.out){const r=dt*5.2;o.lx=o.side>0?Math.max(o.side,o.lx-r):Math.min(o.side,o.lx+r);}
-    placeLocal(o.m,s,o.d,o.lx,0);if(!o.out&&near<v*2)o.m.rotation.z=Math.sin(st.t*30)*0.05;return;}
-  if(o.type==='fire'){
-    o.sh.material.opacity=near<34&&!o.done?Math.min(0.62,0.15+0.47*(1-near/34)):0;
-    if(!o.fall&&near<v*1.0){o.fall=st.t;o.sp.visible=true;}
-    if(o.fall&&!o.on){const k=Math.min(1,(st.t-o.fall)/0.6);o.sp.position.y=14*(1-k)+0.4;}
-    if(!o.on&&near<v*0.4){o.on=st.t;o.sp.visible=false;o.fl.visible=true;emit(TEX.star,o.m.position.clone().add(new THREE.Vector3(0,0.5,0)),6,{size:.4,spread:3,up:3,life:.5});}
-    if(o.on){const e=st.t-o.on;if(e<1){const f=1+Math.sin(st.t*40)*0.08;o.fl.scale.set(1.3*f,2.3*(2-f),1);}else{o.fl.visible=false;o.done=true;}}
+    placeLocal(o.m,s,o.d,o.lx,o.h||0);return;}
+  if(o.type==='spark'){ // 火の粉: 地面から0.8mより上だけに降る。1.6秒前から影が見える
+    const len=o.d1-o.d0,fr=near-len/2,on=fr<v*1.6&&fr>-len-6;
+    o.sh.material.opacity=on?Math.min(0.55,0.15+0.4*(1-Math.max(0,fr)/(v*1.6))):0;
+    for(const p of o.sps){p.visible=on;if(on){const k=(st.t*1.3+p.userData.ph)%1;p.position.y=7.5-6.4*k;p.material.opacity=k>0.88?(1-k)/0.12:1;}}
     return;}
   if(o.type==='giant'){
     const g=(s.startDist+o.dMin)-st.dist,nd=Math.max(o.dMin-30,Math.min(o.dMin+o.run,o.dMin+o.sp*g/Math.max(1,v))),mov=nd!==o.d;o.d=nd;
     if(g>v*1.2)o.lx=0.5*Math.sin(st.t*Math.PI*2/2.4);else o.lx+=(o.tx-o.lx)*Math.min(1,dt*10); // 直前1.2秒で左2つか右2つに決まる
     if(!o.go&&g<v*2.2){o.go=true;snd('cart');}
-    placeLocal(o.m,s,o.d,o.lx,0);o.body.position.y=mov?Math.abs(Math.sin(st.t*6))*0.15:0;}}
+    placeLocal(o.m,s,o.d,o.lx,0);o.m.visible=s!==st.seg||o.d>st.d-3; // たい焼きとすれちがったら消す（カメラにかぶらないように）
+    o.body.position.y=mov?Math.abs(Math.sin(st.t*6))*0.15:0;}}
 function misHit(o){const dd=Math.abs(o.d-st.d);let why='';
   if(o.type==='stall'&&o.out&&dd<0.75&&Math.abs(o.lx-st.laneX)<0.62)why='屋台にぶつかった';
-  if(o.type==='fire'&&o.on&&!o.done&&dd<1.2&&Math.abs(o.lane-st.laneX)<0.55)why='花火の火にぶつかった';
+  if(o.type==='spark'&&st.d>=o.d0&&st.d<=o.d1&&Math.abs(o.lane-st.laneX)<0.55&&st.y-(groundAt(st.seg,st.d,st.laneX)||0)>0.8)why='火の粉にあたった';
   if(o.type==='giant'){if(dd<2.2&&Math.abs(o.lx-st.laneX)<1.15)why='大みこしにぶつかった';
     else if(Math.abs(o.d-2.7-st.d)<0.45&&st.slide<=0&&st.y<1.2)why='担ぎ棒にぶつかった';}
   if(why)gameOver(why);}
@@ -1102,14 +1099,14 @@ function misStep(dt){
   // 区間の名前
   const si=st.seg.secI;if(si!==st.secI){st.secI=si;st.secT=st.t+(st.t<1?0.8:0);}
   if(st.secT&&st.t>=st.secT){st.secT=0;flash(st.seg.sec.n,true);}
-  // 崩れる段: 乗ってから0.7秒で落ちる（0.35秒からゆれる）
+  // 崩れる段: 乗ってから0.5秒で落ちる（半分の時間からゆれる）
   for(const s of segs.slice(0,2))for(const k of s.decks){if(!k.crk)continue;
     if(!k.t0&&s===st.seg&&st.grounded&&st.d>=k.d0&&st.d<=k.d1&&k.lanes.includes(Math.round(st.laneX))&&Math.abs(st.y-k.h)<0.05)k.t0=st.t;
     if(!k.t0)continue;const e=st.t-k.t0;
-    if(e>0.7){if(!k.gone){k.gone=true;snd('crash');}k.vy=(k.vy||0)+dt*20;k.g.position.y-=k.vy*dt;k.g.position.x=0;if(k.g.position.y<-14)k.g.visible=false;}
-    else if(e>0.35){k.g.position.x=Math.sin(st.t*60)*0.05;}}
+    if(e>(k.fall||0.7)){if(!k.gone){k.gone=true;snd('crash');}k.vy=(k.vy||0)+dt*20;k.g.position.y-=k.vy*dt;k.g.position.x=0;if(k.g.position.y<-14)k.g.visible=false;}
+    else if(e>(k.fall||0.7)/2){k.g.position.x=Math.sin(st.t*60)*0.05;}}
   // 停電
-  const dk=misDarkK(st.dist),f=scene.fog;f.near=32+(3-32)*dk;f.far=78+(16-78)*dk;f.color.setHex(MIS_FOG).lerp(DARK_FOG,dk);$('misDark').style.opacity=dk;
+  const dk=misDarkK(st.dist),f=scene.fog;f.near=32+(3-32)*dk;f.far=78+(15-78)*dk;f.color.setHex(MIS_FOG).lerp(DARK_FOG,dk);$('misDark').style.opacity=dk;
   // 花火（飾り）
   if((st.dist>2500&&st.dist<3200)||(st.dist>4540&&st.dist<4600)){st.fwT=(st.fwT||0)-dt;if(st.fwT<=0){st.fwT=0.8+Math.random()*0.7;
     emit(TEX.star,segPos(st.seg,st.d+42+Math.random()*12,(Math.random()-.5)*6,15+Math.random()*7),26,{size:1.1,spread:10,up:1,life:1.1,g:1.2});}}
@@ -1150,10 +1147,10 @@ let st;
 function reset(){
   if(typeof flying!=='undefined')flying.length=0;pops.length=0;sucks.length=0;for(const r of rings)scene.remove(r.m);rings.length=0;
   for(const s of segs){world.remove(s.group);if(s.branches)for(const b of s.branches)world.remove(b.group);}
-  segs=[];gen={feverLeft:0,lastZone:null,count:0,misIdx:misOn?Math.max(0,MIS1.findIndex(S=>+(QS.get('misfrom')||0)<S.b)):0};lantI=0;
+  segs=[];gen={feverLeft:0,lastZone:null,count:0,misIdx:misOn?Math.max(0,MIS1.findIndex(S=>+(QS.get('misfrom')||0)<S.b)):0};
   fill();
   st={seg:segs[0],d:0,lane:0,laneX:0,y:0,vy:0,slide:0,speed:11,dist:0,anko:0,alive:true,queued:0,camYaw:0,t:0,roll:0,power:0,grounded:true,camH:0,fevA:0,fever:false,spin:0,spinT:0,wob:0};
-  if(misOn){st.mis=true;st.secI=-1;const f=+(QS.get('misfrom')||0);if(f){st.dist=f;st.d=f-segs[0].sec.a;}} // ?misfrom=m は確認用（その区間から始める）
+  if(misOn){st.mis=true;st.secI=-1;const f=+(QS.get('misfrom')||0);if(f){st.dist=f;st.d=f-segs[0].sec.a;st.lane=st.laneX=segs[0].sec.l0;}} // ?misfrom=m は確認用（その区間から始める）
   setFever(false);$('fevfx').className='';updateHUD();
 }
 function updateHUD(){$('dist').textContent=Math.floor(st.dist);$('ak').textContent=st.anko;
@@ -1259,7 +1256,7 @@ function step(dt){
   st.t+=dt;
   let gh=groundAt(st.seg,st.d,st.laneX);
   if(st.alive&&state==='play'){
-    st.speed=speedAt(st.dist)*(st.seg.mode==='stones'||st.seg.mode==='stones3d'?STONE_SLOW:(st.power>0?1.25:1));
+    st.speed=st.mis?st.seg.sec.v:speedAt(st.dist)*(st.seg.mode==='stones'||st.seg.mode==='stones3d'?STONE_SLOW:(st.power>0?1.25:1));
     const mv=st.speed*dt;st.d+=mv;st.dist+=mv;
     const rem=st.seg.len-st.d;
     if(TEST&&!st.queued&&rem<6&&(st.seg.turn||st.seg.tee))st.queued=st.seg.tee?(Math.random()<.5?-1:1):st.seg.turn;
