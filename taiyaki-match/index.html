@@ -223,7 +223,7 @@ const QS = new URLSearchParams(location.search);
 const ROWS = Math.min(9, Math.max(5, +QS.get('rows') || 8)); // 盤の縦の数
 const COLS = Math.min(9, Math.max(5, +QS.get('cols') || 7)); // 盤の横の数（8→7にして、たい焼きを大きく）
 const TIME_LIMIT = Math.max(5, +QS.get('time') || 90); // 「じかん」モードの秒数（確認用に ?time=秒 で変えられる）
-const COMBO_KEEP = 1200; // 消えて落ち終わってから、この時間（ミリ秒）のうちに次をそろえると、れんさがつながる
+const COMBO_KEEP = 1500; // 消えて落ち終わってから、この時間（ミリ秒）のうちに次をそろえると、れんさがつながる
 const SWAP_MS = 170, POP_MS = 260;
 const COMBO_MAX = 10;   // 点数のかけ算は10れんさまで（それより先は×10のまま）
 // たい焼きの種類。本人がえらんだ5種類（2026-12-17）が標準
