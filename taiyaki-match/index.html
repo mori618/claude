@@ -80,6 +80,10 @@ body.onTitle #app{visibility:hidden}
   text-shadow:0 0 16px rgba(255,160,40,.9)}
 #combo.on{animation:comboIn .9s ease-out forwards}
 @keyframes comboIn{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(.92)}30%{transform:translate(-50%,-50%) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+#comboBar{position:relative;width:70%;height:14px;border-radius:7px;background:rgba(20,6,14,.7);box-shadow:0 0 0 2px #6a3a1a;overflow:hidden;opacity:0;transition:opacity .2s}
+#comboBar.on{opacity:1}
+#comboBar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a1b,var(--gold))}
+#comboBar span{position:absolute;inset:0;font-size:10px;font-weight:800;line-height:14px;text-align:center;color:#fff;text-shadow:0 1px 2px #5a1e00}
 #msg{min-height:22px;font-size:13px;font-weight:800;color:#ffe0b0;text-align:center;text-shadow:0 1px 3px #000}
 
 /* たい焼きボタン（同じたい焼きを決まった数消すと使える） */
@@ -145,10 +149,11 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
   <div class="title dg"><img src="img/t04.png" alt="">たい焼きならべ<img src="img/t04.png" alt=""></div>
   <div id="info">
     <div class="box" id="scoreBox"><div class="lb">スコア</div><div class="v" id="score">0</div></div>
-    <div class="box" id="movesBox"><div class="lb">のこり</div><div class="v" id="moves">30</div></div>
+    <div class="box" id="movesBox"><div class="lb" id="movesLb">のこり</div><div class="v" id="moves">1:30</div></div>
     <div class="box" id="bestBox"><div class="lb">さいこう</div><div class="v" id="best">0</div></div>
   </div>
   <div id="boardWrap"><div id="board"></div><div id="combo"></div></div>
+  <div id="comboBar"><b></b><span></span></div>
   <div id="msg">となりと入れかえて、3つ以上そろえよう</div>
   <div id="powers"></div>
   <div id="foot">
@@ -161,15 +166,20 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
   <div class="title big dg">たい焼きならべ</div>
   <div class="heroes" id="heroes"></div>
   <div class="panel">
-    <h3>たい焼きの種類</h3>
+    <h3>あそびかた</h3>
+    <div class="kinds" id="modes"></div>
+    <div class="best" id="modeHow"></div>
+    <div class="best" id="titleBest"></div>
+  </div>
+  <div class="panel" id="kindPanel">
+    <h3>たい焼きの種類（試し用）</h3>
     <div class="kinds" id="kinds"></div>
     <div class="kindImgs" id="kindImgs"></div>
-    <div class="best" id="titleBest"></div>
   </div>
   <div class="panel how">
     同じたい焼きを縦か横に3つ以上ならべると消えます。となりどうしをスワイプするか、2つタップすると入れかえられます。<br>
-    同じたい焼きを<span id="needTxt">20</span>こ消すと下のボタンが使えるようになり、押すと盤にあるそのたい焼きがぜんぶ消えます。<br>
-    30手でどこまでスコアをのばせるか。れんさすると点数がふえます。
+    落ちてくる間も動かせます。消えたあと、下のゲージが残っているうちに次をそろえると、れんさがつながって点数がふえます。<br>
+    同じたい焼きを<span id="needTxt">20</span>こ消すと下のボタンが使えるようになり、押すと盤にあるそのたい焼きがぜんぶ消えます。
   </div>
   <button class="start" id="startBtn">はじめる</button>
 </div>
@@ -206,7 +216,11 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 'use strict';
 /* ===== 設定 ===== */
 const N = 8;              // 盤の大きさ（8×8）
-const MOVES = Math.max(1, +(new URLSearchParams(location.search).get('moves')) || 30); // 手数（確認用に ?moves=数 で変えられる）
+const QS = new URLSearchParams(location.search);
+const TIME_LIMIT = Math.max(5, +QS.get('time') || 90); // 「じかん」モードの秒数（確認用に ?time=秒 で変えられる）
+const COMBO_KEEP = 700;  // 消えて落ち終わってから、この時間（ミリ秒）のうちに次をそろえると、れんさがつながる
+const SWAP_MS = 170, POP_MS = 260;
+const COMBO_MAX = 10;   // 点数のかけ算は10れんさまで（それより先は×10のまま）
 // たい焼きの種類。本人がえらんだ5種類（2026-12-17）が標準
 const KINDS = [
   {img:'t04', name:'にっこり'},
@@ -272,18 +286,22 @@ function applyTypes(){
 }
 applyTypes();
 let grid = [];                       // grid[r][c] = {t, el}
-let score = 0, moves = MOVES, busy = true, playing = false, sel = null, hintTimer = 0;
+let mode = store.get('mode', 'time') === 'free' ? 'free' : 'time'; // time = じかん、free = ひたすら
+let score = 0, cleared = 0, playing = false, locked = true, ending = false, sel = null;
+let combo = 0, comboUntil = 0, pendings = [], startT = 0, lastAct = 0, hinted = false, loopT = 0;
+const now = () => performance.now();
+const settled = p => !!p && !p.popping && now() >= p.busyUntil; // 止まっていて、消えている途中でもない
 let charge = [];                     // charge[t] = その種類を消した数（ボタンを使うと0にもどる）
 const board = $('#board');
 const rnd = n => Math.floor(Math.random()*n);
-const bestKey = () => useCustom ? 'bestTry.' + custom.join('-') : 'bestStd5';
+const bestKey = () => (useCustom ? 'bestTry.' + custom.join('-') : 'best5') + '.' + mode;
 
 function cellSize(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell')) || 44; }
 function layout(){
   // 画面の幅と高さの両方に収まる大きさにする
   const app = $('#app');
   const w = Math.min(app.clientWidth - 20 - 18, 440);
-  const used = $('.title').offsetHeight + $('#info').offsetHeight + $('#msg').offsetHeight + $('#powers').offsetHeight + $('#foot').offsetHeight + 8*6 + 18 + 30;
+  const used = $('.title').offsetHeight + $('#info').offsetHeight + $('#msg').offsetHeight + $('#comboBar').offsetHeight + 8 + $('#powers').offsetHeight + $('#foot').offsetHeight + 8*6 + 18 + 30;
   const h = app.clientHeight - used;
   const side = Math.max(240, Math.min(w, h));
   document.documentElement.style.setProperty('--cell', Math.floor(side / N) + 'px');
@@ -298,7 +316,7 @@ function makePiece(t){
   const el = document.createElement('div'); el.className = 'p';
   el.innerHTML = `<img src="img/${TYPES[t].img}.png" alt="${TYPES[t].name}" draggable="false">`;
   board.appendChild(el);
-  return {t, el};
+  return {t, el, busyUntil:0, popping:false, popEnd:0, noCharge:false};
 }
 // 置いた瞬間にそろわない種類を選ぶ
 function safeType(r, c){
@@ -338,8 +356,9 @@ function findMatches(){
       }
     }
   };
-  scan((r,c)=>grid[r][c], true);
-  scan((c,r)=>grid[r][c], false);
+  const g = (r,c) => settled(grid[r][c]) ? grid[r][c] : null; // 止まっているたい焼きだけでそろいを見る
+  scan((r,c)=>g(r,c), true);
+  scan((c,r)=>g(r,c), false);
   return {runs, cells};
 }
 // 入れかえて1つでもそろう手があるか
@@ -389,95 +408,168 @@ function showCombo(n){
 function bump(id){ const el = $(id); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function updateInfo(){
   $('#score').textContent = score.toLocaleString();
-  $('#moves').textContent = moves;
-  $('#movesBox').classList.toggle('low', moves<=5 && playing);
+  if(mode === 'time'){
+    const left = startT ? Math.max(0, Math.ceil(timeLeft()/1000)) : TIME_LIMIT;
+    $('#movesLb').textContent = 'のこり';
+    $('#moves').textContent = Math.floor(left/60) + ':' + String(left%60).padStart(2,'0');
+    $('#movesBox').classList.toggle('low', left <= 10 && playing);
+  } else {
+    $('#movesLb').textContent = 'けした';
+    $('#moves').textContent = cleared.toLocaleString();
+    $('#movesBox').classList.remove('low');
+  }
   $('#best').textContent = store.get(bestKey(), 0).toLocaleString();
 }
-function clearHint(){ clearTimeout(hintTimer); document.querySelectorAll('.p.hint').forEach(e=>e.classList.remove('hint')); }
-function armHint(){
-  clearHint();
-  hintTimer = setTimeout(() => {
-    if(busy || !playing) return;
-    const m = findMove(); if(!m) return;
-    m.forEach(([r,c]) => grid[r][c].el.classList.add('hint'));
-  }, 6000);
-}
+function clearHint(){ document.querySelectorAll('.p.hint').forEach(e=>e.classList.remove('hint')); }
 function select(p){
   if(sel) sel.el.classList.remove('sel');
   sel = p; if(sel) sel.el.classList.add('sel');
 }
+function posOf(p){
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(grid[r][c]===p) return [r,c];
+  return null;
+}
+function move(p, r, c, dur){ place(p, r, c, true, dur); p.busyUntil = now() + dur; }
+const timeLeft = () => TIME_LIMIT*1000 - (now() - startT);
+// 盤が止まっている（消えている途中・落ちている途中・入れかえ中のたい焼きがない）
+function isIdle(){
+  if(locked || pendings.length) return false;
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(!settled(grid[r][c])) return false;
+  return true;
+}
 
-/* ===== 入れかえと消える流れ ===== */
-async function trySwap(r1,c1,r2,c2){
-  if(busy || !playing) return;
+/* ===== 入れかえ ===== */
+// となりどうしで、どちらも止まっているたい焼きなら入れかえる。落ちている間や、れんさの最中でもよい
+function trySwap(r1,c1,r2,c2){
+  if(!playing || locked || ending) return;
   if(r2<0||r2>=N||c2<0||c2>=N) return;
-  if(r1===r2 && c1===c2) return;
-  busy = true; select(null); clearHint();
+  if(Math.abs(r1-r2) + Math.abs(c1-c2) !== 1) return;
   const a = grid[r1][c1], b = grid[r2][c2];
-  const dur = 180 + Math.min(220, (Math.hypot(r1-r2, c1-c2) - 1) * 40); // 離れているほど少しゆっくり
-  swapData(r1,c1,r2,c2); place(a, r2, c2, true, dur); place(b, r1, c1, true, dur); Snd.swap();
-  await sleep(dur + 10);
-  if(findMatches().cells.size === 0){
-    // そろわないときは元にもどす（手数はへらない）
-    swapData(r1,c1,r2,c2); place(a, r1, c1, true, dur); place(b, r2, c2, true, dur); Snd.bad();
-    $('#msg').textContent = 'そろわないので、もとにもどったよ';
-    await sleep(dur + 20); busy = false; armHint(); return;
+  if(!settled(a) || !settled(b)) return;
+  select(null); clearHint(); lastAct = now(); hinted = false;
+  swapData(r1,c1,r2,c2); move(a, r2, c2, SWAP_MS); move(b, r1, c1, SWAP_MS); Snd.swap();
+  a.noCharge = b.noCharge = false;
+  pendings.push({a, b, end: now() + SWAP_MS});
+  if(combo > 0) comboUntil = Math.max(comboUntil, now() + SWAP_MS + 60); // れんさ中の入れかえは、結果が出るまでれんさを切らない
+}
+// 入れかえが終わったら、そろったか見る。そろわなければ元にもどす
+function checkPendings(){
+  const t = now(), keep = [];
+  let cells = null;
+  for(const pd of pendings){
+    if(t < pd.end){ keep.push(pd); continue; }
+    if(pd.a.popping || pd.b.popping) continue;
+    const pa = posOf(pd.a), pb = posOf(pd.b);
+    if(!pa || !pb || Math.abs(pa[0]-pb[0]) + Math.abs(pa[1]-pb[1]) !== 1) continue;
+    if(!cells) cells = findMatches().cells;
+    if(cells.has(pa[0]*N+pa[1]) || cells.has(pb[0]*N+pb[1])) continue;
+    swapData(pa[0],pa[1],pb[0],pb[1]); move(pd.a, pb[0], pb[1], SWAP_MS); move(pd.b, pa[0], pa[1], SWAP_MS); Snd.bad();
+    if(combo < 2) $('#msg').textContent = 'そろわないので、もとにもどったよ';
   }
-  moves--; updateInfo();
-  await resolve();
-  if(moves <= 0){ await sleep(300); endGame(); return; }
-  if(!findMove()) await shuffle();
-  busy = false; armHint();
+  pendings = keep;
 }
 
-async function resolve(chain = 0, countCharge = true){
-  for(;;){
-    const {runs, cells} = findMatches();
-    if(!cells.size) break;
-    chain++;
-    let gained = 0;
-    for(const run of runs){
-      const pts = runPoint(run.len) * chain; gained += pts;
-      const [r,c] = run.list[Math.floor(run.list.length/2)];
-      gainText(r, c, '+'+pts);
-    }
-    score += gained; updateInfo(); bump('#scoreBox');
-    if(chain >= 2) showCombo(chain);
-    $('#msg').textContent = chain>=2 ? `${chain}れんさ　+${gained}` : (runs.some(x=>x.len>=4) ? `${Math.max(...runs.map(x=>x.len))}つそろった！　+${gained}` : `+${gained}`);
-    Snd.pop(chain);
-    for(const k of cells){ const r = Math.floor(k/N), c = k%N; grid[r][c].el.classList.add('pop'); sparks(r,c); if(countCharge) charge[grid[r][c].t] = (charge[grid[r][c].t]||0) + 1; }
-    renderPowers();
-    await sleep(270);
-    for(const k of cells){ const r = Math.floor(k/N), c = k%N; grid[r][c].el.remove(); grid[r][c] = null; }
-    await drop();
+/* ===== 消える・落ちる（時間で進む） ===== */
+function popRuns(runs, cells){
+  const t = now();
+  combo = (combo > 0 && t < comboUntil) ? combo + 1 : 1;
+  let gained = 0;
+  const chargeCells = new Set();
+  for(const run of runs){
+    const pts = runPoint(run.len) * Math.min(combo, COMBO_MAX); gained += pts;
+    const [r,c] = run.list[Math.floor(run.list.length/2)];
+    gainText(r, c, '+'+pts);
+    if(!run.list.some(([r,c]) => grid[r][c].noCharge)) run.list.forEach(([r,c]) => chargeCells.add(r*N+c));
   }
+  score += gained; cleared += cells.size; bump('#scoreBox');
+  for(const k of cells){
+    const r = Math.floor(k/N), c = k%N, p = grid[r][c];
+    if(chargeCells.has(k)) charge[p.t] = (charge[p.t]||0) + 1; else p.noCharge = true;
+    p.popping = true; p.popEnd = t + POP_MS; p.el.classList.add('pop'); sparks(r,c);
+    if(p === sel) select(null);
+  }
+  comboUntil = Math.max(comboUntil, t + POP_MS + COMBO_KEEP);
+  if(combo >= 2) showCombo(combo);
+  $('#msg').textContent = combo>=2 ? `${combo}れんさ　+${gained}` : (runs.some(x=>x.len>=4) ? `${Math.max(...runs.map(x=>x.len))}つそろった！　+${gained}` : `+${gained}`);
+  Snd.pop(combo);
+  renderPowers(); updateInfo();
+  lastAct = t; hinted = false; clearHint();
 }
-
-// 上のたい焼きを下に落とし、空いたところに新しいたい焼きを上から入れる
-async function drop(){
-  let maxFall = 0;
+// 空いたところへ上のたい焼きを落とし、上から新しいたい焼きを入れる。消えている途中のたい焼きは、その場でせき止める
+function gravity(ncCols){
+  const t = now(), moved = [], fresh = [];
   for(let c=0;c<N;c++){
     let w = N-1;
     for(let r=N-1;r>=0;r--){
-      if(grid[r][c]){
-        if(w !== r){ grid[w][c] = grid[r][c]; grid[r][c] = null; maxFall = Math.max(maxFall, w-r); }
-        w--;
-      }
+      const p = grid[r][c];
+      if(!p) continue;
+      if(p.popping){ w = r-1; continue; }
+      if(w !== r){ grid[w][c] = p; grid[r][c] = null; moved.push([p, w, c, w-r]); if(ncCols.has(c)) p.noCharge = true; }
+      w--;
     }
     const empty = w+1;
     for(let i=0;i<empty;i++){
-      const r = w - i;           // 新しいたい焼きを置く行（下から）
-      const p = makePiece(rnd(K));
-      place(p, r - empty, c, false); // 盤の上から
-      grid[r][c] = p;
-      maxFall = Math.max(maxFall, empty);
+      const r = w - i, p = makePiece(rnd(K));
+      place(p, r - empty, c, false);
+      if(ncCols.has(c)) p.noCharge = true;
+      grid[r][c] = p; fresh.push([p, r, c, empty]);
     }
   }
-  void board.offsetWidth;
-  const dur = 120 + maxFall*55;
-  for(let r=0;r<N;r++) for(let c=0;c<N;c++) place(grid[r][c], r, c, true, dur);
-  await sleep(dur + 30);
-  Snd.land();
+  if(fresh.length) void board.offsetWidth;
+  let last = t;
+  for(const [p, r, c, dist] of moved.concat(fresh)){
+    const dur = 110 + dist*55;
+    move(p, r, c, dur); last = Math.max(last, t + dur);
+  }
+  if(combo > 0) comboUntil = Math.max(comboUntil, last + COMBO_KEEP);
+  if(moved.length || fresh.length) setTimeout(() => { if(playing) Snd.land(); }, last - t);
+}
+function tick(){
+  if(!playing) return;
+  const t = now();
+  // 1) 消え終わったたい焼きをとりのぞいて、落とす
+  let removed = false; const ncCols = new Set();
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++){
+    const p = grid[r][c];
+    if(p && p.popping && t >= p.popEnd){ p.el.remove(); if(p.noCharge) ncCols.add(c); grid[r][c] = null; removed = true; }
+  }
+  if(removed) gravity(ncCols);
+  // 2) 入れかえの結果を見る
+  if(pendings.length) checkPendings();
+  // 3) そろった列を消す
+  const {runs, cells} = findMatches();
+  if(cells.size) popRuns(runs, cells);
+  // 4) れんさが切れたか
+  const active = !isIdle();
+  if(combo > 0 && t >= comboUntil && !anyFalling()){ combo = 0; }
+  const bar = $('#comboBar');
+  if(combo > 0){
+    bar.classList.add('on');
+    const f = anyFalling() ? 1 : Math.max(0, Math.min(1, (comboUntil - t) / COMBO_KEEP));
+    bar.firstElementChild.style.width = (f*100) + '%';
+    bar.lastElementChild.textContent = combo >= 2 ? combo + 'れんさ中' : 'れんさのチャンス';
+  } else bar.classList.remove('on');
+  // 5) 時間
+  if(mode === 'time' && !ending && timeLeft() <= 0){
+    ending = true; select(null); clearHint();
+    const el = $('#combo'); el.textContent = 'そこまで！'; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    $('#msg').textContent = 'そこまで！';
+  }
+  updateInfo();
+  // 6) 盤が止まっているとき：終わり、まぜなおし、ヒント
+  if(!active && !locked){
+    if(ending){ playing = false; setTimeout(endGame, 500); return; }
+    for(let r=0;r<N;r++) for(let c=0;c<N;c++) grid[r][c].noCharge = false;
+    if(!findMove()){ shuffle(); }
+    else if(!hinted && t - lastAct > 6000){ hinted = true; findMove().forEach(([r,c]) => grid[r][c].el.classList.add('hint')); }
+  }
+  loopT = setTimeout(tick, 33);
+}
+// 消えている途中・落ちている途中のたい焼きがあるか（入れかえ中はのぞく）
+function anyFalling(){
+  const t = now(), sw = new Set(pendings.flatMap(pd => [pd.a, pd.b]));
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++){ const p = grid[r][c]; if(!p || p.popping || (t < p.busyUntil && !sw.has(p))) return true; }
+  return false;
 }
 
 /* ===== たい焼きボタン ===== */
@@ -500,39 +592,37 @@ function renderPowers(){
     b.querySelector('.g b').style.width = (n / POWER_NEED * 100) + '%';
   });
 }
-async function usePower(t){
-  if(busy || !playing || (charge[t]||0) < POWER_NEED) return;
+function usePower(t){
+  if(!playing || locked || ending || (charge[t]||0) < POWER_NEED) return;
   const list = [];
-  for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(grid[r][c].t === t) list.push([r,c]);
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++){ const p = grid[r][c]; if(p && p.t === t && !p.popping) list.push([r,c]); }
   if(!list.length){ $('#msg').textContent = `いまは盤に${TYPES[t].name}がないよ`; return; }
-  busy = true; select(null); clearHint();
+  select(null); clearHint(); lastAct = now(); hinted = false;
   charge[t] = 0; renderPowers();
   const gained = list.length * POWER_POINT;
-  score += gained; updateInfo(); bump('#scoreBox');
+  score += gained; cleared += list.length; updateInfo(); bump('#scoreBox');
   $('#msg').textContent = `${TYPES[t].name}を${list.length}こ消した！　+${gained}`;
   Snd.pop(3);
-  list.forEach(([r,c]) => { grid[r][c].el.classList.add('pop'); sparks(r,c); });
+  const end = now() + 300;
+  list.forEach(([r,c]) => { const p = grid[r][c]; p.popping = true; p.popEnd = end; p.noCharge = true; p.el.classList.add('pop'); sparks(r,c); });
   gainText(N/2-.5, N/2-.5, '+'+gained);
-  await sleep(300);
-  list.forEach(([r,c]) => { grid[r][c].el.remove(); grid[r][c] = null; });
-  await drop();
-  await resolve(0, false);          // 落ちてそろった分も消える（ボタンのたまりには数えない）
-  if(!findMove()) await shuffle();
-  busy = false; armHint();
 }
 
 async function shuffle(){
+  locked = true; select(null); clearHint();
   $('#msg').textContent = '動かせる手がないので、まぜなおすね';
   Snd.shuffle();
   const all = grid.flat();
   all.forEach(p => { p.el.style.transition = 'transform .25s, opacity .25s'; p.el.style.opacity = '0'; });
   await sleep(260);
+  if(!playing) return;
   all.forEach(p => p.el.remove());
   newBoard();
   board.querySelectorAll('.p').forEach(e => { e.style.opacity = '0'; });
   void board.offsetWidth;
   board.querySelectorAll('.p').forEach(e => { e.style.transition = 'opacity .25s'; e.style.opacity = '1'; });
   await sleep(260);
+  locked = false; lastAct = now();
 }
 
 /* ===== 操作：スワイプ、またはタップで2つえらぶ ===== */
@@ -543,8 +633,9 @@ function cellAt(e){
   if(r<0||r>=N||c<0||c>=N) return null;
   return [r,c];
 }
+const canTouch = () => playing && !locked && !ending;
 board.addEventListener('pointerdown', e => {
-  if(busy || !playing) return;
+  if(!canTouch()) return;
   const rc = cellAt(e); if(!rc) return;
   drag = {r:rc[0], c:rc[1], x:e.clientX, y:e.clientY, moved:false};
   board.setPointerCapture?.(e.pointerId);
@@ -560,18 +651,20 @@ board.addEventListener('pointermove', e => {
 board.addEventListener('pointerup', () => {
   if(!drag) return;
   const d = drag; drag = null;
-  if(d.moved || busy || !playing) return;
-  const p = grid[d.r][d.c];
-  if(sel && sel !== p){
-    // 2つめにタップしたたい焼きがとなりなら入れかえる。離れていたら、そちらをえらび直す
-    let sr=-1, sc=-1;
-    for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(grid[r][c]===sel){ sr=r; sc=c; }
-    if(sr >= 0 && Math.abs(sr-d.r) + Math.abs(sc-d.c) === 1){ trySwap(sr, sc, d.r, d.c); return; }
-  }
-  select(sel === p ? null : p);
-  cur = [d.r, d.c];
+  if(d.moved || !canTouch()) return;
+  tapCell(d.r, d.c);
 });
 board.addEventListener('pointercancel', () => { drag = null; });
+// タップ（Enter）したマス：2つめがとなりなら入れかえ、離れていたらえらび直す
+function tapCell(r, c){
+  const p = grid[r][c]; if(!p || p.popping) return;
+  if(sel && sel !== p){
+    const sp = posOf(sel);
+    if(sp && Math.abs(sp[0]-r) + Math.abs(sp[1]-c) === 1){ trySwap(sp[0], sp[1], r, c); return; }
+  }
+  select(sel === p ? null : p);
+  cur = [r, c];
+}
 
 /* キーボード：矢印でカーソル、Enterかスペースでえらぶ。えらんだあと、となりのマスでEnterを押すと入れかえ。数字キーでたい焼きボタン */
 function showCur(){ document.querySelectorAll('.p.cur').forEach(e=>e.classList.remove('cur')); if(cur && grid[cur[0]] && grid[cur[0]][cur[1]]) grid[cur[0]][cur[1]].el.classList.add('cur'); }
@@ -581,26 +674,25 @@ addEventListener('keydown', e => {
   const dir = {ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
   if(!dir && e.key!=='Enter' && e.key!==' ') return;
   e.preventDefault();
-  if(busy) return;
+  if(!canTouch()) return;
   if(!cur) cur = [Math.floor(N/2), Math.floor(N/2)];
-  if(dir){
-    cur = [Math.min(N-1,Math.max(0,cur[0]+dir[0])), Math.min(N-1,Math.max(0,cur[1]+dir[1]))];
-  } else {
-    const p = grid[cur[0]][cur[1]];
-    if(sel && sel !== p){
-      let sr=-1, sc=-1;
-      for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(grid[r][c]===sel){ sr=r; sc=c; }
-      if(sr >= 0 && Math.abs(sr-cur[0]) + Math.abs(sc-cur[1]) === 1){ trySwap(sr, sc, cur[0], cur[1]).then(showCur); return; }
-    }
-    select(sel===p ? null : p);
-  }
+  if(dir) cur = [Math.min(N-1,Math.max(0,cur[0]+dir[0])), Math.min(N-1,Math.max(0,cur[1]+dir[1]))];
+  else tapCell(cur[0], cur[1]);
   showCur();
 });
 
 /* ===== 画面の切りかえ ===== */
+const MODE_NAME = {time:`じかん（${TIME_LIMIT}秒）`, free:'ひたすら'};
 function renderTitle(){
+  const mb = $('#modes'); mb.innerHTML = '';
+  [['time', `じかん ${TIME_LIMIT}秒`], ['free', 'ひたすら']].forEach(([m, label]) => {
+    const b = document.createElement('button'); b.textContent = label; b.className = m === mode ? 'on' : '';
+    b.onclick = () => { mode = m; store.set('mode', m); renderTitle(); };
+    mb.appendChild(b);
+  });
+  $('#modeHow').textContent = mode === 'time' ? `${TIME_LIMIT}秒でどこまでスコアをのばせるか` : '時間なし。やめたいときは「おわる」';
+  $('#kindPanel').style.display = TRY ? '' : 'none';
   const kb = $('#kinds'); kb.innerHTML = '';
-  kb.style.display = TRY ? '' : 'none';
   if(TRY){
     const s = document.createElement('button'); s.textContent = 'いつもの5種類'; s.className = useCustom ? '' : 'on';
     s.onclick = () => { useCustom = false; store.set('useCustom', false); applyTypes(); renderTitle(); };
@@ -613,32 +705,38 @@ function renderTitle(){
   $('#kindImgs').style.flexWrap = 'wrap';
   $('#kindImgs').querySelectorAll('img').forEach(i => i.style.width = K > 6 ? '34px' : '');
   $('#titleBest').textContent = (useCustom ? `えらんだ${K}種類の` : '') + `さいこう記録　${store.get(bestKey(),0).toLocaleString()}`;
-  $('#heroes').innerHTML = KINDS.map(k=>`<img src="img/${k.img}.png" alt="">`).join('');
+  $('#heroes').innerHTML = TYPES.slice(0,K).map(k=>`<img src="img/${k.img}.png" alt="${k.name}">`).join('');
+  $('#heroes').querySelectorAll('img').forEach(i => i.style.width = K > 5 ? Math.floor(290/K)+'px' : '');
 }
 function startGame(){
   Snd.unlock();
-  score = 0; moves = MOVES; playing = true; sel = null; charge = [];
+  clearTimeout(loopT);
+  score = 0; cleared = 0; playing = true; locked = false; ending = false; sel = null; charge = [];
+  combo = 0; comboUntil = 0; pendings = []; hinted = false; startT = now(); lastAct = startT;
   $('#powers').innerHTML = '';
+  $('#quitBtn').textContent = mode === 'free' ? 'おわる' : 'タイトルへ';
   document.body.classList.remove('onTitle');
   $('#titleScreen').classList.add('hide'); $('#endScreen').classList.add('hide');
   $('#msg').textContent = 'となりと入れかえて、3つ以上そろえよう';
   renderPowers(); layout(); newBoard(); updateInfo();
-  busy = false; armHint();
+  tick();
 }
 function endGame(){
-  playing = false; busy = true; clearHint();
+  playing = false; clearTimeout(loopT); clearHint(); select(null);
+  $('#comboBar').classList.remove('on');
   const best = store.get(bestKey(), 0), isNew = score > best;
   if(isNew) store.set(bestKey(), score);
   updateInfo();
   $('#endScore').textContent = score.toLocaleString();
   $('#endNew').textContent = isNew ? 'さいこう記録！' : '';
-  $('#endInfo').textContent = `${useCustom?`えらんだ${K}種類の`:''}さいこう記録　${Math.max(best,score).toLocaleString()}`;
+  $('#endInfo').textContent = `${MODE_NAME[mode]}　${useCustom?`えらんだ${K}種類の`:''}さいこう記録　${Math.max(best,score).toLocaleString()}`;
   $('#endFace').src = 'img/' + (isNew ? 't39' : score >= best*.6 ? 't11' : 't13') + '.png';
   $('#endScreen').classList.remove('hide');
   Snd.end();
 }
 function toTitle(){
-  playing = false; busy = true; clearHint();
+  playing = false; clearTimeout(loopT); clearHint();
+  $('#comboBar').classList.remove('on');
   document.body.classList.add('onTitle');
   $('#endScreen').classList.add('hide'); $('#titleScreen').classList.remove('hide');
   renderTitle();
@@ -684,7 +782,7 @@ $('#pickOk').onclick = () => {
 $('#startBtn').onclick = startGame;
 $('#again').onclick = startGame;
 $('#toTitle').onclick = toTitle;
-$('#quitBtn').onclick = toTitle;
+$('#quitBtn').onclick = () => (playing && mode === 'free') ? endGame() : toTitle();
 const sndLabel = () => { $('#sndBtn').textContent = Snd.on ? '音 オン' : '音 オフ'; $('#sndBtn').classList.toggle('on', Snd.on); };
 $('#sndBtn').onclick = () => { Snd.toggle(); sndLabel(); };
 sndLabel();
