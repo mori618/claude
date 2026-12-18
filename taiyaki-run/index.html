@@ -265,13 +265,16 @@ function bandBox(sx,sy,sz,mat){ // 横の面の帯の絵を、箱の高さに合
   return new THREE.Mesh(g,mat);}
 // 調整用の数
 const QS=new URLSearchParams(location.search);
-const TEST=QS.has('test');               // 確認用: ぶつからずに自動で走る
-const FEVER_NEED=+(QS.get('fever')||200); // フィーバーまでのあんこ
+const TEST=QS.has('test');
+const LAB=QS.has('lab');                 // 限界テスト用（?lab）: ゾーンを1つだけ、決めた速さと間隔で走る
+let LAB_T={k:'spd',z:'normal',i:0,spd:15,gap:1},LAB_BUILD=false; // いま走っているテスト。LAB_BUILDは道を作っている間だけtrue
+const LAB_DIST=4000; // テストの道は、いまのゲームの4000m地点と同じ混み具合で作る               // 確認用: ぶつからずに自動で走る
+const FEVER_NEED=LAB?1e9:+(QS.get('fever')||200); // フィーバーまでのあんこ
 const FEVER_SEGS=1;                       // フィーバーの道の本数（今の道のあと）。2本と今の道の残り全部だと約400〜900mあって長かった
 const SOLID_FROM=250, TEE_FROM=300, MOVE_FROM=+(QS.get('movefrom')||400), ZONE_FROM=+(QS.get('zonefrom')||450);
 const FORCE_ZONE=QS.get('zone');
 // 空の道: この距離をこえたら、浮いた床をのぼって空へ。そこから先はずっと高さSKY_Hの道（?sky=500 で早く来る）
-const SKY_FROM=+(QS.get('sky')||2500), SKY_H=8, SKY2_AFTER=500, SKY_MAX=2; // 1段目の高さを約500m走ったら2段目（雲の上）へ
+const SKY_FROM=LAB?1e9:+(QS.get('sky')||2500), SKY_H=8, SKY2_AFTER=500, SKY_MAX=2; // 1段目の高さを約500m走ったら2段目（雲の上）へ
 const STONE_SLOW=0.88; // 飛び石ゾーンは少しゆっくり走る
 // 雲
 const sky=new THREE.Group();scene.add(sky);
@@ -409,12 +412,12 @@ function skyLv(seg){return Math.round((seg.base||0)/SKY_H)+(seg.mode==='climb'?1
 function skyFrom(seg){return seg.mode==='climb'?seg.startDist+seg.len:(seg.lvFrom||0);}
 function makeSeg(prev,dir,mode){
   const seg={dir,mode,first:!prev,base:prev?(prev.base||0)+(prev.mode==='climb'?SKY_H:0):0,lvFrom:prev?skyFrom(prev):0,start:prev?prev.end.clone():new THREE.Vector3(0,0,8),obs:[],holes:[],decks:[],rails:[],crowd:[],group:new THREE.Group(),
-    startDist:prev?prev.startDist+prev.len:0,len:!prev?90:mode==='normal'?Math.round(rnd(520,680)):mode==='fever'?150:0};
+    startDist:prev?prev.startDist+prev.len:(LAB?LAB_DIST:0),labSeg:LAB&&!prev,len:!prev?(LAB&&mode==='normal'?380:90):mode==='normal'?Math.round(rnd(520,680)):mode==='fever'?150:0};
   // 曲がった向き（右+1／左-1）と、同じ向きに何回続けて曲がったか
   // まっすぐ続くとき（フィーバー）は、前の道の向きの記録をそのまま引き継ぐ
   if(prev&&dir===prev.dir){seg.sgn=prev.sgn;seg.run=prev.run;}
   else{seg.sgn=prev?((dir-prev.dir+4)%4===1?1:-1):0;seg.run=prev&&prev.sgn===seg.sgn?prev.run+1:1;}
-  buildSeg(seg);
+  LAB_BUILD=true;buildSeg(seg);LAB_BUILD=false;
   world.add(seg.group);
   return seg;
 }
@@ -422,7 +425,7 @@ function addSeg(){
   const prev=segs[segs.length-1];
   if(prev&&prev.tee)return null; // T字路の先は、曲がるまで決めない
   let seg;
-  if(!prev)seg=makeSeg(null,0,'normal');
+  if(!prev)seg=makeSeg(null,0,LAB?LAB_T.z:'normal');
   else{const mode=nextMode(prev.startDist+prev.len,prev);
     // 同じ向きに3回続けて曲がると、道が前の道に戻ってきて十字に重なる。2回続いたら次は反対に曲がる
     let right=Math.random()<.5;if(prev.run>=2&&prev.sgn)right=prev.sgn<0;
@@ -451,15 +454,16 @@ function buildSeg(seg){
   let startD=seg.first?22:ext+Math.max(10,v0*0.8);
   if(seg.fromD)startD=Math.max(startD,seg.fromD);
   if(seg.mode==='normal'){
-    const v1=speedAt(seg.startDist+seg.len);buildNormal(seg,startD,seg.len-ext-Math.max(8,v1*0.9));
+    if(seg.labSeg)startD=40;
+    const v1=speedAt(seg.startDist+seg.len),e=seg.len-ext-Math.max(8,v1*0.9);buildNormal(seg,startD,e);seg.zs=startD;seg.ze=e;
   }else if(seg.mode==='fever'){
     buildFever(seg,startD);
   }else{
     // ゾーン: 中身を置いてから、まっすぐな道を残して曲がり角にする
     // 曲がり角を減らすため、ゾーンの前にふつうの道を少し続ける
-    seg.len=9999;const lead=Math.round(seg.mode==='climb'?rnd(90,130):rnd(220,300));buildNormal(seg,startD,startD+lead);
+    seg.len=9999;const lead=seg.labSeg?10:Math.round(seg.mode==='climb'?rnd(90,130):rnd(220,300));if(!seg.labSeg)buildNormal(seg,startD,startD+lead); // テストではゾーンの前の道に障害物を置かない
     const zs=startD+lead+speedAt(seg.startDist+startD+lead)*1.3;
-    const e=ZONES[seg.mode](seg,zs);
+    const e=ZONES[seg.mode](seg,zs);seg.zs=zs;seg.ze=e;
     seg.len=Math.round(e+ext+Math.max(8,speedAt(seg.startDist+e)*1.2)+2);
   }
   const d=DIRS[seg.dir];seg.end=seg.start.clone().add(new THREE.Vector3(d[0]*seg.len,0,d[1]*seg.len));
@@ -511,7 +515,7 @@ function addRail(seg,d0,d1,b,y=0){ // レーンの間の柵（地面では横に
 function railBetween(seg,d,a,b){return seg.rails.some(r=>d>r.d0-0.6&&d<r.d1+0.3&&r.b>Math.min(a,b)&&r.b<Math.max(a,b));}
 function ankoAt(seg,d,l,h){const a=new THREE.Sprite(ANKO_S);a.scale.set(0.6,0.57,1);a.position.copy(segPos(seg,d,l,h));seg.group.add(a);const o={type:'anko',d,lane:l,h,mesh:a};seg.obs.push(o);return o;}
 function ankoLine(seg,d,l,n,h=0.6,step=1.3){for(let k=0;k<n;k++){const dd=d+k*step;if(segBlocked(seg,dd,l))continue;ankoAt(seg,dd,l,h);}}
-function glassAt(seg,d,l,h=0){const a=new THREE.Sprite(GLASS_S);a.scale.set(1.0,229/256,1);a.position.copy(segPos(seg,d,l,h+0.75));seg.group.add(a);seg.obs.push({type:'glass',d,lane:l,mesh:a});}
+function glassAt(seg,d,l,h=0){const a=new THREE.Sprite(GLASS_S);a.scale.set(1.0,229/256,1);a.position.copy(segPos(seg,d,l,h+0.75));if(LAB)a.visible=false;seg.group.add(a);seg.obs.push({type:'glass',d,lane:l,mesh:a});}
 // ジャンプ中に横へスライドしないと乗れない床。高さのちがう（0・1・2）1レーンの床が、となりのレーンへずれながら続く。
 // 床のとなりのレーンは穴、床と床の間にもすきまがあるので、地面で横に移ると落ちる。ジャンプして空中で横へ移る（柵は使わない）
 function hopFloors(seg,d,free){
@@ -801,7 +805,7 @@ function buildSide(seg){
       cheer(seg,d,side,4,true);}
   }
 }
-function speedAt(dist){return Math.min(21,10+dist/110);}
+function speedAt(dist){if(LAB)return LAB_T.spd*(LAB_BUILD?LAB_T.gap:1);return Math.min(21,10+dist/110);} // テストでは速さを決めうち。間隔は道を作るときの速さを下げてせばめる
 function st0(){return (typeof st!=='undefined'&&st)?st.dist:0;}
 // 障害物の密度: 1000mから少しずつ詰まり、4000mで上限（間が約6割、反応できる時間は0.6秒まで）
 function densAt(dist){return Math.max(0,Math.min(1,(dist-1000)/3000));}
@@ -1100,6 +1104,7 @@ function gameOver(reason){
   st.alive=false;state='over';snd(st.falling?(st.sky?'fallout':'splash'):'crash');st.shake=0.45;$('pauseBtn').classList.add('hide');
   if(!st.falling){st.knock=1;emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,1,0)),8,{size:.45,spread:5,up:3,life:.7});}
   const f=$('hit');f.style.transition='none';f.style.opacity=.7;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0;});
+  if(LAB){labEnd(false,reason);return;}
   let best=0;try{best=+localStorage.getItem('taiyakiRunBest')||0;}catch(e){}
   const d=Math.floor(st.dist);if(d>best){st.newRec=true;best=d;try{localStorage.setItem('taiyakiRunBest',best);}catch(e){}}
   $('reason').textContent=reason;$('fdist').textContent=d;$('fak').textContent=st.anko;$('best').textContent=best;$('newrec').classList.toggle('hide',!st.newRec);
@@ -1120,6 +1125,7 @@ function step(dt){
   if(st.alive&&state==='play'){
     st.speed=speedAt(st.dist)*(st.seg.mode==='stones'||st.seg.mode==='stones3d'?STONE_SLOW:(st.power>0?1.25:1));
     const mv=st.speed*dt;st.d+=mv;st.dist+=mv;
+    if(LAB&&(!st.seg.labSeg||st.d>=st.seg.ze)){labEnd(true,'');return;} // テスト: ゾーンの終わりまで来たらクリア
     const rem=st.seg.len-st.d;
     if(TEST&&!st.queued&&rem<6&&(st.seg.turn||st.seg.tee))st.queued=st.seg.tee?(Math.random()<.5?-1:1):st.seg.turn;
     // 曲がる
@@ -1165,7 +1171,7 @@ function step(dt){
         continue;
       }
       if(o.type==='glass'){
-        if(!o.got&&Math.abs(o.lane-st.laneX)<0.6&&st.y-(gh||0)<1.6){o.got=true;o.mesh.visible=false;st.power=7;snd('power');flash('サングラス');bump('pw');
+        if(!LAB&&!o.got&&Math.abs(o.lane-st.laneX)<0.6&&st.y-(gh||0)<1.6){o.got=true;o.mesh.visible=false;st.power=7;snd('power');flash('サングラス');bump('pw');
           emit(TEX.star,o.mesh.position,10,{size:.4,spread:5,up:3,life:.6});}
         continue;
       }
@@ -1317,6 +1323,89 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()
 $('start').onclick=()=>{unlockAudio();$('title').classList.add('hide');go();};
 $('retry').onclick=()=>{unlockAudio();$('over').classList.add('hide');go();};
 if(TEST&&QS.has('auto'))setTimeout(()=>$('start').onclick(),300);
+// ---- 限界テスト（?lab）: 人がどこまでよけられるかを、ゾーンごとに速さと間隔を変えて調べる ----
+const LAB_Z=[['normal','ふつうの道'],['stones','飛び石'],['stones3d','高さのちがう飛び石'],['noren','のれん'],['crates','箱'],['solid','立体の道'],['holes','穴だらけ'],['carts','屋台車'],['lanterns','ちょうちん'],['mikoshis','おみこし']];
+const LAB_SPDS=[15,18,21,24,27,30,33];    // 速さのテスト: 間隔はいまのゲームのまま（いまのゲームは秒速10〜21m）
+const LAB_GAPS=[1,0.85,0.7,0.6,0.5,0.4];  // 間隔のテスト: 秒速21mで、障害物どうしの間をせばめる
+const LAB_GAP_SPD=21, LAB_NOGAP=['stones','stones3d','solid']; // 飛び石と立体の道はジャンプの長さで間が決まるので、間隔のテストはしない
+const LAB_KEY='taiyakiRunLab';
+function labLoad(){try{return JSON.parse(localStorage.getItem(LAB_KEY))||[];}catch(e){return[];}}
+function labSave(r){try{localStorage.setItem(LAB_KEY,JSON.stringify(r));}catch(e){}}
+function labName(z){return(LAB_Z.find(a=>a[0]===z)||[z,z])[1];}
+function labStepTxt(k,i){return k==='spd'?'秒速'+LAB_SPDS[i]+'m':'間隔'+Math.round(LAB_GAPS[i]*100)+'%';}
+// はしごの今の段: 1回クリアで次の段、同じ段で2回アウトならそこで終わり
+function labLadder(k,z,res){const steps=k==='spd'?LAB_SPDS:LAB_GAPS;
+  for(let i=0;i<steps.length;i++){const rs=res.filter(r=>r.k===k&&r.z===z&&r.i===i);
+    if(rs.some(r=>r.ok))continue;
+    if(rs.length>=2)return{done:true,lim:i-1,failAt:i,whys:rs.map(r=>r.why)};
+    return{done:false,i,lim:i-1,tries:rs.length};}
+  return{done:true,lim:steps.length-1,all:true};}
+function labAll(){const a=[];for(const k of['spd','gap'])for(const [z] of LAB_Z){if(k==='gap'&&LAB_NOGAP.includes(z))continue;a.push([k,z]);}return a;}
+function labNext(){const res=labLoad();for(const [k,z] of labAll()){const L=labLadder(k,z,res);if(!L.done)return{k,z,i:L.i};}return null;}
+function labStart(k,z,i){LAB_T={k,z,i,spd:k==='spd'?LAB_SPDS[i]:LAB_GAP_SPD,gap:k==='gap'?LAB_GAPS[i]:1};
+  $('lab').classList.add('hide');$('labRes').classList.add('hide');$('labTag').textContent=labName(z)+'　'+(k==='spd'?'秒速'+LAB_T.spd+'m':'秒速'+LAB_T.spd+'m・間隔'+Math.round(LAB_T.gap*100)+'%');
+  unlockAudio();go();}
+function labEnd(ok,why){
+  if(state==='over'&&st.labDone)return;st.labDone=true;st.alive=false;state='over';$('pauseBtn').classList.add('hide');
+  const s=segs.find(x=>x.labSeg)||st.seg,at=st.seg===s?Math.max(0,Math.round(st.d-s.zs)):Math.round(s.ze-s.zs),len=Math.round(s.ze-s.zs);
+  const res=labLoad();res.push({k:LAB_T.k,z:LAB_T.z,i:LAB_T.i,spd:LAB_T.spd,gap:LAB_T.gap,ok,why:ok?'':why,at,len,t:new Date().toISOString()});labSave(res);
+  if(ok){snd('power');emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,1,0)),14,{size:.5,spread:6,up:4,life:.8});}
+  const L=labLadder(LAB_T.k,LAB_T.z,res);
+  $('labResH').textContent=ok?'よけきった':'アウト';$('labResH').style.color=ok?'#2f8a3a':'#c0392b';
+  $('labResSub').textContent=labName(LAB_T.z)+'　'+labStepTxt(LAB_T.k,LAB_T.i)+(ok?'':'　'+why+'（ゾーンの'+at+'m／'+len+'m）');
+  $('labResNext').textContent=L.done?(labName(LAB_T.z)+'の'+(LAB_T.k==='spd'?'速さ':'間隔')+'のテストはここまで（'+labLimTxt(LAB_T.k,L)+'）'):'次は '+labStepTxt(LAB_T.k,L.i)+(L.tries?'（もう1回）':'');
+  setTimeout(()=>$('labRes').classList.remove('hide'),ok?300:700);}
+function labLimTxt(k,L){if(L.all)return labStepTxt(k,L.lim)+'まで全部クリア';if(L.lim<0)return'いちばん下の'+labStepTxt(k,0)+'でアウト';return labStepTxt(k,L.lim)+'までクリア';}
+function labMenu(){const res=labLoad();let h='<table class="labT"><tr><th>ゾーン</th><th>速さ</th><th>間隔</th></tr>';
+  for(const [z,n] of LAB_Z){h+='<tr><td>'+n+'</td>';for(const k of['spd','gap']){
+    if(k==='gap'&&LAB_NOGAP.includes(z)){h+='<td class="na">なし</td>';continue;}
+    const L=labLadder(k,z,res);
+    h+=L.done?'<td class="dn">'+(L.lim<0?'×':labStepTxt(k,L.lim).replace('秒速','').replace('間隔',''))+(L.all?'+':'')+'</td>'
+      :'<td><button class="labGo" data-k="'+k+'" data-z="'+z+'" data-i="'+L.i+'">'+labStepTxt(k,L.i).replace('秒速','').replace('間隔','')+'</button></td>';}
+  h+='</tr>';}
+  h+='</table>';$('labTable').innerHTML=h;$('labCount').textContent=res.length;
+  for(const b of document.querySelectorAll('.labGo'))b.onclick=()=>labStart(b.dataset.k,b.dataset.z,+b.dataset.i);
+  const nx=labNext();$('labAuto').textContent=nx?'おまかせで続ける':'全部おわり';$('labAuto').disabled=!nx;
+  $('labRes').classList.add('hide');$('lab').classList.remove('hide');}
+function labText(){const res=labLoad();const d=new Date();
+  let t='たい焼きラン 限界テストの結果（'+d.toLocaleString('ja-JP')+'、'+res.length+'回、画面'+innerWidth+'x'+innerHeight+'）\n';
+  t+='\n[速さ] 間隔はいまのゲームのまま速さを上げる（いまのゲームは秒速10〜21m。道は4000m地点の混み具合）\n';
+  for(const [z,n] of LAB_Z){const L=labLadder('spd',z,res);t+=n+': '+(L.done?labLimTxt('spd',L)+(L.whys?'（'+labStepTxt('spd',L.failAt)+': '+L.whys.join(' / ')+'）':''):'まだ途中（'+labStepTxt('spd',L.lim>=0?L.lim:0)+(L.lim>=0?'までクリア':'から')+'）')+'\n';}
+  t+='\n[間隔] 秒速'+LAB_GAP_SPD+'mで障害物の間をせばめる（100%がいまのゲーム）\n';
+  for(const [z,n] of LAB_Z){if(LAB_NOGAP.includes(z))continue;const L=labLadder('gap',z,res);t+=n+': '+(L.done?labLimTxt('gap',L)+(L.whys?'（'+labStepTxt('gap',L.failAt)+': '+L.whys.join(' / ')+'）':''):'まだ途中（'+labStepTxt('gap',L.lim>=0?L.lim:0)+(L.lim>=0?'までクリア':'から')+'）')+'\n';}
+  t+='\n記録（テスト,ゾーン,秒速,間隔%,結果,理由,ゾーンの何mめ,ゾーンの長さ,時刻）\n';
+  for(const r of res)t+=[r.k==='spd'?'速さ':'間隔',labName(r.z),r.spd,Math.round(r.gap*100),r.ok?'クリア':'アウト',r.why||'-',r.at,r.len,r.t].join(',')+'\n';
+  return t;}
+function labMsg(m){const e=$('labMsg');e.textContent=m;e.style.opacity=1;clearTimeout(labMsg.t);labMsg.t=setTimeout(()=>e.style.opacity=0,2200);}
+async function labCopy(){const t=labText();
+  try{await navigator.clipboard.writeText(t);labMsg('コピーしました。チャットに貼りつけてください');}
+  catch(e){const a=$('labTxt');a.value=t;a.classList.remove('hide');a.focus();a.select();labMsg('下の文字を長押しでコピーしてください');}}
+async function labFile(){const data={game:'taiyaki-run',kind:'lab',made:new Date().toISOString(),screen:[innerWidth,innerHeight],ua:navigator.userAgent,speeds:LAB_SPDS,gaps:LAB_GAPS,gapSpeed:LAB_GAP_SPD,dist:LAB_DIST,results:labLoad(),summary:labText()};
+  const name='taiyaki-run-lab-'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.json';
+  const file=new File([JSON.stringify(data,null,1)],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);labMsg('ファイルを保存しました');}
+if(LAB){
+  const css=document.createElement('style');css.textContent='#lab .card,#labRes .card{padding:16px 12px;width:92%}.labT{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.labT th{color:#7a4518;font-size:12px;font-weight:800;padding:2px}.labT td{border-top:2px solid #ecd3b0;padding:4px 2px;font-weight:700}.labT td:first-child{text-align:left}.labT .na{color:#bba78f;font-size:12px}.labT .dn{color:#2f8a3a}.labGo{font-family:inherit;font-weight:800;font-size:14px;color:#7a4518;background:#fff;border:2px solid #7a4518;border-radius:10px;padding:2px 10px;min-width:56px}#labTag{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;background:rgba(255,246,228,.92);color:#7a4518;border:2px solid #7a4518;border-radius:12px;padding:3px 12px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none}#labMsg{min-height:18px;font-size:13px;color:#2f8a3a;font-weight:700;transition:opacity .3s}#labTxt{width:100%;height:120px;font-size:11px;margin-top:6px}.labRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.labRow .tbtn{margin-top:6px}#lab .btn,#labRes .btn{margin-top:6px;padding:8px 26px;font-size:20px}';document.head.appendChild(css);
+  const stg=$('title').parentElement;
+  stg.insertAdjacentHTML('beforeend','<div id="labTag"></div>'
+    +'<div id="lab" class="screen hide"><div class="card"><h2 class="sh2">限界テスト</h2>'
+    +'<div class="sub" style="font-size:13px;text-align:left">1回ごとにゾーンを1つ走ります。よけきったら次は1段むずかしく、同じ段で2回アウトになったら、そのゾーンはそこまでです。表の数字をおすと、そのテストを走ります。</div>'
+    +'<div id="labTable"></div><div class="sub" style="font-size:12px">速さは秒速（m）、間隔はいまのゲームを100%とした広さ。これまで <span id="labCount">0</span>回</div>'
+    +'<div><button class="btn" id="labAuto">おまかせで続ける</button></div>'
+    +'<div class="labRow"><button class="tbtn" id="labCopyB">結果をコピー</button><button class="tbtn" id="labFileB">ファイルに保存</button><button class="tbtn" id="labClearB">結果を消す</button></div>'
+    +'<div id="labMsg"></div><textarea id="labTxt" class="hide" readonly></textarea></div></div>'
+    +'<div id="labRes" class="screen hide"><div class="card"><h2 class="sh2" id="labResH"></h2><div class="sub" id="labResSub"></div><div class="sub" id="labResNext" style="font-size:13px;margin-top:6px"></div>'
+    +'<div><button class="btn" id="labNextB">つぎへ</button></div><div><button class="tbtn" id="labMenuB">メニュー</button></div></div></div>');
+  $('title').classList.add('hide');
+  $('labAuto').onclick=()=>{const n=labNext();if(n)labStart(n.k,n.z,n.i);};
+  $('labNextB').onclick=()=>{const n=labNext();if(n)labStart(n.k,n.z,n.i);else labMenu();};
+  $('labMenuB').onclick=()=>{$('labTag').textContent='';labMenu();};
+  $('labCopyB').onclick=labCopy;$('labFileB').onclick=labFile;
+  $('labClearB').onclick=()=>{if(confirm('テストの結果を全部消します。よろしいですか'))try{localStorage.removeItem(LAB_KEY);}catch(e){}labMenu();};
+  $('pRestart').onclick=()=>{$('pause').classList.add('hide');try{if(AC)AC.resume();}catch(e){}go();}; // テスト中の「さいしょから」は同じテストをやりなおす（記録しない）
+  labMenu();
+}
 window.__dbg={get st(){return st},act,step,render:()=>renderer.render(scene,camera),start:()=>{$("start").onclick();cd=0.001;},addObs,get segs(){return segs},startFever,groundAt};
 
 })();
