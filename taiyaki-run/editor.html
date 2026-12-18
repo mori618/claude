@@ -58,7 +58,7 @@ button.dan{border-color:var(--red);color:#ffb3b8}
     <button id="bMenu">メニュー</button>
   </div>
   <div id="stat"><span id="stTxt">読み込み中</span></div>
-  <div id="map"><canvas id="cv"></canvas>
+  <div id="map"><canvas id="cv" role="application" aria-label="レーン図"></canvas>
     <div id="fails"></div>
     <div id="zoom"><button id="zIn">＋</button><button id="zOut">－</button></div>
   </div>
@@ -235,8 +235,9 @@ function drawItem(i,on,bad){
   const lw=l=>[lx(l)-LANEW/2+4,LANEW-8];
   const outline=(x,y,w,h)=>{if(bad){ctx.strokeStyle='#ff4d5a';ctx.lineWidth=3;ctx.strokeRect(x-2,y-2,w+4,h+4);}if(on){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(x-4,y-4,w+8,h+8);ctx.setLineDash([]);}};
   const lab=(txt,x,y)=>{ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(txt,x,y);ctx.textAlign='left';};
-  if(k==='fence'||k==='noren'){const y=yOf(a),x0=lx(-1)-LANEW/2+2,w=LANEW*3-4,h=Math.max(8,scale*0.8);
-    ctx.fillStyle=t.col;ctx.fillRect(x0,y-h/2,w,h);if(k==='noren'){ctx.fillStyle='#fff3';for(let x=x0+6;x<x0+w;x+=18)ctx.fillRect(x,y-h/2,2,h);}lab(t.n,lx(0),y-h/2-3);outline(x0,y-h/2,w,h);}
+  if(k==='fence'||k==='noren'){const y=yOf(a),x0=lx(-1)-LANEW/2+2,w=LANEW*3-4,h=Math.max(13,scale*0.8);
+    ctx.fillStyle=t.col;ctx.fillRect(x0,y-h/2,w,h);if(k==='noren'){ctx.fillStyle='#fff3';for(let x=x0+6;x<x0+w;x+=18)ctx.fillRect(x,y-h/2,2,h);}
+    ctx.fillStyle=t.col;ctx.font='bold 11px sans-serif';ctx.textAlign='right';ctx.fillText(t.n,x0-12,y+4);ctx.textAlign='left';outline(x0,y-h/2,w,h);}
   else if(k==='rail'){const x=lx(0)+i[3]*LANEW,y0=yOf(b),y1=yOf(a);ctx.fillStyle=t.col;ctx.fillRect(x-3,y0,6,y1-y0);ctx.fillStyle='#ffd';ctx.font='10px sans-serif';outline(x-3,y0,6,y1-y0);}
   else if(t.r){const y0=yOf(b),y1=yOf(a);
     for(const l of ls){const[x,w]=lw(l);ctx.fillStyle=t.col;ctx.globalAlpha=k==='spark'?.55:.85;ctx.fillRect(x,y0,w,y1-y0);ctx.globalAlpha=1;
@@ -408,6 +409,7 @@ $('zIn').onclick=()=>{scale=Math.min(16,scale*1.4);draw();};
 $('zOut').onclick=()=>{scale=Math.max(1.5,scale/1.4);draw();};
 addEventListener('resize',resize);
 let lastSec=null;setInterval(()=>{const s=secAt(view+10);if(s!==lastSec){lastSec=s;renderSecs();}},400);
+if(/[?&]w=(\d+)/.test(location.search)){const w=RegExp.$1;document.getElementById('app').style.cssText+=';right:auto;width:'+w+'px;border-right:1px solid #555';}
 (async()=>{let c=null;try{c=JSON.parse(localStorage.getItem(LS_CUR)||'null');}catch(e){}
   if(c&&c.secs&&c.secs.length)C=c;else{try{C=await sample();}catch(e){C=newCourse();}}
   afterLoad();})();
