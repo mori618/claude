@@ -16,6 +16,9 @@ button.pri{background:var(--acc);color:#2a1300;border-color:var(--acc);font-weig
 button.dan{border-color:var(--red);color:#ffb3b8}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 #top{display:flex;gap:6px;padding:6px;align-items:center;background:#140e26;border-bottom:1px solid var(--line)}
+#top2{display:flex;gap:6px;padding:0 6px 6px;background:#140e26;border-bottom:1px solid var(--line)}
+#top2 button{flex:1;min-height:38px;padding:6px 4px}
+#top{border-bottom:none!important}
 #top select{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:40px}
 #stat{font-size:12px;padding:4px 8px;background:#140e26;color:var(--sub);display:flex;gap:8px;align-items:center;min-height:26px}
 #stat .ng{color:var(--red);font-weight:700}
@@ -52,10 +55,12 @@ button.dan{border-color:var(--red);color:#ffb3b8}
 <div id="app">
   <div id="top">
     <select id="secSel" aria-label="区間"></select>
-    <button id="bSec">区間</button>
-    <button id="bChk">チェック</button>
-    <button id="bRun" class="pri">試走</button>
     <button id="bMenu">メニュー</button>
+  </div>
+  <div id="top2">
+    <button id="bSec">区間の設定</button>
+    <button id="bChk">チェック</button>
+    <button id="bRun" class="pri">ここから試走</button>
   </div>
   <div id="stat"><span id="stTxt">読み込み中</span></div>
   <div id="map"><canvas id="cv" role="application" aria-label="レーン図"></canvas>
@@ -201,7 +206,8 @@ const LANEW=78;
 function lx(l){const w=cv.clientWidth;return w/2+18+l*LANEW;} // レーンの中心（左の目盛りのぶん右へ）
 function yOf(d){return cv.clientHeight-(d-view)*scale-24;}
 function dOf(y){return view+(cv.clientHeight-24-y)/scale;}
-function resize(){const r=devicePixelRatio||1;cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;ctx.setTransform(r,0,0,r,0,0);draw();}
+let lastH=0;
+function resize(){const r=devicePixelRatio||1;const nh=cv.clientHeight;if(lastH&&nh!==lastH)view+=(lastH-nh)/scale;lastH=nh;cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;ctx.setTransform(r,0,0,r,0,0);draw();}
 function itemRange(i){const k=i[0];if(T[k]&&T[k].r)return[i[1],i[2]];return[i[1],i[1]];}
 function lanesOf(i){const k=i[0];
   if(k==='box'||k==='stall'||k==='cart'||k==='mikoshi'||k==='lantern'||k==='giant')return i[2];

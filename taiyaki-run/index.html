@@ -1031,7 +1031,7 @@ let MIS1=[{"n":"夕方の参道","a":0,"b":500,"v":18,"l0":0,"dark":[],"it":[["n
 let misOn=QS.has('mis');
 // ?custom はコース作りツール（editor.html）で作ったコースを試走する（端末に保存したもの）
 let MIS_CUSTOM=false;if(misOn&&QS.has('custom')){try{const c=JSON.parse(localStorage.getItem('taiyakiRunCustom'));if(Array.isArray(c)&&c.length){MIS1=c;MIS_CUSTOM=true;}}catch(e){}}
-if(MIS_CUSTOM){const b=document.createElement('button');b.className='btn';b.textContent='コース作りにもどる';b.style.marginTop='8px';b.onclick=()=>{location.href='./editor.html';};$('retry').parentElement.appendChild(document.createElement('br'));$('retry').parentElement.appendChild(b);}
+if(MIS_CUSTOM){const b=document.createElement('button');b.className='btn';b.textContent='コース作りにもどる';b.style.marginTop='8px';b.onclick=()=>{location.href='./editor.html';};try{const pe=$('retry').parentElement;pe.appendChild(document.createElement('br'));pe.appendChild(b);}catch(e){}}
 const MIS_END=()=>MIS1[MIS1.length-1].b; // 試走のコースは記録・あんこ・回数に数えない
 const MSM={stall:new THREE.MeshBasicMaterial({map:IMG('msStall'),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),
   stoneSide:new THREE.MeshLambertMaterial({color:0x8d8984,emissive:0x1c1a18})};
@@ -1244,7 +1244,7 @@ function gameOver(reason){
   const f=$('hit');f.style.transition='none';f.style.opacity=.7;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0;});
   const BK=st.mis?'taiyakiRunMis1Best':'taiyakiRunBest'; // ミッションのさいこうは別にもつ
   let best=0;try{best=+localStorage.getItem(BK)||0;}catch(e){}
-  const d=Math.floor(st.dist);if(d>best){st.newRec=true;best=d;try{localStorage.setItem(BK,best);}catch(e){}}
+  const d=Math.floor(st.dist);if(MIS_CUSTOM)best=d;else if(d>best){st.newRec=true;best=d;try{localStorage.setItem(BK,best);}catch(e){}}
   $('reason').textContent=reason;$('fdist').textContent=d;$('fak').textContent=st.anko;$('best').textContent=best;$('newrec').classList.toggle('hide',!st.newRec);
   if(st.fever){st.fever=false;setFever(false);Bgm.play('main');}
   addTotal(st.anko);runStats();if(st.mis)missionStat('m1',false);misInfo();
