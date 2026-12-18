@@ -66,6 +66,7 @@ canvas{display:block;width:100%;height:100%}
 .skin img{width:56px;height:56px;margin:0 auto;display:block;animation:none}
 .skin .nm{font-size:13px;font-weight:900}.skin .st{font-size:11px;font-weight:700}
 .skin.on{border-color:#e9862c;background:#ffe9c4}.skin.lock{cursor:default;color:#a08a70}.skin.lock img{filter:grayscale(1) brightness(.6);opacity:.55}
+.recT{width:100%;border-collapse:collapse;margin:8px 0 2px;font-size:14px;color:#5a3210}.recT th{text-align:left;font-weight:800;padding:5px 2px;border-bottom:1px dashed #d9b07a}.recT td{text-align:right;font-weight:900;padding:5px 2px;border-bottom:1px dashed #d9b07a;white-space:nowrap}.recT small{font-size:11px;margin-left:2px;font-weight:800}
 .newskin{margin-top:6px;font-size:15px;font-weight:900;color:#c9661c}
 @media (max-width:350px){.skin img{width:46px;height:46px}.skin .nm{font-size:12px}}
 .tbtn{margin-top:10px;font-family:inherit;font-size:14px;font-weight:800;color:#7a4518;background:#fff;border:3px solid #7a4518;border-radius:12px;padding:4px 14px;cursor:pointer}
@@ -105,13 +106,18 @@ canvas{display:block;width:100%;height:100%}
       <b>あんこ<span id="fn">200</span>こ</b>　フィーバー
     </div>
     <div><button class="btn" id="start">はしる</button></div>
-    <div><button class="tbtn" id="skinBtn">見た目</button> <button class="tbtn" id="bgm">BGM オン</button></div>
+    <div><button class="tbtn" id="skinBtn">見た目</button> <button class="tbtn" id="recBtn">きろく</button> <button class="tbtn" id="bgm">BGM オン</button></div>
   </div></div>
   <div id="skins" class="screen hide"><div class="card">
     <h2 class="sh2">見た目</h2>
     <div class="sub">あつめたあんこ　ごうけい <span id="stotal">0</span>こ</div>
     <div id="skinList" class="skinList"></div>
     <div><button class="tbtn" id="skinBack">もどる</button></div>
+  </div></div>
+  <div id="rec" class="screen hide"><div class="card">
+    <h2 class="sh2">きろく</h2>
+    <div id="recList"></div>
+    <div><button class="tbtn" id="recBack">もどる</button></div>
   </div></div>
   <div id="pause" class="screen hide"><div class="card">
     <h2 class="sh2">一時停止</h2>
@@ -131,7 +137,7 @@ canvas{display:block;width:100%;height:100%}
     <div class="sub">あつめたあんこ　ごうけい <span id="ftotal">0</span>こ</div>
     <div id="newskin" class="newskin hide"></div>
     <div><button class="btn" id="retry">もういちど</button></div>
-    <div><button class="tbtn" id="overLook">見た目をかえる</button></div>
+    <div><button class="tbtn" id="overLook">見た目をかえる</button> <button class="tbtn" id="overRec">きろく</button></div>
   </div></div>
 </div></div>
 
@@ -412,7 +418,7 @@ function skyLv(seg){return Math.round((seg.base||0)/SKY_H)+(seg.mode==='climb'?1
 function skyFrom(seg){return seg.mode==='climb'?seg.startDist+seg.len:(seg.lvFrom||0);}
 function makeSeg(prev,dir,mode){
   const seg={dir,mode,first:!prev,base:prev?(prev.base||0)+(prev.mode==='climb'?SKY_H:0):0,lvFrom:prev?skyFrom(prev):0,start:prev?prev.end.clone():new THREE.Vector3(0,0,8),obs:[],holes:[],decks:[],rails:[],crowd:[],group:new THREE.Group(),
-    startDist:prev?prev.startDist+prev.len:(LAB?LAB_DIST:0),labSeg:LAB&&!prev,len:!prev?(LAB&&mode==='normal'?380:90):mode==='normal'?Math.round(rnd(520,680)):mode==='fever'?150:0};
+    startDist:prev?prev.startDist+prev.len:(LAB?LAB_DIST:0),labSeg:LAB&&!prev,len:!prev?(LAB&&mode==='normal'?380:90):mode==='normal'?Math.round((r=>r<.3?rnd(400,500):r<.75?rnd(520,680):rnd(720,850))(Math.random())):mode==='fever'?150:0};
   // 曲がった向き（右+1／左-1）と、同じ向きに何回続けて曲がったか
   // まっすぐ続くとき（フィーバー）は、前の道の向きの記録をそのまま引き継ぐ
   if(prev&&dir===prev.dir){seg.sgn=prev.sgn;seg.run=prev.run;}
@@ -461,7 +467,7 @@ function buildSeg(seg){
   }else{
     // ゾーン: 中身を置いてから、まっすぐな道を残して曲がり角にする
     // 曲がり角を減らすため、ゾーンの前にふつうの道を少し続ける
-    seg.len=9999;const lead=seg.labSeg?10:Math.round(seg.mode==='climb'?rnd(90,130):rnd(220,300));if(!seg.labSeg)buildNormal(seg,startD,startD+lead); // テストではゾーンの前の道に障害物を置かない
+    seg.len=9999;const lead=seg.labSeg?10:Math.round(seg.mode==='climb'?rnd(90,130):rnd(160,340));if(!seg.labSeg)buildNormal(seg,startD,startD+lead); // テストではゾーンの前の道に障害物を置かない
     const zs=startD+lead+speedAt(seg.startDist+startD+lead)*1.3;
     const e=ZONES[seg.mode](seg,zs);seg.zs=zs;seg.ze=e;
     seg.len=Math.round(e+ext+Math.max(8,speedAt(seg.startDist+e)*1.2)+2);
@@ -536,13 +542,13 @@ function solidPiece(seg,d,kind,free){
   const v=speedAt(seg.startDist+d);
   if(kind==='hop')return hopFloors(seg,d,free);
   if(kind==='step'){ // ジャンプして乗る台
-    const len=rnd(8,13),lanes=Math.random()<.5?[-1,0,1]:[-1,0,1].filter(l=>l!==free);
+    const len=rnd(6,15),lanes=Math.random()<.5?[-1,0,1]:[-1,0,1].filter(l=>l!==free);
     addDeck(seg,d,d+len,lanes,1.0,0,0,true);
     const l=lanes[Math.floor(Math.random()*lanes.length)];for(let k=0;k<4;k++)ankoAt(seg,d+2+k*1.5,l,1.6);
     return {type:'step',end:d+len,free:lanes.length<3?free:null};
   }
   if(kind==='bridge'){ // 坂をのぼって、海の上を渡って、おりる
-    const P=rnd(10,16),up=7,down=7,h=2.0,d1=d+up+P+down;
+    const P=rnd(8,20),up=7,down=7,h=2.0,d1=d+up+P+down;
     addDeck(seg,d,d1,[-1,0,1],h,up,down,false);seg.holes.push({d0:d+up+0.5,d1:d1-down-0.5,lanes:[-1,0,1]});
     const l=rl();for(let k=0;k<5;k++){const dd=d+up+1+k*1.6;ankoAt(seg,dd,l,h+0.6);}
     return {type:'bridge',end:d1};
@@ -558,7 +564,7 @@ function buildNormal(seg,startD,endD){
       let need=v*(0.75-0.15*densAt(seg.startDist+d)); // 反応できる時間（走るほど少し短く、0.6秒まで）
       if(prev.type==='low'||prev.type==='gap'||prev.type==='step'||prev.type==='bridge'||prev.type==='hop')need+=v*(0.55-0.1*densAt(seg.startDist+d)); // 着地まで
       if(prev.type==='wall'||prev.type==='lanehole'||prev.type==='rail'||prev.type==='cart'||prev.type==='mikoshi')need+=v*0.15;
-      d=Math.max(d,prev.end+need);if(d>=endD)break;}
+      d=Math.max(d,prev.end+need*rhy(RHY));if(d>=endD)break;}
     const t=Math.random();let cur=null;
     const mdist=(seg.startDist||0)+d;
     if(mdist>MOVE_FROM&&Math.random()<(+QS.get('moveodds')||0.1+0.08*densAt(mdist))&&d+14<endD)cur=moverPiece(seg,d,prev); // 動く障害物（400mから。遠くへ行くほど少し増える）
@@ -576,7 +582,7 @@ function buildNormal(seg,startD,endD){
       const keep=was===null?rl():far?-was:was===0?(Math.random()<.5?-1:1):0;
       if(far)d+=speedAt((seg.startDist||0)+d)*0.33;
       const lanes=[-1,0,1].filter(l=>l!==keep&&(l===was||Math.random()<.75||lanes0(l,keep)));
-      const hl=rnd(7,11);seg.holes.push({d0:d,d1:d+hl,lanes});cur={type:'lanehole',end:d+hl,free:keep};
+      const hl=rnd(5,13);seg.holes.push({d0:d,d1:d+hl,lanes});cur={type:'lanehole',end:d+hl,free:keep};
     }else if(t2<0.45){ // ひくい柵（ジャンプ）
       addObs(seg,'low',d,[-1,0,1]);cur={type:'low',end:d};
       if(Math.random()<.6)airAnko(seg,d,rl(),true);
@@ -607,14 +613,16 @@ const ZONES={
   lanterns(seg,d){return moverZone(seg,d,'lantern');},
   mikoshis(seg,d){return moverZone(seg,d,'mikoshi');},
   stones(seg,d){ // 飛び石: ジャンプしつづける。石が横にずれたらジャンプ中に横へ
-    let lane=rl();const n=6+Math.floor(Math.random()*2),st=[];let moved=false;
-    for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d)*STONE_SLOW,J=v*0.643,S=Math.max(6,J*0.85),G=J*0.36;
+    // 石の長さと間をばらして、ジャンプのタイミングが一定にならないようにする。石は、前のジャンプがいちばんおそくても着地できる長さにする（12-18 森さん）
+    let lane=rl();const n=cntMix(6.5),st=[];let moved=0,Gp=null;
+    for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d)*STONE_SLOW,J=v*0.643,zt=zoneTight(seg.startDist+d);
+      const nl=i>=1&&i<n-1&&Math.random()<(moved?.35:.6)?(lane===0?(Math.random()<.5?-1:1):0):lane; // 次の石のレーン（まっすぐばかりにしない）
+      const G=J*(nl!==lane?rnd(0.3,0.36):rnd(0.3,0.42)),S=Math.max(6,(Gp===null?0:J-Gp)+J*0.15,J*0.85*rhy([0.8,1,1.2,1.45])*zt);
       st.push({d0:d,d1:d+S,lane:i===0?null:lane});
       if(i>0)ankoLine(seg,d+1,lane,2,0.6,1.4);
-      d+=S+G;
-      const nl=i>=1&&i<n-1&&!moved&&Math.random()<.4?Math.max(-1,Math.min(1,lane+(Math.random()<.5?-1:1))):lane;
+      d+=S+G;Gp=G;
       if(i<n-1)airAnkoArc(seg,d-G/2,nl);
-      moved=nl!==lane;lane=nl;}
+      moved=nl!==lane?moved+1:0;lane=nl;}
     const z0=st[0].d1,z1=d;seg.stoneR=(seg.stoneR||[]).concat([[z0,z1]]);
     for(const l of[-1,0,1]){let a=z0;for(const s of st.slice(1)){if(s.lane!==l)continue;if(s.d0>a)seg.holes.push({d0:a,d1:s.d0,lanes:[l]});a=s.d1;}if(z1>a)seg.holes.push({d0:a,d1:z1,lanes:[l]});}
     return d+4;},
@@ -622,15 +630,16 @@ const ZONES={
     const v0=speedAt(seg.startDist+d)*STONE_SLOW,S0=Math.max(6,v0*0.643*0.85)+3;
     addDeck(seg,d,d+S0,[-1,0,1],0.6,3,0,true); // 坂をのぼって最初の石へ
     let lane=rl(),h=0.6,moved=false;const z0=d+S0;d=z0;
-    const n=6+Math.floor(Math.random()*2);
-    for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d)*STONE_SLOW,J=v*0.643,S=Math.max(6,J*0.85),G=J*0.36;
-      const nl=i>=1&&!moved&&Math.random()<.45?(lane===0?(Math.random()<.5?-1:1):0):lane;
+    const n=cntMix(6.5);let gp=null;
+    for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d)*STONE_SLOW,J=v*0.643,G=J*rnd(0.3,0.4);
+      const nl=i>=1&&Math.random()<(moved?.35:.55)?(lane===0?(Math.random()<.5?-1:1):0):lane;
       // 高さの差は0.4まで。のぼる石は間を短くして、ふつうの飛び石と同じくらいの余裕にする
-      const nh=Math.max(0.4,Math.min(1.6,h+(Math.random()<.5?-1:1)*rnd(0.25,0.4))),g=nh>h?J*0.25:G;
+      const nh=Math.max(0.4,Math.min(1.6,h+(Math.random()<.5?-1:1)*rnd(0.25,0.4))),g=nh>h?J*0.25:(nl!==lane?Math.min(G,J*0.36):G);
+      const S=Math.max(6,J-g+J*0.15,J*0.85*rhy([0.8,1,1.2,1.45])); // 石の長さもばらす。どこで跳んでも着地できる長さは残す
       airAnkoArc(seg,d+g/2,nl,h);
       addDeck(seg,d+g,d+g+S,[nl],nh,0,0,true);
       ankoAt(seg,d+g+S*0.45,nl,nh+0.6);ankoAt(seg,d+g+S*0.45+1.4,nl,nh+0.6);
-      moved=nl!==lane;lane=nl;h=nh;d+=g+S;}
+      moved=nl!==lane;lane=nl;h=nh;d+=g+S;gp=g;}
     const z1=d+speedAt(seg.startDist+d)*STONE_SLOW*0.643*0.36;
     seg.holes.push({d0:z0,d1:z1,lanes:[-1,0,1]});
     return z1+4;},
@@ -638,9 +647,9 @@ const ZONES={
     // 床は3列のほかに、2列（となりは穴）のものを混ぜる。2列が続くときは反対側へずらすので、はしのレーンにいたら空中で横へ移る
     // 床の長さは、1段上の床への1回のジャンプ（約0.5秒）より長くして、着地してすぐ次を跳ばなくていいようにする
     const d0=d,fl=[];let h=0,pl=null,ppl=null;
-    for(let k=1;k<=SKY_H;k++){const v=speedAt(seg.startDist+d),g=Math.max(1.6,v*0.1);
+    for(let k=1;k<=SKY_H;k++){const v=speedAt(seg.startDist+d),g=Math.max(1.6,v*rnd(0.07,0.16));
       if(k===1)d+=g;
-      if(k<SKY_H){const L=v*0.5+rnd(2,4);
+      if(k<SKY_H){const L=v*0.5*rhy([1.05,1.25,1.5,1.8])+rnd(1.5,3); // 床の長さをばらして、のぼるジャンプのタイミングを一定にしない
         let ln=[-1,0,1];
         const two=pl&&pl.length===2;
         if(k>1&&!(two&&ppl&&ppl.length===2)&&Math.random()<.6)ln=two?(pl[0]===-1?[0,1]:[-1,0]):(Math.random()<.5?[-1,0]:[0,1]);
@@ -659,34 +668,34 @@ const ZONES={
     seg.holes.push({d0:d0,d1:len+ROADW/2+1,lanes:[-1,0,1]});
     return e;},
   noren(seg,d){ // 暖簾がいっぱい: しゃがみつづける
-    const n=9+Math.floor(Math.random()*3);
-    for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d);addObs(seg,'high',d,[-1,0,1]);
+    const n=cntMix(10);
+    for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d),zt=zoneTight(seg.startDist+d);addObs(seg,'high',d,[-1,0,1]);
       if(i<n-1)ankoLine(seg,d+1.5,rl(),3,0.5,1.3);
-      d+=Math.random()<.3?v*0.45:v*1.05;}
+      d+=v*rhy([0.45,0.7,0.9,1.05,1.3])*(Math.random()<.25?1:zt);}
     return d;},
   holes(seg,d){ // 穴だらけ: 通れる列が1つだけの穴が続き、通れる列がとなりや2つとなりへずれる。ときどき全部の列が切れた穴（ジャンプ）
-    let free=rl();const n=7+Math.floor(Math.random()*3);
-    for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d);
+    let free=rl();const n=cntMix(8);
+    for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d),zt=zoneTight(seg.startDist+d);
       if(i>0&&i<n-1&&Math.random()<.25){ // 全部の列が切れた短い穴
-        seg.holes.push({d0:d,d1:d+3.2,lanes:[-1,0,1]});airAnko(seg,d+1.6,free,true);d+=3.2+v*0.9;continue;}
-      const hl=rnd(5,8);seg.holes.push({d0:d,d1:d+hl,lanes:[-1,0,1].filter(l=>l!==free)});
+        seg.holes.push({d0:d,d1:d+3.2,lanes:[-1,0,1]});airAnko(seg,d+1.6,free,true);d+=3.2+v*0.9*rhy(RHY)*zt;continue;}
+      const hl=rnd(4.5,9.5);seg.holes.push({d0:d,d1:d+hl,lanes:[-1,0,1].filter(l=>l!==free)});
       ankoLine(seg,d+1,free,2,0.6,1.4);d+=hl;
       let nf=free;const r=Math.random();
       if(free===0)nf=r<.5?-1:1;else nf=r<.3?-free:0; // はしからは3割で反対のはし（2つとなり）
-      d+=v*(Math.abs(nf-free)>1?0.95:0.62);free=nf;}
+      d+=v*(Math.abs(nf-free)>1?0.95:0.62)*rhy(RHY)*zt;free=nf;}
     return d;},
   crates(seg,d){ // 箱がいっぱい: 横に移りつづける
-    let free=rl();const n=10+Math.floor(Math.random()*3);
+    let free=rl();const n=cntMix(11);
     for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d);
       addObs(seg,'wall',d,[-1,0,1].filter(l=>l!==free));
       let nf=free;const r=Math.random();if(r<.4)nf=free+1;else if(r<.8)nf=free-1;
       if(nf<-1)nf=1;if(nf>1)nf=-1;const far=Math.abs(nf-free)>1;
-      const gap=v*(far?0.95:0.62);
+      const gap=v*(far?0.95:0.62)*rhy(RHY);
       if(i<n-1)ankoLine(seg,d+gap*0.55,nf,2,0.6,1.2);
       d+=gap;free=nf;}
     return d;},
   solid(seg,d){ // 立体の道が続く
-    const n=4+Math.floor(Math.random()*2);let free=rl(),last=null;
+    const n=cntMix(4.5);let free=rl(),last=null;
     for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d);
       let k=['bridge','stairs','platforms','hop'][Math.floor(Math.random()*4)];if(k===last)k=k==='bridge'?'stairs':'bridge';last=k;
       let end;
@@ -703,7 +712,7 @@ const ZONES={
           const gp=v*0.35;if(j<m-1){seg.holes.push({d0:d+L,d1:d+L+gp,lanes:[-1,0,1]});const nl=l===0?(Math.random()<.5?-1:1):0;airAnkoArc(seg,d+L+gp/2,nl,1.0);l=nl;d+=L+gp;}else d+=L;}
         free=l;end=d;
       }else{const r=solidPiece(seg,d,k,free);end=r.end;if(r.free!=null)free=r.free;}
-      d=end+v*0.9;}
+      d=end+v*0.9*rhy(RHY);}
     return d;},
   glasses(seg,d){ // サングラスが途切れずに置いてある（うまく取れば5連続）
     let lane=rl();ankoLine(seg,d-8,lane,5);
@@ -811,6 +820,14 @@ function st0(){return (typeof st!=='undefined'&&st)?st.dist:0;}
 function densAt(dist){return Math.max(0,Math.min(1,(dist-1000)/3000));}
 function gapRnd(dist){const k=densAt(dist),f=1-0.4*k;const r=Math.random();
   if(r<.25)return rnd(7,9)*f;if(r<.8-0.1*k)return rnd(10,15)*f;return rnd(17,24)*f;}
+// 間隔のゆらぎ: 同じ間隔が続かないよう、少し短い・ふつう・少し長いを混ぜる（2026-12-18 森さん「タイミングが一定」）
+let rhyPrev=null;
+function rhy(list){let f;for(let k=0;k<4;k++){f=list[Math.floor(Math.random()*list.length)];if(f!==rhyPrev)break;}rhyPrev=f;return f;}
+const RHY=[0.85,1,1.15,1.35];
+// ゾーンの長さ: 短め・ふつう・長めを混ぜる（森さん「ちょっと長い、ちょっと短いをうまく組み合わせて」）
+function cntMix(a){const r=Math.random();return Math.max(3,Math.round(r<.3?a*rnd(0.6,0.8):r<.7?a*rnd(0.9,1.1):a*rnd(1.25,1.5)));}
+// 後半は、余裕のあるゾーン（飛び石・のれん・穴だらけ・屋台車・おみこし）を少しつめる。限界テスト（12-18）では間隔40%でも全部クリアだったので、つめても7割まで
+function zoneTight(dist){return 1-0.3*densAt(dist);}
 function airAnko(seg,d,l,arc){const hs=arc?[1.1,1.6,1.85,1.6,1.1]:[1.8,1.8,1.8];const step=arc?1.4:1.3;const off=arc?-2.8:-1.3;
   hs.forEach((h,i)=>{const dd=d+off+i*step;ankoAt(seg,dd,l,h);});}
 function airAnkoArc(seg,d,l,base=0){[1.3,1.8,1.3].forEach((h,i)=>ankoAt(seg,d-1.4+i*1.4,l,base+h));}
@@ -946,11 +963,12 @@ function moverPiece(seg,d,prev,only,zone){ // 置けたら cur を返す。置�
     return {type:'cart',end:d,free:fr[Math.floor(Math.random()*fr.length)]};
   }
   if(k<0.68){ // 神輿: さっき通ったレーンを向かってくる。ほかのレーンへよける。2台のときは残りの1レーンへ
-    const sp=mikoshiSpeed(dist),lane=was!==null?was:rl(),d0=d+v*0.35,dMin=Math.max(d0-Math.min(16,9*sp/4.2),(prev?prev.end:d-v)+v*0.8);
+    // 画面内にいる間はずっと動く（12-18 森さん）: 霧の先から出てきて、決めた場所でたい焼きとすれちがい、そのまま後ろへ
+    const sp=mikoshiSpeed(dist),lane=was!==null?was:rl(),dMin=Math.max(d+v*0.35-Math.min(16,9*sp/4.2),(prev?prev.end:d-v)+v*0.8),run=82*sp/(v+sp)+2,d0=dMin+run;
     let lanes=[lane];
     if(dist>900&&Math.random()<(zone?.5:.3)){const o=[-1,0,1].filter(l=>l!==lane);lanes.push(o[Math.floor(Math.random()*2)]);}
     if(!laneClear(seg,dMin-1.5,d0+1.5,lanes))return null;
-    for(const l of lanes)addMover(seg,'mikoshi',d0,{lane:l,dMin,sp});
+    for(const l of lanes)addMover(seg,'mikoshi',d0,{lane:l,dMin,run,sp});
     const fr=[-1,0,1].filter(l=>!lanes.includes(l));
     return {type:'mikoshi',end:d0,free:fr.length===1?fr[0]:fr[Math.floor(Math.random()*fr.length)]};
   }
@@ -960,10 +978,10 @@ function moverPiece(seg,d,prev,only,zone){ // 置けたら cur を返す。置�
   return {type:'high',end:d};
 }
 function moverZone(seg,d,type){ // 同じ動く障害物がまとまって出る道
-  const n=6+Math.floor(Math.random()*2);let prev=null;
+  const n=cntMix(6.5);let prev=null;
   for(let i=0;i<n;i++){const v=speedAt(seg.startDist+d);
     const cur=moverPiece(seg,d,prev,type,true);if(!cur){d+=3;continue;}
-    const gap=v*(type==='cart'?1.0:type==='mikoshi'?1.05:0.8);
+    const gap=v*(type==='cart'?1.0:type==='mikoshi'?1.05:0.8)*rhy([0.8,1,1.2,1.4])*(type==='lantern'?1:zoneTight(seg.startDist+d));
     if(i<n-1)ankoLine(seg,cur.end+gap*0.4,cur.free!=null?cur.free:rl(),3,0.6,1.3);
     d=cur.end+gap;prev=cur;}
   return d;}
@@ -977,9 +995,10 @@ function moveMovers(dt){
         for(const w of o.m.userData.wheels)w.rotation.z-=sg*dt*7;if(o.lx===to)o.pi++;}
       placeLocal(o.m,s,o.d,o.lx,0);continue;}
     if(o.type==='mikoshi'){
-      if(!o.go&&near<st.speed*2.6){o.go=true;snd('cart');}
-      if(o.go&&o.d>o.dMin){o.d=Math.max(o.dMin,o.d-(o.sp||4.2)*dt);}
-      placeLocal(o.m,s,o.d,o.lx,0);o.m.userData.body.position.y=o.go&&o.d>o.dMin?Math.abs(Math.sin(st.t*7))*0.18:0;}
+      // すれちがう場所（dMin）にたい焼きが着くまでの時間から、いまの位置を決める（霧の先にいる間は止まって待つ）
+      const g=(s.startDist+o.dMin)-st.dist,nd=Math.max(o.dMin-30,Math.min(o.dMin+o.run,o.dMin+o.sp*g/Math.max(1,st.speed))),mov=nd!==o.d;o.d=nd;
+      if(!o.go&&g<st.speed*2.2){o.go=true;snd('cart');}
+      placeLocal(o.m,s,o.d,o.lx,0);o.m.userData.body.position.y=mov?Math.abs(Math.sin(st.t*7))*0.18:0;}
   }}
 function moverHit(o){ // 動く障害物との当たり判定
   if(o.type==='gone'||o.fly)return;
@@ -992,7 +1011,7 @@ function moverHit(o){ // 動く障害物との当たり判定
   if(!hit)return;
   if(st.power>0){const lan=o.type==='lantern';o.fly=true;o.type='gone';popAnko(o.ms[0]);const f=DIRS[st.seg.dir],rv=DIRS[(st.seg.dir+1)%4],side=(Math.random()-.5)*10;
     if(lan)o.m.userData.piv.visible=false;else flying.push({m:o.m,v:new THREE.Vector3(f[0]*18+rv[0]*side,9+Math.random()*4,f[1]*18+rv[1]*side),spin:(Math.random()-.5)*14,life:1.4});
-    snd('smash');st.shake=0.25;emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,0.8,0)),7,{size:.45,spread:6,up:3,life:.6});return;}
+    snd('smash');stat('smash');st.shake=0.25;emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,0.8,0)),7,{size:.45,spread:6,up:3,life:.6});return;}
   gameOver(why);}
 function arrowMesh(seg,d,lane,turn){
   const sh=new THREE.Shape();
@@ -1030,7 +1049,7 @@ let cd=0;
 function showCnt(n){const c=$('cnt');c.textContent=n;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');}
 function go(){reset();state='count';cd=3;showCnt('3');snd('count');Bgm.play('main');$('pauseBtn').classList.remove('hide');}
 // フィーバー: 光ったすきに、この先の道をお祭りの道に作り直す
-function startFever(){
+function startFever(){stat('fever');
   st.fever=true;st.fevA=0;const cur=st.seg,i=segs.indexOf(cur);
   // この先の道を作り直す（空へのぼる道を消しても、次の道を作るときに今の道の高さからもう一度決まる）
   for(const s of segs.slice(i+1))world.remove(s.group);segs.length=i+1;
@@ -1060,17 +1079,17 @@ function act(a){
     const dirv=a==='right'?1:-1;
     const rem=st.seg.len-st.d;
     if((st.seg.turn||st.seg.tee)&&rem<ROADW/2+9&&rem>-ROADW/2){
-      if(st.seg.tee||dirv===st.seg.turn){if(!st.queued)snd('lane');st.queued=dirv;return;}
+      if(st.seg.tee||dirv===st.seg.turn){if(!st.queued){snd('lane');stat('turn');}st.queued=dirv;return;}
     }
     const nl=Math.max(-1,Math.min(1,st.lane+dirv));if(nl===st.lane)return;
     if(st.grounded&&railBetween(st.seg,st.d,st.lane,nl)){snd('bonk');st.wob=0.25;return;} // 柵があると地面では移れない
-    if(!st.grounded){st.spin=dirv;st.spinT=0;snd('spin');}else snd('lane'); // ジャンプ中はくるっと回って横へ
+    if(!st.grounded){st.spin=dirv;st.spinT=0;snd('spin');stat('spin');}else{snd('lane');stat('lane');} // ジャンプ中はくるっと回って横へ
     st.lane=nl;
   }else if(a==='jump'){
-    if(st.grounded){st.vy=9;st.slide=0;st.grounded=false;snd('jump');emit(TEX.puff,player.position,5,{size:.4,spread:2.5,up:.6,life:.35});}
-    else if(!st.tapUsed){st.tapUsed=true;airPulse();} // 空中でタップ: 1回のジャンプで1回、まわりのあんこを集める
+    if(st.grounded){st.vy=9;st.slide=0;st.grounded=false;snd('jump');stat('jump');emit(TEX.puff,player.position,5,{size:.4,spread:2.5,up:.6,life:.35});}
+    else if(!st.tapUsed){st.tapUsed=true;airPulse();stat('tap');} // 空中でタップ: 1回のジャンプで1回、まわりのあんこを集める
   }else if(a==='down'){
-    if(!st.grounded){st.vy=-14;st.stamp=true;} // ジャンプ中の下スライドはスタンプ。着地したところのあんこを集める
+    if(!st.grounded){st.vy=-14;st.stamp=true;stat('stamp');}else stat('duck'); // ジャンプ中の下スライドはスタンプ。着地したところのあんこを集める
     if(st.slide<=0)snd('slide');st.slide=0.75;
   }
 }
@@ -1109,7 +1128,7 @@ function gameOver(reason){
   const d=Math.floor(st.dist);if(d>best){st.newRec=true;best=d;try{localStorage.setItem('taiyakiRunBest',best);}catch(e){}}
   $('reason').textContent=reason;$('fdist').textContent=d;$('fak').textContent=st.anko;$('best').textContent=best;$('newrec').classList.toggle('hide',!st.newRec);
   if(st.fever){st.fever=false;setFever(false);Bgm.play('main');}
-  addTotal(st.anko);
+  addTotal(st.anko);runStats();
   setTimeout(()=>$('over').classList.remove('hide'),600);
 }
 function popAnko(it){ // サングラスでこわすと、あんこが飛び出す
@@ -1171,7 +1190,7 @@ function step(dt){
         continue;
       }
       if(o.type==='glass'){
-        if(!LAB&&!o.got&&Math.abs(o.lane-st.laneX)<0.6&&st.y-(gh||0)<1.6){o.got=true;o.mesh.visible=false;st.power=7;snd('power');flash('サングラス');bump('pw');
+        if(!LAB&&!o.got&&Math.abs(o.lane-st.laneX)<0.6&&st.y-(gh||0)<1.6){o.got=true;o.mesh.visible=false;st.power=7;stat('glass');snd('power');flash('サングラス');bump('pw');
           emit(TEX.star,o.mesh.position,10,{size:.4,spread:5,up:3,life:.6});}
         continue;
       }
@@ -1181,7 +1200,7 @@ function step(dt){
           it.fly=true;hit=true;popAnko(it);const f=DIRS[st.seg.dir],side=(Math.random()-.5)*10+(it.lane===null?0:it.lane*4);const rv=DIRS[(st.seg.dir+1)%4];
           flying.push({m:it.m,v:new THREE.Vector3(f[0]*18+rv[0]*side,9+Math.random()*4,f[1]*18+rv[1]*side),spin:(Math.random()-.5)*14,life:1.4});
           if(it.lane!==null)o.lanes=o.lanes.filter(l=>l!==it.lane);else o.type='gone';}}
-        if(hit){snd('smash');st.shake=0.25;emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,0.8,0)),7,{size:.45,spread:6,up:3,life:.6});}
+        if(hit){snd('smash');stat('smash');st.shake=0.25;emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,0.8,0)),7,{size:.45,spread:6,up:3,life:.6});}
         continue;
       }
       if(!o.lanes)continue;
@@ -1292,6 +1311,26 @@ async function drawSkinList(){
 function addTotal(n){const before=ankoTotal;ankoTotal+=n;try{if(!QS.has('lookview'))localStorage.setItem(LS_TOTAL,ankoTotal);}catch(e){}
   $('ftotal').textContent=ankoTotal;const got=SKINS.filter(k=>k.need>before&&k.need<=ankoTotal);
   const ns=$('newskin');if(got.length){ns.textContent='新しい見た目「'+got.map(k=>k.name).join('」「')+'」がつかえるようになった';ns.classList.remove('hide');}else ns.classList.add('hide');}
+// 記録・実績（2026-12-18 森さん「ジャンプした回数…などを記録して見れるように」）。ミッションはコースごとに挑戦・クリアの回数をもつ（ミッションを作ったら使う）
+const LS_STATS='taiyakiRunStats';
+let stats={};try{stats=JSON.parse(localStorage.getItem(LS_STATS)||'{}')||{};}catch(e){}
+function stat(k,n=1){if(TEST||QS.has('lab'))return;stats[k]=(stats[k]||0)+n;}
+function saveStats(){if(TEST||QS.has('lab')||QS.has('lookview'))return;try{localStorage.setItem(LS_STATS,JSON.stringify(stats));}catch(e){}}
+function runStats(){if(!st||st.counted)return;st.counted=true;stat('plays');stat('distSum',Math.floor(st.dist));saveStats();}
+function missionStat(id,clear){if(TEST||QS.has('lab'))return;const m=(stats.mission=stats.mission||{}),r=(m[id]=m[id]||{tries:0,clears:0});r.tries++;if(clear)r.clears++;saveStats();}
+addEventListener('pagehide',saveStats);
+const REC_ROWS=[['plays','あそんだ回数','回'],['distSum','はしったきょり ごうけい','m'],['best','いちばん長くはしったきょり','m'],['anko','あつめたあんこ ごうけい','こ'],
+  ['jump','ジャンプ','回'],['stamp','ジャンプ中の下スライド','回'],['spin','ジャンプ中のコマ回り','回'],['tap','ジャンプ中のタップ','回'],
+  ['duck','しゃがみ','回'],['lane','左右スライド','回'],['turn','曲がった回数','回'],['fever','フィーバー','回'],['glass','とったサングラス','こ'],['smash','サングラスではじいた障害物','こ']];
+let recFrom='title';
+function openRec(from){recFrom=from;$(from).classList.add('hide');
+  let best=0;try{best=+localStorage.getItem('taiyakiRunBest')||0;}catch(e){}
+  const v={...stats,best,anko:ankoTotal};
+  let h=REC_ROWS.map(([k,n,u])=>'<tr><th>'+n+'</th><td>'+(v[k]||0).toLocaleString()+'<small>'+u+'</small></td></tr>').join('');
+  $('recList').innerHTML='<table class="recT">'+h+'</table>';$('rec').classList.remove('hide');}
+$('recBtn').onclick=()=>openRec('title');
+$('overRec').onclick=()=>openRec('over');
+$('recBack').onclick=()=>{$('rec').classList.add('hide');$(recFrom).classList.remove('hide');};
 let lookFrom='title';
 function openLook(from){lookFrom=from;$(from).classList.add('hide');$('skins').classList.remove('hide');drawSkinList();}
 $('skinBtn').onclick=()=>openLook('title');
@@ -1309,7 +1348,7 @@ function resumeGame(){$('pause').classList.add('hide');try{if(AC)AC.resume();}ca
 const pb=$('pauseBtn');pb.addEventListener('touchstart',e=>e.stopPropagation());pb.addEventListener('touchend',e=>e.stopPropagation());
 pb.addEventListener('mousedown',e=>e.stopPropagation());pb.onclick=e=>{e.stopPropagation();pauseGame();};
 $('pResume').onclick=resumeGame;
-$('pRestart').onclick=()=>{$('pause').classList.add('hide');try{if(AC)AC.resume();}catch(e){}if(st.anko)addTotal(st.anko);go();};
+$('pRestart').onclick=()=>{$('pause').classList.add('hide');try{if(AC)AC.resume();}catch(e){}if(st.anko)addTotal(st.anko);runStats();go();};
 // 一時停止の「そうさ」は、最初の説明に書かないジャンプ中の操作も入れた一覧
 $('pHow').innerHTML='<div class="how"><b>左右スライド</b>　レーンを移動<br><b>曲がり角で左右スライド</b>　曲がる<br><b>タップ</b>　ジャンプ<br><b>下スライド</b>　しゃがむ<br>'
   +'<b>ジャンプ中に左右スライド</b>　くるっと横へ<br><b>ジャンプ中にタップ</b>　空中のあんこ集め<br><b>ジャンプ中に下スライド</b>　地面のあんこ集め<br>'
