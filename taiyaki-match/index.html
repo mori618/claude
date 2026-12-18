@@ -30,7 +30,7 @@ body.onTitle #bgDim{opacity:.35}
 body.onTitle #app{visibility:hidden}
 
 #app{position:relative;z-index:1;width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;align-items:center;
-  padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px);gap:8px}
+  padding:calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 6px);gap:5px}
 
 /* 見出しと情報 */
 .title{font-size:26px;line-height:1.1;letter-spacing:2px;
@@ -52,9 +52,9 @@ body.onTitle #app{visibility:hidden}
 @keyframes pop{50%{transform:scale(1.1)}}
 
 /* 盤：木の台に、クリーム色のマス */
-#boardWrap{position:relative;margin-top:auto;padding:8px;border-radius:16px;
+#boardWrap{position:relative;margin:4px 0;padding:5px;border-radius:14px;
   background:url(img/wood.webp) center/cover;
-  box-shadow:0 0 0 3px #5a2e0a,0 0 0 6px var(--gold),0 0 0 9px #8a4b0f,0 12px 28px rgba(0,0,0,.6)}
+  box-shadow:0 0 0 2px #5a2e0a,0 0 0 5px var(--gold),0 0 0 7px #8a4b0f,0 12px 28px rgba(0,0,0,.6)}
 #board{position:relative;width:calc(var(--cell)*var(--cols,7));height:calc(var(--cell)*var(--rows,8));border-radius:10px;overflow:hidden;
   background:
     repeating-conic-gradient(#fff6e2 0 25%,#f6e3bd 0 50%) 0 0/calc(var(--cell)*2) calc(var(--cell)*2);
@@ -80,15 +80,15 @@ body.onTitle #app{visibility:hidden}
   text-shadow:0 0 16px rgba(255,160,40,.9)}
 #combo.on{animation:comboIn .9s ease-out forwards}
 @keyframes comboIn{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(.92)}30%{transform:translate(-50%,-50%) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
-#comboBar{position:relative;width:70%;height:14px;border-radius:7px;background:rgba(20,6,14,.7);box-shadow:0 0 0 2px #6a3a1a;overflow:hidden;opacity:0;transition:opacity .2s}
+#comboBar{position:relative;width:70%;height:12px;flex:none;border-radius:6px;background:rgba(20,6,14,.7);box-shadow:0 0 0 2px #6a3a1a;overflow:hidden;opacity:0;transition:opacity .2s}
 #comboBar.on{opacity:1}
 #comboBar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a1b,var(--gold))}
 #comboBar span{position:absolute;inset:0;font-size:10px;font-weight:800;line-height:14px;text-align:center;color:#fff;text-shadow:0 1px 2px #5a1e00}
-#msg{min-height:22px;font-size:13px;font-weight:800;color:#ffe0b0;text-align:center;text-shadow:0 1px 3px #000}
+#msg{min-height:17px;line-height:17px;font-size:12px;font-weight:800;color:#ffe0b0;text-align:center;text-shadow:0 1px 3px #000}
 
 /* たい焼きボタン（同じたい焼きを決まった数消すと使える） */
 #powers{display:flex;gap:4px;width:100%;justify-content:center;padding:2px 4px}
-#powers button{position:relative;flex:1;max-width:58px;aspect-ratio:1;border-radius:12px;padding:3px 3px 9px;
+#powers button{position:relative;flex:1;max-width:52px;aspect-ratio:1;border-radius:12px;padding:3px 3px 9px;
   background:linear-gradient(180deg,#5a2a10,#3a1408);box-shadow:0 0 0 2px #6a3a1a,0 3px 0 #2a0e04;overflow:hidden}
 #powers button img{width:100%;height:100%;object-fit:contain;filter:grayscale(.75) brightness(.7);display:block}
 #powers button .g{position:absolute;left:4px;right:4px;bottom:4px;height:5px;border-radius:3px;background:#2a0e04}
@@ -98,7 +98,10 @@ body.onTitle #app{visibility:hidden}
 #powers button:disabled{cursor:default}
 
 /* 下のボタン */
-#foot{display:flex;gap:8px;width:100%;justify-content:center;margin-top:auto;padding-top:6px}
+#foot{display:flex;gap:8px;width:100%;justify-content:center;margin-top:auto;padding:2px 0 3px}
+#foot .btn{padding:6px 16px;font-size:13px}
+#app>.title{font-size:22px}
+#app>.title img{width:26px}
 button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cursor:pointer;color:#fff}
 .btn{padding:9px 16px;border-radius:999px;font-size:14px;background:linear-gradient(180deg,#7a3e1a,#4a1e0a);box-shadow:0 0 0 2px #c58a3a,0 3px 0 #2a0e04}
 .btn:active{transform:translateY(2px);box-shadow:0 0 0 2px #c58a3a,0 1px 0 #2a0e04}
@@ -302,12 +305,16 @@ const bestKey = () => (useCustom ? 'bestTry.' + custom.join('-') : 'best' + kind
 
 function cellSize(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell')) || 44; }
 function layout(){
-  // 画面の幅と高さの両方に収まる大きさにする
-  const app = $('#app');
-  const w = Math.min(app.clientWidth - 20 - 18, 440);
-  const used = $('.title').offsetHeight + $('#info').offsetHeight + $('#msg').offsetHeight + $('#comboBar').offsetHeight + 8 + $('#powers').offsetHeight + $('#foot').offsetHeight + 8*6 + 18 + 30;
-  const h = app.clientHeight - used;
-  const cell = Math.max(30, Math.floor(Math.min(w / COLS, h / ROWS)));
+  // 画面の幅と高さを使い切る大きさにする（盤のまわりのほかの部品を実際に測って、残りを全部盤に回す）
+  const app = $('#app'), wrap = $('#boardWrap'), cs = getComputedStyle(app);
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const gap = parseFloat(cs.rowGap) || 0, RING = 7; // RING = 枠の外側の線（box-shadow）の太さ
+  const kids = [...app.children].filter(e => e !== wrap && !/absolute|fixed/.test(getComputedStyle(e).position) && getComputedStyle(e).display !== 'none');
+  const others = kids.reduce((a, e) => a + e.offsetHeight, 0) + gap * kids.length + 8; // 8 = 盤の上下のすきま
+  const chromeW = wrap.offsetWidth - board.offsetWidth + RING*2, chromeH = wrap.offsetHeight - board.offsetHeight;
+  const w = (Math.min(app.clientWidth, 480) - padX - chromeW) / COLS;
+  const h = (app.clientHeight - padY - others - chromeH - 2) / ROWS;
+  const cell = Math.max(28, Math.min(64, Math.floor(Math.min(w, h))));
   const ds = document.documentElement.style;
   ds.setProperty('--cell', cell + 'px'); ds.setProperty('--cols', COLS); ds.setProperty('--rows', ROWS);
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(grid[r] && grid[r][c]) place(grid[r][c], r, c, false);
