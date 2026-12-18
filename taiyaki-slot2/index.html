@@ -2544,7 +2544,7 @@ async function fxGrant(title,good){
   // ルーレット
   const cand=Object.keys(w).map(k=>({id:k,sym:FX[k].sym?pick(FX_SYMS):null}));
   const p=$('#ask');
-  p.innerHTML=`<div class="dlg"><div class="askT">${title}</div><img class="roulImg ok" src="img/${fxImg(cand[0])}.png" alt=""><div class="roul rw ok" style="font-size:30px">${fxName(cand[0])}</div></div>`;
+  p.innerHTML=`<div class="dlg"><div class="askT"${title.length>11?' style="font-size:21px;white-space:nowrap"':''}>${title}</div><img class="roulImg ok" src="img/${fxImg(cand[0])}.png" alt=""><div class="roul rw ok" style="font-size:30px">${fxName(cand[0])}</div></div>`;
   p.classList.add('show');
   const im=p.querySelector('.roulImg'), el=p.querySelector('.roul');
   cutin('t39','おまけ発生！','rainbow'); Snd.yokoku();
