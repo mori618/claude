@@ -218,7 +218,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 const N = 8;              // 盤の大きさ（8×8）
 const QS = new URLSearchParams(location.search);
 const TIME_LIMIT = Math.max(5, +QS.get('time') || 90); // 「じかん」モードの秒数（確認用に ?time=秒 で変えられる）
-const COMBO_KEEP = 700;  // 消えて落ち終わってから、この時間（ミリ秒）のうちに次をそろえると、れんさがつながる
+const COMBO_KEEP = 1200; // 消えて落ち終わってから、この時間（ミリ秒）のうちに次をそろえると、れんさがつながる
 const SWAP_MS = 170, POP_MS = 260;
 const COMBO_MAX = 10;   // 点数のかけ算は10れんさまで（それより先は×10のまま）
 // たい焼きの種類。本人がえらんだ5種類（2026-12-17）が標準
