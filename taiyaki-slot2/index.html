@@ -78,6 +78,21 @@ header{width:100%;text-align:center;position:relative}
 #fxBar .fx b{font-size:14px}
 #fxBar .fx .left{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:16px;white-space:nowrap}
 #fxBar.in{animation:fxIn .6s cubic-bezier(.2,1.5,.4,1)}
+/* 12-18 強いおまけは金色に光る */
+#fxBar .fx.strong{background:linear-gradient(90deg,rgba(255,210,63,.45),rgba(255,140,40,.3));box-shadow:inset 0 0 0 2px #ffd23f,0 0 14px rgba(255,210,63,.7);animation:fxGlow 1s ease-in-out infinite alternate}
+#fxBar .fx.strong i{display:block;font-style:normal;font-size:10px;font-weight:900;color:#ffd23f;letter-spacing:1px}
+@keyframes fxGlow{to{box-shadow:inset 0 0 0 2px #fff6c0,0 0 22px rgba(255,210,63,.95)}}
+/* 12-18 ほかほか中の得が目で分かる表示 */
+body[data-mode=happy]:not(.fever) .sub{display:inline-block;letter-spacing:0;font:900 13px "M PLUS Rounded 1c",sans-serif;color:#fff;margin-top:4px;padding:3px 14px 4px;border-radius:999px;
+  background:linear-gradient(180deg,#ffb0cc,#ff5a8a);box-shadow:0 2px 0 #8a1740,0 0 0 2px #fff,0 0 16px #ff7aa8;animation:hokaPulse 1.1s ease-in-out infinite alternate}
+@keyframes hokaPulse{to{box-shadow:0 2px 0 #8a1740,0 0 0 2px #fff,0 0 28px #ffb0cc}}
+.hpop{position:fixed;z-index:23;pointer-events:none;transform:translate(-50%,-50%);white-space:nowrap;font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:18px;color:#fff;
+  -webkit-text-stroke:3px #c2185b;paint-order:stroke fill;text-shadow:0 0 10px #ff7aa8;animation:hpopUp 1.5s ease-out forwards}
+@keyframes hpopUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-160%)}}
+.hokaList{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:stretch;animation:bigIn .5s .2s both}
+.hokaList div{background:rgba(255,255,255,.92);color:#8a1740;border-radius:14px;padding:6px 18px;font:900 18px "M PLUS Rounded 1c",sans-serif;display:flex;justify-content:space-between;gap:18px;box-shadow:0 3px 0 #c2185b}
+.hokaList b{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:22px;color:#ff2b6a}
+.hokaSum{margin-top:8px;font:900 16px "M PLUS Rounded 1c",sans-serif;color:#fff;background:rgba(194,24,91,.85);border-radius:12px;padding:4px 14px;animation:bigIn .5s .3s both}
 @keyframes fxIn{30%{box-shadow:0 0 0 3px #fff,0 0 30px #ffd23f;transform:scale(1.03)}}
 
 /* 鉄板がのびる（列が増える） */
@@ -753,7 +768,7 @@ body[data-mode=normal][data-reel=niji] #reelBg div,.sprev.reel-niji span{backgro
   <p>5本のライン（横3本・ななめ2本）で判定します。グラサンたい焼きはWILDで、頭・胴・しっぽ以外の代わりになります。<br>
   左に「頭」、まんなかに「胴」、右に「しっぽ」が横一列に並ぶとジャンボたい焼き（ななめは対象外）。100倍とフィーバー10回。<br>
   <b>何本も同時</b>：ときどき2本・3本・4本のラインが同時にそろう。配当はぜんぶの合計。フィーバー中は起きやすい。<br>
-  <b>おまけ効果</b>：スピンが止まったとき、焼き加減のごほうび、ほかほか・ひえひえの出入り、フィーバー終了のときに、たまに起きる。10回のあいだ、たい焼きが出やすくなる・配当2倍・こげがたまりやすい・フィーバーゲージ2倍・当たりやすい、などの効果が続く。効果は1度に1種類で、続いているあいだは次のおまけは起きない。フィーバー中は減らない。<br>
+  <b>おまけ効果</b>：いつも弱いおまけ（○○が出やすい・○○の配当2倍・こげがたまりやすい・ときめきが出やすい）が1つ付いている。スピンが止まったとき、焼き加減のごほうび、ほかほか・ひえひえの出入り、フィーバー終了のときに、ときどき強いおまけ（フィーバーゲージ2倍・グラサンが出やすい・当たりやすい・ぜんぶ配当2倍）に入れかわる。ひえひえを抜けたときは必ず強いおまけ。どれも10回のあいだ続き、フィーバー中は減らない。<br>
   <b>フィーバーゲージ</b>：当たるとたまり、満タンでフィーバー。大きい当たりほどたくさんたまる。ジャンボとグラサンそろいは一気に満タン。フィーバー中の配当はふだん2倍。ほかほか中のほかほかフィーバーは2.5倍でいちばんおいしい。ひえひえ中のひえひえフィーバーは、当たるたびにひえひえのランプが必ず消える。<br>
   <b>焼き加減</b>：リールの左のこげたい焼きが5つたまると、ごほうび（あんこ・フィーバー・当たりやすくなる・ほかほかやひえひえへの切りかえなど。中身はモードで変わる）。ただし「火力アップ」が出ると、5回のあいだ当たりの半分がこげてしまう。こげが3つそろうと必ず1つ、ハズレでもときどき1つたまる。フィーバー中のこげこげは、フィーバーが2回のびる。<br>
   <b>ほかほかスロット</b>：ときめきがそろうと突入。桜色になり、ハートのたい焼きが多く、うっとりも出る。当たりやすく、配当多め、フィーバーゲージもたまりやすい。上下のピンクのたい焼き5セットが残り。ハズレのときにときどき1セット消え、全部消えたらいつものスロットにもどる。<br>
@@ -833,15 +848,16 @@ const MODE_ODDS = {
 // ひえひえのときは、基本のたい焼きが元気のない子に入れかわる（役と配当は同じ）
 const MODE_IMG = {cool:{basic:'t13',smile:'t05',walk:'t35',tea:'t16'}};
 const symImg = k=>(MODE_IMG[S.mode]&&MODE_IMG[S.mode][k])||SYM[k].img;
-const MODE_PAY = {normal:1,happy:1.3,cool:.7};     // 配当の倍率
-const MODE_FG  = {normal:1,happy:1.5,cool:.55};    // フィーバーゲージのたまりやすさ
-const HAPPY_HIT = 1.3;     // ほかほか中は当たりやすさも上がる
+const MODE_PAY = {normal:.8,happy:1.5,cool:.5};     // 配当の倍率（12-18 ほかほか1.3→1.5。釣り合いはいつも1→.8、ひえひえ.7→.5でとる）
+const MODE_FG  = {normal:.35,happy:3,cool:.2};    // フィーバーゲージのたまりやすさ（12-18 ほかほか1.5→3。いつも1→.35、ひえひえ.55→.2）
+const HAPPY_HIT = 1.5;     // ほかほか中は当たりやすさも上がる（12-18 1.3→1.5）
 /* モードの残り：上下のランプが5セット。ほかほかはハズレのときに、ときどき1セット消える。ひえひえは当たるたびに1セット消える。
    全部消えたら、いつものスロットにもどる */
-const MODE_LIFE = 5, HAPPY_LOSE = .3, COOL_LOSE = .5;    // COOL_LOSE: ひえひえで当たったときにランプが消える確率（フィーバー中は必ず消える）
+const MODE_LIFE = 5, HAPPY_LOSE = .3, COOL_LOSE = .5;    // COOL_LOSE: ひえひえで当たったときにランプが消える確率（フィーバー中は必ず消える）。12-18 フィーバーの当たりが増えて、ひえひえは平均28回→約18回になったので.5のまま
 const LAMP_IMGS = {happy:['t07','t08','t32','t33','t07'], cool:['t15','t14','t13','t05','t15']};
 const MODE_NAME = {normal:'いつものスロット',happy:'ほかほかスロット',cool:'ひえひえスロット'};
-const MODE_SUB = {normal:'TAIYAKI FEVER',happy:'HOKAHOKA SLOT',cool:'HIEHIE SLOT'};
+// 12-18 ほかほか中は、何が良くなっているかを上に出しておく
+const MODE_SUB = {normal:'TAIYAKI FEVER',happy:`ほかほか中　当たり×${HAPPY_HIT}　配当×${MODE_PAY.happy}　ゲージ×${MODE_FG.happy}`,cool:'HIEHIE SLOT'};
 /* フィーバーゲージ：当たるとたまり、満タンでフィーバー */
 const FG_MAX = 100;
 const FG_RATE = 1.5;           // ゲージのたまりやすさ（12-17に1.5倍）
@@ -897,11 +913,11 @@ const RESPIN_OFFER_RATE = 1/3;          // リーチがはずれたとき、焼�
 // 連チャン：当たりが続くほど次が当たりやすく、3連以上でフィーバーチャンス
 const CHAIN_BOOST = [1,1.25,1.5,1.75,2];
 const CHAIN_START = 3;
-const CHAIN_FEVER_RATE = c => c>=5 ? 1 : c===4 ? .5 : .3;
+const CHAIN_FEVER_RATE = c => c>=5 ? .3 : c===4 ? .15 : .08;   // 12-18 フィーバーが強くなったぶん、連チャンからの突入を減らした（1/.5/.3から）
 const CHAIN_FEVER_SPINS = FEVER_SPINS;
 // フィーバー継続：フィーバー中の当たりが多いほど継続しやすい
-const CONT_RATE = h => Math.min(.4,.15+.03*h);
-const CONT_SPINS = 5;
+const CONT_RATE = h => Math.min(.6,.3+.03*h);   // 12-18 15%〜40% → 30%〜60%
+const CONT_SPINS = 10;                          // 12-18 継続で5回 → 10回のびる
 const DU_MAX = 5;                        // もうひと焼きの最大段数
 // もうひと焼きは毎回ではなく「さらにチャンス！」としてたまに出る（大きい当たりほど出やすい）
 const DU_CHANCE = m => m>=4 ? .2 : .08;
@@ -1138,16 +1154,23 @@ const YOKOKU_ODDS = {jumbo:.85,wild:.7,love:.6,matcha:.45,tea:.35,walk:.2,smile:
 // 1回あたりの当選確率（通常時）。fakeは「リーチはずれ」
 const ODDS = {jumbo:.001,wild:.001,love:.0008,matcha:.0022,tea:.0045,walk:.011,smile:.054,basic:.125,fake:.06};
 // フィーバー中の当選確率（配当はFEVER_MULの倍率）
-const FEVER_BOOST = 1.0;
+const FEVER_BOOST = 2.4;   // 12-18 フィーバー中は当たりやすさ2.4倍（約20.8%→約50%）
+const FEVER_BOOST_HAPPY = 3.2;   // 12-18 ほかほかフィーバーは約70%（ほかほかの当たりやすさは上乗せしない）
+const FEVER_BOOST_COOL = 1.6;    // 12-19 ひえひえフィーバーだけ下げる（約50%→約34%）
 // フィーバー中の配当倍率（モードの配当倍率にさらに掛かる）。ほかほかフィーバーは特別に高い
 const FEVER_MUL = {normal:2,happy:2.5,cool:2};
 const FEVER_NAME = {normal:'たい焼き',happy:'ほかほか',cool:'ひえひえ'};
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
 function lottery(){
-  const m=(S.fever>0?FEVER_BOOST:CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)])*(S.boost>0?BOOST_RATE:1)*(S.mode==='happy'?HAPPY_HIT:1);
+  const happy=S.mode==='happy';
+  const m=(S.fever>0?(happy?FEVER_BOOST_HAPPY:S.mode==='cool'?FEVER_BOOST_COOL:FEVER_BOOST):CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)]*(happy?HAPPY_HIT:1))*(S.boost>0?BOOST_RATE:1);
   let r=Math.random();
   const odds={...ODDS,...MODE_ODDS[S.mode]};
-  for(const k in odds){ r-=odds[k]*(k==='fake'?1:m*fxOdds(k)); if(r<0) return k; }
+  const p=k=>odds[k]*(k==='fake'?1:m*fxOdds(k));
+  // 倍率が重なって合計が100%近くになったら、全体をちぢめる（あとの絵柄が出なくなるのを防ぐ）
+  let tot=0; for(const k in odds) tot+=p(k);
+  const sc=tot>.95?.95/tot:1;
+  for(const k in odds){ r-=p(k)*sc; if(r<0) return k; }
   return 'lose';
 }
 // 1本のラインを左から見て、どこまでつながっているか（n列ぶん）
@@ -1412,7 +1435,7 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
       +'<h3>連チャン・フィーバー</h3><table>'
       +[1,2,3,4].map(c=>tr(`${c}連チャン中`,'当たり '+CHAIN_BOOST[c]+'倍')).join('')
       +tt('フィーバーゲージ','当たるとたまる・満タンで突入')
-      +tt('フィーバー中','配当2倍（ほかほか中は2.5倍）・何本も同時にそろいやすい')
+      +tt('フィーバー中',`当たり約${pct(.2075*FEVER_BOOST)}（ほかほか約${pct(.22*FEVER_BOOST_HAPPY)}、ひえひえ約${pct(.212*FEVER_BOOST_COOL)}）・配当2倍（ほかほか中は2.5倍）・何本も同時にそろいやすい`)
       +tr('フィーバー継続',`${pct(CONT_RATE(0))}〜${pct(CONT_RATE(99))}`)
       +`</table><p>当たりの倍率は、通常時と比べた当たりやすさです。フィーバー継続は、フィーバー中の当たり1回ごとに+${pct(CONT_RATE(1)-CONT_RATE(0))}されます。</p><h3>そのほか</h3><table>`
       +tr('焼き直しでそろう',pct(RESPIN_RATE))+tr('もうひと焼きで焼きたて（2倍）','50%')
@@ -1874,6 +1897,7 @@ async function spinInner(){
     if(hasJ){ potWin=S.pot; total+=potWin; S.pot=POT_BASE; }
     if(S.feverTotal>0) S.feverTotal+=total;
     S.lastWin=total;
+    if(S.mode==='happy' && total>0) hokaWin(total);
     // 連チャンのランプは当たりが決まった瞬間に点ける
     const inFever=fv;
     if(inFever) S.feverHits++;
@@ -1953,7 +1977,8 @@ async function spinInner(){
   // おまけ効果：残りを減らしてから、たまに新しく発生（ひえひえは起きやすい）
   if(fxTurn){
     fxTick();
-    if(!(S.feverTotal>0) && !fxActive() && Math.random()<FX_SPIN_RATE*(S.mode==='cool'?3.5:1)) await fxGrant('おまけ発生！');
+    if(!(S.feverTotal>0) && !fxStrongOn() && Math.random()<FX_SPIN_RATE*(S.mode==='cool'?3.5:1)) await fxGrant('強いおまけ発生！');
+    fxWeak();   // 何も付いていなければ、弱いおまけがすぐ付く
   }
   // フィーバーやのびのびタイムが終わっていたら3列にもどす
   await syncReels();
@@ -2221,6 +2246,7 @@ async function addFG(v){
   S.fg=Math.min(FG_MAX,S.fg+v); renderFG();
   const b=$('#fg').getBoundingClientRect(), y=b.bottom-b.height*Math.min(1,S.fg/FG_MAX);
   for(let k=0;k<Math.min(24,6+v/3);k++) spawnSpark(b.left+b.width/2,y,{color:pick(['#ffd23f','#ff9e1b','#ff5a8a','#fff'])});
+  if(S.mode==='happy' && v<FG_MAX) hpop(b.left-26,y,`ゲージ×${MODE_FG.happy}`);
   if(S.fg>=FG_MAX){
     cutin('t30','フィーバーゲージMAX！','rainbow'); Snd.reach(true); flash('#ffd23f'); await sleep(1400);
     S.fg=0; return true;
@@ -2295,11 +2321,11 @@ function gaugeRewards(){
     {k:'boost',w:25, img:'t06', name:'当たりやすくなる！'},
     {k:'fire', w:FIRE_W, img:'t23', name:'火力アップ…'},
   ];
-  if(!fxActive()) list.push({k:'fx',w:30,img:'t39',name:'おまけ発生！'});
+  if(!fxStrongOn()) list.push({k:'fx',w:30,img:'t39',name:'強いおまけ発生！'});
   // ほかほか中は、もどる・ひえひえは出ない。かわりにほかほかが満タンにもどることがある
   if(S.mode==='happy') list.push({k:'refill',w:30,img:'t08',name:'ほかほか満タン！'});
   if(S.mode==='normal'||S.mode==='cool') list.push({k:'happy',w:6,img:'t07',name:'ほかほかスロット！'});
-  if(S.mode==='normal') list.push({k:'cool', w:12,img:'t15',name:'ひえひえスロット…'});
+  // 12-18 こげのごほうびでひえひえに入ることはなくなった
   if(S.mode==='cool')   list.push({k:'normal',w:45,img:'t02',name:'いつものスロット'});
   return list;
 }
@@ -2338,7 +2364,7 @@ async function gaugeReward(){
   if(hit.k==='boost'){ dexEvent('t06'); S.boost=BOOST_SPINS; setMsg(`あつあつタイム！ ${BOOST_SPINS}回のあいだ当たりやすい`,true); }
   if(hit.k==='fever'){ await startFever(CHAIN_FEVER_SPINS); }
   if(hit.k==='happy'||hit.k==='cool'||hit.k==='normal') await changeMode(hit.k);
-  if(hit.k==='fx') await fxGrant('焼き加減のおまけ！');
+  if(hit.k==='fx') await fxGrant('焼き加減の強いおまけ！');
   if(hit.k==='fire'){ S.fire=FIRE_SPINS; shake(false); setMsg(`火力アップ… ${FIRE_SPINS}回のあいだ、当たりがこげやすい`); }
   if(hit.k==='refill'){ dexEvent('t19'); S.life=MODE_LIFE; renderLamps(); burst(innerWidth/2,innerHeight/3,16,{img:'t08'}); setMsg('ほかほか満タン！',true); }
   persist();
@@ -2350,8 +2376,27 @@ function applyMode(){
   if(Snd.ctx && !(S.fever>0) && !document.body.classList.contains('fever')) bgmUpdate();
   if(!(S.fever>0||S.feverTotal>0)) $('#sub').textContent=MODE_SUB[S.mode];
 }
+// 画面の上に、ふわっと上がる文字を出す
+function hpop(x,y,text){ const d=document.createElement('div'); d.className='hpop'; d.textContent=text; d.style.left=x+'px'; d.style.top=y+'px'; document.body.appendChild(d); setTimeout(()=>d.remove(),1600); }
+// ほかほか中の当たり：上乗せされたぶんを見せて、合計を数える
+function hokaWin(total){
+  S.hk=S.hk||{hits:0,gain:0,bonus:0};
+  const bonus=total-Math.round(total/MODE_PAY.happy);
+  S.hk.hits++; S.hk.gain+=total; S.hk.bonus+=bonus;
+  const b=$('#winBox').getBoundingClientRect();
+  if(bonus>0) hpop(b.left+b.width/2,b.bottom+14,`ほかほか +${fmt(bonus)}`);
+}
+// ほかほかが終わるとき、ほかほかで増えたあんこを見せる
+async function happySummary(){
+  const hk=S.hk; S.hk=null;
+  if(!hk||!hk.hits) return;
+  const ov=$('#overlay'); ov.innerHTML=`<div class="bigText t2">ほかほか終了</div><div class="winAmount">当たり${hk.hits}回 +${fmt(hk.gain)}</div><div class="hokaSum">そのうち ほかほかの上乗せ +${fmt(hk.bonus)}</div>`;
+  Snd.win(2); await sleep(2100); [...ov.children].forEach(c=>c.classList.add('out')); await sleep(380); clearOverlay();
+}
 async function changeMode(m){
   if(m===S.mode) return;
+  const prev=S.mode;
+  if(prev==='happy') await happySummary();
   if(S.mode==='cool' && m==='normal') dexEvent('t14');
   if(m==='happy') dexEvent('t12'); if(m==='cool') dexEvent('t05');
   S.mode=m; S.life=MODE_LIFE; applyMode(); renderLamps();
@@ -2359,9 +2404,14 @@ async function changeMode(m){
   refreshImgs();
   const {x,y}=reelsCenter();
   if(m==='happy'){
+    S.hk={hits:0,gain:0,bonus:0};
     flash('#ffc2d8'); Snd.win(2); cutin('t08','ほかほかスロット！','happy');
     rain(50,1400,{img:pick(['t07','t08','t32','t33'])}); for(let i=0;i<40;i++) spawnPetal(true);
-    setMsg('ほかほかスロット！ 配当アップ',true);
+    setMsg('ほかほかスロット！ 当たりやすく、配当もゲージもアップ',true);
+    await sleep(1300);
+    // ほかほかで何が良くなるかを、数字で大きく見せる
+    const ov=$('#overlay'); ov.innerHTML=`<div class="bigText t3 rainbow">ほかほか</div><div class="hokaList"><div>当たりやすさ<b>${HAPPY_HIT}倍</b></div><div>配当<b>${MODE_PAY.happy}倍</b></div><div>フィーバーゲージ<b>${MODE_FG.happy}倍</b></div></div>`;
+    Snd.win(1); await sleep(1900); [...ov.children].forEach(c=>c.classList.add('out')); await sleep(380); clearOverlay();
   }else if(m==='cool'){
     flash('#8fc4ff'); Snd.lose(); Snd.tone(196,.8,'triangle',.1,.2,.7); cutin('t15','ひえひえスロット…','cool');
     for(let i=0;i<40;i++) spawnDrop(true);
@@ -2372,7 +2422,8 @@ async function changeMode(m){
   }
   await sleep(1500);
   // ほかほか・ひえひえに入ったとき／終わったとき、たまにおまけ
-  if(!fxActive() && Math.random()<FX_MODE_RATE) await fxGrant(m==='normal'?'おつかれさまのおまけ！':'おまけ発生！');
+  if(prev==='cool' && m==='normal') await fxGrant('ひえひえ明けの強いおまけ！',true);
+  else if(!fxStrongOn() && Math.random()<FX_MODE_RATE) await fxGrant(m==='normal'?'おつかれさまの強いおまけ！':'強いおまけ発生！');
   persist();
 }
 
@@ -2398,28 +2449,35 @@ async function endFever(){
   const am=document.createElement('div'); am.className='winAmount'; am.textContent='合計 +'+total.toLocaleString(); ov.appendChild(am);
   Snd.win(2); rain(40,1500);
   await sleep(2000); [...ov.children].forEach(c=>c.classList.add('out')); await sleep(380); clearOverlay();
-  await fxGrant('フィーバーのおまけ！');
+  if(Math.random()<FX_FEVER_RATE) await fxGrant('フィーバーの強いおまけ！');
 }
 
 /* ========== 特殊効果（おまけ） ==========
-   スピンが止まったとき・焼き加減のごほうび・ほかほか／ひえひえの出入り・フィーバー終了で、たまに発生。
-   決まった回数のあいだ続く（フィーバー中は減らない）。
-   効果は1度に1種類だけ。続いているあいだは、次のおまけは起きない */
+   弱いおまけはいつも1つ付く（fxWeak）。強いおまけはスピンが止まったとき・焼き加減のごほうび・
+   ほかほか／ひえひえの出入り・フィーバー終了で、ときどき発生して弱いおまけと入れかわる（fxGrant）。
+   決まった回数のあいだ続く（フィーバー中は減らない）。効果は1度に1種類だけ */
 const FX_SPINS = 10, FX_MAX = 1;
 function fxActive(){ return S.fx.length>0; }
-const FX_SPIN_RATE = .02;          // スピンが止まったときに発生する割合（ひえひえは3.5倍）
+/* 12-18 おまけは、ほぼいつも何か付いているようにした。
+   弱いおまけ：効果が切れたら、すぐ次の弱いおまけが自動で付く（ルーレットなし）
+   強いおまけ：これまでどおり、たまに大きく発生する。弱いおまけが付いていても入れかわる
+   ひえひえを抜けたときは、必ず強いおまけ（いい効果が出やすい） */
+function fxStrongOn(){ return S.fx.some(f=>f.st); }   // 強いおまけには st の印を付ける
+const FX_SPIN_RATE = .01;          // スピンが止まったときに強いおまけが発生する割合（ひえひえは3.5倍）。12-18 弱いおまけがいつも付くので.02→.01
 const FX_MODE_RATE = .5;           // ほかほか・ひえひえに入ったとき／終わったとき
+const FX_FEVER_RATE = .35;         // 12-18 フィーバー終了の強いおまけ（弱いおまけはいつも付くので、毎回から35%に）
 const FX_SYMS = ['smile','walk','tea','matcha','love'];
 const FX = {
+  // 弱いおまけ（w）と強いおまけ（strong）。goodはひえひえを抜けたときの重み。しくしくが出やすいは12-18になくした
   more :{w:20, name:s=>`${SYM[s].name}が出やすい`, img:s=>symImg(s), sym:true},
   pay  :{w:14, name:s=>`${SYM[s].name}の配当2倍`, img:s=>symImg(s), sym:true},
   koge :{w:12, name:()=>'こげがたまりやすい', img:()=>'t23'},
-  fg   :{w:12, name:()=>'フィーバーゲージ2倍', img:()=>'t39'},
-  wild :{w:8,  name:()=>'グラサンが出やすい', img:()=>'t30'},
-  hit  :{w:12, name:()=>'当たりやすい', img:()=>'t06'},
-  cry  :{w:8,  name:()=>'しくしくが出やすい', img:()=>'t15'},
   heart:{w:10, name:()=>'ときめきが出やすい', img:()=>'t07'},
-  dbl  :{w:6,  name:()=>'ぜんぶ配当2倍', img:()=>'t04'},
+  fg   :{w:12, good:12, strong:true, name:()=>'フィーバーゲージ2倍', img:()=>'t39'},
+  wild :{w:8,  good:6,  strong:true, name:()=>'グラサンが出やすい', img:()=>'t30'},
+  hit  :{w:12, good:16, strong:true, name:()=>'当たりやすい', img:()=>'t06'},
+  dbl  :{w:6,  good:16, strong:true, name:()=>'ぜんぶ配当2倍', img:()=>'t04'},
+  cry  :{w:0, name:()=>'しくしくが出やすい', img:()=>'t15'},
 };
 const fxOn = (id,sym)=>S.fx.some(f=>f.id===id&&(sym==null||f.sym===sym));
 // 抽選の倍率（当たりやすさ）
@@ -2451,8 +2509,9 @@ function renderFx(){
   // 1枠。効果がないときは灰色のたい焼きと「おまけ効果 なし」
   el.className='';
   const f=S.fx[0];
+  const st=f&&f.st;
   el.innerHTML=f
-    ? `<div class="fx"><img src="img/${fxImg(f)}.png" alt=""><div><b>${fxName(f)}</b></div><small class="left">あと${f.left}回</small></div>`
+    ? `<div class="fx${st?' strong':''}"><img src="img/${fxImg(f)}.png" alt=""><div>${st?'<i>強いおまけ</i>':''}<b>${fxName(f)}</b></div><small class="left">あと${f.left}回</small></div>`
     : `<div class="fx off"><img src="img/t00.png" alt=""><div><b>おまけ効果 なし</b></div></div>`;
 }
 // 1回まわすごとに残りを減らす（フィーバー中は減らない）
@@ -2465,17 +2524,28 @@ function fxTick(){
   renderFx();
 }
 // 効果を1つ決めて、大きく見せてから付ける
-async function fxGrant(title){
+// 弱いおまけを、ルーレットなしで静かに付ける
+function fxWeak(){
   if(fxActive()) return;
-  const w={}; Object.keys(FX).forEach(k=>w[k]=FX[k].w);
+  const w={}; Object.keys(FX).forEach(k=>{ if(!FX[k].strong&&FX[k].w>0) w[k]=FX[k].w; });
   if(S.mode==='happy') w.heart=1;      // もうほかほかなら、ときめきは出にくく
-  if(S.mode==='cool') w.cry=1;
   const id=weighted(w);
-  const f={id,sym:FX[id].sym?pick(FX_SYMS):null,left:FX_SPINS};
+  S.fx=[{id,sym:FX[id].sym?pick(FX_SYMS):null,left:FX_SPINS}];
+  renderFx();
+  const bar=$('#fxBar'); bar.classList.remove('in'); void bar.offsetWidth; bar.classList.add('in');
+  Snd.tone(880,.08,'triangle',.06); Snd.tone(1175,.12,'triangle',.06,.07);
+  persist();
+}
+// 強いおまけ。good:ひえひえを抜けたとき（いい効果が出やすい）
+async function fxGrant(title,good){
+  if(fxStrongOn() && !good) return;   // ひえひえ明けは、強いおまけが付いていても必ず新しく付く
+  const w={}; Object.keys(FX).forEach(k=>{ if(FX[k].strong) w[k]=good?FX[k].good:FX[k].w; });
+  const id=weighted(w);
+  const f={id,sym:FX[id].sym?pick(FX_SYMS):null,left:FX_SPINS,st:1};
   // ルーレット
-  const cand=Object.keys(FX).map(k=>({id:k,sym:FX[k].sym?pick(FX_SYMS):null}));
+  const cand=Object.keys(w).map(k=>({id:k,sym:FX[k].sym?pick(FX_SYMS):null}));
   const p=$('#ask');
-  p.innerHTML=`<div class="dlg"><div class="askT">${title}</div><img class="roulImg ok" src="img/${fxImg(cand[0])}.png" alt=""><div class="roul rw ok" style="font-size:30px">${fxName(cand[0])}</div></div>`;
+  p.innerHTML=`<div class="dlg"><div class="askT"${title.length>11?' style="font-size:21px;white-space:nowrap"':''}>${title}</div><img class="roulImg ok" src="img/${fxImg(cand[0])}.png" alt=""><div class="roul rw ok" style="font-size:30px">${fxName(cand[0])}</div></div>`;
   p.classList.add('show');
   const im=p.querySelector('.roulImg'), el=p.querySelector('.roul');
   cutin('t39','おまけ発生！','rainbow'); Snd.yokoku();
