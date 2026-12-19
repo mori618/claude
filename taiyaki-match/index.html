@@ -16,7 +16,7 @@
   --cream:#fff6e2; --navy:#2a1220; --cell:44px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{height:100%;overflow:hidden;background:var(--navy);font-family:"M PLUS Rounded 1c",sans-serif;color:#fff;touch-action:none}
+html,body{height:100%;overflow:hidden;background:var(--navy);font-family:"M PLUS Rounded 1c",sans-serif;color:#fff;touch-action:none;overscroll-behavior:none}
 body{display:flex;justify-content:center}
 .dg{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif}
 
@@ -687,6 +687,21 @@ function cellAt(e){
   return [r,c];
 }
 const canTouch = () => playing && !locked && !ending;
+// 盤の上の指の動きは、ページのスクロールやブラウザの操作に使わせない（入れかえはpointerで読む）
+board.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
+board.addEventListener('touchmove', e => e.preventDefault(), {passive:false});
+// iPhoneの画面の端からのスワイプなどで「戻る」が起きても、遊んでいる途中で前のページへ行かないようにする。
+// 遊びはじめに同じページの履歴を1つ足しておき、戻る操作はその1つを使わせて、ゲームはそのまま続ける
+let guardOn = false;
+function guardHistory(){ if(guardOn) return; try{ history.pushState({taiyakiMatch:1}, ''); guardOn = true; }catch(e){} }
+addEventListener('popstate', () => {
+  if(!guardOn) return;
+  guardOn = false;
+  if(playing || !$('#endScreen').classList.contains('hide')){
+    guardHistory();
+    if(playing) $('#msg').textContent = 'ゲーム中は「戻る」を止めています';
+  } else history.back(); // タイトル画面では、ふつうに前のページへ戻る
+});
 board.addEventListener('pointerdown', e => {
   if(!canTouch()) return;
   const rc = cellAt(e); if(!rc) return;
@@ -854,7 +869,7 @@ function startGame(){
   $('#titleScreen').classList.add('hide'); $('#endScreen').classList.add('hide');
   $('#msg').textContent = 'となりと入れかえて、3つ以上そろえよう';
   renderPowers(); layout(); newBoard(); locked = true; updateInfo();
-  rankStart();
+  rankStart(); guardHistory();
   countdown();
 }
 // スタート前の3・2・1。おわったら時間を動かしはじめる
