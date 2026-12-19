@@ -209,7 +209,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
   <div class="panel how">
     同じたい焼きを縦か横に3つ以上ならべると消えます。となりどうしをスワイプするか、2つタップすると入れかえられます。<br>
     落ちてくる間も動かせます。消えたあと、下のゲージが残っているうちに次をそろえると、れんさがつながって点数がふえます。<br>
-    同じたい焼きを<span id="needTxt">20</span>こ消すと下のボタンが使えるようになり、押すと盤にあるそのたい焼きがぜんぶ消えます。
+    同じたい焼きを<span id="needTxt">30</span>こ消すと下のボタンが使えるようになり、押すと盤にあるそのたい焼きがぜんぶ消えます。
   </div>
   <button class="start" id="startBtn">はじめる</button>
 </div>
@@ -279,7 +279,7 @@ const TRY = /[?&]try\b/.test(location.search);
 const ALL_IMGS = Array.from({length:43}, (_,i) => 't' + String(i).padStart(2,'0'));
 const PICK_MIN = 3, PICK_MAX = 8;
 // たい焼きボタン：同じたい焼きを POWER_NEED こ消すと使える（確認用に ?need=数 で変えられる）。消した1こにつき POWER_POINT 点
-const POWER_NEED = Math.max(1, +(new URLSearchParams(location.search).get('need')) || 20);
+const POWER_NEED = Math.max(1, +(new URLSearchParams(location.search).get('need')) || 30); // 20から30へ（本人「1.5倍にして溜まりにくく」12-20）
 const POWER_POINT = 20;
 const RUN_POINT = {3:30, 4:60, 5:100}; // 1列の長さごとの点（6以上は5と同じ扱いに＋20ずつ）
 const runPoint = len => RUN_POINT[len] ?? (100 + (len-5)*20);
