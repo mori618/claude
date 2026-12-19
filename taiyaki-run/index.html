@@ -143,6 +143,7 @@ canvas{display:block;width:100%;height:100%}
     <div id="newskin" class="newskin hide"></div>
     <div class="sub hide" id="misInfo"></div>
     <div><button class="btn" id="retry">もういちど</button></div>
+    <div id="retry0w" class="hide"><button class="tbtn" id="retry0">最初から</button></div>
     <div><button class="tbtn" id="overLook">見た目をかえる</button> <button class="tbtn" id="overRec">きろく</button> <button class="tbtn" id="overTitle">タイトル</button></div>
   </div></div>
 </div></div>
@@ -1033,6 +1034,9 @@ let MIS1=[{"n":"夕方の参道","a":0,"b":500,"v":18,"l0":0,"dark":[],"it":[["n
 let misOn=QS.has('mis');
 // 確認用: 区間ごとに始める（MIS_FROM>0 のときは記録・あんこ・回数に数えない）
 let MIS_FROM=+(QS.get('misfrom')||0);
+// チェックポイント（2026-12-19 森さん「チェックポイント制にする 失敗してもチェックポイントからやり直し」）: 区間の頭がチェックポイント
+// やり直すときは、区間の手前に障害物のないまっすぐな道を MIS_LEAD m つける（森さん「最初は少しまっすぐあるように」）
+let MIS_CP=0;const MIS_LEAD=40;
 // ?custom はコース作りツール（editor.html）で作ったコースを試走する（端末に保存したもの）
 let MIS_CUSTOM=false;if(misOn&&QS.has('custom')){try{const c=JSON.parse(localStorage.getItem('taiyakiRunCustom'));if(Array.isArray(c)&&c.length){MIS1=c;MIS_CUSTOM=true;}}catch(e){}}
 if(MIS_CUSTOM){const b=document.createElement('button');b.className='btn';b.textContent='コース作りにもどる';b.style.marginTop='8px';b.onclick=()=>{location.href='./editor.html';};try{const pe=$('retry').parentElement;pe.appendChild(document.createElement('br'));pe.appendChild(b);}catch(e){}}
@@ -1055,7 +1059,10 @@ function bigTorii(seg,d,h){const g=new THREE.Group(),px=ROADW/2+0.55,H=6.2;
   for(const s of[-1,1])box(TORII.black,s*(px+0.85),H+0.6,1.2,0.3,0.4,s*0.16);
   placeLocal(g,seg,d,0,h||0);seg.group.add(g);}
 function misAdd(seg,type,d,m,o){const ob=Object.assign({type,mis:true,mv:true,d,m,ms:[{m,lane:null}]},o);seg.group.add(m);seg.obs.push(ob);placeLocal(m,seg,d,ob.lx||0,ob.h||0);return ob;}
-function misSegInit(seg){const i=gen.misIdx++,S=MIS1[i];
+function misSegInit(seg){
+  if(gen.lead){const S=MIS1[gen.misIdx],f=gen.lead;gen.lead=0; // チェックポイントの手前のまっすぐな道
+    Object.assign(seg,{sec:{n:'',a:f-MIS_LEAD,b:f,v:S.v,l0:S.l0,dark:S.dark,it:[],base:S.base},secI:-1,lead:true,startDist:f-MIS_LEAD,len:MIS_LEAD,base:S.base||0,hill:!!S.base,lvFrom:0,noCheer:true});return;}
+  const i=gen.misIdx++,S=MIS1[i];
   Object.assign(seg,{sec:S,secI:i,startDist:S.a,len:S.b-S.a+(i===MIS1.length-1?80:0),base:S.base||0,hill:!!S.base,lvFrom:0,noCheer:i===1||!!S.base});}
 // 配置図（夏祭りの一夜・作り直し）の1行がそのまま1つのしかけ。動くしかけは、たい焼きが着いたときに配置図のレーンにいるように動く
 function buildMission(seg){const S=seg.sec,a=S.a,A=[-1,0,1],ext=d1=>d1>=S.b?seg.len-(S.b-a)+ROADW/2+1:0;
@@ -1130,10 +1137,11 @@ function misLook(){const on=misOn;
   $('misDark').style.opacity=0;$('fev').classList.toggle('hide',on);}
 let MIS_BG=null;
 function misInfo(){const r=(stats.mission||{}).m1||{tries:0,clears:0};const e=$('misInfo');e.textContent=MIS_CUSTOM?'作ったコースの試走（記録には数えません）':MIS_FROM>0?MIS_FROM+'mからのテスト（記録には数えません）':'夏祭りの一夜　クリア '+r.clears+'回 ／ 挑戦 '+r.tries+'回';e.classList.toggle('hide',!st.mis);}
+function misRetryUI(){const cp=st.cp||0;const rb=$('retry');rb.style.fontSize=cp>0?'19px':'';rb.style.padding=cp>0?'8px 22px':'';rb.innerHTML=cp>0?'チェックポイントから<br><span style="font-size:14px">'+cp+'m</span>':'もういちど';$('retry0w').classList.toggle('hide',!(cp>0));}
 function misClear(){if(!st.alive)return;st.alive=false;state='over';snd('mile');$('pauseBtn').classList.add('hide');flash('ゴール');
   let best=0;if(!NOREC()){try{best=+localStorage.getItem('taiyakiRunMis1Best')||0;}catch(e){}st.newRec=best<5000;try{localStorage.setItem('taiyakiRunMis1Best',5000);}catch(e){}}
   $('reason').textContent=NOREC()?'試走クリア':'ミッションクリア';$('fdist').textContent=MIS_END();$('fak').textContent=st.anko;$('best').textContent=NOREC()?MIS_END():5000;$('newrec').classList.add('hide');
-  addTotal(st.anko);runStats();missionStat('m1',true);misInfo();setTimeout(()=>$('over').classList.remove('hide'),1200);}
+  st.cp=0;addTotal(st.anko);runStats();missionStat('m1',true);misInfo();misRetryUI();setTimeout(()=>$('over').classList.remove('hide'),1200);}
 // ===== ここまでミッション =====
 
 function arrowMesh(seg,d,lane,turn){
@@ -1157,10 +1165,11 @@ let st;
 function reset(){
   if(typeof flying!=='undefined')flying.length=0;pops.length=0;sucks.length=0;for(const r of rings)scene.remove(r.m);rings.length=0;
   for(const s of segs){world.remove(s.group);if(s.branches)for(const b of s.branches)world.remove(b.group);}
-  segs=[];gen={feverLeft:0,lastZone:null,count:0,misIdx:misOn?Math.max(0,MIS1.findIndex(S=>MIS_FROM<S.b)):0};
+  segs=[];const F0=misOn?Math.max(MIS_FROM,MIS_CP):0,I0=misOn?Math.max(0,MIS1.findIndex(S=>F0<S.b)):0;
+  gen={feverLeft:0,lastZone:null,count:0,misIdx:I0,lead:misOn&&F0>0&&MIS1[I0].a===F0?F0:0};
   fill();
   st={seg:segs[0],d:0,lane:0,laneX:0,y:0,vy:0,slide:0,speed:11,dist:0,anko:0,alive:true,queued:0,camYaw:0,t:0,roll:0,power:0,grounded:true,camH:0,fevA:0,fever:false,spin:0,spinT:0,wob:0};
-  if(misOn){st.mis=true;st.secI=-1;const f=MIS_FROM;if(f){st.dist=f;st.d=f-segs[0].sec.a;st.lane=st.laneX=segs[0].sec.l0;}} // ?misfrom=m は確認用（その区間から始める）
+  if(misOn){st.mis=true;st.secI=-1;st.from=F0;const s0=segs[0];if(F0){st.d=s0.lead?0:F0-s0.sec.a;st.dist=s0.startDist+st.d;st.lane=st.laneX=s0.sec.l0;}} // チェックポイントや ?misfrom=m（確認用）から始める
   setFever(false);$('fevfx').className='';updateHUD();
 }
 function updateHUD(){$('dist').textContent=Math.floor(st.dist);$('ak').textContent=st.anko;
@@ -1253,6 +1262,7 @@ function gameOver(reason){
   $('reason').textContent=reason;$('fdist').textContent=d;$('fak').textContent=st.anko;$('best').textContent=best;$('newrec').classList.toggle('hide',!st.newRec);
   if(st.fever){st.fever=false;setFever(false);Bgm.play('main');}
   addTotal(st.anko);runStats();if(st.mis)missionStat('m1',false);misInfo();
+  st.cp=st.mis?Math.max(st.from||0,...MIS1.filter(S=>S.a<=st.dist).map(S=>S.a)):0;misRetryUI();
   setTimeout(()=>$('over').classList.remove('hide'),600);
 }
 function popAnko(it){ // サングラスでこわすと、あんこが飛び出す
@@ -1484,13 +1494,14 @@ $('pBgm').onclick=()=>{Bgm.setOn(!Bgm.on);showPBgm();showBgm();};
 $('pVol').oninput=e=>{Bgm.setVol(+e.target.value/100);if(!Bgm.on&&+e.target.value>0){Bgm.setOn(true);showPBgm();showBgm();}};
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'){if(state==='pause')resumeGame();else pauseGame();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame();});
-$('start').onclick=()=>{unlockAudio();misOn=QS.has('mis');MIS_FROM=+(QS.get('misfrom')||0);$('title').classList.add('hide');go();};
-$('misBtn').onclick=()=>{unlockAudio();misOn=true;MIS_FROM=+(QS.get('misfrom')||0);$('title').classList.add('hide');go();};
+$('start').onclick=()=>{unlockAudio();misOn=QS.has('mis');MIS_FROM=+(QS.get('misfrom')||0);MIS_CP=0;$('title').classList.add('hide');go();};
+$('misBtn').onclick=()=>{unlockAudio();misOn=true;MIS_FROM=+(QS.get('misfrom')||0);MIS_CP=0;$('title').classList.add('hide');go();};
 $('overTitle').onclick=()=>{$('over').classList.add('hide');$('title').classList.remove('hide');};
 // ?mis の確認ページだけ、区間を選んで始めるボタンを出す
 if(QS.has('mis')){const w=$('misCh');w.classList.remove('hide');const t=document.createElement('div');t.textContent='確認用　区間からはじめる';w.appendChild(t);const g=document.createElement('div');g.className='chs';w.appendChild(g);
-  MIS1.forEach((S,i)=>{const b=document.createElement('button');b.className='tbtn';b.innerHTML='<span style="font-size:11px">'+(i+1)+'区間</span><br>'+S.a+'m';b.title=S.n||'';b.onclick=()=>{unlockAudio();misOn=true;MIS_FROM=S.a;$('title').classList.add('hide');go();};g.appendChild(b);});}
-$('retry').onclick=()=>{unlockAudio();$('over').classList.add('hide');go();};
+  MIS1.forEach((S,i)=>{const b=document.createElement('button');b.className='tbtn';b.innerHTML='<span style="font-size:11px">'+(i+1)+'区間</span><br>'+S.a+'m';b.title=S.n||'';b.onclick=()=>{unlockAudio();misOn=true;MIS_FROM=S.a;MIS_CP=0;$('title').classList.add('hide');go();};g.appendChild(b);});}
+$('retry').onclick=()=>{unlockAudio();MIS_CP=st&&st.mis?(st.cp||0):0;$('over').classList.add('hide');go();};
+$('retry0').onclick=()=>{unlockAudio();MIS_CP=0;MIS_FROM=0;$('over').classList.add('hide');go();};
 if(TEST&&QS.has('auto'))setTimeout(()=>$('start').onclick(),300);
 window.__dbg={get st(){return st},act,step,render:()=>renderer.render(scene,camera),start:()=>{$("start").onclick();cd=0.001;},addObs,get segs(){return segs},startFever,groundAt};
 
