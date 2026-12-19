@@ -1156,13 +1156,14 @@ const ODDS = {jumbo:.001,wild:.001,love:.0008,matcha:.0022,tea:.0045,walk:.011,s
 // フィーバー中の当選確率（配当はFEVER_MULの倍率）
 const FEVER_BOOST = 2.4;   // 12-18 フィーバー中は当たりやすさ2.4倍（約20.8%→約50%）
 const FEVER_BOOST_HAPPY = 3.2;   // 12-18 ほかほかフィーバーは約70%（ほかほかの当たりやすさは上乗せしない）
+const FEVER_BOOST_COOL = 1.6;    // 12-19 ひえひえフィーバーだけ下げる（約50%→約34%）
 // フィーバー中の配当倍率（モードの配当倍率にさらに掛かる）。ほかほかフィーバーは特別に高い
 const FEVER_MUL = {normal:2,happy:2.5,cool:2};
 const FEVER_NAME = {normal:'たい焼き',happy:'ほかほか',cool:'ひえひえ'};
 // 焼き加減ゲージ満タン時の当たり（小〜中役が中心）
 function lottery(){
   const happy=S.mode==='happy';
-  const m=(S.fever>0?(happy?FEVER_BOOST_HAPPY:FEVER_BOOST):CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)]*(happy?HAPPY_HIT:1))*(S.boost>0?BOOST_RATE:1);
+  const m=(S.fever>0?(happy?FEVER_BOOST_HAPPY:S.mode==='cool'?FEVER_BOOST_COOL:FEVER_BOOST):CHAIN_BOOST[Math.min(S.chain,CHAIN_BOOST.length-1)]*(happy?HAPPY_HIT:1))*(S.boost>0?BOOST_RATE:1);
   let r=Math.random();
   const odds={...ODDS,...MODE_ODDS[S.mode]};
   const p=k=>odds[k]*(k==='fake'?1:m*fxOdds(k));
@@ -1434,7 +1435,7 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
       +'<h3>連チャン・フィーバー</h3><table>'
       +[1,2,3,4].map(c=>tr(`${c}連チャン中`,'当たり '+CHAIN_BOOST[c]+'倍')).join('')
       +tt('フィーバーゲージ','当たるとたまる・満タンで突入')
-      +tt('フィーバー中',`当たり約${pct(.2075*FEVER_BOOST)}（ほかほか約${pct(.22*FEVER_BOOST_HAPPY)}）・配当2倍（ほかほか中は2.5倍）・何本も同時にそろいやすい`)
+      +tt('フィーバー中',`当たり約${pct(.2075*FEVER_BOOST)}（ほかほか約${pct(.22*FEVER_BOOST_HAPPY)}、ひえひえ約${pct(.212*FEVER_BOOST_COOL)}）・配当2倍（ほかほか中は2.5倍）・何本も同時にそろいやすい`)
       +tr('フィーバー継続',`${pct(CONT_RATE(0))}〜${pct(CONT_RATE(99))}`)
       +`</table><p>当たりの倍率は、通常時と比べた当たりやすさです。フィーバー継続は、フィーバー中の当たり1回ごとに+${pct(CONT_RATE(1)-CONT_RATE(0))}されます。</p><h3>そのほか</h3><table>`
       +tr('焼き直しでそろう',pct(RESPIN_RATE))+tr('もうひと焼きで焼きたて（2倍）','50%')
