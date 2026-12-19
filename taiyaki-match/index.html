@@ -736,19 +736,10 @@ addEventListener('keydown', e => {
 
 /* ===== オンラインのランキング ===== */
 // サイトの /api/scores（Cloudflare Pages Functions）に記録を送る。設定を変えた遊び方（?time= など、えらんだ種類）は送らない
-const RANK_DEMO = /[?&]rankdemo\b/.test(location.search); // 確認用：サーバーなしで見た目だけ出す
 const RANK_OK = !/[?&](time|need|rows|cols)=/.test(location.search);
 const rankBoard = () => `taiyaki-match:${mode}:${kindCount}`;
 let rankToken = null, rankFor = '';
-const demoRows = [['たいやき名人',86420],['もり',61850],['あんこ',52300],['ぱりぱり',47710],['こしあん',39980],['しろあん',31020],['ゆるり',25400],['くりーむ',18760],['まっちゃ',12030],['はじめて',6200]];
 async function rankApi(path, body){
-  if(RANK_DEMO){
-    await new Promise(r => setTimeout(r, 300));
-    const top = demoRows.map(([name, score]) => ({name, score}));
-    if(path === 'start') return {token:'demo'};
-    if(path === 'submit'){ const me = {name: body.name || 'ななし', score: body.score}; top.push(me); top.sort((a,b) => b.score - a.score); return {rank: top.indexOf(me)+1, name: me.name, top: top.slice(0,10)}; }
-    return {top};
-  }
   const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
   try{
     const res = await fetch('/api/scores/' + path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body), signal:ac.signal} : {signal:ac.signal});
