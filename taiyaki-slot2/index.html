@@ -2399,7 +2399,7 @@ async function happySummary(){
   const ov=$('#overlay'); ov.innerHTML=`<div class="bigText t2">ほかほか終了</div><div class="winAmount">当たり${hk.hits}回 +${fmt(hk.gain)}</div><div class="hokaSum">そのうち ほかほかの上乗せ +${fmt(hk.bonus)}</div>`;
   Snd.win(2); await sleep(2100); [...ov.children].forEach(c=>c.classList.add('out')); await sleep(380); clearOverlay();
 }
-async function changeMode(m){
+async function changeMode(m,noBonus){   // noBonus: ひえひえ明けのおまけでほかほかに入ったときは、入ったときのおまけを重ねない
   if(m===S.mode) return;
   const prev=S.mode;
   if(prev==='happy') await happySummary();
@@ -2429,7 +2429,7 @@ async function changeMode(m){
   await sleep(1500);
   // ほかほか・ひえひえに入ったとき／終わったとき、たまにおまけ
   if(prev==='cool') await fxGrant('ひえひえ明けの強いおまけ！',true);
-  else if(!fxStrongOn() && Math.random()<FX_MODE_RATE) await fxGrant(m==='normal'?'おつかれさまの強いおまけ！':'強いおまけ発生！');
+  else if(!noBonus && !fxStrongOn() && Math.random()<FX_MODE_RATE) await fxGrant(m==='normal'?'おつかれさまの強いおまけ！':'強いおまけ発生！');
   persist();
 }
 
@@ -2564,7 +2564,7 @@ async function fxGrant(title,good){
   el.insertAdjacentHTML('afterend',`<div class="askNote" style="font-size:16px;font-weight:800">${toHappy?'そのままほかほかに入る':FX_SPINS+'回のあいだ'}</div>`);
   Snd.win(2); burst(innerWidth/2,innerHeight/2,18); flash('#ffd23f');
   await sleep(1500); p.classList.remove('show'); await sleep(250);
-  if(toHappy){ dexEvent('t24'); persist(); await changeMode('happy'); return; }
+  if(toHappy){ dexEvent('t24'); persist(); await changeMode('happy',true); return; }
   S.fx=[f];
   renderFx();
   const bar=$('#fxBar'); bar.classList.remove('in'); void bar.offsetWidth; bar.classList.add('in');
