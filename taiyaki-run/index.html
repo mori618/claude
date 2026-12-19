@@ -81,7 +81,7 @@ canvas{display:block;width:100%;height:100%}
 .pbtns{display:flex;flex-direction:column;align-items:center;gap:4px}
 .pbtns .btn{margin-top:8px;padding:8px 30px;font-size:20px}
 .pbtns .tbtn{min-width:150px}
-#misCh{margin-top:6px;font-size:13px;font-weight:800;color:#5a3f8a}#misCh .chs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}#misCh .tbtn{margin-top:0;padding:4px 2px;font-size:13px}
+#misSel .mc{margin-top:12px;padding-bottom:10px;border-bottom:2px dashed #e2c9a4}#misSel .mc:last-of-type{border-bottom:0}#misSel .mcs{font-size:13px;color:#7a4518;margin-top:6px}#misSel .mct{margin-top:6px;font-size:13px;font-weight:800;color:#5a3f8a}.chs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}.chs .tbtn{margin-top:0;padding:4px 2px;font-size:13px}
 .vol{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:14px;font-weight:800}
 .vol input{width:130px;accent-color:#e9862c;touch-action:auto}
 #pHow .how{margin-top:4px}
@@ -109,9 +109,14 @@ canvas{display:block;width:100%;height:100%}
       <b>あんこ<span id="fn">200</span>こ</b>　フィーバー
     </div>
     <div><button class="btn" id="start">はしる</button></div>
-    <div><button class="btn misb" id="misBtn">ミッション　夏祭りの一夜</button></div>
-    <div id="misCh" class="hide"></div>
+    <div><button class="btn misb" id="misBtn">ミッションモード</button></div>
     <div><button class="tbtn" id="skinBtn">見た目</button> <button class="tbtn" id="recBtn">きろく</button> <button class="tbtn" id="bgm">BGM オン</button></div>
+  </div></div>
+  <div id="misSel" class="screen hide"><div class="card">
+    <h2 class="sh2">ミッション</h2>
+    <div class="sub">いつも同じコース。失敗したらチェックポイントからやり直せる</div>
+    <div id="misList"></div>
+    <div><button class="tbtn" id="misBack">もどる</button></div>
   </div></div>
   <div id="skins" class="screen hide"><div class="card">
     <h2 class="sh2">見た目</h2>
@@ -1037,8 +1042,14 @@ let MIS_FROM=+(QS.get('misfrom')||0);
 // チェックポイント（2026-12-19 森さん「チェックポイント制にする 失敗してもチェックポイントからやり直し」）: 区間の頭がチェックポイント
 // やり直すときは、区間の手前に障害物のないまっすぐな道を MIS_LEAD m つける（森さん「最初は少しまっすぐあるように」）
 let MIS_CP=0;const MIS_LEAD=40;
+// ミッションモード（2026-12-19 森さん「これから色々コース作る予定なので、ミッションモードにして」）
+// コースを足すときは、コース作りツールの「コードをコピー」の {name, secs} を MISSIONS に1行足す（id は記録の名前なので変えない）
+const MISSIONS=[{id:'m1',name:'夏祭りの一夜',secs:MIS1,deco:true}];
+let MIS_ID='m1',MIS_NAME='夏祭りの一夜',MIS_DECO=true;
+function misUse(id){const m=MISSIONS.find(x=>x.id===id)||MISSIONS[0];MIS_ID=m.id;MIS_NAME=m.name;MIS_DECO=!!m.deco;MIS1=m.secs;}
+const MIS_BK=()=>MIS_ID==='m1'?'taiyakiRunMis1Best':'taiyakiRunMisBest_'+MIS_ID; // 夏祭りの一夜は前からのキーのまま
 // ?custom はコース作りツール（editor.html）で作ったコースを試走する（端末に保存したもの）
-let MIS_CUSTOM=false;if(misOn&&QS.has('custom')){try{const c=JSON.parse(localStorage.getItem('taiyakiRunCustom'));if(Array.isArray(c)&&c.length){MIS1=c;MIS_CUSTOM=true;}}catch(e){}}
+let MIS_CUSTOM=false;if(misOn&&QS.has('custom')){try{const c=JSON.parse(localStorage.getItem('taiyakiRunCustom'));if(Array.isArray(c)&&c.length){MIS1=c;MIS_CUSTOM=true;MIS_ID='custom';MIS_NAME='作ったコース';MIS_DECO=false;}}catch(e){}}
 if(MIS_CUSTOM){const b=document.createElement('button');b.className='btn';b.textContent='コース作りにもどる';b.style.marginTop='8px';b.onclick=()=>{location.href='./editor.html';};try{const pe=$('retry').parentElement;pe.appendChild(document.createElement('br'));pe.appendChild(b);}catch(e){}}
 const MIS_END=()=>MIS1[MIS1.length-1].b;
 const NOREC=()=>MIS_CUSTOM||(!!st&&!!st.mis&&MIS_FROM>0); // 試走のコースは記録・あんこ・回数に数えない
@@ -1069,8 +1080,8 @@ function buildMission(seg){const S=seg.sec,a=S.a,A=[-1,0,1],ext=d1=>d1>=S.b?seg.
   for(const i of S.it){const k=i[0];
     if(k==='hole')seg.holes.push({d0:i[1]-a,d1:i[2]-a+ext(i[2]),lanes:i[3]});
     else if(k==='deck'||k==='crumble')addDeck(seg,i[1]-a,i[2]-a+(i[2]>=S.b?ROADW/2+0.5:0),i[3],i[4],0,0,true,false,k==='crumble'?{mis:1,crk:1,kind:'crk',th:0.9,side:MSM.stoneSide,fall:i[5]}:{mis:1,kind:'stone',th:i[4]+2.2,side:MSM.stoneSide});}
-  if(seg.secI===1)for(let d=8;d<seg.len-6;d+=16)for(const sd of[-1,1]){const m=stallMesh();placeLocal(m,seg,d+(sd>0?8:0),sd*(ROADW/2+2.1)/LANE,0);m.rotation.y+=sd<0?Math.PI/2:-Math.PI/2;seg.group.add(m);}
-  if(seg.secI===2)bigTorii(seg,6);
+  if(MIS_DECO&&seg.secI===1)for(let d=8;d<seg.len-6;d+=16)for(const sd of[-1,1]){const m=stallMesh();placeLocal(m,seg,d+(sd>0?8:0),sd*(ROADW/2+2.1)/LANE,0);m.rotation.y+=sd<0?Math.PI/2:-Math.PI/2;seg.group.add(m);}
+  if(MIS_DECO&&seg.secI===2)bigTorii(seg,6);
   if(seg.secI===MIS1.length-1)bigTorii(seg,S.b-a);
   for(const i of S.it){const k=i[0],m=i[1],d=m-a,gh=l=>deckH(seg,d,l)||0;
     if(k==='noren'||k==='fence'||k==='box'){const lanes=k==='box'?i[2]:A;addObs(seg,k==='noren'?'high':k==='fence'?'low':'wall',d,lanes);const o=seg.obs[seg.obs.length-1],h=gh(lanes[0]);if(h){o.h=h;for(const it of o.ms)it.m.position.y+=h;}if(k==='noren')for(const it of o.ms)it.m.material=NOREN_SEE;}
@@ -1125,7 +1136,7 @@ function misStep(dt){
   // 停電
   const dk=misDarkK(st.dist),f=scene.fog;f.near=32+(3-32)*dk;f.far=78+(15-78)*dk;f.color.setHex(MIS_FOG).lerp(DARK_FOG,dk);$('misDark').style.opacity=dk;
   // 花火（飾り）
-  if((st.dist>2500&&st.dist<3200)||(st.dist>4540&&st.dist<4600)){st.fwT=(st.fwT||0)-dt;if(st.fwT<=0){st.fwT=0.8+Math.random()*0.7;
+  if(MIS_DECO&&((st.dist>2500&&st.dist<3200)||(st.dist>4540&&st.dist<4600))){st.fwT=(st.fwT||0)-dt;if(st.fwT<=0){st.fwT=0.8+Math.random()*0.7;
     emit(TEX.star,segPos(st.seg,st.d+42+Math.random()*12,(Math.random()-.5)*6,15+Math.random()*7),26,{size:1.1,spread:10,up:1,life:1.1,g:1.2});}}
   if(st.dist>=MIS_END())misClear();}
 const MIS_FOG=0xe0a090,DARK_FOG=new THREE.Color(0x0c0818);
@@ -1136,12 +1147,12 @@ function misLook(){const on=misOn;
   sky.visible=!on;sea.material.color.setHex(on?0x5f6aa8:0xffffff); // 夜は昼の雲を消し、海を暗くする
   $('misDark').style.opacity=0;$('fev').classList.toggle('hide',on);}
 let MIS_BG=null;
-function misInfo(){const r=(stats.mission||{}).m1||{tries:0,clears:0};const e=$('misInfo');e.textContent=MIS_CUSTOM?'作ったコースの試走（記録には数えません）':MIS_FROM>0?MIS_FROM+'mからのテスト（記録には数えません）':'夏祭りの一夜　クリア '+r.clears+'回 ／ 挑戦 '+r.tries+'回';e.classList.toggle('hide',!st.mis);}
-function misRetryUI(){const cp=st.cp||0;const rb=$('retry');rb.style.fontSize=cp>0?'19px':'';rb.style.padding=cp>0?'8px 22px':'';rb.innerHTML=cp>0?'チェックポイントから<br><span style="font-size:14px">'+cp+'m</span>':'もういちど';$('retry0w').classList.toggle('hide',!(cp>0));}
+function misInfo(){const r=(stats.mission||{})[MIS_ID]||{tries:0,clears:0};const e=$('misInfo');e.textContent=MIS_CUSTOM?'作ったコースの試走（記録には数えません）':MIS_FROM>0?MIS_FROM+'mからのテスト（記録には数えません）':MIS_NAME+'　クリア '+r.clears+'回 ／ 挑戦 '+r.tries+'回';e.classList.toggle('hide',!st.mis);}
+function misRetryUI(){const cp=st.cp||0;$('overTitle').textContent=st.mis&&!MIS_CUSTOM?'コースをえらぶ':'タイトル';const rb=$('retry');rb.style.fontSize=cp>0?'19px':'';rb.style.padding=cp>0?'8px 22px':'';rb.innerHTML=cp>0?'チェックポイントから<br><span style="font-size:14px">'+cp+'m</span>':'もういちど';$('retry0w').classList.toggle('hide',!(cp>0));}
 function misClear(){if(!st.alive)return;st.alive=false;state='over';snd('mile');$('pauseBtn').classList.add('hide');flash('ゴール');
-  let best=0;if(!NOREC()){try{best=+localStorage.getItem('taiyakiRunMis1Best')||0;}catch(e){}st.newRec=best<5000;try{localStorage.setItem('taiyakiRunMis1Best',5000);}catch(e){}}
-  $('reason').textContent=NOREC()?'試走クリア':'ミッションクリア';$('fdist').textContent=MIS_END();$('fak').textContent=st.anko;$('best').textContent=NOREC()?MIS_END():5000;$('newrec').classList.add('hide');
-  st.cp=0;addTotal(st.anko);runStats();missionStat('m1',true);misInfo();misRetryUI();setTimeout(()=>$('over').classList.remove('hide'),1200);}
+  let best=0;if(!NOREC()){try{best=+localStorage.getItem(MIS_BK())||0;}catch(e){}st.newRec=best<MIS_END();try{localStorage.setItem(MIS_BK(),MIS_END());}catch(e){}}
+  $('reason').textContent=NOREC()?'試走クリア':'ミッションクリア';$('fdist').textContent=MIS_END();$('fak').textContent=st.anko;$('best').textContent=MIS_END();$('newrec').classList.add('hide');
+  st.cp=0;addTotal(st.anko);runStats();missionStat(MIS_ID,true);misInfo();misRetryUI();setTimeout(()=>$('over').classList.remove('hide'),1200);}
 // ===== ここまでミッション =====
 
 function arrowMesh(seg,d,lane,turn){
@@ -1256,12 +1267,12 @@ function gameOver(reason){
   st.alive=false;state='over';snd(st.falling?(st.sky?'fallout':'splash'):'crash');st.shake=0.45;$('pauseBtn').classList.add('hide');
   if(!st.falling){st.knock=1;emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,1,0)),8,{size:.45,spread:5,up:3,life:.7});}
   const f=$('hit');f.style.transition='none';f.style.opacity=.7;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0;});
-  const BK=st.mis?'taiyakiRunMis1Best':'taiyakiRunBest'; // ミッションのさいこうは別にもつ
+  const BK=st.mis?MIS_BK():'taiyakiRunBest'; // ミッションのさいこうは別にもつ
   let best=0;try{best=+localStorage.getItem(BK)||0;}catch(e){}
   const d=Math.floor(st.dist);if(NOREC())best=d;else if(d>best){st.newRec=true;best=d;try{localStorage.setItem(BK,best);}catch(e){}}
   $('reason').textContent=reason;$('fdist').textContent=d;$('fak').textContent=st.anko;$('best').textContent=best;$('newrec').classList.toggle('hide',!st.newRec);
   if(st.fever){st.fever=false;setFever(false);Bgm.play('main');}
-  addTotal(st.anko);runStats();if(st.mis)missionStat('m1',false);misInfo();
+  addTotal(st.anko);runStats();if(st.mis)missionStat(MIS_ID,false);misInfo();
   st.cp=st.mis?Math.max(st.from||0,...MIS1.filter(S=>S.a<=st.dist).map(S=>S.a)):0;misRetryUI();
   setTimeout(()=>$('over').classList.remove('hide'),600);
 }
@@ -1461,7 +1472,7 @@ function openRec(from){recFrom=from;$(from).classList.add('hide');
   let best=0;try{best=+localStorage.getItem('taiyakiRunBest')||0;}catch(e){}
   const v={...stats,best,anko:ankoTotal};
   let h=REC_ROWS.map(([k,n,u])=>'<tr><th>'+n+'</th><td>'+(v[k]||0).toLocaleString()+'<small>'+u+'</small></td></tr>').join('');
-  const mr=(stats.mission||{}).m1;h+='<tr><th>ミッション 夏祭りの一夜</th><td>'+(mr?mr.clears:0)+'<small>回クリア</small> '+(mr?mr.tries:0)+'<small>回挑戦</small></td></tr>';
+  for(const M of MISSIONS){const mr=(stats.mission||{})[M.id];h+='<tr><th>ミッション '+M.name+'</th><td>'+(mr?mr.clears:0)+'<small>回クリア</small> '+(mr?mr.tries:0)+'<small>回挑戦</small></td></tr>';}
   $('recList').innerHTML='<table class="recT">'+h+'</table>';$('rec').classList.remove('hide');}
 $('recBtn').onclick=()=>openRec('title');
 $('overRec').onclick=()=>openRec('over');
@@ -1483,7 +1494,7 @@ function resumeGame(){$('pause').classList.add('hide');try{if(AC)AC.resume();}ca
 const pb=$('pauseBtn');pb.addEventListener('touchstart',e=>e.stopPropagation());pb.addEventListener('touchend',e=>e.stopPropagation());
 pb.addEventListener('mousedown',e=>e.stopPropagation());pb.onclick=e=>{e.stopPropagation();pauseGame();};
 $('pResume').onclick=resumeGame;
-$('pRestart').onclick=()=>{$('pause').classList.add('hide');try{if(AC)AC.resume();}catch(e){}if(st.anko)addTotal(st.anko);runStats();if(st.mis)missionStat('m1',false);go();};
+$('pRestart').onclick=()=>{$('pause').classList.add('hide');try{if(AC)AC.resume();}catch(e){}if(st.anko)addTotal(st.anko);runStats();if(st.mis)missionStat(MIS_ID,false);go();};
 // 一時停止の「そうさ」は、最初の説明に書かないジャンプ中の操作も入れた一覧
 $('pHow').innerHTML='<div class="how"><b>左右スライド</b>　レーンを移動<br><b>曲がり角で左右スライド</b>　曲がる<br><b>タップ</b>　ジャンプ<br><b>下スライド</b>　しゃがむ<br>'
   +'<b>ジャンプ中に左右スライド</b>　くるっと横へ<br><b>ジャンプ中にタップ</b>　空中のあんこ集め<br><b>ジャンプ中に下スライド</b>　地面のあんこ集め<br>'
@@ -1495,11 +1506,20 @@ $('pVol').oninput=e=>{Bgm.setVol(+e.target.value/100);if(!Bgm.on&&+e.target.valu
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'){if(state==='pause')resumeGame();else pauseGame();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame();});
 $('start').onclick=()=>{unlockAudio();misOn=QS.has('mis');MIS_FROM=+(QS.get('misfrom')||0);MIS_CP=0;$('title').classList.add('hide');go();};
-$('misBtn').onclick=()=>{unlockAudio();misOn=true;MIS_FROM=+(QS.get('misfrom')||0);MIS_CP=0;$('title').classList.add('hide');go();};
-$('overTitle').onclick=()=>{$('over').classList.add('hide');$('title').classList.remove('hide');};
-// ?mis の確認ページだけ、区間を選んで始めるボタンを出す
-if(QS.has('mis')){const w=$('misCh');w.classList.remove('hide');const t=document.createElement('div');t.textContent='確認用　区間からはじめる';w.appendChild(t);const g=document.createElement('div');g.className='chs';w.appendChild(g);
-  MIS1.forEach((S,i)=>{const b=document.createElement('button');b.className='tbtn';b.innerHTML='<span style="font-size:11px">'+(i+1)+'区間</span><br>'+S.a+'m';b.title=S.n||'';b.onclick=()=>{unlockAudio();misOn=true;MIS_FROM=S.a;MIS_CP=0;$('title').classList.add('hide');go();};g.appendChild(b);});}
+$('misBtn').onclick=()=>{unlockAudio();if(MIS_CUSTOM){misOn=true;MIS_FROM=+(QS.get('misfrom')||0);MIS_CP=0;$('title').classList.add('hide');go();return;}$('title').classList.add('hide');misSelShow();};
+// コースをえらぶ画面。?mis の確認ページだけ、コースごとに区間から始めるボタンも出す
+function misSelShow(){const L=$('misList');L.innerHTML='';
+  for(const M of MISSIONS){const r=(stats.mission||{})[M.id]||{tries:0,clears:0};let best=0;try{best=+localStorage.getItem(M.id==='m1'?'taiyakiRunMis1Best':'taiyakiRunMisBest_'+M.id)||0;}catch(e){}
+    const len=M.secs[M.secs.length-1].b,w=document.createElement('div');w.className='mc';
+    const b=document.createElement('button');b.className='btn misb';b.textContent=M.name;b.onclick=()=>misStart(M.id,0);w.appendChild(b);
+    const sub=document.createElement('div');sub.className='mcs';sub.textContent=len+'m　チェックポイント'+M.secs.length+'つ　／　クリア '+r.clears+'回　挑戦 '+r.tries+'回　さいこう '+best+'m';w.appendChild(sub);
+    if(QS.has('mis')){const t=document.createElement('div');t.className='mct';t.textContent='確認用　区間からはじめる';w.appendChild(t);const g=document.createElement('div');g.className='chs';w.appendChild(g);
+      M.secs.forEach((S,i)=>{const c=document.createElement('button');c.className='tbtn';c.innerHTML='<span style="font-size:11px">'+(i+1)+'区間</span><br>'+S.a+'m';c.title=S.n||'';c.onclick=()=>misStart(M.id,S.a);g.appendChild(c);});}
+    L.appendChild(w);}
+  $('misSel').classList.remove('hide');}
+function misStart(id,from){unlockAudio();misUse(id);misOn=true;MIS_FROM=from;MIS_CP=0;$('misSel').classList.add('hide');go();}
+$('misBack').onclick=()=>{$('misSel').classList.add('hide');$('title').classList.remove('hide');};
+$('overTitle').onclick=()=>{$('over').classList.add('hide');if(st&&st.mis&&!MIS_CUSTOM)misSelShow();else $('title').classList.remove('hide');};
 $('retry').onclick=()=>{unlockAudio();MIS_CP=st&&st.mis?(st.cp||0):0;$('over').classList.add('hide');go();};
 $('retry0').onclick=()=>{unlockAudio();MIS_CP=0;MIS_FROM=0;$('over').classList.add('hide');go();};
 if(TEST&&QS.has('auto'))setTimeout(()=>$('start').onclick(),300);
