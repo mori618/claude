@@ -148,7 +148,25 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 #endScreen .face{width:110px;margin:0 auto 4px;display:block;animation:bob 1.2s ease-in-out infinite}
 #endScreen .score{font-size:44px;color:var(--gold);text-shadow:0 0 12px rgba(255,200,60,.6);line-height:1.1}
 #endScreen .newBest{color:#ff6b8b;font-weight:800;font-size:15px;animation:blink .5s steps(2) infinite}
-#endScreen .row{display:flex;gap:10px;justify-content:center;margin-top:14px}
+#endScreen .row,#rankScreen .row{display:flex;gap:10px;justify-content:center;margin-top:14px}
+#endScreen.ranked .face{width:72px}
+.rankOpen{margin-top:8px;font-size:13px;padding:6px 16px}
+#rankScreen{background:rgba(20,6,14,.78);z-index:12}
+.rankBox{margin-top:10px}
+.rankBox.hide{display:none}
+.rankForm{display:flex;gap:6px;justify-content:center}
+.rankForm.hide{display:none}
+.rankForm input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 10px;border-radius:10px;border:2px solid #c58a3a;background:#fff6e2;color:#2a1220}
+.rankForm .btn{flex:none;font-size:13px;padding:7px 12px}
+.rankMsg{font-size:12px;color:#ffe0b0;min-height:16px;margin-top:6px}
+.rankList{list-style:none;margin:6px 0 0;padding:0;text-align:left;font-size:14px;max-height:calc(100dvh - 420px);overflow-y:auto}
+#rankScreen .rankList{max-height:calc(100dvh - 200px)}
+.rankList li{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px}
+.rankList li:nth-child(odd){background:rgba(255,255,255,.06)}
+.rankList li.me{background:linear-gradient(90deg,rgba(224,38,63,.75),rgba(224,38,63,.35));box-shadow:0 0 0 1px var(--gold)}
+.rankList .no{width:28px;text-align:right;font-family:"Dela Gothic One","M PLUS Rounded 1c";color:var(--gold)}
+.rankList .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+.rankList .sc{font-family:"Dela Gothic One","M PLUS Rounded 1c";color:var(--gold)}
 </style>
 </head>
 <body class="onTitle">
@@ -180,6 +198,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
     <div class="kinds" id="counts" style="margin-top:8px"></div>
     <div class="best" id="modeHow"></div>
     <div class="best" id="titleBest"></div>
+    <button class="btn rankOpen" id="rankOpen">ランキングを見る</button>
   </div>
   <div class="panel" id="kindPanel">
     <h3>たい焼きの種類（試し用）</h3>
@@ -208,6 +227,15 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
   </div>
 </div>
 
+<div class="screen hide" id="rankScreen">
+  <div class="panel">
+    <h3 id="rankTitle">ランキング</h3>
+    <div class="rankMsg" id="rankScrMsg"></div>
+    <ol class="rankList" id="rankScrList"></ol>
+    <div class="row"><button class="btn" id="rankClose">とじる</button></div>
+  </div>
+</div>
+
 <div class="screen hide" id="endScreen">
   <div class="panel">
     <img class="face" id="endFace" src="img/t39.png" alt="">
@@ -215,6 +243,11 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
     <div class="score dg" id="endScore">0</div>
     <div class="newBest" id="endNew"></div>
     <div class="best" id="endInfo"></div>
+    <div class="rankBox" id="rankBox">
+      <div class="rankForm" id="rankForm"><input id="rankName" maxlength="10" placeholder="ニックネーム" autocomplete="nickname" enterkeyhint="send"><button class="btn on" id="rankSend">ランキングに送る</button></div>
+      <div class="rankMsg" id="rankMsg"></div>
+      <ol class="rankList" id="rankList"></ol>
+    </div>
     <div class="row">
       <button class="btn" id="toTitle">タイトルへ</button>
       <button class="btn on" id="again">もういちど</button>
@@ -700,6 +733,89 @@ addEventListener('keydown', e => {
   showCur();
 });
 
+/* ===== オンラインのランキング ===== */
+// サイトの /api/scores（Cloudflare Pages Functions）に記録を送る。設定を変えた遊び方（?time= など、えらんだ種類）は送らない
+const RANK_DEMO = /[?&]rankdemo\b/.test(location.search); // 確認用：サーバーなしで見た目だけ出す
+const RANK_OK = !/[?&](time|need|rows|cols)=/.test(location.search);
+const rankBoard = () => `taiyaki-match:${mode}:${kindCount}`;
+let rankToken = null, rankFor = '';
+const demoRows = [['たいやき名人',86420],['もり',61850],['あんこ',52300],['ぱりぱり',47710],['こしあん',39980],['しろあん',31020],['ゆるり',25400],['くりーむ',18760],['まっちゃ',12030],['はじめて',6200]];
+async function rankApi(path, body){
+  if(RANK_DEMO){
+    await new Promise(r => setTimeout(r, 300));
+    const top = demoRows.map(([name, score]) => ({name, score}));
+    if(path === 'start') return {token:'demo'};
+    if(path === 'submit'){ const me = {name: body.name || 'ななし', score: body.score}; top.push(me); top.sort((a,b) => b.score - a.score); return {rank: top.indexOf(me)+1, name: me.name, top: top.slice(0,10)}; }
+    return {top};
+  }
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+  try{
+    const res = await fetch('/api/scores/' + path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body), signal:ac.signal} : {signal:ac.signal});
+    const data = await res.json().catch(() => ({}));
+    if(!res.ok) throw Object.assign(new Error(data.error || 'http'), {code: data.error || res.status});
+    return data;
+  } finally { clearTimeout(to); }
+}
+function rankStart(){
+  rankToken = null; rankFor = '';
+  if(!RANK_OK || useCustom) return;
+  const board = rankBoard();
+  rankApi('start', {board}).then(r => { rankToken = r.token; rankFor = board; }).catch(() => {});
+}
+function drawRank(list, rows, me){
+  list.innerHTML = '';
+  rows.forEach((r, i) => {
+    const li = document.createElement('li');
+    if(me && i === me - 1) li.className = 'me';
+    const no = document.createElement('span'); no.className = 'no'; no.textContent = i + 1;
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
+    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = Number(r.score).toLocaleString();
+    li.append(no, nm, sc); list.appendChild(li);
+  });
+}
+function rankEnd(){
+  const box = $('#rankBox'), form = $('#rankForm'), msg = $('#rankMsg');
+  $('#endScreen').classList.remove('ranked'); $('#rankList').innerHTML = '';
+  if(!RANK_OK || useCustom){ box.classList.add('hide'); return; }
+  box.classList.remove('hide');
+  if(!rankToken || rankFor !== rankBoard() || score <= 0){
+    form.classList.add('hide');
+    msg.textContent = score <= 0 ? '' : 'ランキングにつながりませんでした';
+    return;
+  }
+  form.classList.remove('hide'); msg.textContent = '';
+  $('#rankName').value = store.get('rankName', '');
+  $('#rankSend').disabled = false;
+}
+async function rankSend(){
+  const name = $('#rankName').value.trim(), btn = $('#rankSend'), msg = $('#rankMsg');
+  if(!rankToken) return;
+  btn.disabled = true; msg.textContent = '送っています…';
+  store.set('rankName', name);
+  try{
+    const r = await rankApi('submit', {token: rankToken, name, score});
+    rankToken = null;
+    $('#rankForm').classList.add('hide');
+    msg.textContent = r.rank <= 10 ? `${r.rank}位に入りました！` : `${r.rank}位でした`;
+    $('#endScreen').classList.add('ranked');
+    drawRank($('#rankList'), r.top || [], r.rank);
+  }catch(e){
+    btn.disabled = false;
+    msg.textContent = e.code === 'bad_time' ? 'この記録は送れませんでした' : '送れませんでした。もういちど押してみてください';
+  }
+}
+async function openRank(){
+  const scr = $('#rankScreen'), msg = $('#rankScrMsg'), list = $('#rankScrList');
+  $('#rankTitle').textContent = `ランキング　${mode === 'time' ? `じかん${TIME_LIMIT}秒` : 'ひたすら'}・${kindCount}種類`;
+  list.innerHTML = ''; msg.textContent = '読みこんでいます…';
+  scr.classList.remove('hide');
+  try{
+    const r = await rankApi('top?board=' + encodeURIComponent(rankBoard()));
+    msg.textContent = (r.top || []).length ? '' : 'まだ記録がありません';
+    drawRank(list, r.top || []);
+  }catch(e){ msg.textContent = 'ランキングにつながりませんでした'; }
+}
+
 /* ===== 画面の切りかえ ===== */
 const MODE_NAME = {time:`じかん（${TIME_LIMIT}秒）`, free:'ひたすら'};
 function renderTitle(){
@@ -717,6 +833,7 @@ function renderTitle(){
   });
   $('#modeHow').textContent = mode === 'time' ? `${TIME_LIMIT}秒でどこまでスコアをのばせるか` : '時間なし。やめたいときは「おわる」';
   $('#kindPanel').style.display = TRY ? '' : 'none';
+  $('#rankOpen').style.display = (RANK_OK && !useCustom) ? '' : 'none';
   const kb = $('#kinds'); kb.innerHTML = '';
   if(TRY){
     const s = document.createElement('button'); s.textContent = 'いつもの'; s.className = useCustom ? '' : 'on';
@@ -745,6 +862,7 @@ function startGame(){
   $('#titleScreen').classList.add('hide'); $('#endScreen').classList.add('hide');
   $('#msg').textContent = 'となりと入れかえて、3つ以上そろえよう';
   renderPowers(); layout(); newBoard(); locked = true; updateInfo();
+  rankStart();
   countdown();
 }
 // スタート前の3・2・1。おわったら時間を動かしはじめる
@@ -773,6 +891,7 @@ function endGame(){
   $('#endNew').textContent = isNew ? 'さいこう記録！' : '';
   $('#endInfo').textContent = `${MODE_NAME[mode]}　${useCustom?`えらんだ${K}種類の`:`${K}種類の`}さいこう記録　${Math.max(best,score).toLocaleString()}`;
   $('#endFace').src = 'img/' + (isNew ? 't39' : score >= best*.6 ? 't11' : 't13') + '.png';
+  rankEnd();
   $('#endScreen').classList.remove('hide');
   Snd.end();
 }
@@ -824,6 +943,10 @@ $('#pickOk').onclick = () => {
 $('#startBtn').onclick = startGame;
 $('#again').onclick = startGame;
 $('#toTitle').onclick = toTitle;
+$('#rankSend').onclick = rankSend;
+$('#rankName').addEventListener('keydown', e => { e.stopPropagation(); if(e.key === 'Enter') rankSend(); });
+$('#rankOpen').onclick = openRank;
+$('#rankClose').onclick = () => $('#rankScreen').classList.add('hide');
 $('#quitBtn').onclick = () => (playing && mode === 'free') ? endGame() : toTitle();
 const sndLabel = () => { $('#sndBtn').textContent = Snd.on ? '音 オン' : '音 オフ'; $('#sndBtn').classList.toggle('on', Snd.on); };
 $('#sndBtn').onclick = () => { Snd.toggle(); sndLabel(); };
