@@ -2428,7 +2428,7 @@ async function changeMode(m,noBonus){   // noBonus: ひえひえ明けのおま�
   }
   await sleep(1500);
   // ほかほか・ひえひえに入ったとき／終わったとき、たまにおまけ
-  if(prev==='cool') await fxGrant('ひえひえ明けの強いおまけ！',true);
+  if(prev==='cool') await fxGrant('おまけ！',true);
   else if(!noBonus && !fxStrongOn() && Math.random()<FX_MODE_RATE) await fxGrant(m==='normal'?'おつかれさまの強いおまけ！':'強いおまけ発生！');
   persist();
 }
