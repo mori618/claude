@@ -81,7 +81,7 @@ canvas{display:block;width:100%;height:100%}
 .pbtns{display:flex;flex-direction:column;align-items:center;gap:4px}
 .pbtns .btn{margin-top:8px;padding:8px 30px;font-size:20px}
 .pbtns .tbtn{min-width:150px}
-#misSel .mc{margin-top:12px;padding-bottom:10px;border-bottom:2px dashed #e2c9a4}#misSel .mc:last-of-type{border-bottom:0}#misSel .mcs{font-size:13px;color:#7a4518;margin-top:6px}#misSel .mct{margin-top:6px;font-size:13px;font-weight:800;color:#5a3f8a}.chs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}.chs .tbtn{margin-top:0;padding:4px 2px;font-size:13px}
+#misSel .mc{margin-top:12px;padding-bottom:10px;border-bottom:2px dashed #e2c9a4}#misSel .mc:last-of-type{border-bottom:0}#misSel .mcn{font-size:19px;font-weight:900;color:#7a4518}#misSel .mcs{font-size:13px;color:#7a4518;margin-top:6px}#misSel .mct{margin-top:6px;font-size:13px;font-weight:800;color:#5a3f8a}.chs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}.chs .tbtn{margin-top:0;padding:4px 2px;font-size:13px}
 .vol{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:14px;font-weight:800}
 .vol input{width:130px;accent-color:#e9862c;touch-action:auto}
 #pHow .how{margin-top:4px}
@@ -1047,6 +1047,11 @@ let MIS_CP=0;const MIS_LEAD=40;
 const MISSIONS=[{id:'m1',name:'夏祭りの一夜',secs:MIS1,deco:true}];
 let MIS_ID='m1',MIS_NAME='夏祭りの一夜',MIS_DECO=true;
 function misUse(id){const m=MISSIONS.find(x=>x.id===id)||MISSIONS[0];MIS_ID=m.id;MIS_NAME=m.name;MIS_DECO=!!m.deco;MIS1=m.secs;}
+// たどり着いたチェックポイントはコースごとに端末へ保存し、メニューから入りなおしたときもそこから始められる（2026-12-20 森さん「メニュー画面から行った時にもチェックポイントから始められるように」）
+// いちばん先まで行ったチェックポイントを残し、クリアしたら消す。試走と区間ボタンのテストでは保存しない
+const MIS_CPK=id=>'taiyakiRunMisCP_'+id;
+function misCPGet(id){try{return +localStorage.getItem(MIS_CPK(id))||0;}catch(e){return 0;}}
+function misCPSet(id,v){try{if(v>0)localStorage.setItem(MIS_CPK(id),v);else localStorage.removeItem(MIS_CPK(id));}catch(e){}}
 const MIS_BK=()=>MIS_ID==='m1'?'taiyakiRunMis1Best':'taiyakiRunMisBest_'+MIS_ID; // 夏祭りの一夜は前からのキーのまま
 // ?custom はコース作りツール（editor.html）で作ったコースを試走する（端末に保存したもの）
 let MIS_CUSTOM=false;if(misOn&&QS.has('custom')){try{const c=JSON.parse(localStorage.getItem('taiyakiRunCustom'));if(Array.isArray(c)&&c.length){MIS1=c;MIS_CUSTOM=true;MIS_ID='custom';MIS_NAME='作ったコース';MIS_DECO=false;}}catch(e){}}
@@ -1138,6 +1143,7 @@ function misStep(dt){
   // 花火（飾り）
   if(MIS_DECO&&((st.dist>2500&&st.dist<3200)||(st.dist>4540&&st.dist<4600))){st.fwT=(st.fwT||0)-dt;if(st.fwT<=0){st.fwT=0.8+Math.random()*0.7;
     emit(TEX.star,segPos(st.seg,st.d+42+Math.random()*12,(Math.random()-.5)*6,15+Math.random()*7),26,{size:1.1,spread:10,up:1,life:1.1,g:1.2});}}
+  if(!NOREC()){let a=st.from||0;for(const S of MIS1)if(S.a<=st.dist&&S.a>a)a=S.a;if(a>(st.cpSaved||0)){st.cpSaved=a;if(a>misCPGet(MIS_ID))misCPSet(MIS_ID,a);}}
   if(st.dist>=MIS_END())misClear();}
 const MIS_FOG=0xe0a090,DARK_FOG=new THREE.Color(0x0c0818);
 function misLook(){const on=misOn;
@@ -1149,7 +1155,7 @@ function misLook(){const on=misOn;
 let MIS_BG=null;
 function misInfo(){const r=(stats.mission||{})[MIS_ID]||{tries:0,clears:0};const e=$('misInfo');e.textContent=MIS_CUSTOM?'作ったコースの試走（記録には数えません）':MIS_FROM>0?MIS_FROM+'mからのテスト（記録には数えません）':MIS_NAME+'　クリア '+r.clears+'回 ／ 挑戦 '+r.tries+'回';e.classList.toggle('hide',!st.mis);}
 function misRetryUI(){const cp=st.cp||0;$('overTitle').textContent=st.mis&&!MIS_CUSTOM?'コースをえらぶ':'タイトル';const rb=$('retry');rb.style.fontSize=cp>0?'19px':'';rb.style.padding=cp>0?'8px 22px':'';rb.innerHTML=cp>0?'チェックポイントから<br><span style="font-size:14px">'+cp+'m</span>':'もういちど';$('retry0w').classList.toggle('hide',!(cp>0));}
-function misClear(){if(!st.alive)return;st.alive=false;state='over';snd('mile');$('pauseBtn').classList.add('hide');flash('ゴール');
+function misClear(){if(!st.alive)return;if(!NOREC())misCPSet(MIS_ID,0);st.alive=false;state='over';snd('mile');$('pauseBtn').classList.add('hide');flash('ゴール');
   let best=0;if(!NOREC()){try{best=+localStorage.getItem(MIS_BK())||0;}catch(e){}st.newRec=best<MIS_END();try{localStorage.setItem(MIS_BK(),MIS_END());}catch(e){}}
   $('reason').textContent=NOREC()?'試走クリア':'ミッションクリア';$('fdist').textContent=MIS_END();$('fak').textContent=st.anko;$('best').textContent=MIS_END();$('newrec').classList.add('hide');
   st.cp=0;addTotal(st.anko);runStats();missionStat(MIS_ID,true);misInfo();misRetryUI();setTimeout(()=>$('over').classList.remove('hide'),1200);}
@@ -1511,13 +1517,17 @@ $('misBtn').onclick=()=>{unlockAudio();if(MIS_CUSTOM){misOn=true;MIS_FROM=+(QS.g
 function misSelShow(){const L=$('misList');L.innerHTML='';
   for(const M of MISSIONS){const r=(stats.mission||{})[M.id]||{tries:0,clears:0};let best=0;try{best=+localStorage.getItem(M.id==='m1'?'taiyakiRunMis1Best':'taiyakiRunMisBest_'+M.id)||0;}catch(e){}
     const len=M.secs[M.secs.length-1].b,w=document.createElement('div');w.className='mc';
-    const b=document.createElement('button');b.className='btn misb';b.textContent=M.name;b.onclick=()=>misStart(M.id,0);w.appendChild(b);
+    const cp=misCPGet(M.id),nm=document.createElement('div');nm.className='mcn';nm.textContent=M.name;w.appendChild(nm);
+    const b=document.createElement('button');b.className='btn misb';
+    if(cp>0){b.innerHTML='チェックポイントから<br><span style="font-size:13px">'+cp+'m</span>';b.onclick=()=>misStart(M.id,0,cp);w.appendChild(b);
+      const b0=document.createElement('div');const z=document.createElement('button');z.className='tbtn';z.textContent='最初から';z.onclick=()=>misStart(M.id,0,0);b0.appendChild(z);w.appendChild(b0);}
+    else{b.textContent='はじめる';b.onclick=()=>misStart(M.id,0,0);w.appendChild(b);}
     const sub=document.createElement('div');sub.className='mcs';sub.innerHTML=len+'m　チェックポイント '+M.secs.length+'か所<br>クリア '+r.clears+'回　挑戦 '+r.tries+'回　さいこう '+best+'m';w.appendChild(sub);
     if(QS.has('mis')){const t=document.createElement('div');t.className='mct';t.textContent='確認用　区間からはじめる';w.appendChild(t);const g=document.createElement('div');g.className='chs';w.appendChild(g);
       M.secs.forEach((S,i)=>{const c=document.createElement('button');c.className='tbtn';c.innerHTML='<span style="font-size:11px">'+(i+1)+'区間</span><br>'+S.a+'m';c.title=S.n||'';c.onclick=()=>misStart(M.id,S.a);g.appendChild(c);});}
     L.appendChild(w);}
   $('misSel').classList.remove('hide');}
-function misStart(id,from){unlockAudio();misUse(id);misOn=true;MIS_FROM=from;MIS_CP=0;$('misSel').classList.add('hide');go();}
+function misStart(id,from,cp){unlockAudio();misUse(id);misOn=true;MIS_FROM=from;MIS_CP=cp||0;$('misSel').classList.add('hide');go();}
 $('misBack').onclick=()=>{$('misSel').classList.add('hide');$('title').classList.remove('hide');};
 $('overTitle').onclick=()=>{$('over').classList.add('hide');if(st&&st.mis&&!MIS_CUSTOM)misSelShow();else $('title').classList.remove('hide');};
 $('retry').onclick=()=>{unlockAudio();MIS_CP=st&&st.mis?(st.cp||0):0;$('over').classList.add('hide');go();};
