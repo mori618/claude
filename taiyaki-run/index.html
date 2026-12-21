@@ -820,7 +820,7 @@ function buildRoad(seg){
     const cuts=seg.holes.filter(h=>h.lanes.includes(l)).sort((a,b)=>a.d0-b.d0);
     let a=D0;const ivs=[];for(const h of cuts){if(h.d0>a)ivs.push([a,h.d0]);a=Math.max(a,h.d1);}if(a<D1)ivs.push([a,D1]);
     for(const[s0,s1]of ivs){const L=s1-s0,mid=(s0+s1)/2;
-      const bh=seg.hill?seg.base+1.2:0.8,box=bandBox(w,bh,L,seg.hill?MSM.stoneSide:seg.base>0?SKYSIDE_M:misOn&&MIS_ENV.stoneAll?ROCK_SIDE:EDGE_M);placeLocal(box,seg,mid,cx,-bh/2-0.01);g.add(box); // 山の上の広場（ミッション）は石の土台を海まで
+      const hw=seg.hill&&misOn&&MIS_ENV.wood,bh=seg.hill&&!hw?seg.base+1.2:0.8,box=bandBox(w,bh,L,hw?EDGE_M:seg.hill?MSM.stoneSide:seg.base>0?SKYSIDE_M:misOn&&MIS_ENV.stoneAll?ROCK_SIDE:EDGE_M);placeLocal(box,seg,mid,cx,-bh/2-0.01);g.add(box); // 山の上の広場（ミッション）は石の土台を海まで
       const kind=seg.base>0&&!seg.hill?'sky':misOn&&MIS_ENV.stoneAll||(seg.stoneR||[]).some(r=>s0>=r[0]-0.01&&s1<=r[1]+0.01)?'stone':'wood';
       const top=topPlane(w,s0,L,TOPS[kind][li]);const th=new THREE.Group();th.add(top);placeLocal(th,seg,mid,cx,0);g.add(th);
       if(L<ROPE_W*2)continue;
@@ -1150,7 +1150,7 @@ function buildMission(seg){const S=seg.sec,a=S.a,A=[-1,0,1],ext=d1=>d1>=S.b?seg.
     else if(k==='stones')seg.stoneR=(seg.stoneR||[]).concat([[i[1]-a,i[2]-a]]); // 池の飛び石（石の見た目の地面。まわりは穴＝水）
     else if(k==='board')addDeck(seg,i[1]-a,i[2]-a,i[3],i[4],0,0,true,false,null); // 天空の浮いた板（下は空）
     else if(k==='over'){const o=addDeck(seg,i[1]-a,i[2]-a,i[3],i[4],i[5]||0,i[6]||0,false,false,{ov:true});o.over=true;o.op=1;o.mats=[];o.g.traverse(m=>{if(!m.material)return;const cl=x=>{const c=x.clone();c.transparent=true;o.mats.push(c);return c;};m.material=Array.isArray(m.material)?m.material.map(cl):cl(m.material);});} // 下をくぐれる高い板（支柱つき）。i[5]・i[6] は坂の長さ
-    else if(k==='deck'||k==='crumble')addDeck(seg,i[1]-a,i[2]-a+(i[2]>=S.b&&seg.secI===MIS1.length-1?ROADW/2+0.5:0),i[3],i[4],0,0,true,false,k==='crumble'?{mis:1,crk:1,kind:MIS_ENV.wood?'crkW':'crk',th:0.9,side:MIS_ENV.stoneAll?ROCK_SIDE:MIS_ENV.wood?EDGE_M:MSM.stoneSide,fall:i[5]}:{mis:1,kind:MIS_ENV.wood?'wood':'stone',th:i[4]+2.2,side:MIS_ENV.stoneAll?ROCK_SIDE:MIS_ENV.wood?EDGE_M:MSM.stoneSide});}
+    else if(k==='deck'||k==='crumble')addDeck(seg,i[1]-a,i[2]-a+(i[2]>=S.b&&seg.secI===MIS1.length-1?ROADW/2+0.5:0),i[3],i[4],0,0,true,false,k==='crumble'?{mis:1,crk:1,kind:MIS_ENV.wood?'crkW':'crk',th:0.9,side:MIS_ENV.stoneAll?ROCK_SIDE:MIS_ENV.wood?EDGE_M:MSM.stoneSide,fall:i[5]}:{mis:1,kind:MIS_ENV.wood?'wood':'stone',th:MIS_ENV.wood?0.9:i[4]+2.2,side:MIS_ENV.stoneAll?ROCK_SIDE:MIS_ENV.wood?EDGE_M:MSM.stoneSide});}
   if(MIS_ENV.cloudSea&&!seg.lead)for(let d=2;d<seg.len;d+=rnd(4,8)){const sd=Math.random()<.5?-1:1,near=Math.random()<.5;
     const c=new THREE.Sprite(FLOAT_CLOUD),w=near?rnd(2.5,4.5):rnd(6,11);c.scale.set(w,w/2,1);
     c.position.copy(segPos(seg,d,sd*(ROADW/2+(near?rnd(1.5,4):rnd(8,18)))/LANE,near?rnd(-3.5,1.5):rnd(-2,6)));seg.group.add(c);}
