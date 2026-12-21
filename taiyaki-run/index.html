@@ -194,8 +194,11 @@ canvas{display:block;width:100%;height:100%}
     <h2 class="sh2">一時停止</h2>
     <div class="pbtns">
       <button class="btn" id="pResume">つづきから</button>
+      <button class="tbtn hide" id="pCp">チェックポイントから</button>
       <button class="tbtn" id="pRestart">さいしょから</button>
       <button class="tbtn" id="pHowBtn">そうさ</button>
+      <button class="tbtn hide" id="pCourse">コースをえらぶ</button>
+      <button class="tbtn" id="pTitle">タイトルへ</button>
     </div>
     <div id="pHow" class="hide"></div>
     <div class="vol"><button class="tbtn" id="pBgm" style="margin-top:0">BGM オン</button></div>
@@ -211,7 +214,7 @@ canvas{display:block;width:100%;height:100%}
     <div><button class="btn" id="retry">もういちど</button></div>
     <div id="retry0w" class="hide"><button class="tbtn" id="retry0">最初から</button></div>
     <div id="overPickW" class="hide"><button class="tbtn" id="overPick">ほかのチェックポイントを選ぶ</button></div>
-    <div><button class="tbtn" id="overLook">見た目をかえる</button> <button class="tbtn" id="overRec">きろく</button> <button class="tbtn" id="overTitle">タイトル</button></div>
+    <div><button class="tbtn" id="overLook">見た目をかえる</button> <button class="tbtn" id="overRec">きろく</button> <button class="tbtn hide" id="overCourse">コースをえらぶ</button> <button class="tbtn" id="overTitle">タイトル</button></div>
   </div></div>
 </div></div>
 
@@ -1317,7 +1320,7 @@ function misLook(){const on=misOn;
   $('misDark').style.opacity=0;$('fev').classList.toggle('hide',on);}
 let MIS_BG=null,SKY_M0=null,SKY_M1=null;
 function misInfo(){const r=(stats.mission||{})[MIS_ID]||{tries:0,clears:0};const e=$('misInfo');e.textContent=MIS_CUSTOM?'作ったコースの試走（記録には数えません）':MIS_FROM>0?MIS_FROM+'mからのテスト（記録には数えません）':MIS_NAME+'　クリア '+r.clears+'回 ／ 挑戦 '+r.tries+'回';e.classList.toggle('hide',!st.mis);}
-function misRetryUI(){const cp=st.cp||0;$('overPickW').classList.toggle('hide',!(MIS_OVER_PICK&&st.mis&&!MIS_CUSTOM));$('overTitle').textContent=st.mis&&!MIS_CUSTOM?'コースをえらぶ':'タイトル';const rb=$('retry');rb.style.fontSize=cp>0?'19px':'';rb.style.padding=cp>0?'8px 22px':'';rb.innerHTML=cp>0?'チェックポイントから<br><span style="font-size:14px">'+cp+'m</span>':'もういちど';$('retry0w').classList.toggle('hide',!(cp>0));}
+function misRetryUI(){const cp=st.cp||0;$('overPickW').classList.toggle('hide',!(MIS_OVER_PICK&&st.mis&&!MIS_CUSTOM));$('overCourse').classList.toggle('hide',!(st.mis&&!MIS_CUSTOM));const rb=$('retry');rb.style.fontSize=cp>0?'19px':'';rb.style.padding=cp>0?'8px 22px':'';rb.innerHTML=cp>0?'チェックポイントから<br><span style="font-size:14px">'+cp+'m</span>':'もういちど';$('retry0w').classList.toggle('hide',!(cp>0));}
 function misClear(){if(!st.alive)return;st.alive=false;state='over';snd('mile');$('pauseBtn').classList.add('hide');flash('ゴール');
   let best=0;if(!NOREC()){try{best=+localStorage.getItem(MIS_BK())||0;}catch(e){}st.newRec=best<MIS_END();try{localStorage.setItem(MIS_BK(),MIS_END());}catch(e){}}
   $('reason').textContent=NOREC()?'試走クリア':'ミッションクリア';$('fdist').textContent=MIS_END();$('fak').textContent=st.anko;$('best').textContent=MIS_END();$('newrec').classList.add('hide');
@@ -1658,13 +1661,19 @@ const bgmBtn=$('bgm');const showBgm=()=>{bgmBtn.textContent='BGM '+(Bgm.on?'オ�
 bgmBtn.onclick=()=>{Bgm.setOn(!Bgm.on);showBgm();};
 // 一時停止: 遊んでいる間（カウント中も）に止める。つづきからは3秒数えてから
 function pauseGame(){if(state!=='play'&&state!=='count')return;state='pause';cd=0;$('cnt').classList.remove('on');$('msg').style.opacity=0;ts=null;
-  $('pauseBtn').classList.add('hide');$('pHow').classList.add('hide');showPBgm();$('pVol').value=Math.round(Bgm.vol*100);$('pause').classList.remove('hide');
+  $('pauseBtn').classList.add('hide');$('pHow').classList.add('hide');showPBgm();
+  {const f=st.mis?Math.max(MIS_FROM,MIS_CP):0;$('pCp').classList.toggle('hide',!(f>0));$('pCp').textContent='チェックポイントから（'+f+'m）';$('pCourse').classList.toggle('hide',!(st.mis&&!MIS_CUSTOM));}$('pVol').value=Math.round(Bgm.vol*100);$('pause').classList.remove('hide');
   try{if(AC)AC.suspend();}catch(e){}}
 function resumeGame(){$('pause').classList.add('hide');try{if(AC)AC.resume();}catch(e){}state='count';cd=3;showCnt('3');snd('count');$('pauseBtn').classList.remove('hide');}
 const pb=$('pauseBtn');pb.addEventListener('touchstart',e=>e.stopPropagation());pb.addEventListener('touchend',e=>e.stopPropagation());
 pb.addEventListener('mousedown',e=>e.stopPropagation());pb.onclick=e=>{e.stopPropagation();pauseGame();};
 $('pResume').onclick=resumeGame;
-$('pRestart').onclick=()=>{$('pause').classList.add('hide');try{if(AC)AC.resume();}catch(e){}if(st.anko)addTotal(st.anko);runStats();if(st.mis)missionStat(MIS_ID,false);go();};
+function pEnd(){$('pause').classList.add('hide');try{if(AC)AC.resume();}catch(e){}if(st.anko)addTotal(st.anko);runStats();if(st.mis)missionStat(MIS_ID,false);if(st.fever){st.fever=false;setFever(false);}}
+$('pRestart').onclick=()=>{pEnd();MIS_CP=0;MIS_FROM=0;go();};
+$('pCp').onclick=()=>{pEnd();go();}; // 始めたチェックポイントからやり直す
+function pQuit(){pEnd();state='title';cd=0;$('cnt').classList.remove('on');Bgm.play('main');reset();step(0);}
+$('pTitle').onclick=()=>{pQuit();$('title').classList.remove('hide');};
+$('pCourse').onclick=()=>{pQuit();misSelShow();};
 // 一時停止の「そうさ」は、最初の説明に書かないジャンプ中の操作も入れた一覧
 $('pHow').innerHTML='<div class="how"><b>左右スライド</b>　レーンを移動<br><b>曲がり角で左右スライド</b>　曲がる<br><b>タップ</b>　ジャンプ<br><b>下スライド</b>　しゃがむ<br>'
   +'<b>ジャンプ中に左右スライド</b>　くるっと横へ<br><b>ジャンプ中にタップ</b>　空中のあんこ集め<br><b>ジャンプ中に下スライド</b>　地面のあんこ集め<br>'
@@ -1711,9 +1720,11 @@ $('overPick').onclick=()=>{$('over').classList.add('hide');misCPShow(MIS_ID);};
 $('mcpBack').onclick=()=>{$('misCP').classList.add('hide');misSelShow();};
 function misStart(id,from,cp){unlockAudio();misUse(id);misOn=true;MIS_FROM=from;MIS_CP=cp||0;$('misSel').classList.add('hide');$('misCP').classList.add('hide');go();}
 $('misBack').onclick=()=>{$('misSel').classList.add('hide');$('title').classList.remove('hide');};
-$('overTitle').onclick=()=>{$('over').classList.add('hide');if(st&&st.mis&&!MIS_CUSTOM)misSelShow();else $('title').classList.remove('hide');};
+$('overTitle').onclick=()=>{$('over').classList.add('hide');$('title').classList.remove('hide');};
+$('overCourse').onclick=()=>{$('over').classList.add('hide');misSelShow();};
 $('retry').onclick=()=>{unlockAudio();MIS_CP=st&&st.mis?(st.cp||0):0;$('over').classList.add('hide');go();};
 $('retry0').onclick=()=>{unlockAudio();MIS_CP=0;MIS_FROM=0;$('over').classList.add('hide');go();};
+['start','misBtn','skinBtn','recBtn'].forEach(id=>{const f=$(id).onclick;$(id).onclick=e=>{$('tHow').classList.add('hide');f(e);};});
 if(TEST&&QS.has('auto'))setTimeout(()=>$('start').onclick(),300);
 window.__dbg={get st(){return st},act,step,render:()=>renderer.render(scene,camera),start:()=>{$("start").onclick();cd=0.001;},addObs,get segs(){return segs},startFever,groundAt};
 
