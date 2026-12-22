@@ -1266,7 +1266,7 @@ function tmStep(dt){const S=st.seg.sec||{},tm=st.seg.lead?null:S.tm;
   if(S.sign&&!st.seg.lead&&st.tmSeg!==st.seg){st.tmSeg=st.seg;flash(S.sign,true);msgT=2.2;}
   let wk=1,pk=1;if(TM_K[tm]&&st.d>12){[wk,pk]=TM_K[tm];}
   if(st.wFreeze>0){st.wFreeze-=dt;wk=0;}if(st.pFreeze>0){st.pFreeze-=dt;pk=0;}
-  // 時間逆行: 0.4秒止まってカメラが後ろを向く → 後ろへふつうの速さで戻される（back m）→ 0.4秒止まって前を向き、また走る
+  // 時間逆行: 0.4秒止まる → 後ろへふつうの速さで戻される（back m）→ 0.4秒止まって、また走る。カメラは前を向いたまま
   // 戻される間も操作できて当たり判定もある。通りすぎた障害物が前から来るのをよける。ふりこと歯車は逆に回る
   if(st.rw){const r=st.rw;r.t+=dt;
     if(r.ph==='stop'){pk=0;wk=0;if(r.t>=0.4){r.ph='back';r.t=0;}}
@@ -1278,7 +1278,7 @@ function tmStep(dt){const S=st.seg.sec||{},tm=st.seg.lead?null:S.tm;
   for(const s of segs.slice(0,2))for(const gr of s.gears||[])gr.g.rotation.z+=dt*0.6*gr.dir*st.wk;
   for(const o of st.seg.obs){
     if(o.type==='bell'&&!o.done&&st.d>=o.d){o.done=true;snd('mile');o.m.userData.b.rotation.z=0.5;if(tm==='stopP'){st.pFreeze=1.4;flash('たい焼きがとまる',true);}else{st.wFreeze=3.0;flash('ふりこがとまる',true);}}
-    if(o.type==='rwd'&&!o.done&&st.d>=o.d){o.done=true;st.rw={t:0,ph:'stop',d0:st.d,back:o.back};o.m.visible=false;emit(TEX.star,o.m.position.clone().add(new THREE.Vector3(0,3,0)),10,{size:.5,spread:5,up:2,life:.6});/* 門は消える（後ろを向いたカメラの前にかぶらないように） */snd('turn');flash('まきもどし',true);msgT=1.2;}
+    if(o.type==='rwd'&&!o.done&&st.d>=o.d){o.done=true;st.rw={t:0,ph:'stop',d0:st.d,back:o.back};snd('turn');flash('まきもどし',true);msgT=1.2;}
     if(o.type==='bell'&&o.done){const b=o.m.userData.b;b.rotation.z*=Math.max(0,1-dt*2);}
     if(o.type==='warp'&&!o.done&&st.d>=o.d){o.done=true;if(Math.abs(st.laneX-o.lx)<0.5){st.d+=o.jump;st.dist+=o.jump;st.lane=st.laneX=o.to;snd('power');flash('タイムスリップ',true);msgT=1.2;const w=$('tmFx');if(w){w.className='warp';st.wFlash=0.25;}}}
     if(o.rew&&!o.fl&&st.d>o.d+1.5){o.fl={t:0,d0:o.d,l0:o.lanes.slice()};o.lanes=null;snd('turn');}
@@ -1500,7 +1500,6 @@ function endFever(){st.fever=false;Bgm.play('main');setFever(false);
 // 入力
 function act(a){
   if(!st||!st.alive||state!=='play')return;
-  if(st.rw&&(a==='left'||a==='right'))a=a==='left'?'right':'left'; // 時間逆行の巻き戻し中はカメラが後ろを向くので、画面の左右に合わせて入れかえる
   if(a==='left'||a==='right'){
     const dirv=a==='right'?1:-1;
     const rem=st.seg.len-st.d;
@@ -1657,7 +1656,7 @@ function step(dt){
   if(st.knock){st.knock=Math.max(0,st.knock-dt*2);p.y+=Math.sin((1-st.knock)*Math.PI)*0.8;}
   player.position.copy(p);
   player.visible=!(st.falling&&st.y+(st.seg.base||0)<=-1.5);
-  const target=headingAngle(st.seg.dir)+(st.rw&&st.rw.ph!=='end'?Math.PI:0); // 時間逆行の巻き戻し中は、進む向き（後ろ）を見る
+  const target=headingAngle(st.seg.dir);
   let diff=target-st.camYaw;while(diff>Math.PI)diff-=2*Math.PI;while(diff<-Math.PI)diff+=2*Math.PI;
   st.camYaw+=diff*Math.min(1,dt*8);
   player.rotation.y=st.camYaw;
