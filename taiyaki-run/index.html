@@ -63,7 +63,7 @@ canvas{display:block;width:100%;height:100%}
 @media (max-width:350px){.tlogo b{font-size:31px}.tfoot{gap:5px;padding-left:12px;padding-right:12px}.tfoot .tbtn{font-size:12px}}
 .btn{margin-top:14px;font-family:inherit;font-size:22px;font-weight:900;color:#fff;background:#e9862c;border:4px solid #7a4518;border-radius:18px;padding:10px 40px;box-shadow:0 5px 0 #7a4518;cursor:pointer}
 .btn.misb{font-size:17px;padding:8px 18px;margin-top:10px;background:#5a3f8a;border-color:#2e1f4a;box-shadow:0 5px 0 #2e1f4a}
-#tmFx{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s,background .25s}#tmFx.slow{opacity:1;background:radial-gradient(ellipse 85% 80% at 50% 55%,rgba(80,140,255,0) 55%,rgba(80,140,255,.35) 100%)}#tmFx.fast{opacity:1;background:radial-gradient(ellipse 85% 80% at 50% 55%,rgba(255,140,40,0) 55%,rgba(255,140,40,.35) 100%)}#tmFx.stop{opacity:1;background:rgba(60,60,80,.28)}#tmFx.warp{opacity:1;transition:none;background:rgba(220,250,255,.85)}
+#tmFx{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s,background .25s}#tmFx.slow{opacity:1;background:radial-gradient(ellipse 85% 80% at 50% 55%,rgba(80,140,255,0) 55%,rgba(80,140,255,.35) 100%)}#tmFx.fast{opacity:1;background:radial-gradient(ellipse 85% 80% at 50% 55%,rgba(255,140,40,0) 55%,rgba(255,140,40,.35) 100%)}#tmFx.stop{opacity:1;background:rgba(60,60,80,.28)}#tmFx.rew{opacity:1;background:repeating-linear-gradient(0deg,rgba(255,255,255,0) 0 6px,rgba(255,255,255,.10) 6px 8px),radial-gradient(ellipse 85% 80% at 50% 55%,rgba(150,80,230,.12) 50%,rgba(150,80,230,.5) 100%)}#tmFx.warp{opacity:1;transition:none;background:rgba(220,250,255,.85)}
 #misDark{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 80% 75% at 50% 60%,rgba(8,4,20,.3) 0%,rgba(8,4,20,.55) 50%,rgba(6,3,14,.93) 100%)}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #7a4518}
 .big{font-size:42px;font-weight:900;color:#c9661c;margin:6px 0}
@@ -1185,7 +1185,7 @@ const ENVS={night:{img:'msSky',fog:0xe0a090,hemi:[0xffc8b8,0.5],sun:[0xffc0a0,0.
   clock:{grad:['#3a3466','#8f7bb8','#f2d6a2'],fog:0xd8c4c8,hemi:[0xfff0e0,0.6],sun:[0xffe8c8,0.46],sea:0x6a6488,lant:false,clock:1}}; // 時間の試しコース: 夕方の時計塔と歯車の通り
 let MIS_ENV=ENVS.night;
 const PAD_M=new THREE.MeshBasicMaterial({map:IMG('msLotus'),transparent:true,alphaTest:0.1,side:THREE.DoubleSide,depthWrite:false}),REED_M=new THREE.MeshLambertMaterial({color:0x7a8a3c});
-const MIS_M4=[{"n":"スロー：ふりこ","sign":"スロー：ふりこだけゆっくり","a":0,"b":160,"v":15,"l0":0,"dark":[],"it":[["pend",40,0],["pend",70,1.6],["pend",100,3.1],["pend",130,4.4]],"tm":"slowW"},{"n":"スロー：両方","sign":"スロー：たい焼きもゆっくり","a":160,"b":320,"v":15,"l0":0,"dark":[],"it":[["pend",200,0],["pend",230,1.6],["pend",260,3.1],["pend",290,4.4]],"tm":"slowP"},{"n":"早送り：ふりこ","sign":"早送り：ふりこだけはやい","a":320,"b":480,"v":15,"l0":0,"dark":[],"it":[["pend",360,0],["pend",390,1.6],["pend",420,3.1],["pend",450,4.4]],"tm":"fastW"},{"n":"早送り：両方","sign":"早送り：たい焼きもはやい","a":480,"b":650,"v":15,"l0":0,"dark":[],"it":[["pend",520,0],["pend",550,1.6],["pend",580,3.1],["pend",610,4.4]],"tm":"fastP"},{"n":"停止：ふりこ","sign":"停止：鐘でふりこが止まる","a":650,"b":820,"v":15,"l0":0,"dark":[],"it":[["bell",678],["pend",695,0.5],["pend",708,2.2],["pend",721,4.0],["bell",758],["pend",775,1.2],["pend",788,3.0],["pend",801,5.0]],"tm":"stopW"},{"n":"停止：たい焼き","sign":"停止：鐘でたい焼きが止まる","a":820,"b":990,"v":15,"l0":0,"dark":[],"it":[["bell",851],["pend",860,0.3],["bell",911],["pend",920,2.0],["bell",961],["pend",970,4.1]],"tm":"stopP"},{"n":"時間逆行","sign":"時間逆行：とおった箱がもどる","a":990,"b":1190,"v":15,"l0":0,"dark":[],"it":[["rew",1020,[0],40,[-1]],["rew",1080,[-1,1],40,[0,1]],["rew",1140,[1],40,[0]]],"tm":"rew"},{"n":"かこ・みらいの門","sign":"かこの門とみらいの門をえらぶ","a":1190,"b":1370,"v":15,"l0":0,"dark":[],"it":[["gate",1220],["pg",1260,"box",[0,1]],["pg",1282,"box",[-1]],["pg",1304,"box",[0]],["pg",1326,"box",[-1,1]],["fg",1260,"fence"],["fg",1285,"noren"],["fg",1310,"fence"],["fg",1335,"noren"]],"tm":"gate"},{"n":"未来のかげ","sign":"未来のかげ：うすい影が本物になる","a":1370,"b":1570,"v":15,"l0":0,"dark":[],"it":[["ghost",1410,"box",[0]],["ghost",1435,"fence"],["ghost",1460,"box",[-1,1]],["ghost",1485,"noren"],["ghost",1510,"box",[0,1]],["ghost",1535,"fence"]],"tm":"ghost"},{"n":"タイムスリップ","sign":"タイムスリップ：輪をくぐると先へ","a":1570,"b":1830,"v":15,"l0":0,"dark":[],"it":[["warp",1610,1,150,1],["box",1640,[0,1],0.0],["box",1670,[-1,0],0.0],["box",1700,[0,1],0.0],["box",1730,[-1],0.0],["box",1795,[0],0.0]],"tm":"warp"}];
+const MIS_M4=[{"n":"スロー：ふりこ","sign":"スロー：ふりこだけゆっくり","a":0,"b":160,"v":15,"l0":0,"dark":[],"it":[["pend",40,0],["pend",70,1.6],["pend",100,3.1],["pend",130,4.4]],"tm":"slowW"},{"n":"スロー：両方","sign":"スロー：たい焼きもゆっくり","a":160,"b":320,"v":15,"l0":0,"dark":[],"it":[["pend",200,0],["pend",230,1.6],["pend",260,3.1],["pend",290,4.4]],"tm":"slowP"},{"n":"早送り：ふりこ","sign":"早送り：ふりこだけはやい","a":320,"b":480,"v":15,"l0":0,"dark":[],"it":[["pend",360,0],["pend",390,1.6],["pend",420,3.1],["pend",450,4.4]],"tm":"fastW"},{"n":"早送り：両方","sign":"早送り：たい焼きもはやい","a":480,"b":650,"v":15,"l0":0,"dark":[],"it":[["pend",520,0],["pend",550,1.6],["pend",580,3.1],["pend",610,4.4]],"tm":"fastP"},{"n":"停止：ふりこ","sign":"停止：鐘でふりこが止まる","a":650,"b":820,"v":15,"l0":0,"dark":[],"it":[["bell",678],["pend",695,0.5],["pend",708,2.2],["pend",721,4.0],["bell",758],["pend",775,1.2],["pend",788,3.0],["pend",801,5.0]],"tm":"stopW"},{"n":"停止：たい焼き","sign":"停止：鐘でたい焼きが止まる","a":820,"b":990,"v":15,"l0":0,"dark":[],"it":[["bell",851],["pend",860,0.3],["bell",911],["pend",920,2.0],["bell",961],["pend",970,4.1]],"tm":"stopP"},{"n":"もどってくる箱","sign":"とおった箱がうしろから飛んでくる","a":990,"b":1190,"v":15,"l0":0,"dark":[],"it":[["rew",1020,[0],40,[-1]],["rew",1080,[-1,1],40,[0,1]],["rew",1140,[1],40,[0]]],"tm":"rew"},{"n":"時間逆行","sign":"時間逆行：門をくぐると時間がもどる","a":1190,"b":1400,"v":15,"l0":0,"dark":[],"tm":"rwd","it":[["pend",1230,0.4],["box",1252,[0,1],0.0],["pend",1274,2.3],["box",1294,[-1],0.0],["rwd",1308,3],["box",1330,[-1,0],0.0],["pend",1350,1.1],["rwd",1370,2.4]]}];
 // ===== 時間の試しコース（2026-12-22 森さん「色んな仕組み試すコース作ってみて遊んでみたいな 時間系」）=====
 // 仕上げたステージではなく、仕掛けをさわって選ぶための試し場。区間ごとに仕掛けを1つ。区間の頭がチェックポイント、入口に札
 // S.tm: slowW（障害物だけゆっくり） slowP（たい焼きもゆっくり） fastW fastP stopW（鐘で障害物が止まる） stopP（鐘でたい焼きが止まる）
@@ -1194,7 +1194,7 @@ const TM_K={slowW:[0.45,1],slowP:[0.45,0.55],fastW:[1.8,1],fastP:[1.8,1.45]};
 const TMM={brass:new THREE.MeshLambertMaterial({color:0xd2a646,emissive:0x3a2a08}),iron:new THREE.MeshLambertMaterial({color:0x5c5866}),
   stone:new THREE.MeshLambertMaterial({color:0xb8ab98}),roof:new THREE.MeshLambertMaterial({color:0x4a5a7a}),dark:new THREE.MeshLambertMaterial({color:0x3a3442})};
 function tmText(txt,w,h,bg,fg,size){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
-  x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font='900 '+size+'px TRZen, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+2);
+  x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font='900 '+size+'px TRZen, sans-serif';{const mw=x.measureText(txt).width;if(mw>w-24){size=Math.floor(size*(w-24)/mw);x.font='900 '+size+'px TRZen, sans-serif';}}x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+2);
   const t=new THREE.CanvasTexture(c);return t;}
 let TM_FACE=null;
 function tmFace(){if(TM_FACE)return TM_FACE;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
@@ -1232,6 +1232,10 @@ function bellMesh(){const g=new THREE.Group(),px=ROADW/2+0.4;part(g,new THREE.Bo
 function gateMesh(col,txt){const g=new THREE.Group(),w=LANE*0.95,H=2.7,m=new THREE.MeshLambertMaterial({color:col});
   for(const x of[-w/2,w/2])part(g,new THREE.BoxGeometry(0.18,H,0.18),m,x,H/2,0);part(g,new THREE.BoxGeometry(w+0.4,0.24,0.24),m,0,H,0);
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,0.5),new THREE.MeshBasicMaterial({map:tmText(txt,256,64,'#2a2432','#ffffff',40),side:THREE.DoubleSide}));pl.position.set(0,H+0.45,0);g.add(pl);return g;}
+// 時間逆行の門: 道をまたぐ紫の枠。くぐると、たい焼きが止まって、通ってきた道を巻き戻しで後ろへ戻される
+function rwdMesh(){const g=new THREE.Group(),px=ROADW/2+0.3,H=3.4,m=new THREE.MeshLambertMaterial({color:0x8a5ad8,emissive:0x2a1050});
+  for(const x of[-px,px])part(g,new THREE.BoxGeometry(0.26,H,0.26),m,x,H/2,0);part(g,new THREE.BoxGeometry(2*px+0.5,0.3,0.32),m,0,H,0);
+  const f=new THREE.Mesh(new THREE.CircleGeometry(0.55,24),tmFace());f.position.set(0,H+0.62,0.02);g.add(f);return g;}
 function ringMesh(){const g=new THREE.Group();const r=new THREE.Mesh(new THREE.TorusGeometry(0.85,0.12,10,28),new THREE.MeshBasicMaterial({color:0x8fe0ff}));r.position.y=1.0;g.add(r);
   const inn=new THREE.Mesh(new THREE.CircleGeometry(0.78,28),new THREE.MeshBasicMaterial({color:0xc8f4ff,transparent:true,opacity:0.45,side:THREE.DoubleSide,depthWrite:false}));inn.position.y=1.0;g.add(inn);g.userData.r=r;return g;}
 function tmMat(m,col,alpha){if(Array.isArray(m))return m.map(x=>tmMat(x,col,alpha));const c=m.clone();c.color=new THREE.Color(col);if(alpha!=null){c.transparent=true;c.opacity=alpha;c.depthWrite=false;}return c;}
@@ -1248,11 +1252,12 @@ function tmItem(seg,i,a){const k=i[0],d=i[1]-a,A=[-1,0,1];
     else{o.grp=k==='pg'?'past':'future';tmTint(o,k==='pg'?0xd0a878:0x90e0ff);for(const it of o.ms)it.m.visible=false;o.keepL=o.lanes;o.keepT=o.type;o.lanes=null;o.type='gone';}
     return true;}
   if(k==='warp'){misAdd(seg,'warp',d,ringMesh(),{lx:i[2],lanes:[],jump:i[3],to:i[4]});return true;}
+  if(k==='rwd'){misAdd(seg,'rwd',d,rwdMesh(),{lanes:[],back:i[2]||3});return true;}
   return false;}
 function tmMove(o,s,dt,near){
   if(o.type==='pend'){o.ph+=dt*Math.PI*2/o.per*(st.wk==null?1:st.wk);const p=pendXY(o);o.m.userData.piv.rotation.z=p.a;o.bx=p.x;o.by=p.y;return true;}
   if(o.type==='warp'){o.m.userData.r.rotation.z+=dt*3;placeLocal(o.m,s,o.d,o.lx,0);return true;}
-  if(o.type==='gatep'||o.type==='gatef'||o.type==='bell'){placeLocal(o.m,s,o.d,o.lx||0,0);return true;}
+  if(o.type==='gatep'||o.type==='gatef'||o.type==='bell'||o.type==='rwd'){placeLocal(o.m,s,o.d,o.lx||0,0);return true;}
   return false;}
 function tmHit(o){if(o.type!=='pend'||Math.abs(o.d-st.d)>0.45)return false;
   const px=st.laneX*LANE,y0=st.y+0.15,y1=st.y+(st.slide>0?0.62:1.25),cx=Math.max(px-0.5,Math.min(px+0.5,o.bx||0)),cy=Math.max(y0,Math.min(y1,o.by||0.75));
@@ -1261,12 +1266,20 @@ function tmStep(dt){const S=st.seg.sec||{},tm=st.seg.lead?null:S.tm;
   if(S.sign&&!st.seg.lead&&st.tmSeg!==st.seg){st.tmSeg=st.seg;flash(S.sign,true);msgT=2.2;}
   let wk=1,pk=1;if(TM_K[tm]&&st.d>12){[wk,pk]=TM_K[tm];}
   if(st.wFreeze>0){st.wFreeze-=dt;wk=0;}if(st.pFreeze>0){st.pFreeze-=dt;pk=0;}
+  // 時間逆行: 0.4秒止まる → 通ってきた動きを2倍の速さで逆にたどる（back秒ぶん）→ また走り出す。ふりこと歯車も逆に回る
+  if(tm==='rwd'&&!st.rw){(st.rwH=st.rwH||[]).push({t:st.t,d:st.d,dist:st.dist,lx:st.laneX,l:st.lane,y:st.y,sl:st.slide});if(st.rwH.length>900)st.rwH.shift();}
+  if(st.rw){const r=st.rw;r.t+=dt;pk=0;
+    if(r.t<0.4)wk=0;
+    else{wk=-2;r.tv-=dt*2;const H=st.rwH;while(H.length>1&&H[H.length-1].t>r.tv)H.pop();const e=H[H.length-1];
+      if(e){st.d=e.d;st.dist=e.dist;st.laneX=e.lx;st.lane=e.l;st.y=e.y;st.slide=e.sl;st.vy=0;st.grounded=e.y<0.01;}
+      if(r.tv<=r.t0-r.back||H.length<=1){st.rw=null;st.rwH=[];wk=1;flash('もういちど',true);}}}
   const sm=Math.min(1,dt*5),w0=st.wk==null?1:st.wk,p0=st.pk==null?1:st.pk;
-  st.wk=wk===0?0:w0===0?wk:w0+(wk-w0)*sm;st.pk=pk===0?0:p0===0?pk:p0+(pk-p0)*sm; // 止まる・動きだすはすぐ、ゆっくり・はやくは少しずつ
-  const fx=$('tmFx');if(fx){const c=st.wFreeze>0||st.pFreeze>0?'stop':wk<1?'slow':wk>1?'fast':'';if(fx.className!==c)fx.className=c;}
+  st.wk=wk<=0||w0<=0?wk:w0+(wk-w0)*sm;st.pk=pk===0?0:p0===0?pk:p0+(pk-p0)*sm; // 止まる・動きだすはすぐ、ゆっくり・はやくは少しずつ
+  const fx=$('tmFx');if(fx){const c=st.rw?(st.rw.t<0.4?'stop':'rew'):st.wFreeze>0||st.pFreeze>0?'stop':wk<1?'slow':wk>1?'fast':'';if(fx.className!==c)fx.className=c;}
   for(const s of segs.slice(0,2))for(const gr of s.gears||[])gr.g.rotation.z+=dt*0.6*gr.dir*st.wk;
   for(const o of st.seg.obs){
     if(o.type==='bell'&&!o.done&&st.d>=o.d){o.done=true;snd('mile');o.m.userData.b.rotation.z=0.5;if(tm==='stopP'){st.pFreeze=1.4;flash('たい焼きがとまる',true);}else{st.wFreeze=3.0;flash('ふりこがとまる',true);}}
+    if(o.type==='rwd'&&!o.done&&st.d>=o.d){o.done=true;st.rw={t:0,t0:st.t,tv:st.t,back:o.back};snd('turn');flash('まきもどし',true);msgT=1.2;}
     if(o.type==='bell'&&o.done){const b=o.m.userData.b;b.rotation.z*=Math.max(0,1-dt*2);}
     if(o.type==='warp'&&!o.done&&st.d>=o.d){o.done=true;if(Math.abs(st.laneX-o.lx)<0.5){st.d+=o.jump;st.dist+=o.jump;st.lane=st.laneX=o.to;snd('power');flash('タイムスリップ',true);msgT=1.2;const w=$('tmFx');if(w){w.className='warp';st.wFlash=0.25;}}}
     if(o.rew&&!o.fl&&st.d>o.d+1.5){o.fl={t:0,d0:o.d,l0:o.lanes.slice()};o.lanes=null;snd('turn');}
@@ -1488,6 +1501,7 @@ function endFever(){st.fever=false;Bgm.play('main');setFever(false);
 // 入力
 function act(a){
   if(!st||!st.alive||state!=='play')return;
+  if(st.rw)return; // 時間逆行の巻き戻し中は操作しない（通ってきた動きをそのまま逆にたどる）
   if(a==='left'||a==='right'){
     const dirv=a==='right'?1:-1;
     const rem=st.seg.len-st.d;
@@ -1596,7 +1610,7 @@ function step(dt){
     moveMovers(dt);
     if(st.mis&&st.alive)misStep(dt);
     // 当たり判定
-    if(st.alive)for(const o of st.seg.obs){
+    if(st.alive&&!st.rw)for(const o of st.seg.obs){
       if(o.mv){moverHit(o);if(!st.alive)break;continue;}
       if(Math.abs(o.d-st.d)>0.6)continue;
       if(o.type==='anko'){
