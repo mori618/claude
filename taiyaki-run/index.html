@@ -332,6 +332,7 @@ const NOREN_SEE=new THREE.MeshBasicMaterial({map:TEX.noren,transparent:true,dept
 NOREN_SEE.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 q=diffuseColor.rgb;if(q.r>0.6&&q.g<0.3&&q.b<0.3&&abs(q.g-q.b)<0.08)diffuseColor.a*=0.72;}');}; // 赤い布だけすかす（枠と布のふちはそのまま）
 const LANT_S=new THREE.SpriteMaterial({map:TEX.lantern,alphaTest:.1});
 // 道の左右に浮かぶちょうちん（下の棒なし。2026-12-21 森さん「提灯浮かすなら、下の棒無くしてもう少し上に置くべき」）
+// エンドレスでは出さない（2026-12-22 森さん「道の両側のちょうちんいらないわ」「プレイ中も消して」）。ミッションは夏祭り（ENVS.night の lant）だけ出る
 const LANT_F=new THREE.SpriteMaterial({map:IMG('msLantF'),alphaTest:.1});
 const ROADTOP=new THREE.MeshLambertMaterial({map:TEX.plank});
 // 道の上の面の絵。レーンごとに1枚ずつ貼り、左のレーンは左はし、右のレーンは右はしが丸い絵にする
@@ -878,7 +879,7 @@ function buildRoad(seg){
     const c=new THREE.Sprite(FLOAT_CLOUD);const w=rnd(7,11);c.scale.set(w,w/2,1);c.position.copy(segPos(seg,d+rnd(-2,2),sd*rnd(2.6,9)/LANE,-rnd(2.2,4)));g.add(c);}
   if(seg.base>0&&!seg.hill)for(let d=ext;d<seg.len;d+=11){const c=new THREE.Sprite(FLOAT_CLOUD);const w=rnd(3,5);c.scale.set(w,w/2,1);
     c.position.copy(segPos(seg,d,(Math.random()<.5?-1:1)*rnd(1.2,3.2),-rnd(2.5,6)));g.add(c);} // 空の道の下に雲
-  if(seg.mode!=='fever'&&!(misOn&&!MIS_ENV.lant))for(let d=(seg.first?4:ext+4);d<seg.len-ext-1;d+=9){for(const sd of[-1,1]){if(inHole(seg,d,sd,1)||deckH(seg,d,sd)!==null)continue;const lt=new THREE.Sprite(LANT_F);lt.scale.set(0.62,0.62*168/160,1);lt.position.copy(segPos(seg,d,sd*(ROADW/2+0.05)/LANE,1.75));g.add(lt);}}
+  if(seg.mode!=='fever'&&misOn&&MIS_ENV.lant)for(let d=(seg.first?4:ext+4);d<seg.len-ext-1;d+=9){for(const sd of[-1,1]){if(inHole(seg,d,sd,1)||deckH(seg,d,sd)!==null)continue;const lt=new THREE.Sprite(LANT_F);lt.scale.set(0.62,0.62*168/160,1);lt.position.copy(segPos(seg,d,sd*(ROADW/2+0.05)/LANE,1.75));g.add(lt);}}
   for(const l of[-0.5,0.5]){for(let d=(seg.first?2:ext+2);d<seg.len-ext-2;d+=4){
     if(inHole(seg,d,Math.floor(l),1.2)||inHole(seg,d,Math.ceil(l),1.2))continue;
     if(seg.rails.some(r=>r.b===l&&d>r.d0-1&&d<r.d1+1))continue;
