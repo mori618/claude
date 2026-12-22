@@ -1902,19 +1902,21 @@ function misStat(M){const r=(stats.mission||{})[M.id]||{tries:0,clears:0};let be
 function misSelShow(){const L=$('misList');L.innerHTML='';
   MISSIONS.forEach((M,k)=>{const{r,cp}=misStat(M),prev=k>0?misStat(MISSIONS[k-1]).r:null,lock=MIS_LOCK&&k>0&&!(prev&&prev.clears>0);
     const b=document.createElement('button');b.className='mst'+(lock?' lock':'');
-    let dots='';const n=M.secs.length,on=M.secs.filter(S=>S.a<=cp).length;for(let i=0;i<n;i++)dots+='<i'+(i<on?' class="on"':'')+'></i>';
+    let dots='';const C=misCPs(M),n=C.length,on=C.filter(S=>S.a<=cp).length;for(let i=0;i<n;i++)dots+='<i'+(i<on?' class="on"':'')+'></i>';
     b.innerHTML='<div class="no">'+(k+1)+'</div><div><div class="nm">'+(lock?'？？？':M.name)+'</div>'+(lock?'<div class="lk">前のステージをクリアで出る</div>':'<div class="dots">'+dots+'</div>')+'</div>'+(r.clears>0&&!lock?'<span class="bd">クリア</span>':'');
     if(!lock)b.onclick=()=>misCPShow(M.id);L.appendChild(b);});
   $('misSel').classList.remove('hide');}
 let mcpSel=0;
-function misCPShow(id){const M=MISSIONS.find(x=>x.id===id),{r,best,cp}=misStat(M),n=M.secs.length,len=M.secs[n-1].b,test=QS.has('mis');
+// チェックポイントのある区間（迷路は区間が多いので、cp の付いた区間だけ）
+function misCPs(M){return M.secs.filter(S=>S.cp!==false);}
+function misCPShow(id){const M=MISSIONS.find(x=>x.id===id),{r,best,cp}=misStat(M),C=misCPs(M),n=C.length,len=M.secs[M.secs.length-1].b,test=QS.has('mis');
   $('mcpName').textContent=M.name;$('mcpStat').textContent='クリア '+r.clears+'回　挑戦 '+r.tries+'回　さいこう '+best+'m';
   const R=$('mcpRoad');R.innerHTML='<div class="ln"></div><span class="goal">ゴール '+len+'m</span>';
-  mcpSel=Math.max(0,M.secs.filter(S=>S.a<=cp).length-1);
-  const draw=()=>{R.querySelectorAll('.cp').forEach((e,i)=>e.classList.toggle('sel',i===mcpSel));const S=M.secs[mcpSel],t=S.a>cp&&!M.free;
+  mcpSel=Math.max(0,C.filter(S=>S.a<=cp).length-1);
+  const draw=()=>{R.querySelectorAll('.cp').forEach((e,i)=>e.classList.toggle('sel',i===mcpSel));const S=C[mcpSel],t=S.a>cp&&!M.free;
     $('mcpGo').textContent=(mcpSel===0?'最初から':(mcpSel+1)+'（'+S.a+'m）から')+'始める'+(t?'（テスト）':'');
     $('mcpGo').onclick=()=>t?misStart(id,S.a,0):misStart(id,0,S.a);};
-  M.secs.forEach((S,i)=>{const reached=S.a<=cp||!!M.free,b=document.createElement('button');b.className='cp '+(reached?'on':test?'test':'off');b.style.bottom=(4+i*(80/Math.max(1,n-1)))+'%';
+  C.forEach((S,i)=>{const reached=S.a<=cp||!!M.free,b=document.createElement('button');b.className='cp '+(reached?'on':test?'test':'off');b.style.bottom=(4+i*(80/Math.max(1,n-1)))+'%';
     b.innerHTML='<span class="pin">'+(i+1)+'</span><span class="lab">'+(M.free?S.n:S.a+'m')+'</span>';
     if(reached||test)b.onclick=()=>{mcpSel=i;draw();}; // ?mis の確認ページでは、まだ通っていない所もテストで始められる（記録に数えない）
     R.appendChild(b);});
