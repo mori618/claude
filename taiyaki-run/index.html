@@ -1213,7 +1213,6 @@ function tmScenery(seg){if(seg.lead)return;
     const tw=new THREE.Group();part(tw,new THREE.BoxGeometry(2.2,8,2.2),TMM.stone,0,4,0);part(tw,new THREE.ConeGeometry(1.9,2.2,4),TMM.roof,0,9.1,0,{ry:Math.PI/4});
     const f=new THREE.Mesh(new THREE.CircleGeometry(0.85,24),tmFace());f.position.set(-sd*1.12,6.2,0);f.rotation.y=-sd*Math.PI/2;tw.add(f);
     placeLocal(tw,seg,d,sd*(ROADW/2+2.6)/LANE,SEA_Y+0.6);seg.group.add(tw);
-    if(seg.sec.tm==='rwd')continue; // 時間逆行の区間には動くもの（歯車）を置かない（森さん）
     const g=tmGear(1.2+((d*7)%5)*0.25,0.3);const hold=new THREE.Group();hold.add(g);placeLocal(hold,seg,d+17,-sd*(ROADW/2+1.5)/LANE,0.4);hold.rotation.y+=Math.PI/2;seg.group.add(hold);
     seg.gears=(seg.gears||[]).concat([{g,dir:((d/34|0)%2)?1:-1}]);}}
 // 札（区間の入口に、何の仕掛けかを書いた板）
