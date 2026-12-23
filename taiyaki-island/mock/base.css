@@ -1,6 +1,6 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:390px;height:844px;overflow:hidden;background:#1d3a2c;font-family:"M PLUS Rounded 1c",sans-serif;color:#fff}
-.app{position:relative;width:390px;height:844px;display:flex;flex-direction:column;background:#1f4a35 url(../img/bg-pattern.png);background-size:120px}
+.app{position:relative;width:390px;height:844px;display:flex;flex-direction:column;background:#1f3d2e}
 .top{display:flex;align-items:center;gap:8px;padding:12px 12px 6px}
 .ib{width:44px;height:40px;border-radius:12px;background:#3a1d4a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
 .hand{flex:1;height:40px;border-radius:12px;background:#140a1c;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
