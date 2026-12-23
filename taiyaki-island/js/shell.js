@@ -98,6 +98,7 @@ function cardHTML(m){
 }
 function renderIsland(tab){
   if(TI.cur?.busy?.()) return;
+  if(typeof refundCredit==='function') refundCredit();
   TI.cur?.unmount?.(); TI.cur=null; TI.area=null; document.body.dataset.area=''; document.body.dataset.view='map';
   $('#nav').style.display='none'; $('#homeBtn').style.visibility='hidden';
   const st=$('#stage'); st.innerHTML='';
@@ -155,6 +156,7 @@ function openMachine(id,dir=0){
   const ms=areaMachines(m.area), idx=ms.indexOf(m);
   if(TI.cur?.busy?.()) return;
   Snd.init(); Snd.click();
+  if(TI.S.cr&&TI.S.cr.id!==id&&typeof refundCredit==='function') refundCredit();
   TI.cur?.unmount?.(); TI.area=m.area; document.body.dataset.area=m.area; document.body.dataset.view='game';
   TI.S.lastIn[m.area]=idx; TI.save(); TI.cur=m;
   $('#nav').style.display=''; $('#homeBtn').style.visibility='';
@@ -263,6 +265,7 @@ function boot(){
     </div>
     <div id="stage"></div>
     <div id="bottom"><button data-v="map">マップ</button><button data-v="led">記録帳</button><button data-v="fav">お気に入り</button></div>`;
+  if(TI.S.cr&&typeof refundCredit==='function'){ const c=TI.S.cr; TI.S.cr=null; TI.S.hand+=c.v>0?c.v:0; TI.save(); }
   setAnko(TI.S.hand,false); drawWallet();
   $('#homeBtn').onclick=()=>{ if(TI.cur?.busy?.()||TI.S.pend) return; Snd.click(); renderIsland(); };
   $('#bankBox').onclick=()=>{ if(TI.cur?.busy?.()||TI.S.pend) return; Snd.click(); showBank(); };

@@ -84,7 +84,7 @@ async function spinWheel(box,order,v,ms=3200){
 
 function casinoTable(o){
   const ID=o.id, T=V2C.T[ID], CAP=T.cap*10, EX=V2C.EXT[T.ext];
-  let st,busy=false,amt=100,pick=o.pick0!==undefined?o.pick0:(Array.isArray(T.picks)?T.picks[0]:null);
+  let st,cc,busy=false,pick=o.pick0!==undefined?o.pick0:(Array.isArray(T.picks)?T.picks[0]:null);
   const q=x=>st.querySelector(x);
   const ctx={q,get st(){ return st; },get pick(){ return pick; },set pick(v){ pick=v; draw(); },data:{},
     msg(t,hl){ const m=q('[data-msg]'); if(m){ m.textContent=t; m.classList.toggle('hl',!!hl); } },
@@ -96,44 +96,36 @@ function casinoTable(o){
   function render(){
     st.innerHTML='';
     const m=h(`<div class="machine ck ${ID.toLowerCase()}">
-      <div class="cInfo"><span>1口だけ　100あんこ単位</span><span>上限 <b>${fmt(CAP)}</b></span><span class="sv">勝ち分だけで延長あり</span></div>
       ${cabinet('t-casino',`<div class="screen"><div class="felt"><div class="ring"></div>
         <img class="dealer" src="${IMG(o.dealer||'t30')}">
         <div class="scene" data-scene>${o.scene(ctx)}</div>
         ${o.picks?`<div class="picks" data-picks style="grid-template-columns:repeat(${o.pickCols||o.picks.length},1fr)">${o.picks.map(p=>`<button class="${p.cls||''}" data-p="${p.v}">${p.html}</button>`).join('')}</div>`:''}
         ${o.goal?`<div class="goal">${o.goal}</div>`:''}
-        <div class="amt"><button data-a="-100">−100</button><div><b data-amt>100</b><small data-mai>10枚</small></div><button data-a="100">＋100</button><button data-a="1000">＋1000</button></div>
-        <div class="odds" data-odds></div>
         <div class="extShow" data-ext></div>
       </div></div>`)}
-      <div class="msg" data-msg>${o.idleMsg||'予想を選んで 決定'}</div>
-      <div class="controls"><button class="sideBtn" data-how>あそびかた<small>${o.rtp||''}</small></button><button class="bigBtn" data-go><img src="${IMG(o.btnImg||o.dealer||'t30')}"><span>決定</span></button><button class="sideBtn" data-map>マップ<small>ほかの台へ</small></button></div>
+      <div class="msg" data-msg></div>
     </div>`);
+    cc=creditCtl({id:ID,step:100,max:CAP,go:o.goLabel||'決定',onHow:()=>howTo(T.name,howText()),onGo:()=>{ if(!busy) play(); },onDraw:()=>draw()});
+    m.prepend(cc.credit); m.append(cc.ctl,cc.ctl2);
     st.appendChild(m);
     const pk=q('[data-picks]');
     if(pk) pk.onclick=e=>{ const b=e.target.closest('[data-p]'); if(!b||busy) return; Snd.click(); const v=b.dataset.p; pick=isNaN(+v)?v:+v; draw(); o.onPick&&o.onPick(ctx,pick); };
-    q('.amt').onclick=e=>{ const b=e.target.closest('[data-a]'); if(!b||busy) return; Snd.click(); amt=Math.max(100,Math.min(CAP,amt+ +b.dataset.a)); draw(); };
-    q('[data-go]').onclick=()=>{ Snd.init(); if(!busy) play(); };
-    q('[data-map]').onclick=()=>{ if(!busy) renderIsland(); };
-    q('[data-how]').onclick=()=>howTo(T.name,`${o.how}<br><br>掛け金は100あんこ（10枚）単位で、上限は${fmt(CAP)}あんこ（${T.cap}枚）。1回に1口だけです。<br>払出は元手込みで、<b>10枚あたり</b> ${T.rows(pick).map(r=>`${r[0]} ${r[1]}/${r[2]}で${r[3]}枚`).join('、')}。<br>勝って増えた回だけ、<b>勝ち分だけで延長</b>を1回選べます（${EX.labels.join('か')}、当たりは1/2）。当たれば勝ち分が2倍、外れれば勝ち分は0で元の掛け金は戻ります。<br>上限で一番大きい賞に当たり、延長も当てたときの最大は <b>${fmt(V2C.maxWithExt(CAP,maxRow))}</b> あんこです。`);
+    const howText=()=>`${o.how}<br><br>掛け金は100あんこ（10枚）単位で、上限は${fmt(CAP)}あんこ（${T.cap}枚）。1回に1口だけです。<br>払出は元手込みで、<b>10枚あたり</b> ${T.rows(pick).map(r=>`${r[0]} ${r[1]}/${r[2]}で${r[3]}枚`).join('、')}。<br>勝って増えた回だけ、<b>勝ち分だけで延長</b>を1回選べます（${EX.labels.join('か')}、当たりは1/2）。当たれば勝ち分が2倍、外れれば勝ち分は0で元の掛け金は戻ります。<br>上限で一番大きい賞に当たり、延長も当てたときの最大は <b>${fmt(V2C.maxWithExt(CAP,maxRow))}</b> あんこです。`;
     o.idle&&o.idle(ctx);
-    draw();
+    cc.draw();
   }
   function draw(){
-    if(!st||!q('[data-amt]')) return;
-    amt=Math.min(amt,Math.max(100,Math.floor(TI.S.hand/100)*100)); amt=Math.min(amt,CAP);
-    q('[data-amt]').textContent=fmt(amt); q('[data-mai]').textContent=`${amt/10}枚`;
-    q('.amt [data-a="-100"]').disabled=busy||amt<=100; q('.amt [data-a="100"]').disabled=q('.amt [data-a="1000"]').disabled=busy||amt>=Math.min(CAP,Math.floor(TI.S.hand/100)*100);
+    if(!st||!cc) return;
     const pk=q('[data-picks]'); if(pk) pk.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',String(pick)===b.dataset.p));
-    q('[data-odds]').innerHTML=T.rows(pick).map(r=>`<span>${r[0]} <b>${r[1]}/${r[2]}</b> → <b>${fmt(V2C.payOf(amt,r[3]))}</b></span>`).join('');
+    if(!busy){ const bet=cc.get(), top=T.rows(pick).reduce((a,r)=>Math.max(a,r[3]),0); ctx.msg(bet>0?`当たれば ${fmt(V2C.payOf(bet,top))}`:'あんこを入れて '+(o.goLabel||'決定')); }
     o.draw&&o.draw(ctx);
   }
   async function play(){
-    if(TI.S.hand<100){ ctx.msg('100あんこから賭けられます'); return; }
+    if(!(cc.get()>0)) return;
     if(o.ready){ const why=o.ready(ctx); if(why){ ctx.msg(why,true); Snd.lose(); return; } }
-    const bet=amt, pk=Array.isArray(pick)?[...pick]:pick;
-    if(!TI.begin(ID,bet)){ ctx.msg('あんこが足りないよ'); return; }
-    busy=true; q('[data-go]').disabled=true; draw();
+    const pk=Array.isArray(pick)?[...pick]:pick, bet=cc.take();
+    if(!TI.begin(ID,bet)){ cc.after(bet); ctx.msg('あんこが足りないよ'); return; }
+    cc.settle(); busy=true; cc.lock(true); cc.go(null,true);
     // 先に結果を決めて保存（演出を飛ばしても同じ結果で精算）
     const out=T.draw(), p10=T.pay10(pk,out), payout=V2C.payOf(bet,p10);
     TI.S.pend.res={pay:payout}; TI.save();
@@ -146,8 +138,8 @@ function casinoTable(o){
     else if(payout===bet){ ctx.msg(`${said||'引き分け'}　掛け金が戻った`); await sleep(1100); }
     else { Snd.lose(); ctx.msg(`${said||'はずれ'}`); await sleep(1300); }
     if(!ctx.alive()) return;
-    busy=false; q('[data-go]').disabled=false; amt=100; draw();
-    TI.result(st,{bet,pay:fin,face:fin>bet?(o.dealer||'t30'):'t15',title:fin>bet?`＋${fmt(fin-bet)}`:undefined,tip:o.tip,again:()=>{ o.idle&&o.idle(ctx); draw(); ctx.msg(o.idleMsg||'予想を選んで 決定'); }});
+    busy=false; cc.lock(false); cc.after(bet);
+    TI.result(st,{bet,pay:fin,face:fin>bet?(o.dealer||'t30'):'t15',title:fin>bet?`＋${fmt(fin-bet)}`:undefined,tip:o.tip,again:()=>{ o.idle&&o.idle(ctx); cc.draw(); }});
   }
   async function extend(bet,payout){
     const net=payout-bet;
@@ -179,8 +171,9 @@ function casinoTable(o){
 /* 手順のある卓（C04〜C08）の枠。掛け金を決めて「配る」、そのあと卓ごとの行動ボタン（acts）で進める。
    o.run(ctx,bet) が最後に {pay,said,tip} を返す。途中で離れたときのために ctx.hold(pay) で「いま止めたらの払出」を保存する */
 v2css('ckActsCss',`
-.ck .acts{width:100%;display:flex;gap:5px;flex:none;min-height:46px}
-.ck .acts button{position:relative;flex:1;min-height:46px;border:none;border-radius:12px;padding:2px;font-family:"Dela Gothic One";font-size:clamp(13px,4.2cqw,16px);line-height:1.1;color:#fff;background:linear-gradient(180deg,#5a3a8a,#2c164e);box-shadow:0 3px 0 #0008}
+.ck .acts{width:100%;display:none;gap:8px;flex:none;margin-top:auto}
+.ck.playing .acts{display:flex}.ck.playing .ctl{display:none}.ck.playing .acts:empty+.ctl,.ck.playing .acts:empty{display:none}
+.ck .acts button{position:relative;flex:1;min-height:68px;border:none;border-radius:12px;padding:2px;font-family:"Dela Gothic One";font-size:clamp(13px,4.2cqw,16px);line-height:1.1;color:#fff;background:linear-gradient(180deg,#5a3a8a,#2c164e);box-shadow:0 3px 0 #0008}
 .ck .acts button small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:10px;opacity:.9}
 .ck .acts button.red{background:linear-gradient(180deg,#e8304a,#9a0a1e)}.ck .acts button.gold{background:linear-gradient(180deg,#fff1b8,#ffc23a 60%,#e8890c);color:#5a1e00}
 .ck .acts button.grn{background:linear-gradient(180deg,#2fa86c,#11573a)}
@@ -192,7 +185,7 @@ v2css('ckActsCss',`
 `);
 function casinoCustom(o){
   const ID=o.id, CAP=o.cap*10, EX=o.ext?V2C.EXT[o.ext]:null;
-  let st,busy=false,amt=100;
+  let st,cc,busy=false;
   const q=x=>st.querySelector(x);
   const ctx={q,data:{},get st(){ return st; },
     msg(t,hl){ const m=q('[data-msg]'); if(m){ m.textContent=t; m.classList.toggle('hl',!!hl); } },
@@ -210,38 +203,31 @@ function casinoCustom(o){
   function render(){
     st.innerHTML='';
     const m=h(`<div class="machine ck ${ID.toLowerCase()}">
-      <div class="cInfo"><span>${o.capNote||'100あんこ単位'}</span><span>上限 <b>${fmt(CAP)}</b></span>${EX?'<span class="sv">勝ち分だけで延長あり</span>':'<span class="gd">続けるほど増える</span>'}</div>
       ${cabinet('t-casino',`<div class="screen"><div class="felt"><div class="ring"></div>
         <img class="dealer" src="${IMG(o.dealer||'t30')}">
         <div class="scene" data-scene>${o.scene(ctx)}</div>
-        <div class="acts" data-acts></div>
-        <div class="amt"><button data-a="-100">−100</button><div><b data-amt>100</b><small data-mai>10枚</small></div><button data-a="100">＋100</button><button data-a="1000">＋1000</button></div>
-        <div class="odds" data-odds>${o.odds||''}</div>
         <div class="extShow" data-ext></div>
       </div></div>`)}
-      <div class="msg" data-msg>${o.idleMsg}</div>
-      <div class="controls"><button class="sideBtn" data-how>あそびかた<small>${o.rtp||''}</small></button><button class="bigBtn" data-go><img src="${IMG(o.btnImg||o.dealer||'t30')}"><span>${o.goLabel||'配る'}</span></button><button class="sideBtn" data-map>マップ<small>ほかの台へ</small></button></div>
+      <div class="msg" data-msg></div>
+      <div class="acts" data-acts></div>
     </div>`);
+    cc=creditCtl({id:ID,step:100,max:CAP,go:o.goLabel||'配る',onHow:()=>howTo(o.name?V2C.T[ID]?.name||o.name:V2C.T[ID]?.name,howText()),onGo:()=>{ if(!busy) play(); },onDraw:()=>draw()});
+    m.prepend(cc.credit); m.append(cc.ctl,cc.ctl2);
     st.appendChild(m);
-    q('.amt').onclick=e=>{ const b=e.target.closest('[data-a]'); if(!b||busy) return; Snd.click(); amt=Math.max(100,Math.min(CAP,amt+ +b.dataset.a)); draw(); };
-    q('[data-go]').onclick=()=>{ Snd.init(); if(!busy) play(); };
-    q('[data-map]').onclick=()=>{ if(!busy) renderIsland(); };
-    q('[data-how]').onclick=()=>howTo(V2C.T[ID]?.name||o.name,`${o.how}<br><br>掛け金は100あんこ（10枚）単位で、上限は${fmt(CAP)}あんこ（${o.cap}枚）。${EX?`<br>勝って増えた回だけ、<b>勝ち分だけで延長</b>を1回選べます（${EX.labels.join('か')}、当たりは1/2）。当たれば勝ち分が2倍、外れれば勝ち分は0で元の掛け金は戻ります。`:''}${o.maxNote?`<br>${o.maxNote}`:''}`);
+    const howText=()=>`${o.how}<br><br>掛け金は100あんこ（10枚）単位で、上限は${fmt(CAP)}あんこ（${o.cap}枚）。${EX?`<br>勝って増えた回だけ、<b>勝ち分だけで延長</b>を1回選べます（${EX.labels.join('か')}、当たりは1/2）。当たれば勝ち分が2倍、外れれば勝ち分は0で元の掛け金は戻ります。`:''}${o.maxNote?`<br>${o.maxNote}`:''}`;
     o.idle&&o.idle(ctx);
-    draw();
+    cc.draw();
   }
   function draw(){
-    if(!st||!q('[data-amt]')) return;
-    amt=Math.min(amt,Math.max(100,Math.floor(TI.S.hand/100)*100),CAP);
-    q('[data-amt]').textContent=fmt(amt); q('[data-mai]').textContent=`${amt/10}枚`;
-    q('.amt [data-a="-100"]').disabled=busy||amt<=100; q('.amt [data-a="100"]').disabled=q('.amt [data-a="1000"]').disabled=busy||amt>=Math.min(CAP,Math.floor(TI.S.hand/100)*100);
-    o.draw&&o.draw(ctx,amt);
+    if(!st||!cc) return;
+    if(!busy) ctx.msg(cc.get()>0?(o.idleMsg||''):'あんこを入れて '+(o.goLabel||'配る'));
+    o.draw&&o.draw(ctx,cc.get()||100);
   }
   async function play(){
-    if(TI.S.hand<100){ ctx.msg('100あんこから賭けられます'); return; }
-    const bet=amt;
-    if(!TI.begin(ID,bet)){ ctx.msg('あんこが足りないよ'); return; }
-    busy=true; q('[data-go]').disabled=true; q('.machine').classList.add('playing'); draw();
+    if(!(cc.get()>0)) return;
+    const bet=cc.take();
+    if(!TI.begin(ID,bet)){ cc.after(bet); ctx.msg('あんこが足りないよ'); return; }
+    cc.settle(); busy=true; cc.lock(true); q('.machine').classList.add('playing');
     TI.S.pend.res={pay:0}; TI.save();
     const r=await o.run(ctx,bet);
     if(!ctx.alive()||!r) return;
@@ -253,8 +239,8 @@ function casinoCustom(o){
     else if(r.pay===total&&total>0){ ctx.msg(`${r.said||'引き分け'}　掛け金が戻った`); await sleep(1100); }
     else { Snd.lose(); ctx.msg(r.said||'負け'); await sleep(1300); }
     if(!ctx.alive()) return;
-    busy=false; q('[data-go]').disabled=false; q('.machine').classList.remove('playing'); amt=100; draw();
-    TI.result(st,{bet:total,pay:fin,face:fin>total?(o.dealer||'t30'):'t15',title:fin>total?`＋${fmt(fin-total)}`:undefined,tip:r.tip||o.tip,again:()=>{ o.idle&&o.idle(ctx); draw(); ctx.msg(o.idleMsg); }});
+    busy=false; cc.lock(false); q('.machine').classList.remove('playing'); cc.after(bet);
+    TI.result(st,{bet:total,pay:fin,face:fin>total?(o.dealer||'t30'):'t15',title:fin>total?`＋${fmt(fin-total)}`:undefined,tip:r.tip||o.tip,again:()=>{ o.idle&&o.idle(ctx); cc.draw(); }});
   }
   async function extend(bet,payout){
     const net=payout-bet;

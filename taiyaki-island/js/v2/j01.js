@@ -42,12 +42,12 @@ v2css('j01Css',`
 .j01 .cols button{height:38px;border:none;border-radius:10px;font-weight:800;font-size:12px;color:#fff;box-shadow:inset 0 -3px 0 #0004;opacity:.6}
 .j01 .cols button.on{opacity:1;box-shadow:0 0 0 2px #fff,inset 0 -3px 0 #0004}
 `);
+let cc;
 const q=x=>st.querySelector(x);
 function msg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine j01">
-    <div class="cInfo"><span>1回 <b>100</b> あんこ固定</span><span>うち10をジャックポットへ</span><span class="gd">当選 1/1,000</span></div>
     ${cabinet('t-jp',`<div class="screen"><div class="paper">
       <div class="jp"><small>共通ジャックポット（中央広場の3台で共通）</small><b data-jp>0</b><span data-jn></span></div>
       <div class="view" data-v>
@@ -59,14 +59,13 @@ function render(){
         </div></div>
       <div class="cols">${COL.map(([n,c],i)=>`<button data-c="${i}" style="background:${c}">${n}に乗る</button>`).join('')}</div>
     </div></div>`)}
-    <div class="msg" data-msg>ゴンドラの色を選んで 乗る（色は演出だけ）</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small>獲得率 65.1%</small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>乗る 100</span></button><button class="sideBtn" data-map>マップ<small>ほかの台へ</small></button></div>
+    <div class="msg" data-msg>ゴンドラの色を選んで 乗る</div>
   </div>`);
   st.appendChild(m);
   q('.cols').onclick=e=>{ const b=e.target.closest('[data-c]'); if(!b||busy) return; Snd.click(); pick=+b.dataset.c; drawPick(); };
-  q('[data-go]').onclick=()=>{ Snd.init(); if(!busy) go(); else fast=true; };
-  q('[data-map]').onclick=()=>{ if(!busy) renderIsland(); };
-  q('[data-how]').onclick=()=>howTo('天空の大観覧車',`1回<b>100あんこ</b>固定。うち10あんこが共通ジャックポットに積み立てられます。<br>乗る前に結果は決まっていて、ゴンドラの色は演出だけです。いちばん上で扉が開き、見える景色で結果がわかります。<table class="payTbl"><tr><td>街の夜景</td><td>60%　100</td></tr><tr><td>雲海</td><td>5%　400</td></tr><tr><td>星空（ジャックポット）</td><td>0.1%　表示額＋10</td></tr><tr><td>くもり</td><td>34.9%　0</td></tr></table>雲海のときだけ、400を受け取るか、<b>雲の上へ進む</b>（半々で200か600）かを選べます。<br>回っている間に<b>乗る</b>ボタンを押すと早送りします。`);
+  const how=()=>howTo('天空の大観覧車',`1回<b>100あんこ</b>固定。うち10あんこが共通ジャックポットに積み立てられます。<br>乗る前に結果は決まっていて、ゴンドラの色は演出だけです。いちばん上で扉が開き、見える景色で結果がわかります。<table class="payTbl"><tr><td>街の夜景</td><td>60%　100</td></tr><tr><td>雲海</td><td>5%　400</td></tr><tr><td>星空（ジャックポット）</td><td>0.1%　表示額＋10</td></tr><tr><td>くもり</td><td>34.9%　0</td></tr></table>雲海のときだけ、400を受け取るか、<b>雲の上へ進む</b>（半々で200か600）かを選べます。<br>回っている間に<b>乗る</b>ボタンを押すと早送りします。`);
+  cc=creditCtl({id:ID,fixed:COST,go:'乗る',onHow:how,onGo:()=>{ if(!busy) go(); else fast=true; }});
+  m.prepend(cc.credit); m.append(cc.ctl,cc.ctl2); cc.draw();
   drawPick(); drawJP(); ang=0; placeG(0);
 }
 function drawPick(){ q('.cols').querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',+b.dataset.c===pick)); st.querySelectorAll('.gon').forEach((g,i)=>g.classList.toggle('me',i===pick)); }
@@ -82,7 +81,7 @@ function spin(from,to,ms){ return new Promise(ok=>{ const t0=performance.now();
 function sky(k){ st.querySelectorAll('[data-sk]').forEach(s=>s.classList.toggle('on',s.dataset.sk===k)); }
 async function go(){
   if(!TI.begin(ID,COST)){ msg('あんこが足りないよ'); return; }
-  busy=true; fast=false; q('[data-go] span').textContent='早送り';
+  busy=true; fast=false; cc.go('早送り');
   const d=ri(10000), r=J.play(ID,TI.S.jp,d), pay=r.m*10;
   TI.S.jp=r.jpAfter; TI.S.pend.res={pay,d,k:r.k,jpAfter:r.jpAfter}; TI.save();
   if(r.k!=='jp') drawJP(); else q('[data-jp]').textContent=fmt(pay);
@@ -115,7 +114,7 @@ async function go(){
   me.classList.remove('open'); st.querySelectorAll('.gon img').forEach(i=>i.style.transform='');
   await spin(ang,ang+180,fast?300:2200); if(!st.isConnected) return;
   sky(null);
-  busy=false; q('[data-go] span').textContent='乗る 100'; drawJP();
+  busy=false; cc.go('乗る'); drawJP();
   msg(fin>0?`${KNAME[r.k]} ${fmt(fin)}`:'くもりで何も見えなかった。次のゴンドラへ',fin>COST);
   if(r.k==='jp'||r.k==='unkai') TI.result(st,{bet:COST,pay:fin,face:fin>COST?'t08':'t15',title:r.k==='jp'?'ジャックポット':undefined,tip:'ジャックポットは平均1,000回に1回。表示が大きいほど1回あたりの期待値が上がります。',again:()=>{}});
 }

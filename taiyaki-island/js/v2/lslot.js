@@ -127,7 +127,7 @@ function lslot(o){
   const msg=(t,hl)=>{ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); };
   function render(){
     st.innerHTML='';
-    const m=h(`<div class="machine ls ${o.cls}">${infoRow()}
+    const m=h(`<div class="machine ls ${o.cls}"><span hidden data-bet></span><span hidden data-win></span>
       ${cabinet('',`<div class="screen"><div class="lbox">${o.deco||''}
         <div class="top"><span data-md></span><span class="fr" data-fr>次は無料</span></div>${o.above||''}
         <div class="grid" data-g>${[0,1,2].map(c=>`<div class="reel"><div class="strip" data-s="${c}">${[0,1,2].map(r=>`<div class="cell"><img src="${IMG(POOL[(c*3+r)%8])}"></div>`).join('')}</div></div>`).join('')}
@@ -135,26 +135,27 @@ function lslot(o){
         <div class="pays">${PAYS.map(([k,n,x])=>`<span><img src="${IMG(k)}">${n}<b>${x}</b></span>`).join('')}</div>
       </div></div>`)}
       <div class="msg" data-msg>${o.idle}</div>
-      <div class="controls"><span style="flex:1;display:flex" data-betslot></span><button class="bigBtn" data-go><img src="${IMG(o.btnImg||'t28')}"><span>スタート</span></button><button class="sideBtn modeBtn" data-mode>設定<small data-ms></small></button></div>
     </div>`);
+    bet=creditCtl({id:ID,step:100,max:Math.max(...V2.LPRICES),go:'スタート',onHow:()=>howTo(o.name,`<b>+100</b>であんこを入れて、スタートで回します。同じ絵がそろうと、入れたあんこに倍率をかけた分をもらえます。<br>設定は下の「設定」で切り替えます。<br>${o.modeNote.std}<br>${o.modeNote.alt}`),
+      onGo:()=>{ if(busy){ skip=true; return; } spin(); },
+      onDraw:v=>{ if(!busy&&!free) msg(v>0?o.idle:'あんこを入れて スタート'); if(free) bet.go(null,false); }});
+    m.prepend(bet.credit); m.append(bet.ctl,bet.ctl2);
+    bet.ctl2.insertBefore(h(`<button data-mode>設定 <span data-ms></span></button>`),bet.ctl2.lastChild);
     st.appendChild(m);
-    bet=betCtl(ID,V2.LPRICES,100); q('[data-betslot]').appendChild(bet.el);
-    bet.onchange=()=>{ q('[data-bet]').textContent=fmt(free?free.bet:bet.get()); };
-    q('[data-bet]').textContent=fmt(bet.get());
-    q('[data-go]').onpointerdown=e=>{ e.preventDefault(); Snd.init(); if(busy){ skip=true; return; } spin(); };
     q('[data-mode]').onclick=()=>{ if(busy) return; Snd.click(); mode=mode==='std'?'alt':'std'; TI.S.last[ID+'mode']=mode; TI.save(); drawMode(); msg(o.modeNote[mode]); };
     mode=TI.S.last[ID+'mode']||'std'; drawMode(); free=TI.S.last[ID+'free']||null; drawFree();
     o.init?.(ctx());
   }
-  function drawMode(){ q('[data-ms]').textContent=o.modes[mode][0]; q('[data-md]').textContent=o.modes[mode][1]; q('[data-mode]').classList.toggle('on',mode==='alt'); }
-  function drawFree(){ q('[data-fr]').classList.toggle('on',!!free); bet.el.disabled=!!free; q('[data-bet]').textContent=fmt(free?free.bet:bet.get()); q('[data-go] span').textContent=free?'無料で回す':'スタート'; }
+  function drawMode(){ q('[data-ms]').textContent=o.modes[mode][0]; q('[data-md]').textContent=o.modes[mode][1]; }
+  function drawFree(){ q('[data-fr]').classList.toggle('on',!!free); bet.go(free?'無料で回す':'スタート'); bet.draw(); }
   function strip(c,final,n){ const s=q(`[data-s="${c}"]`); const cells=[]; for(let i=0;i<n;i++) cells.push(POOL[ri(8)]); cells.push(...final);
     s.innerHTML=cells.map(k=>`<div class="cell"><img src="${IMG(k)}"></div>`).join(''); s.style.transition='none'; s.style.transform='translateY(0)'; return s; }
   const ctx=()=>({q,st,msg,alive:()=>st.isConnected,box:q(".lbox"),skip:()=>skip});
   async function spin(){
-    const paid=free?0:bet.get(), unit=free?free.bet:paid;
-    if(!TI.begin(ID,paid)){ msg('あんこが足りないよ'); return; }
-    busy=true; skip=false; bet.el.disabled=true; q('[data-win]').textContent='0'; q('[data-bet]').textContent=fmt(unit);
+    if(!free&&!(bet.get()>0)) return;
+    const paid=free?0:bet.take(), unit=free?free.bet:paid;
+    if(!TI.begin(ID,paid)){ if(paid) bet.after(paid); msg('あんこが足りないよ'); return; }
+    bet.settle(); busy=true; skip=false; bet.lock(true); bet.go(null,false);
     const d=ri(10000), dk=TI.DEV&&TI.DEV.lk, k=(dk&&dk in V2.LMUL)?dk:V2.lDraw(T[mode],d), mult=k?V2.LMUL[k]:0, payout=unit*mult;
     TI.S.pend.res={pay:payout,d,k}; TI.save();
     const wasFree=!!free; free=null; TI.S.last[ID+'free']=null; q('[data-fr]').classList.remove('on');
@@ -179,7 +180,7 @@ function lslot(o){
     if(payout>0){ q('[data-win]').textContent=fmt(payout); celebrate(payout,unit,q('[data-g]')); msg(`${NAME[k]}そろい ${V2.LMUL[k]}倍 ＋${fmt(payout)}`,true); setRec(ID,'max',V2.LMUL[k]); }
     else if(k==='rep'){ free={bet:unit}; TI.S.last[ID+'free']=free; TI.save(); Snd.reach(); banner('次は無料','blue'); msg('ふつうがそろった。次の1回は同じBETで無料',true); }
     else { msg(wasFree?'無料の1回は はずれ':'はずれ'); }
-    busy=false; bet.el.disabled=!!free; drawFree();
+    busy=false; bet.lock(false); if(paid) bet.after(paid); drawFree();
   }
   TI.add({id:ID,no:ID,area:'L',name:o.name,img:o.img,sec:4,kind:'luck',prices:V2.LPRICES,maxPay:100000,
     mount(s){ st=s; busy=false; render(); },

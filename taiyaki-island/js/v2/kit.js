@@ -41,48 +41,52 @@ function smallMachine(o){
     pt(e,el){ const r=(el||ctx.stage).getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100,w:r.width,h:r.height}; },
   };
   const table=p=>o.fixed||(o.pays?o.pays(p):V2.SPAY[p]);
+  // 遊びの難しさは標準のコース（o.std、なければ2番目）に固定し、配当は入れたあんこに比例させる
+  const STD=o.std!=null?o.std:Math.min(1,o.prices.length-1), SP=o.prices[STD];
+  const payFor=(bet,g)=>Math.round(table(SP)[g]*bet/SP/10)*10;
+  const goal=bet=>bet>0?`成功で ${fmt(payFor(bet,0))}`:'あんこを入れて '+(o.go||'スタート');
   function render(){
     st.innerHTML='';
     const m=h(`<div class="machine sm ${ID.toLowerCase()} ${o.cls||''}"></div>`);
-    crs=courseBar(o.prices,{note:o.note,pays:p=>o.even&&o.even.price===p?`<span>必ず <b>${fmt(o.even.pay)}</b> 戻る（元返し専用）</span>`:table(p)});
-    m.append(crs.el,crs.info);
+    crs=creditCtl({id:ID,step:100,max:o.max||1000,go:o.go||'スタート',onHow:()=>howTo(o.name,o.how),
+      onGo:e=>{ if(!busy) start(); else if(press) press(e); },
+      onDraw:v=>{ if(!busy) ctx.msg(goal(v)); }});
+    m.append(crs.credit);
     m.insertAdjacentHTML('beforeend',cabinet('t-mini',`<div class="screen"><div class="paper">
-      <div class="nHud"><span data-hud>${o.hud||'コースを選んで'}</span><span class="chip3" data-chips>${'<i></i>'.repeat(o.rounds||0)}</span></div>
+      <div class="nHud"><span data-hud>${o.hud||''}</span><span class="chip3" data-chips>${'<i></i>'.repeat(o.rounds||0)}</span></div>
       <div class="stage"></div></div></div>`));
-    m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>${o.idleMsg||'コースを選んで '+(o.go||'スタート')}</div>
-      <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG(o.btnImg||o.img)}"><span>${o.go||'スタート'}</span></button><button class="sideBtn" data-map>マップ<small>ほかの台へ</small></button></div>`);
+    m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg></div>`);
+    m.append(crs.ctl,crs.ctl2);
     st.appendChild(m);
     ctx.stage.innerHTML=o.scene(ctx);
-    const course=()=>{ ctx.price=crs.get(); ctx.idx=o.prices.indexOf(ctx.price); if(!busy) o.idle&&o.idle(ctx); };
-    crs.onchange=course; course(); best();
-    q('[data-go]').onpointerdown=e=>{ e.preventDefault(); Snd.init(); if(!busy) start(); else if(press) press(e); };
-    q('[data-map]').onclick=()=>{ if(!busy) renderIsland(); };
-    q('[data-how]').onclick=()=>howTo(o.name,o.how);
+    ctx.price=SP; ctx.idx=STD; o.idle&&o.idle(ctx);
+    crs.draw();
   }
-  function best(){ const r=TI.S.life['m:'+ID]; const b=q('[data-best]'); if(!b) return; if(o.kind==='luck') b.textContent=r&&r.n?`遊んだ ${r.n}回`:'まだ遊んでいない'; else b.textContent=r&&r.tries?`成功 ${r.ok} / ${r.tries}`:'成功 まだ'; }
+  function best(){}
   async function start(){
-    const price=crs.get(); ctx.price=price; ctx.idx=o.prices.indexOf(price);
+    if(!(crs.get()>0)) return;
+    ctx.price=SP; ctx.idx=STD;
     if(o.ready){ const e=o.ready(ctx); if(e){ ctx.msg(e,true); Snd.lose(); return; } }
-    if(!TI.begin(ID,price)){ ctx.msg('あんこが足りないよ'); return; }
+    const bet=crs.take();
+    if(!TI.begin(ID,bet)){ crs.after(bet); ctx.msg('あんこが足りないよ'); return; }
+    crs.settle();
     busy=true; crs.lock(true); press=null; ctx.data={}; const t0=Date.now();
     if(o.rounds) ctx.chips(o.rounds);
     let r;
     try{ r=await o.play(ctx); }catch(err){ console.error(err); r={ok:false,tip:'うまく動かなかったので、不成功として精算しました。'}; }
     if(!ctx.alive()) return;
     press=null;
-    const even=o.even&&o.even.price===price;
     let pay=0,g=0;
     if(r.ok){
-      if(even){ pay=o.even.pay; }
-      else { const d=ri(100); g=V2.grade(d); pay=table(price)[g]; }
+      const d=ri(100); g=V2.grade(d); pay=payFor(bet,g);
       TI.S.pend.res={pay}; TI.save();
-      if(even){ Snd.coin(); } else await showGrade(q('.paper'),g,(o.glow?`${o.glow}が${['光った','銀に光った','金に光った'][g]}`:'')+(r.label?'　'+r.label:''));
+      await showGrade(q('.paper'),g,(o.glow?`${o.glow}が${['光った','銀に光った','金に光った'][g]}`:'')+(r.label?'　'+r.label:''));
     }
     if(!ctx.alive()) return;
-    TI.finish(ID,price,pay,{skill:even||o.kind==='luck'?undefined:!!r.ok,sec:Math.round((Date.now()-t0)/1000)});
-    busy=false; crs.lock(false); best(); ctx.btn(o.go||'スタート',false);
-    ctx.msg(r.ok?(even?'戻った':'成功！'):(r.failMsg||'ざんねん'));
-    TI.result(st,{bet:price,pay,tip:r.tip,face:r.face||(r.ok?(g?'t08':'t02'):'t15'),title:even&&r.ok?'戻った':undefined,again:()=>{ ctx.msg(o.idleMsg||'コースを選んで '+(o.go||'スタート')); o.idle&&o.idle(ctx); }});
+    TI.finish(ID,bet,pay,{skill:o.kind==='luck'?undefined:!!r.ok,sec:Math.round((Date.now()-t0)/1000)});
+    busy=false; crs.lock(false); ctx.btn(o.go||'スタート',false); crs.after(bet);
+    ctx.msg(r.ok?'成功！':(r.failMsg||'ざんねん'));
+    TI.result(st,{bet,pay,tip:r.tip,face:r.face||(r.ok?(g?'t08':'t02'):'t15'),again:()=>{ crs.draw(); o.idle&&o.idle(ctx); }});
   }
   TI.add({id:ID,no:o.no,area:'S',name:o.name,img:o.img,sec:o.sec,kind:o.kind||'skill',prices:o.prices,maxPay:o.fixed?o.fixed[2]:(o.pays?o.pays(o.prices[o.prices.length-1])[2]:V2.SPAY[o.prices[o.prices.length-1]][2]),
     mount(s){ st=s; busy=false; dead=false; press=null; render(); },

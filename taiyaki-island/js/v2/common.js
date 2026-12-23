@@ -45,3 +45,61 @@ async function showGrade(paper,g,label){
 function askRisk(title,rows,buttons){
   return ask({title,face:'t28',body:rows.map(r=>`${r[0]}　${r[1]}`).join('\n'),buttons});
 }
+/* 操作の共通部品（2026-12-23 森さんが選んだ案2）
+   入れたあんこは台の上に大きく、下はボタン2つ（あんこを入れる／始める）だけ。
+   入れるたびに手持ちから台へ移す。台を離れる・島へ戻る・読み直したときは手持ちへ返す。 */
+v2css('ctrlCss',`
+#mSub,#dots{display:none}
+.credit{width:100%;display:flex;align-items:baseline;justify-content:center;gap:10px;flex:none;line-height:1.1}
+.credit small{font-weight:800;font-size:13px;color:#e8c9b0}
+.credit b{font-family:"Dela Gothic One";font-weight:400;font-size:28px;color:var(--gold)}
+.credit.fixed b{color:#fff}
+.ctl{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none;margin-top:auto}
+.ctl.one{grid-template-columns:1fr}
+.ctl button{height:68px;border:none;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-family:"Dela Gothic One","M PLUS Rounded 1c";padding:0 6px}
+.ctl .add{background:#3a1d4a;color:#fff}
+.ctl .add b{font-weight:400;font-size:21px;color:var(--gold)}
+.ctl .add span{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:12px}
+.ctl .go{background:#ffb81c;color:#4a1a00;font-size:22px}
+.ctl .go span{white-space:nowrap}
+.ctl button:active{transform:translateY(2px)}
+.ctl button:disabled{opacity:.4;pointer-events:none}
+.ctl2{width:100%;display:flex;justify-content:space-between;flex:none;margin-top:-2px}
+.ctl2 button{background:none;border:none;font-weight:800;font-size:14px;color:#e8c9b0;padding:4px 6px;min-height:32px}
+.ctl2 button[hidden]{visibility:hidden;display:block}
+@media (max-height:700px){.ctl button{height:58px}.credit b{font-size:24px}}
+`);
+function creditGet(id){ const c=TI.S.cr; return c&&c.id===id?c.v:0; }
+function creditSet(id,v){ TI.S.cr=v>0?{id,v}:null; TI.save(); }
+/* 入れたままのあんこを手持ちへ返す（台を離れるとき・読み直したとき） */
+function refundCredit(){ const c=TI.S.cr; if(!c||!(c.v>0)) { TI.S.cr=null; return; } TI.S.cr=null; setAnko(TI.S.hand+c.v); }
+/* o={id,step,max,fixed(1回の額が決まっている台),go:'焼く',onGo(bet),onHow,goal(bet)→文字}
+   返り値: {credit,ctl,ctl2,lock(b),go(label,dis),get(),after(bet)} */
+function creditCtl(o){
+  const step=o.step||100, max=o.max||1000;
+  const credit=h(`<div class="credit ${o.fixed?'fixed':''}"><small>${o.fixed?'1回':'入れたあんこ'}</small><b data-cr>0</b></div>`);
+  const ctl=h(`<div class="ctl ${o.fixed?'one':''}">${o.fixed?'':`<button class="add" data-add><b>+${fmt(step)}</b><span>あんこを入れる</span></button>`}<button class="go" data-go><span>${o.go||'スタート'}</span></button></div>`);
+  const ctl2=h(`<div class="ctl2"><button data-how>あそびかた</button><button data-back hidden>返す</button></div>`);
+  let locked=false;
+  const get=()=>o.fixed?o.fixed:creditGet(o.id);
+  const draw=()=>{ const v=get(); credit.querySelector('[data-cr]').textContent=fmt(v);
+    if(!o.fixed){ ctl.querySelector('[data-add]').disabled=locked||v+step>max||TI.S.hand<step; ctl2.querySelector('[data-back]').hidden=locked||v<=0; }
+    if(!locked) ctl.querySelector('[data-go]').disabled=v<=0||(o.fixed&&TI.S.hand<o.fixed);
+    o.onDraw&&o.onDraw(v); };
+  if(!o.fixed){
+    ctl.querySelector('[data-add]').onclick=()=>{ Snd.init(); const v=creditGet(o.id); if(locked||v+step>max||TI.S.hand<step) return; Snd.coin(); setAnko(TI.S.hand-step); creditSet(o.id,v+step); draw(); };
+    ctl2.querySelector('[data-back]').onclick=()=>{ if(locked) return; Snd.click(); refundCredit(); draw(); };
+  }
+  ctl2.querySelector('[data-how]').onclick=()=>o.onHow&&o.onHow();
+  ctl.querySelector('[data-go]').onpointerdown=e=>{ e.preventDefault(); Snd.init(); o.onGo&&o.onGo(e); };
+  return {credit,ctl,ctl2,get,draw,
+    lock(b){ locked=!!b; draw(); },
+    go(label,dis){ const g=ctl.querySelector('[data-go]'); if(label!=null) g.querySelector('span').textContent=label; if(dis!=null) g.disabled=!!dis; },
+    // 始めるとき：入れたあんこを掛け金にする（手持ちに戻してから台の精算に回す。手持ちの合計は変わらない）
+    take(){ if(o.fixed) return o.fixed; const v=creditGet(o.id); if(v<=0) return 0; TI.S.cr=null; TI.S.hand+=v; TI.save(); return v; },
+    // 遊び終わったら、同じ額を入れ直しておく（手持ちが足りる分だけ）
+    // 手持ちの表示の動きを止めて、今の額に合わせる（take の直後に使う）
+    settle(){ setAnko.tok=(setAnko.tok||0)+1; const el=document.getElementById('ankoV'); if(el) el.textContent=fmt(TI.S.hand); document.getElementById('ankoBox')?.classList.remove('up','down'); },
+    after(bet){ if(o.fixed||!(bet>0)) { draw(); return; } const v=Math.min(bet,max,Math.floor(TI.S.hand/step)*step); if(v>0){ setAnko(TI.S.hand-v); creditSet(o.id,v); } draw(); },
+  };
+}

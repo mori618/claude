@@ -43,22 +43,24 @@ function pipeSvg(base){ const ds=[1,2,4,8].filter(d=>base&d);
 function render(){
   st.innerHTML=''; phase='idle'; s=null; asked3=false;
   const m=h(`<div class="machine m02"></div>`);
-  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(PAY(p,9)),pays:p=>`<span>6点で元返し <b>${fmt(p)}</b></span><span class="gd">9点 ${fmt(PAY(p,9))}</span><span class="ls">0点 0</span>`});
-  m.append(crs.el,crs.info);
+  let t0=0;
+  crs=creditCtl({id:ID,step:100,max:500,go:'はじめる',onHow:()=>q('[data-how2]').click(),
+    onGo:()=>{ if(phase==='idle'){ t0=Date.now(); begin(); } else if(phase==='play'&&Date.now()-t0>900) finishNow(); },
+    onDraw:v=>{ if(phase==='idle') msg(v>0?`6点で元返し、満点で ${fmt(PAY(v,9))}`:'あんこを入れて はじめる'); }});
+  m.append(crs.credit);
   m.insertAdjacentHTML('beforeend',cabinet('t-jp',`<div class="screen"><div class="paper">
     <div class="hud"><span>回転 <b data-tp>0</b>/12</span><span><b data-pt>0</b>点</span><span class="tm">残り <b data-tm>60</b>秒</span></div>
     <div class="bwrap"><div class="board idle" data-bd></div></div>
     <div class="plan" data-plan>中央の電源から、四隅の店へ電気を通す</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>BETを選んで 点検をはじめる</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>はじめる</span></button><button class="sideBtn" data-tl disabled>手数<small data-tl2>8手以内で全店＋1</small></button></div>`);
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg></div><button data-how2 hidden></button>`);
+  m.append(crs.ctl,crs.ctl2);
   st.appendChild(m);
-  drawIdle();
-  let t0=0; q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle'){ t0=Date.now(); begin(); } else if(phase==='play'&&Date.now()-t0>900) finishNow(); };
-  q('[data-how]').onclick=()=>howTo('地下街の停電を救え',`まん中の<b>電源</b>から、四隅の<b>4軒の店</b>まで電気を通します。配線のマスを<b>タップすると90度</b>回ります（まん中は動きません）。<br>回せるのは<b>12回まで</b>、時間は60秒。電気が通っている道を回すと、その先の店も消えます。赤い点は、電気がそこで途切れている場所です。<br>点いた店1軒<b>2点</b>、<b>8手以内</b>に4軒とも点けると<b>追加1点</b>で最大9点。<b>確定</b>ボタンでいつでも終えられます。<br>得点は、0点0%・1点10%・2点30%・3点45%・4点65%・5点80%・<b>6点100%</b>・7点110%・8点120%・<b>9点140%</b>の率でBETにかけて払い戻し。`);
+  drawIdle(); crs.draw();
+  q('[data-how2]').onclick=()=>howTo('地下街の停電を救え',`まん中の<b>電源</b>から、四隅の<b>4軒の店</b>まで電気を通します。配線のマスを<b>タップすると90度</b>回ります（まん中は動きません）。<br>回せるのは<b>12回まで</b>、時間は60秒。電気が通っている道を回すと、その先の店も消えます。赤い点は、電気がそこで途切れている場所です。<br>点いた店1軒<b>2点</b>、<b>8手以内</b>に4軒とも点けると<b>追加1点</b>で最大9点。<b>確定</b>ボタンでいつでも終えられます。<br>得点は、0点0%・1点10%・2点30%・3点45%・4点65%・5点80%・<b>6点100%</b>・7点110%・8点120%・<b>9点140%</b>の率でBETにかけて払い戻し。`);
   best();
 }
-function best(){ q('[data-best]').textContent=`さいこう ${rec(ID,'pt')?rec(ID,'pt')+'点':'まだ'}`; }
+function best(){}
 function drawIdle(){ // 見本：全部つながった盤（遊ぶ前の飾り）
   const bd=q('[data-bd]'); bd.innerHTML='';
   for(let r=0;r<5;r++) for(let c=0;c<5;c++){ const si=M.SHOPS.findIndex(x=>x[0]===r&&x[1]===c);
@@ -83,7 +85,7 @@ function drawBoard(first){
   M.SHOPS.forEach((_,i)=>{ const e=bd.querySelector(`[data-s="${i}"]`); const on=s.lit.includes(i), k=s.order.indexOf(i);
     e.querySelector('img').src=IMG(on?AWAKE[k]||'t02':SLEEP); e.querySelector('i')?.remove(); if(on) e.insertAdjacentHTML('beforeend',`<i>${k+1}番</i>`); });
   const pt=M.score(s); q('[data-pt]').textContent=pt; q('[data-tp]').textContent=s.taps;
-  q('[data-tl2]').textContent=s.taps<=8?`あと${8-s.taps}手で全店なら＋1`:`残り${12-s.taps}回`;
+  const tl2=q('[data-tl2]'); if(tl2) tl2.textContent=s.taps<=8?`あと${8-s.taps}手で全店なら＋1`:`残り${12-s.taps}回`;
   plan();
 }
 function plan(){
@@ -93,8 +95,8 @@ function plan(){
     `<span class="k">今確定 ${pt}点 ${y(pt)}</span><span class="g">4軒点灯 ${all}点 ${y(all)}</span>${n>=2?`<span class="x">1軒消えると ${pt-2}点 ${y(pt-2)}</span>`:''}`;
 }
 function begin(){
-  const bet=crs.get(); if(!TI.begin(ID,bet)){ msg('あんこが足りないよ'); return; }
-  busy=true; crs.lock(true); phase='play'; s=M.fresh(); left=M.SEC; TI.S.pend.t0=Date.now();
+  if(!(crs.get()>0)) return; const bet=crs.take(); if(!TI.begin(ID,bet)){ crs.after(bet); msg('あんこが足りないよ'); return; }
+  crs.settle(); busy=true; crs.lock(true); phase='play'; s=M.fresh(); left=M.SEC; TI.S.pend.t0=Date.now();
   q('[data-go] span').textContent='確定'; q('[data-tm]').textContent=left;
   drawBoard(true); Snd.reach();
   msg('配線をタップして回す。赤い点が途切れた場所',true);
@@ -127,8 +129,7 @@ async function settle(){
   const bet=TI.S.pend.bet, pt=M.score(s), pay=PAY(bet,pt);
   setRec(ID,'pt',pt);
   TI.finish(ID,bet,pay,{skill:pt>=6,sec:Math.round((Date.now()-(TI.S.pend.t0||Date.now()))/1000)});
-  busy=false; crs.lock(false); best();
-  q('[data-go] span').textContent='はじめる';
+  busy=false; crs.lock(false); crs.go('はじめる'); crs.after(bet);
   if(pay>=bet*1.2) celebrate(pay,bet/3,q('.board'));
   const tip=pt>=9?'満点。8手以内に4軒とも点けました。':
     pt>=8?'4軒点灯。8手以内なら追加1点で満点です。赤い点の隣から直すと手数が減ります。':

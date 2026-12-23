@@ -77,7 +77,6 @@ function pusher(o){
   function render(){
     st.innerHTML='';
     const m=h(`<div class="machine p01 px ${o.cls}">
-      <div class="cInfo"><span>1投 <b>10</b> あんこ</span><span>正面に落ちたメダル1枚で <b>10</b></span><span class="sv">${o.sub}</span></div>
       ${cabinet('t-pier',`<div class="screen"><div class="felt">
         <div class="hud"><span>投入 <b data-in>0</b></span><span>回収 <b data-out>0</b></span><span data-sp></span></div>
         ${o.top||''}
@@ -89,13 +88,11 @@ function pusher(o){
         <div class="next" data-nx></div>
       </div></div>`)}
       <div class="msg" data-msg>列を選んで 投入</div>
-      <div class="controls"><button class="sideBtn" data-how>あそびかた<small>${o.howSub}</small></button><button class="bigBtn" data-go><img src="${IMG(o.btnImg||'t28')}"><span>投入 10</span></button><button class="sideBtn" data-map>マップ<small>盤面は保存</small></button></div>
     </div>`);
+    const cc=creditCtl({id:ID,fixed:P.COST,go:'投入',onHow:()=>howTo(o.name,COMMON+o.how),onGo:()=>throwIt()});
+    m.prepend(cc.credit); m.append(cc.ctl,cc.ctl2); cc.draw();
     st.appendChild(m);
     q('[data-ch]').onclick=e=>{ const b=e.target.closest('[data-l]'); if(!b) return; Snd.click(); sel=+b.dataset.l; TI.S.last[key+'sel']=sel; chutes(); };
-    q('[data-go]').onpointerdown=e=>{ e.preventDefault(); Snd.init(); throwIt(); };
-    q('[data-map]').onclick=()=>{ if(!busy){ TI.closeTally(ID); renderIsland(); } };
-    q('[data-how]').onclick=()=>howTo(o.name,COMMON+o.how);
     chutes(); board(); cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
   }
   function tick(){ if(!st.isConnected) return; const {lane,ph}=landing(); const sw=q('[data-sw]'); if(sw) sw.style.left=(ph<.5?ph*2:(2-ph*2))*100+'%';
