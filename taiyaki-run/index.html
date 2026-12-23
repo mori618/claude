@@ -1374,6 +1374,7 @@ const MIS_M6=[{"n":"区間1","a":0,"b":140,"v":18.5,"l0":0,"dark":[],"cp":true,"
 // sw/door: スイッチと扉（スイッチをふむと先の扉が開く）、drop: 落ちてくる箱（先に影が出る）、shut: 左右に行き来する箱
 // pis: 上下するおもり（レーンごと）、rbb: 赤と青の箱（ジャンプするたびに、当たる色が入れかわる）、ring: 空中の輪（くぐるともう一度跳べる）
 // close: しまる戸（両側から戸がしまって、1レーンだけ残る）
+// どのコースでも配置図に書けば使える（2026-12-23 森さん: 赤と青の箱・輪・落ちてくる箱は天空に、ばね床・おもりは池に、横おしの床・スイッチと扉は迷路に）
 const GKM={red:new THREE.MeshLambertMaterial({color:0xd84a3a}),yel:new THREE.MeshLambertMaterial({color:0xf2c230,emissive:0x3a2a00}),
   iron:new THREE.MeshLambertMaterial({color:0x5c5866}),blue:new THREE.MeshLambertMaterial({color:0x3f6fd0}),door:new THREE.MeshLambertMaterial({color:0x4a78b8}),
   wood:new THREE.MeshLambertMaterial({color:0xb07a44}),dark:new THREE.MeshLambertMaterial({color:0x3a3442}),
@@ -1446,11 +1447,12 @@ function gkHit(o){const dd=Math.abs(o.d-st.d),y=st.y,y1=st.y+(st.slide>0?0.62:1.
   else if(o.type==='pis'&&dd<0.65&&Math.abs(o.lane-st.laneX)<0.55&&o.by<y1&&o.by+1.3>y+0.15)why='おもりにぶつかった';
   else if(o.type==='rbb'&&dd<0.6&&(st.gkRB||0)===o.c&&o.L.some(l=>Math.abs(l-st.laneX)<0.55)&&y<1.8)why=(o.c?'青':'赤')+'の箱にぶつかった';
   else if(o.type==='cls'&&dd<0.45&&Math.abs(o.lx-st.laneX)<0.6&&y<GK_TALL)why='戸にぶつかった';
-  if(why)gameOver(why);return true;}
+  if(why)gameOver(why);return GK_TYPES.has(o.type);}
+const GK_TYPES=new Set(['spr','tall','kick','sw','door','shut','pis','rbb','ring','cls']);
 function gkRBShow(){for(const s of segs.slice(0,3))for(const o of s.obs)if(o.type==='rbb')for(const m of o.boxes)m.material=(st.gkRB||0)===o.c?GK_RB[o.c].on:GK_RB[o.c].off;}
 function gkJump(){st.gkRB=(st.gkRB||0)?0:1;gkRBShow();}
 function gkStep(dt){const S=st.seg.sec||{};
-  if(st.gkSeg!==st.seg){st.gkSeg=st.seg;st.gkRB=0;gkRBShow();if(S.sign&&!st.seg.lead){flash(S.sign,true);msgT=2.2;}}
+  if(st.gkSeg!==st.seg){st.gkSeg=st.seg;if(!st.seg.lead&&st.seg.secI!==st.gkSecI){st.gkSecI=st.seg.secI;st.gkRB=0;gkRBShow();}if(MIS_ENV.gk&&S.sign&&!st.seg.lead){flash(S.sign,true);msgT=2.2;}}
   const s=st.seg,on=st.grounded,L=Math.round(st.laneX);
   for(const o of s.obs){
     if(o.type==='spr'&&on&&Math.abs(o.d-st.d)<0.8&&Math.abs(o.lane-st.laneX)<0.5){st.vy=14.5;st.grounded=false;st.slide=0;o.fire=0.25;snd('jump');}
@@ -1527,7 +1529,7 @@ function buildMission(seg){const S=seg.sec,a=S.a,A=[-1,0,1],ext=d1=>d1>=S.b?seg.
   if(seg.secI===MIS1.length-1&&!MIS_ENV.clock)bigTorii(seg,S.b-a);
   if(MIS_ENV.clock){tmScenery(seg);if(S.sign&&!seg.lead)tmSign(seg,S.sign);}
   if(MIS_ENV.gk&&S.sign&&!seg.lead)tmSign(seg,S.sign);
-  for(const i of S.it){const k=i[0],m=i[1],d=m-a,gh=l=>deckH(seg,d,l,0)||0;if(MIS_ENV.clock&&tmItem(seg,i,a))continue;if(MIS_ENV.gk&&gkItem(seg,i,a))continue;
+  for(const i of S.it){const k=i[0],m=i[1],d=m-a,gh=l=>deckH(seg,d,l,0)||0;if(MIS_ENV.clock&&tmItem(seg,i,a))continue;if(gkItem(seg,i,a))continue;
     if(k==='noren'||k==='fence'||k==='box'){const lanes=k==='box'?i[2]:A,eh=k==='box'?i[3]:i[2];addObs(seg,k==='noren'?'high':k==='fence'?'low':'wall',d,lanes);const o=seg.obs[seg.obs.length-1],h=typeof eh==='number'?eh:gh(lanes[0]);if(h){o.h=h;for(const it of o.ms)it.m.position.y+=h;}if(k==='noren')for(const it of o.ms)it.m.material=misOn&&MIS_ENV.skyLook?SKYOBS.norenSee:misOn&&MIS_ENV.towerLook?TWOBS().norenSee:misOn&&MIS_ENV.mazeLook?MZOBS().norenSee:NOREN_SEE;}
     else if(k==='rail'){let rs=[[i[1],i[2]]];
       for(const c of S.it)if(c[0]==='cart'&&Math.min(c[3],c[2][0])<i[3]&&Math.max(c[3],c[2][0])>i[3])rs=rs.flatMap(([p,q])=>c[1]>p&&c[1]<q?[[p,c[1]-0.8],[c[1]+0.8,q]]:[[p,q]]); // 屋台車が横切るところだけ柵を切る
@@ -1551,7 +1553,7 @@ function buildMission(seg){const S=seg.sec,a=S.a,A=[-1,0,1],ext=d1=>d1>=S.b?seg.
       misAdd(seg,'giant',dm+run,g,{dMin:dm,run,sp,lx:0,lanes:[-1,0,1],body:g.userData.body});}
   }}
 function misDarkK(dist){let k=0;for(const S of MIS1)for(const[a,b]of S.dark)k=Math.max(k,Math.min(1,(dist-a+3)/6,(b+3-dist)/6));return Math.max(0,k);}
-function misMove(o,s,dt,near){const v=st.speed;if(MIS_ENV.clock&&tmMove(o,s,dt,near))return;if(MIS_ENV.gk&&gkMove(o,s,dt,near))return;
+function misMove(o,s,dt,near){const v=st.speed;if(MIS_ENV.clock&&tmMove(o,s,dt,near))return;if(gkMove(o,s,dt,near))return;
   if(o.type==='stall'){ // 着く1.0秒前にせり出す（前ぶれのゆれはなし）
     if(!o.out&&near<v*1.0){o.out=true;snd('cart');}
     if(o.out){const r=dt*5.2;o.lx=o.side>0?Math.max(o.side,o.lx-r):Math.min(o.side,o.lx+r);}
@@ -1567,7 +1569,7 @@ function misMove(o,s,dt,near){const v=st.speed;if(MIS_ENV.clock&&tmMove(o,s,dt,n
     if(!o.go&&g<v*2.2){o.go=true;snd('cart');}
     placeLocal(o.m,s,o.d,o.lx,0);o.m.visible=s!==st.seg||o.d-GIANT_BAR>st.d-0.7; // 横木をくぐったら消す（台がカメラにかぶらないように）
     o.body.position.y=mov?Math.abs(Math.sin(st.t*5))*0.12:0;}}
-function misHit(o){if(MIS_ENV.clock&&tmHit(o))return;if(MIS_ENV.gk&&gkHit(o))return;const dd=Math.abs(o.d-st.d);let why='';
+function misHit(o){if(MIS_ENV.clock&&tmHit(o))return;if(gkHit(o))return;const dd=Math.abs(o.d-st.d);let why='';
   if(o.type==='stall'&&o.out&&dd<0.75&&Math.abs(o.lx-st.laneX)<0.62)why='屋台にぶつかった';
   if(o.type==='spark'&&st.d>=o.d0&&st.d<=o.d1&&Math.abs(o.lane-st.laneX)<0.55&&st.y-(groundAt(st.seg,st.d,st.laneX)||0)>0.8)why='火の粉にあたった';
   if(o.type==='giant'&&Math.abs(o.d-GIANT_BAR-st.d)<0.62){const fy=st.y-(groundAt(st.seg,st.d,st.laneX)||0); // 紅白の横木（2本、0.8〜1.12m）: しゃがむか、跳んで足が1.2mより上ならよけられる
@@ -1575,7 +1577,7 @@ function misHit(o){if(MIS_ENV.clock&&tmHit(o))return;if(MIS_ENV.gk&&gkHit(o))ret
   if(why)gameOver(why);}
 function misStep(dt){
   if(MIS_ENV.clock){tmStep(dt);twClkStep(dt);}
-  if(MIS_ENV.gk)gkStep(dt);
+  gkStep(dt);
   // 区間の場所名は出さない（2026-12-18 森さん「屋台通りとかの場所名出さなくていい」）
   // 崩れる段: 乗ってから0.5秒で落ちる（半分の時間からゆれる）
   for(const s of segs.slice(0,2))for(const k of s.decks){if(!k.crk)continue;
@@ -1693,7 +1695,7 @@ function act(a){
     if(!st.grounded){st.spin=dirv;st.spinT=0;snd('spin');}else{snd('lane');} // ジャンプ中はくるっと回って横へ
     st.lane=nl;
   }else if(a==='jump'){
-    if(st.grounded){if(st.mis&&MIS_ENV.gk)gkJump();st.vy=9;st.slide=0;st.grounded=false;snd('jump');emit(TEX.puff,player.position,5,{size:.4,spread:2.5,up:.6,life:.35});}
+    if(st.grounded){if(st.mis)gkJump();st.vy=9;st.slide=0;st.grounded=false;snd('jump');emit(TEX.puff,player.position,5,{size:.4,spread:2.5,up:.6,life:.35});}
     else if(!st.tapUsed){st.tapUsed=true;airPulse();} // 空中でタップ: 1回のジャンプで1回、まわりのあんこを集める
   }else if(a==='down'){
     if(!st.grounded){st.vy=-14;st.stamp=true;}else  // ジャンプ中の下スライドはスタンプ。着地したところのあんこを集める
