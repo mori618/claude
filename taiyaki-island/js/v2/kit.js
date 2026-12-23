@@ -44,7 +44,7 @@ function smallMachine(o){
   // 遊びの難しさは標準のコース（o.std、なければ2番目）に固定し、配当は入れたあんこに比例させる
   const STD=o.std!=null?o.std:Math.min(1,o.prices.length-1), SP=o.prices[STD];
   const payFor=(bet,g)=>Math.round(table(SP)[g]*bet/SP/10)*10;
-  const goal=bet=>bet>0?`成功で ${fmt(payFor(bet,0))}`:'あんこを入れて '+(o.go||'スタート');
+  const goal=bet=>bet>0?`${o.kind==='luck'?'当たれば':'成功で'} ${fmt(payFor(bet,0))}`:'あんこを入れて '+(o.go||'スタート');
   function render(){
     st.innerHTML='';
     const m=h(`<div class="machine sm ${ID.toLowerCase()} ${o.cls||''}"></div>`);
@@ -91,7 +91,7 @@ function smallMachine(o){
     if(!ctx.alive()) return;
     TI.finish(ID,bet,pay,{skill:o.kind==='luck'?undefined:!!r.ok,sec:Math.round((Date.now()-t0)/1000)});
     busy=false; crs.lock(false); ctx.btn(o.go||'スタート',false);
-    ctx.msg(r.ok?'成功！':(r.failMsg||'ざんねん'));
+    ctx.msg(r.ok?(o.kind==='luck'?'当たり！':'成功！'):(r.failMsg||'ざんねん'));
     TI.result(st,{bet,pay,tip:r.tip,face:r.face||(r.ok?(g?'t08':'t02'):'t15'),again:()=>{ crs.draw(); o.idle&&o.idle(ctx); }});
   }
   TI.add({id:ID,no:o.no,area:'S',name:o.name,img:o.img,sec:o.sec,kind:o.kind||'skill',prices:o.prices,maxPay:o.fixed?o.fixed[2]:(o.pays?o.pays(o.prices[o.prices.length-1])[2]:V2.SPAY[o.prices[o.prices.length-1]][2]),
