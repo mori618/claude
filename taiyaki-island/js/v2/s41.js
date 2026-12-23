@@ -1,8 +1,13 @@
-/* S41 夕なぎ釣り堀（統合仕様書2.3 第03章）
-   楽しさ：ウキが沈んだ瞬間に合わせ、押す・離すで糸の張りを緑の帯にとどめて釣り上げる。
-   料金は餌の質。高い餌ほど食いつきやすい（25・50・75・100%）。釣れれば250、銀500、金1,250。 */
+/* S41 夕なぎ釣り堀（2026-12-23 作り直し）
+   ウキが沈んだ瞬間に合わせ、押す・離すで糸の張りを緑の帯にとどめて釣り上げる。
+   入れたあんこ（100〜400）で餌が良くなり、食いつきやすさが25・50・75・100%になる。
+   もらえるあんこは釣れた魚で決まる（アジ200〜マグロ2,000）。入れた額で報酬は変わらない。 */
 (function(){
 const S=V2.S41, ID='S41';
+// 魚ごとの報酬と出やすさ。平均は約440
+const FISH=[{n:'アジ',img:'t00',pay:200,w:30},{n:'スズキ',img:'t29',pay:300,w:25},{n:'ヒラメ',img:'t13',pay:400,w:20},{n:'タイ',img:'t07',pay:600,w:13},{n:'ブリ',img:'t30',pay:800,w:8},{n:'マグロ',img:'t03',pay:2000,w:4}];
+const lv=v=>Math.max(0,Math.min(3,Math.floor(v/100)-1));
+function pickFish(){ let x=Math.random()*FISH.reduce((a,f)=>a+f.w,0), i=0; while(x>=FISH[i].w){ x-=FISH[i].w; i++; } return FISH[i]; }
 let st,crs,busy=false,raf=0,held=false;
 v2css('s41Css',`
 .s41 .paper{display:flex;flex-direction:column;background:linear-gradient(180deg,#ff9f6b 0%,#ffcf8a 22%,#7ec8e8 23%,#3a8ad8 60%,#1a4f96 100%)}
@@ -41,15 +46,17 @@ v2css('s41Css',`
 `);
 const q=s=>st.querySelector(s);
 function msg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
-function btn(t,dis){ q('[data-go] span').textContent=t; q('[data-go]').disabled=!!dis; }
+function btn(t,dis){ crs.go(t,dis); }
 let fishes=[];
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine s41"></div>`);
-  crs=courseBar(S.PRICES,{note:(p,k)=>`${S.BAIT[k]} ${S.BITE[k]*100}%`,pays:()=>S.PAY});
-  m.append(crs.el,crs.info);
+  crs=creditCtl({id:ID,step:100,max:400,go:'投げる',onHow:how,
+    onGo:()=>{ held=true; onPress(); },
+    onDraw:v=>{ if(busy) return; const k=lv(v); q('[data-hud]')&&(q('[data-hud]').textContent=v>0?`${S.BAIT[k]}で1投`:''); msg(v>0?`${S.BAIT[k]}　食いつき ${S.BITE[k]*100}%`:'あんこを入れて 投げる'); }});
+  m.append(crs.credit);
   m.insertAdjacentHTML('beforeend',cabinet('t-mini',`<div class="screen"><div class="paper">
-    <div class="hud"><span data-hud>餌を選んで 1投</span><span data-z>図鑑 0 / 6</span></div>
+    <div class="hud"><span data-hud></span><span data-z>図鑑 0 / 6</span></div>
     <div class="pond" data-p>
       <div class="wave" style="top:6%"></div><div class="wave" style="top:30%;animation-delay:-1s"></div><div class="wave" style="top:62%;animation-delay:-2s"></div>
       ${[0,1,2,3].map(i=>`<img class="fish" data-f="${i}" src="${IMG(['t00','t29','t07','t30'][i])}">`).join('')}
@@ -58,18 +65,17 @@ function render(){
     </div>
     <div class="gauge"><div class="zone"></div><div class="bar" data-b></div><span class="lb">糸の張り（緑の中に保つ）</span><span class="tm" data-t></span><span class="zt" data-zt></span></div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>餌を選んで 投げる</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t00')}"><span>投げる</span></button><button class="sideBtn" data-map>マップ<small>ほかの台へ</small></button></div>`);
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg></div>`);
+  m.append(crs.ctl,crs.ctl2);
   st.appendChild(m); zukan();
-  const go=q('[data-go]');
-  go.onpointerdown=e=>{ e.preventDefault(); Snd.init(); held=true; onPress(); };
+  const go=crs.ctl.querySelector('[data-go]');
   const up=()=>{ held=false; }; go.onpointerup=up; go.onpointerleave=up; go.onpointercancel=up;
-  q('[data-map]').onclick=()=>{ if(!busy) renderIsland(); };
-  q('[data-how]').onclick=()=>howTo('夕なぎ釣り堀',`餌を選んで<b>1投</b>。ウキが<b>沈んだら0.8秒以内</b>にボタンを押して合わせます。<br>かかったら5秒間のやりとり。ボタンを<b>押している間は糸が張り</b>（毎秒30）、<b>離すとゆるみます</b>（毎秒20）。<br>張りを緑の帯（35〜65）に<b>合わせて3秒</b>保てば釣り上げ。<br>餌は食いつきやすさだけが変わります。ミミズ25%、エビ50%、練り餌75%、特製餌100%。釣れた魚は6種から1匹で、図鑑に残ります。`);
+  crs.draw();
   fishes=[0,1,2,3].map(i=>({x:Math.random()*100,y:25+i*16,v:(Math.random()<.5?-1:1)*(4+Math.random()*5)}));
   cancelAnimationFrame(raf); idle();
 }
-function zukan(){ const z=TI.S.zukan?.S41||{}; q('[data-z]').textContent=`図鑑 ${Object.keys(z).length} / 6`; q('[data-best]').textContent=`釣った数 ${rec(ID,'n')}`; }
+function zukan(){ const z=TI.S.zukan?.S41||{}; q('[data-z]').textContent=`図鑑 ${Object.keys(z).length} / 6`; }
+function how(){ howTo('夕なぎ釣り堀',`<b>1投</b>して、ウキが<b>沈んだら0.8秒以内</b>にボタンを押して合わせます。<br>かかったら5秒間のやりとり。ボタンを<b>押している間は糸が張り</b>、<b>離すとゆるみます</b>。張りを緑の帯の中に合わせて3秒保つと釣り上げます。<br>もらえるあんこは釣れた魚で決まります（${FISH.map(f=>f.n+fmt(f.pay)).join('、')}）。<br>あんこを多く入れるほど餌が良くなり、食いつきやすくなります（100で25%、200で50%、300で75%、400で必ず）。入れた額で、もらえる数は変わりません。`); }
 let lastT=0;
 function idle(t){ if(!st.isConnected) return; const now=clock(); const dt=lastT?Math.min(.05,(now-lastT)/1000):0; lastT=now;
   fishes.forEach((f,i)=>{ f.x+=f.v*dt; if(f.x<-15||f.x>105) f.v*=-1; const e=q(`[data-f="${i}"]`); if(e){ e.style.left=f.x+'%'; e.style.top=f.y+'%'; e.style.transform=f.v>0?'scaleX(-1)':''; } });
@@ -81,13 +87,14 @@ function onPress(){
   if(phase==='bite'){ phase='hooked'; return; }
 }
 async function cast(){
-  const price=crs.get();
-  if(!TI.begin(ID,price)){ msg('あんこが足りないよ'); return; }
-  busy=true; crs.lock(true); const t0=Date.now(); q('.card')?.remove();
-  const bite=S.bites(price);
+  if(!(crs.get()>0)) return;
+  const price=crs.take(), k=lv(price);
+  if(!TI.begin(ID,price)){ crs.after(price); msg('あんこが足りないよ'); return; }
+  crs.settle(); busy=true; crs.lock(true); const t0=Date.now(); q('.card')?.remove();
+  const bite=Math.random()<S.BITE[k];
   ukiPos={x:30+Math.random()*40,y:35+Math.random()*25};
   const u=q('[data-u]'); u.className='uki'; u.style.left=ukiPos.x+'%'; u.style.top=ukiPos.y+'%'; line(ukiPos.x,ukiPos.y);
-  Snd.tone(600,.15,'triangle',.05,0,.4); btn('待つ…',true); msg('ウキをよく見て…'); q('[data-hud]').textContent=S.BAIT[S.PRICES.indexOf(price)]+'で1投';
+  Snd.tone(600,.15,'triangle',.05,0,.4); btn('待つ…',true); msg('ウキをよく見て…'); q('[data-hud]').textContent=S.BAIT[k]+'で1投';
   await sleep(500); ring();
   let ok=false, why='';
   if(!bite){ for(let k=0;k<3;k++){ await sleep(1300); if(Math.random()<.5){ u.classList.remove('nib'); void u.offsetWidth; u.classList.add('nib'); } } why='食いつかなかった'; }
@@ -106,17 +113,18 @@ async function cast(){
   phase='idle'; held=false;
   const u2=q('[data-u]'); u2.className='uki'; u2.style.top='104%'; line(50,110);
   let pay=0,g=0,fish=null;
-  if(ok){ const d=ri(100); g=V2.grade(d); pay=V2.sPay(price,d,S.PAY); fish=S.FISH[ri(6)];
+  if(ok){ const f=pickFish(); fish=[f.n,f.img]; pay=f.pay; g=pay>=800?2:pay>=600?1:0;
+    TI.S.pend.res={pay}; TI.save();
     TI.S.zukan=TI.S.zukan||{}; const z=TI.S.zukan.S41=TI.S.zukan.S41||{}; const first=!z[fish[0]]; z[fish[0]]=(z[fish[0]]||0)+1; setRec(ID,'n',rec(ID,'n')+1);
-    q('.pond').insertAdjacentHTML('beforeend',`<div class="card ${['','silver','gold'][g]}"><img src="${IMG(fish[1])}"><b>${fish[0]}</b><small>${first?'図鑑に新しく登録':'図鑑 '+z[fish[0]]+'匹目'}</small></div>`);
-    await showGrade(q('.paper'),g,['うろこは ふつう','うろこが銀に光った','うろこが金に光った'][g]);
+    q('.pond').insertAdjacentHTML('beforeend',`<div class="card ${['','silver','gold'][g]}"><img src="${IMG(fish[1])}"><b>${fish[0]}　${fmt(pay)}</b><small>${first?'図鑑に新しく登録':'図鑑 '+z[fish[0]]+'匹目'}</small></div>`);
+    Snd.win(); if(pay>=800) party(1500); await sleep(1500);
   } else { Snd.lose(); msg(why); await sleep(700); }
   TI.finish(ID,price,pay,{skill:ok,sec:Math.round((Date.now()-t0)/1000)});
-  busy=false; crs.lock(false); zukan(); btn('投げる',false); q('[data-t]').textContent=''; q('[data-zt]').textContent='';
-  const tip=ok?(price<200?'特製餌（200）なら必ず食いつきます。':'張りを保つ間隔をつかめば、安い餌でも同じ250が狙えます。'):
-    why.startsWith('食いつかなかった')?`この餌の食いつき率は${S.BITE[S.PRICES.indexOf(price)]*100}%。高い餌ほど食いつきます。`:
+  busy=false; crs.lock(false); zukan(); btn('投げる'); q('[data-t]').textContent=''; q('[data-zt]').textContent='';
+  const tip=ok?'':
+    why.startsWith('食いつかなかった')?`この餌の食いつき率は${S.BITE[k]*100}%。あんこを多く入れるほど食いつきやすくなります。`:
     why.startsWith('合わせ')?'ウキがぐっと沈んでから0.8秒以内に押します。小さく動くのはまだ合図ではありません。':'押しっぱなしだと張りすぎます。短く押して離すのを繰り返すと、緑の帯にとどまります。';
-  TI.result(st,{bet:price,pay,tip,face:ok?(g?'t08':'t04'):'t15',title:ok?fish[0]+'が釣れた':undefined,again:()=>{ q('.card')?.remove(); msg('餌を選んで 投げる'); }});
+  TI.result(st,{bet:price,pay,tip,face:ok?(g?'t08':'t04'):'t15',title:ok?fish[0]+'が釣れた':undefined,again:()=>{ q('.card')?.remove(); crs.draw(); }});
 }
 function ring(){ q('.pond').insertAdjacentHTML('beforeend',`<div class="ring" style="left:${ukiPos.x}%;top:${ukiPos.y}%"></div>`); setTimeout(()=>q('.ring')?.remove(),1000); }
 function fight(){
@@ -142,7 +150,7 @@ function fight(){
     requestAnimationFrame(step);
   });
 }
-TI.add({id:ID,no:'S41',area:'S',name:'夕なぎ釣り堀',img:'t13',sec:25,kind:'skill',prices:S.PRICES,maxPay:1250,
+TI.add({id:ID,no:'S41',area:'S',name:'夕なぎ釣り堀',img:'t13',sec:25,kind:'skill',prices:[100,200,300,400],maxPay:2000,
   mount(s){ st=s; busy=false; phase='idle'; render(); },
   unmount(){ cancelAnimationFrame(raf); busy=false; phase='idle'; },
   busy:()=>busy,

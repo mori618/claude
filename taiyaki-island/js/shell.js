@@ -265,6 +265,8 @@ function boot(){
     </div>
     <div id="stage"></div>
     <div id="bottom"><button data-v="map">マップ</button><button data-v="led">記録帳</button><button data-v="fav">お気に入り</button></div>`;
+  // なくした台の精算待ちが残っていたら、入れたあんこを手持ちに戻す（12-23 森さんの指示で小型台を9台削除）
+  if(TI.S.pend&&!TI.machines.some(m=>m.id===TI.S.pend.id)){ TI.S.hand+=TI.S.pend.bet||0; TI.S.pend=null; TI.save(); }
   if(TI.S.cr&&typeof refundCredit==='function'){ const c=TI.S.cr; TI.S.cr=null; TI.S.hand+=c.v>0?c.v:0; TI.save(); }
   setAnko(TI.S.hand,false); drawWallet();
   $('#homeBtn').onclick=()=>{ if(TI.cur?.busy?.()||TI.S.pend) return; Snd.click(); renderIsland(); };

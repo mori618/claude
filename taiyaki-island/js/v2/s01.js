@@ -1,6 +1,6 @@
-/* S01 じゃんけん横丁（統合仕様書2.3 第03章）
-   楽しさ：手を何本出すかで、当たりやすさと失うものを自分で決める。1手50、各手1回まで。
-   勝つ手を含めば的中。総払出は1手でも2手でも150（銀300・金750）。1手は1/3、2手は2/3。3手は必ず150。 */
+/* S01 じゃんけん横丁（2026-12-23 作り直し）
+   100で1手、200で2手出せる。手のボタンには毎回ちがう報酬（100・180・280）が出ていて、勝った手の報酬がもらえる。
+   入れた額で報酬は変わらない。1手で最高の手を選ぶと還元率は約93%。 */
 (function(){
 const HANDS=['グー','チョキ','パー'];
 // 手の形は線と面で描く（絵文字は使わない）
@@ -26,23 +26,25 @@ v2css('s01Css',`
 .s01 .hands button.on{background:linear-gradient(180deg,#fff1b8,#ffc23a);box-shadow:0 0 0 3px #c8102e,0 4px 0 #6d0a1e,0 0 14px #ffb02a;transform:translateY(-3px)}
 .s01 .hands button.win{animation:pop .4s ease-in-out 2;box-shadow:0 0 0 4px var(--gold),0 0 22px #ffd23f}
 .s01 .hands button.dim{opacity:.45}
-.s01 .hands button i{position:absolute;right:6px;top:4px;font-style:normal;font-family:"Dela Gothic One";font-size:10px;color:#c8102e}
+.s01 .hands button i{position:absolute;right:6px;top:4px;font-style:normal;font-family:"Dela Gothic One";font-size:clamp(12px,4cqw,16px);color:#c8102e}
 `);
-let pick=[];
+let pick=[], vals=[100,180,280];
+const VALS=[100,180,280];
 const need=ctx=>ctx.idx+1;
 function draw(ctx){
-  const n=need(ctx); if(n===3) pick=[0,1,2]; while(pick.length>n) pick.shift();
-  ctx.q('.hands').querySelectorAll('button').forEach((b,k)=>{ b.classList.toggle('on',pick.includes(k)); b.classList.remove('win','dim'); });
+  const n=need(ctx); while(pick.length>n) pick.shift();
+  ctx.q('.hands').querySelectorAll('button').forEach((b,k)=>{ b.classList.toggle('on',pick.includes(k)); b.classList.remove('win','dim'); b.querySelector('i').textContent=vals[k]; });
   ctx.hud(`手を${n}つ選ぶ　${pick.length} / ${n}`);
 }
-smallMachine({id:'S01',no:'S01',name:'じゃんけん横丁',img:'t03',sec:5,kind:'luck',prices:[50,100,150],fixed:[150,300,750],even:{price:150,pay:150},
-  note:(p,k)=>`${k+1}手`+(k===0?' 1/3':k===1?' 2/3':' 確実'),go:'じゃんけん',glow:'扇',idleMsg:'出す手を選んで じゃんけん',
-  how:`看板のたい焼き大将とじゃんけん。<b>出す手の数</b>を自分で決めます（1手50あんこ、同じ手は1回まで）。<br>出した手の中に<b>勝つ手</b>があれば当たり。あいこだけでは戻りません。相手は毎回3つの手から同じ確率で出します。<br>1手は1/3で総払出150、2手は2/3で150、3手は必ず150（元返し）。<br>当たると扇が開き、銀なら2倍、金なら5倍。`,
+smallMachine({id:'S01',no:'S01',name:'じゃんけん横丁',img:'t03',sec:5,kind:'luck',prices:[100,200],maxPay:280,
+  note:(p,k)=>`${k+1}手出せる`,go:'じゃんけん',
+  how:`看板のたい焼き大将とじゃんけん。100で1手、200で2手出せます（同じ手は1回まで）。<br>出した手の中に<b>勝つ手</b>があれば当たり。手のボタンの数字が、その手で勝ったときにもらえるあんこです。数字は毎回入れ替わります。`,
   scene:()=>`<div class="sign"><div class="board"></div><img class="boss" src="${IMG('t03')}"><div class="opp" data-opp>?</div></div>
-    <div class="hands">${HANDS.map((n,k)=>`<button data-h="${k}">${HAND_SVG[k]}<b>${n}</b></button>`).join('')}</div>`,
+    <div class="hands">${HANDS.map((n,k)=>`<button data-h="${k}"><i></i>${HAND_SVG[k]}<b>${n}</b></button>`).join('')}</div>`,
   idle(ctx){
-    const hs=ctx.q('.hands'); if(!hs.onclick) hs.onclick=e=>{ const b=e.target.closest('[data-h]'); if(!b||ctx.data.lock) return; const k=+b.dataset.h, n=need(ctx); if(n===3) return; Snd.click();
+    const hs=ctx.q('.hands'); if(!hs.onclick) hs.onclick=e=>{ const b=e.target.closest('[data-h]'); if(!b||ctx.data.lock) return; const k=+b.dataset.h, n=need(ctx); Snd.click();
       if(pick.includes(k)) pick=pick.filter(x=>x!==k); else { pick.push(k); while(pick.length>n) pick.shift(); } draw(ctx); };
+    if(!ctx.data.dealt){ vals=[...VALS].sort(()=>Math.random()-.5); ctx.data.dealt=1; }
     ctx.q('[data-opp]').innerHTML='?'; ctx.data.lock=false; draw(ctx);
   },
   ready:ctx=>pick.length===need(ctx)?null:`手をあと${need(ctx)-pick.length}つ選んでね`,
@@ -56,11 +58,11 @@ smallMachine({id:'S01',no:'S01',name:'じゃんけん横丁',img:'t03',sec:5,kin
     const bs=ctx.q('.hands').querySelectorAll('button');
     bs.forEach((b,k)=>{ if(k===win&&mine.includes(k)) b.classList.add('win'); else if(!mine.includes(k)) b.classList.add('dim'); });
     boss.src=IMG(ok?'t15':'t04');
-    if(!await ctx.wait(900)) return {};
-    boss.src=IMG('t03');
-    return {ok,label:ok?`${HANDS[win]}で勝ち`:'',face:ok?'t02':'t04',
-      tip:ok?(mine.length===3?'3手は必ず元返しです。':'')
-        :`大将は${HANDS[opp]}。勝てる手は${HANDS[win]}でした。`+(mine.length===1?'2手にすると当たりやすくなりますが、1回の差額は小さくなります。':'')};
+    if(ok) ctx.pop(`${vals[win]} あんこ`,true);
+    if(!await ctx.wait(1100)) return {};
+    boss.src=IMG('t03'); const pay=ok?vals[win]:0; ctx.data.dealt=0;
+    return {ok,pay,face:ok?'t02':'t04',
+      tip:ok?'':`大将は${HANDS[opp]}。勝てる手は${HANDS[win]}でした。`+(mine.length===1?'200入れると2手出せます。':'')};
   },
 });
 })();

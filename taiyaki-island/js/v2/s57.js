@@ -1,6 +1,6 @@
-/* S57 こげたいの宝箱（統合仕様書2.3 第03章）
-   楽しさ：6箱のうちどれを開けるかを先に決め、こげたいが1つずつ開けるのを見守る。
-   料金で開ける箱の数（1〜4箱）。宝は均等に1箱。当たれば総払出270（銀540・金1,350）。 */
+/* S57 こげたいの宝箱（2026-12-23 作り直し）
+   6つの箱のうち2つに宝が入っている（たい焼き150・金縁のたい焼き420）。100入れるごとに開けられる箱が1つ増える（最大4箱）。
+   開けた箱の宝を全部もらえる。入れた額で宝の額は変わらない。どの額でも還元率は約95%。 */
 (function(){
 v2css('s57Css',`
 .s57 .stage{display:flex;flex-direction:column;align-items:center;padding:4px 8px 10px;background:radial-gradient(ellipse at 50% 100%,#c89a5a,transparent 70%)}
@@ -27,11 +27,11 @@ v2css('s57Css',`
 let pick=[];
 const need=ctx=>ctx.idx+1;
 function draw(ctx){ const n=need(ctx); while(pick.length>n) pick.shift();
-  ctx.q('.boxes').querySelectorAll('.chest').forEach((c,k)=>{ c.className='chest'+(pick.includes(k)?' on':''); c.querySelector('.in').className='in'; c.querySelector('.in').src=IMG('t13'); });
+  ctx.q('.boxes').querySelectorAll('.chest').forEach((c,k)=>{ c.className='chest'+(pick.includes(k)?' on':''); c.querySelector('.in').className='in'; c.querySelector('.in').src=IMG('t13'); c.querySelector('.in').style.display=''; });
   ctx.hud(`開ける箱を選ぶ　${pick.length} / ${n}`); }
-smallMachine({id:'S57',no:'S57',name:'こげたいの宝箱',img:'t23',btnImg:'t23',sec:16,kind:'luck',prices:[50,100,150,200],fixed:[270,540,1350],
-  note:(p,k)=>`${k+1}箱 ${k+1}/6`,go:'開ける',glow:'宝箱の鍵',idleMsg:'開ける箱を選んで 開ける',
-  how:`6つの宝箱のどれか1つに、金縁のたい焼きが入っています。<br>料金で<b>開けられる箱の数</b>が決まります（50で1箱、100で2箱、150で3箱、200で4箱）。先に箱を選ぶと、こげたいが順に開けます。<br>開けた中に宝があれば総払出270、銀なら540、金なら1,350。当たりやすさは1/6〜4/6、長く遊んだときの戻りはどの料金も97.2%です。`,
+smallMachine({id:'S57',no:'S57',name:'こげたいの宝箱',img:'t23',btnImg:'t23',sec:16,kind:'luck',prices:[100,200,300,400],maxPay:570,
+  note:(p,k)=>`${k+1}箱開けられる`,go:'開ける',
+  how:`6つの宝箱のうち2つに宝が入っています（たい焼き150あんこ、金縁のたい焼き420あんこ）。<br>100入れるごとに開けられる箱が1つ増えます（最大4箱）。先に箱を選ぶと、こげたいが順に開けます。開けた箱の宝は全部もらえます。`,
   scene:()=>`<div class="keeper"><img data-k src="${IMG('t23')}"></div>
     <div class="boxes">${[0,1,2,3,4,5].map(k=>`<button class="chest" data-c="${k}"><div class="bd"></div><div class="ld"></div><div class="lk"></div><img class="in" src="${IMG('t13')}"><span class="dust">からっぽ</span><span class="no">${k+1}</span></button>`).join('')}</div>`,
   idle(ctx){
@@ -42,23 +42,27 @@ smallMachine({id:'S57',no:'S57',name:'こげたいの宝箱',img:'t23',btnImg:'t
   ready:ctx=>pick.length===need(ctx)?null:`箱をあと${need(ctx)-pick.length}つ選んでね`,
   async play(ctx){
     ctx.data.lock=true;
-    const tr=ri(6), order=[...pick], cs=ctx.q('.boxes').querySelectorAll('.chest'), kp=ctx.q('[data-k]');
-    let ok=false;
+    const PR=[{img:'t00',pay:150},{img:'t08',pay:420}];
+    const sh=[0,1,2,3,4,5].sort(()=>Math.random()-.5), at={[sh[0]]:PR[0],[sh[1]]:PR[1]};
+    const order=[...pick], cs=ctx.q('.boxes').querySelectorAll('.chest'), kp=ctx.q('[data-k]');
+    let pay=0;
     for(const k of order){
       const c=cs[k], r=c.getBoundingClientRect(), s=ctx.q('.keeper').getBoundingClientRect();
       kp.style.transform=`translateX(${(r.left+r.width/2)-(s.left+s.width/2)}px)`;
       ctx.msg(`${k+1}番を開ける…`); Snd.drum(4,.08);
       if(!await ctx.wait(650)) return {};
-      const hit=k===tr; c.classList.add('open'); if(!hit) c.classList.add('empty');
-      const im=c.querySelector('.in'); if(hit){ im.src=IMG('t08'); im.classList.add('tr'); } else im.style.display='none';
-      if(hit){ ok=true; Snd.win(); const p=centerOf(c); burst(p.x,p.y,8,{img:'t08'}); kp.src=IMG('t04'); break; }
-      Snd.tone(200,.12,'triangle',.05);
-      if(!await ctx.wait(450)) return {};
+      const pr=at[k]; c.classList.add('open'); if(!pr) c.classList.add('empty');
+      const im=c.querySelector('.in');
+      if(pr){ pay+=pr.pay; im.src=IMG(pr.img); if(pr.pay>200) im.classList.add('tr'); Snd.win(); const p=centerOf(c); burst(p.x,p.y,8,{img:pr.img}); kp.src=IMG('t04'); ctx.pop(`${pr.pay} あんこ`,true); }
+      else { im.style.display='none'; Snd.tone(200,.12,'triangle',.05); }
+      if(!await ctx.wait(pr?900:450)) return {};
     }
-    if(!ok){ kp.src=IMG('t35'); const c=cs[tr]; c.classList.add('open','ghost'); const im=c.querySelector('.in'); im.src=IMG('t08'); im.classList.add('tr'); im.style.display=''; ctx.msg(`宝は${tr+1}番だった`); }
+    // 開けなかった箱の宝も見せる
+    for(const k of [sh[0],sh[1]]) if(!order.includes(k)){ const c=cs[k]; c.classList.add('open','ghost'); const im=c.querySelector('.in'); im.src=IMG(at[k].img); if(at[k].pay>200) im.classList.add('tr'); im.style.display=''; }
+    const ok=pay>0; if(!ok){ kp.src=IMG('t35'); ctx.msg('宝はなかった'); }
     if(!await ctx.wait(ok?600:1200)) return {};
     kp.src=IMG('t23');
-    return {ok,label:ok?`${tr+1}番に宝`:'',face:ok?'t04':'t35',tip:ok?'':`宝は${tr+1}番でした。箱の位置に当たりやすさの差はありません。`};
+    return {ok,pay,face:ok?'t04':'t35',tip:ok?'':'宝は2つの箱に入っています。100入れるごとに開けられる箱が1つ増えます。'};
   },
 });
 })();

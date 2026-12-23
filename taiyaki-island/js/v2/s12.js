@@ -1,8 +1,8 @@
-/* S12 焼きたてたい焼き（統合仕様書2.3 第03章）
-   楽しさ：鉄板のたい焼きが緑に光った一瞬に、たい焼きそのものをタップして裏返す。緑の直前に湯気が一度出る。
-   料金で食べ頃の長さが0.15・0.3・0.5・0.8秒。3個中2個で成功。 */
+/* S12 焼きたてたい焼き（2026-12-23 作り直し）
+   型のふちが光っている間に、たい焼きをタップして裏返す。3個焼いて、焼き頃に返せた数で報酬が決まる（2個150・3個400）。
+   入れたあんこ（100〜400）で食べ頃の長さが0.15・0.3・0.5・0.8秒になる。入れた額で報酬は変わらない。 */
 (function(){
-const WIN=[.15,.3,.5,.8];
+const WIN=[.15,.3,.5,.8], PAY=[0,0,150,400];
 v2css('s12Css',`
 .s12 .stage{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px 14px}
 .s12 .plate{position:relative;width:min(84cqw,calc(100cqh - 70px));aspect-ratio:1.2;border-radius:20px;background:radial-gradient(ellipse at 50% 40%,#5a5a66,#2a2a34 70%,#14141a);box-shadow:inset 0 0 0 4px #1a1a20,inset 0 6px 14px #0008,0 6px 0 #0a0a10}
@@ -25,12 +25,12 @@ v2css('s12Css',`
 .s12 .left img.ng{opacity:.8}
 .s12 .chef{position:absolute;right:2%;bottom:6%;width:22%;z-index:4;filter:drop-shadow(0 3px 2px #0006)}
 `);
-smallMachine({id:'S12',no:'S12',name:'焼きたてたい焼き',img:'t02',btnImg:'t03',sec:12,prices:[50,100,150,200],rounds:3,
-  note:(p,k)=>`食べ頃${WIN[k]}秒`,go:'焼く',glow:'あんこの断面',idleMsg:'食べ頃の長さを選んで 焼く',
-  how:`鉄板のたい焼きが焼けていきます。型のふちが<b>光っている間</b>に、たい焼きをタップして裏返します（下の丸いボタンでもOK）。<br>ふちが光る直前に、湯気が一度だけ出ます。早すぎると生焼け、遅れるとこげます。<br>料金で食べ頃の長さが変わります（0.15・0.3・0.5・0.8秒）。<b>3個中2個</b>うまく返せば成功です。`,
+smallMachine({id:'S12',no:'S12',name:'焼きたてたい焼き',img:'t02',btnImg:'t03',sec:12,prices:[100,200,300,400],rounds:3,maxPay:400,
+  note:(p,k)=>`食べ頃 ${WIN[k]}秒`,go:'焼く',
+  how:`鉄板のたい焼きが焼けていきます。型のふちが<b>光っている間</b>に、たい焼きをタップして裏返します（下の丸いボタンでもOK）。<br>ふちが光る直前に、湯気が一度だけ出ます。早すぎると生焼け、遅れるとこげます。<br>3個焼いて、焼き頃に返せた数であんこがもらえます（2個150、3個400）。<br>あんこを多く入れるほど、食べ頃が長くなります（100で0.15秒、200で0.3秒、300で0.5秒、400で0.8秒）。`,
   scene:()=>`<div class="plate"><div class="mold"></div><div class="ring" data-ring></div><img class="ty" data-ty src="${IMG('t00')}"><div class="steam" data-sm><i></i><i></i><i></i></div><img class="chef" data-ch src="${IMG('t03')}"></div>
     <div class="left" data-left>${[0,1,2].map(()=>`<img src="${IMG('t00')}">`).join('')}</div>`,
-  idle(ctx){ ctx.hud(`食べ頃 ${WIN[ctx.idx]}秒`); const t=ctx.q('[data-ty]'); t.src=IMG('t00'); t.style.filter=''; ctx.q('[data-left]').querySelectorAll('img').forEach(i=>{ i.className=''; i.src=IMG('t00'); }); },
+  idle(ctx){ ctx.hud(''); const t=ctx.q('[data-ty]'); t.src=IMG('t00'); t.style.filter=''; ctx.q('[data-left]').querySelectorAll('img').forEach(i=>{ i.className=''; i.src=IMG('t00'); }); },
   async play(ctx){
     const W=WIN[ctx.idx], ty=ctx.q('[data-ty]'), ring=ctx.q('[data-ring]'), sm=ctx.q('[data-sm]'), ch=ctx.q('[data-ch]'), lf=ctx.q('[data-left]').querySelectorAll('img');
     let okN=0, ngN=0, errs=[];
@@ -62,13 +62,11 @@ smallMachine({id:'S12',no:'S12',name:'焼きたてたい焼き',img:'t02',btnImg
       ctx.pop(ok?'焼き頃！':res==='raw'?'まだ生焼け':'こげた…',ok);
       ch.src=IMG(ok?'t04':'t14');
       if(!await ctx.wait(1000)) return {};
-      if(ngN>=2||okN>=2&&k===2) break;
-      if(okN>=2&&k===1){ /* 2個成功しても3個目まで焼く（記録のため） */ }
     }
     const ok=okN>=2;
     const early=errs.filter(e=>e<0).length, late=errs.filter(e=>e>0).length;
-    return {ok,label:okN===3?'3個とも焼き頃':'',face:ok?'t02':'t23',
-      tip:ok?(okN===3?'3個とも焼き頃でした。':'湯気が出たら、次の一瞬が食べ頃です。'):early>late?'早めに返しすぎています。湯気が見えてから一呼吸待って。':'返すのが遅れています。湯気が出たら構えておきましょう。'};
+    return {ok,pay:PAY[okN],face:ok?'t02':'t23',
+      tip:ok?(okN===3?'3個とも焼き頃でした。':'3個とも焼き頃に返すと400です。'):early>late?'早めに返しすぎています。湯気が見えてから一呼吸待って。':'返すのが遅れています。湯気が出たら構えておきましょう。'};
   },
 });
 })();

@@ -1,8 +1,10 @@
-/* S31 どっちの袋（統合仕様書2.3 第03章）
-   楽しさ：たい焼きが入った袋を目で追い、3回の入れ替えのあとに当てる。
-   料金で袋の数（6・4・3・2個）と入れ替えの速さ（100・85・70・55%）が変わる。 */
+/* S31 どっちの袋（2026-12-23 森さん「どっちなのに4つも袋ある」「あんこ入れるほど動きが遅くなる」「中のたい焼きの絵によって報酬がかわる」）
+   袋は2つ。たい焼きがどちらかに入り、袋が何度も入れ替わる。入れたあんこ（100〜400）で動きが遅くなり、100だと目で追えない速さ。
+   当てると袋が開いて、中のたい焼きが見える。報酬はそのたい焼きの絵で決まる（入れた額では変わらない）。 */
 (function(){
-const BAGS=[6,4,3,2], SPD=[1,.85,.7,.55];
+const MOVE=[.09,.2,.32,.48], SPN=['とても速い','速い','ふつう','ゆっくり'], MOVES=7;
+// 中のたい焼き：こげ・ふつう・ときめき・抹茶きらり。報酬の平均は約194
+const PRIZE=[{img:'t23',name:'こげ',pay:100,w:40},{img:'t00',name:'ふつう',pay:150,w:35},{img:'t07',name:'ときめき',pay:250,w:18},{img:'t29',name:'抹茶きらり',pay:800,w:7}];
 v2css('s31Css',`
 .s31 .paper{background:radial-gradient(ellipse at 50% 110%,#e8b070,#f6dcae 60%,#fff1d6)!important}
 .s31 .stage{display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -15,52 +17,59 @@ v2css('s31Css',`
 .s31 .bag .rope{position:absolute;left:26%;right:26%;top:26%;height:8%;border-radius:4px;background:#c8102e;box-shadow:0 0 0 2px #6d0a1e;z-index:2}
 .s31 .bag b{position:absolute;left:0;right:0;bottom:16%;text-align:center;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(12px,4cqw,18px);color:#5a2a06;opacity:.7}
 .s31 .bag.up{bottom:40%}
+.s31 .bag.open .neck,.s31 .bag.open .rope{opacity:0}
+.s31 .bag.open .body{border-radius:12% 12% 30% 30%/10% 10% 26% 26%}
+.s31 .ty.sil{filter:brightness(0) opacity(.55)}
+.s31 .prize{position:absolute;left:50%;top:6%;transform:translateX(-50%);z-index:6;font-family:"Dela Gothic One";font-size:clamp(16px,5.4cqw,24px);color:#fff;-webkit-text-stroke:2px #6d0a1e;paint-order:stroke fill;white-space:nowrap}
 .s31 .bag.pick .rope{background:var(--gold);box-shadow:0 0 0 2px #6d0a1e,0 0 10px #ffd23f}
 .s31 .bag:active{filter:brightness(1.1)}
 .s31 .ty{position:absolute;width:calc(var(--bw)*.8);transform:translate(-50%,0);z-index:4;transition:left .3s,bottom .45s cubic-bezier(.3,1.4,.5,1),opacity .2s;filter:drop-shadow(0 3px 3px #0005);pointer-events:none}
 .s31 .host{position:absolute;left:50%;top:4%;width:28%;z-index:1;transform:translateX(-50%);filter:drop-shadow(0 3px 2px #0004)}
 `);
-let pos=[], n=0;
-function layout(ctx){ const bs=ctx.q('.table').querySelectorAll('.bag'); bs.forEach((b,i)=>{ b.style.left=((pos[i]+.5)/n*100)+'%'; }); }
-function build(ctx){ n=BAGS[ctx.idx]; pos=[...Array(n).keys()];
-  const bw=Math.min(30,98/n);
-  ctx.q('.table').style.setProperty('--bw',bw+'%');
-  ctx.q('.table').innerHTML=`<img class="host" data-host src="${IMG('t28')}">`+Array.from({length:n},(_,i)=>`<button class="bag" data-b="${i}"><div class="neck"></div><div class="body"></div><div class="rope"></div><b>${i+1}</b></button>`).join('')+`<img class="ty" data-ty src="${IMG('t02')}" style="opacity:0">`;
+
+const n=2; let pos=[0,1];
+function layout(ctx){ ctx.q('.table').querySelectorAll('.bag').forEach((b,i)=>{ b.style.left=(25+pos[i]*50)+'%'; }); }
+function build(ctx){ pos=[0,1];
+  const tb=ctx.q('.table'); tb.style.setProperty('--bw','30%');
+  tb.innerHTML=`<img class="host" data-host src="${IMG('t28')}">`+[0,1].map(i=>`<button class="bag" data-b="${i}"><div class="neck"></div><div class="body"></div><div class="rope"></div></button>`).join('')+`<img class="ty sil" data-ty src="${IMG('t02')}" style="opacity:0;bottom:86%">`;
   layout(ctx); }
-smallMachine({id:'S31',no:'S31',name:'どっちの袋',img:'t28',btnImg:'t02',sec:8,prices:[50,100,150,200],
-  note:(p,k)=>`${BAGS[k]}袋 ${Math.round(SPD[k]*100)}%`,go:'はじめ',glow:'袋のひも',idleMsg:'袋の数を選んで はじめ',
-  how:`たい焼きがどれか1つの袋に入ります。袋が<b>3回</b>入れ替わったあと、たい焼きが入っている袋をタップします。<br>料金で袋の数と入れ替えの速さが変わります（50は6袋・速さ100%、100は4袋・85%、150は3袋・70%、200は2袋・55%）。<br>当てれば成功です。`,
+function drawPrize(){ let x=Math.random()*PRIZE.reduce((a,p)=>a+p.w,0), i=0; while(x>=PRIZE[i].w){ x-=PRIZE[i].w; i++; } return PRIZE[i]; }
+smallMachine({id:'S31',no:'S31',name:'どっちの袋',img:'t28',btnImg:'t02',sec:8,prices:[100,200,300,400],maxPay:800,
+  note:(p,k)=>`動き ${SPN[k]}`,go:'はじめ',
+  how:`たい焼きがどちらかの袋に入ります。袋が何度も入れ替わったあと、たい焼きが入っている袋をタップします。<br>当てると袋が開いて、中のたい焼きが見えます。もらえるあんこはたい焼きの絵で決まります（こげ100・ふつう150・ときめき250・抹茶きらり800）。<br>あんこを多く入れるほど、袋の動きがゆっくりになります。`,
   scene:()=>`<div class="table"></div>`,
-  idle(ctx){ build(ctx); ctx.hud(`${n}袋　入れ替え3回`); },
+  idle(ctx){ build(ctx); ctx.hud(''); },
   async play(ctx){
     build(ctx);
     const tb=ctx.q('.table'), bags=[...tb.querySelectorAll('.bag')], ty=ctx.q('[data-ty]');
-    const sp=.55/SPD[ctx.idx]; tb.style.setProperty('--sp',sp+'s');
-    const real=ri(n);
-    // たい焼きが袋に飛びこむ
-    ctx.msg('たい焼きが袋に入るよ'); ty.style.transition='none'; ty.style.left=((pos[real]+.5)/n*100)+'%'; ty.style.bottom='86%'; ty.style.opacity='1';
+    const sp=MOVE[ctx.idx]; tb.style.setProperty('--sp',sp+'s');
+    const real=ri(n), prize=drawPrize();
+    ctx.msg('たい焼きが袋に入るよ'); ty.style.transition='none'; ty.style.left=(25+pos[real]*50)+'%'; ty.style.bottom='86%'; ty.style.opacity='1';
     if(!await ctx.wait(500)) return {}; ty.style.transition=''; Snd.tone(700,.1,'triangle',.06,0,.5);
     bags[real].classList.add('up'); ty.style.bottom='44%'; if(!await ctx.wait(500)) return {};
-    ty.style.opacity='0'; bags[real].classList.remove('up'); if(!await ctx.wait(500)) return {};
+    ty.style.opacity='0'; bags[real].classList.remove('up'); if(!await ctx.wait(600)) return {};
     ctx.msg('よく見て…',true);
-    for(let s=0;s<3;s++){
-      let a=ri(n), b=ri(n-1); if(b>=a) b++;
-      const ia=pos.indexOf(a), ib=pos.indexOf(b); // ia,ib は袋の番号（その位置にいる袋）
-      pos[ia]=b; pos[ib]=a;
-      bags[ia].classList.add('up'); layout(ctx); Snd.tone(400+s*80,.12,'triangle',.05);
-      if(!await ctx.wait(sp*1000*.55)) return {}; bags[ia].classList.remove('up');
+    for(let s=0;s<MOVES;s++){
+      const swap=Math.random()<.7, a=ri(2);
+      if(swap){ pos=[pos[1],pos[0]]; }
+      bags[a].classList.add('up'); if(!swap) bags[1-a].classList.add('up');
+      layout(ctx); Snd.tone(400+s*40,.08,'triangle',.05);
+      if(!await ctx.wait(sp*1000*.55)) return {}; bags.forEach(b=>b.classList.remove('up'));
       if(!await ctx.wait(sp*1000*.6)) return {};
     }
-    ctx.msg('どの袋？ タップして',true); ctx.btn('袋を選ぶ',true); ctx.q('[data-host]').src=IMG('t04');
+    ctx.msg('どっちの袋？ タップして',true); ctx.btn('袋を選ぶ',true); ctx.q('[data-host]').src=IMG('t04');
     const sel=await new Promise(res=>{ tb.onclick=e=>{ const b=e.target.closest('[data-b]'); if(b) res(+b.dataset.b); }; const iv=setInterval(()=>{ if(!ctx.alive()){ clearInterval(iv); res(null); } },300); });
     tb.onclick=null; if(sel==null||!ctx.alive()) return {};
     Snd.click(); bags[sel].classList.add('pick');
     const ok=sel===real;
-    bags[real].classList.add('up'); ty.style.left=((pos[real]+.5)/n*100)+'%'; ty.style.opacity='1'; ty.style.bottom='76%'; ty.src=IMG(ok?'t04':'t11');
+    bags[real].classList.add('up','open'); ty.classList.toggle('sil',!ok); ty.src=IMG(ok?prize.img:'t02');
+    ty.style.left=(25+pos[real]*50)+'%'; ty.style.opacity='1'; ty.style.bottom='70%';
     ctx.q('[data-host]').src=IMG(ok?'t15':'t12');
+    if(ok){ tb.insertAdjacentHTML('beforeend',`<div class="prize">${prize.name}　${fmt(prize.pay)} あんこ</div>`); }
     ctx.pop(ok?'あたり！':'ちがう袋',ok,tb);
-    if(!await ctx.wait(1200)) return {};
-    return {ok,face:ok?'t04':'t11',tip:ok?'':`たい焼きは${real+1}番の袋でした。入れ替わる2つの袋のうち、持ち上がった方を追うと見失いにくくなります。`};
+    if(ok&&prize.pay>=800) party(1500);
+    if(!await ctx.wait(1500)) return {};
+    return {ok,pay:ok?prize.pay:0,face:ok?prize.img:'t11',tip:ok?'':'あんこを多く入れるほど、袋の動きがゆっくりになって追いやすくなります。'};
   },
 });
 })();

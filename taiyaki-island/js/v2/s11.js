@@ -1,9 +1,11 @@
-/* S11 ぴたり駅長（統合仕様書2.3 第03章）
-   楽しさ：速さのちがう3本の列車を、停止線ぴったりに止める。ブレーキは毎秒2mずつしか効かないので、速い列車ほど早めに押す。
-   料金を上げると許容誤差が広がる（±10・30・60・100cm）。2駅成功で払出、3駅成功で職人の道。 */
+/* S11 ぴたり駅長（2026-12-23 作り直し）
+   速さのちがう3本の列車を、停止線ぴったりに止める。ブレーキは毎秒2mずつしか効かないので、速い列車ほど早めに押す。
+   入れたあんこ（100〜400）で許容誤差が±10・30・60・100cmになる。許容誤差の中で止めた駅ごとに50、5cm以内なら「ぴったり」で200。
+   3駅とも走って、合計をもらえる。入れた額で報酬は変わらない。 */
 (function(){
 const S=V2.S11, ID='S11';
-const STA=['ひだまり駅','みなと駅','たいやき駅'];
+const STA=['ひだまり駅','みなと駅','たいやき駅'], OKP=50, PITA=200, PITA_CM=5;
+const lv=v=>Math.max(0,Math.min(3,Math.floor(v/100)-1)), tolOf=v=>S.TOL[lv(v)];
 let st,crs,busy=false,raf=0;
 v2css('s11Css',`
 .s11 .paper{display:flex;flex-direction:column;background:linear-gradient(180deg,#ffb36b 0%,#ffd9a0 38%,#fff1d6 60%,#f3dcb0 100%)}
@@ -52,8 +54,10 @@ function msg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine s11"></div>`);
-  crs=courseBar(S.PRICES,{note:p=>'±'+S.tol(p)+'cm',pays:p=>V2.SPAY[p]});
-  m.append(crs.el,crs.info);
+  crs=creditCtl({id:ID,step:100,max:400,go:'発車',onHow:how,
+    onGo:()=>{ if(!busy) start(); else brake(); },
+    onDraw:v=>{ if(busy) return; tol(); msg(v>0?`許容誤差 ±${tolOf(v)}cm`:'あんこを入れて 発車'); }});
+  m.append(crs.credit);
   m.insertAdjacentHTML('beforeend',cabinet('t-mini',`<div class="screen"><div class="paper">
     <div class="hud"><span data-st>3駅で止める</span><span class="chip3" data-chips><i></i><i></i><i></i></span></div>
     <div class="dist"><small>停止線まで</small><b data-d>18.0</b><span>m</span></div>
@@ -65,18 +69,16 @@ function render(){
     </div>
     <div class="ruler"><div class="ok" data-ok></div><div class="ticks"></div><span class="lb" style="left:4px">150cm手前</span><span class="lb" style="right:4px">150cm先</span><span class="cap">停止線のまわり（拡大）</span><div class="nose" data-n></div></div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>コースを選んで 発車</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t03')}"><span>発車</span></button><button class="sideBtn" data-map>マップ<small>ほかの台へ</small></button></div>`);
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg></div>`);
+  m.append(crs.ctl,crs.ctl2);
   st.appendChild(m);
-  crs.onchange=tol; tol(); best();
-  q('[data-go]').onpointerdown=e=>{ e.preventDefault(); Snd.init(); if(!busy) start(); else brake(); };
-  q('[data-map]').onclick=()=>{ if(!busy) renderIsland(); };
-  q('[data-how]').onclick=()=>howTo('ぴたり駅長',`列車が停止線へ向かって走ってきます。<b>ブレーキ</b>を押すと、毎秒2mずつ遅くなって止まります。<br>列車は3本。初速は<b>4・5・6m毎秒</b>で、速いほど止まるまでに長く進みます。<br>停止線との差が許容誤差の中なら成功。<b>3本のうち2本</b>成功で払い戻し、3本とも成功で職人の道に記録されます。<br>料金を上げると許容誤差が広がります。下の帯は停止線のまわり3mを拡大したもので、緑の中に止めれば成功です。`);
+  crs.draw();
 }
-function tol(){ q('[data-ok]').style.setProperty('--tw',(S.tol(crs.get())/300*100)+'%'); }
-function best(){ const b=TI.S.rec?.S11; q('[data-best]').textContent=b?.err!=null?`自己ベスト ${b.err}cm`:'自己ベスト まだ'; }
+function how(){ howTo('ぴたり駅長',`列車が停止線へ向かって走ってきます。<b>ブレーキ</b>を押すと、毎秒2mずつ遅くなって止まります。<br>列車は3本。初速は<b>4・5・6m毎秒</b>で、速いほど止まるまでに長く進みます。<br>停止線との差が許容誤差の中なら${OKP}あんこ、${PITA_CM}cm以内なら「ぴったり」で${PITA}あんこ。3駅の合計がもらえます。<br>あんこを多く入れるほど許容誤差が広がります（100で±10cm、200で±30cm、300で±60cm、400で±100cm）。入れた額で、もらえる数は変わりません。`); }
+function tol(){ q('[data-ok]').style.setProperty('--tw',(tolOf(busy?curTol:crs.get())/300*100)+'%'); }
+let curTol=0;
 let brakeAt=null, curRun=null;
-function brake(){ if(!curRun||brakeAt!=null) return; brakeAt=(clock()-curRun.t0)/1000; Snd.stop(); q('[data-tr]').classList.add('brake'); q('[data-go] span').textContent='止まるまで…'; }
+function brake(){ if(!curRun||brakeAt!=null) return; brakeAt=(clock()-curRun.t0)/1000; Snd.stop(); q('[data-tr]').classList.add('brake'); crs.go('止まるまで…'); }
 function station(k){
   const v=S.V[k]; brakeAt=null;
   q('[data-sn]').textContent=STA[k]; q('[data-st]').textContent=`${k+1}駅目　初速 ${v}m毎秒`;
@@ -84,7 +86,7 @@ function station(k){
   q('.diff')?.remove();
   return new Promise(res=>{
     curRun={t0:clock()};
-    q('[data-go] span').textContent='ブレーキ'; q('[data-go]').disabled=false;
+    crs.go('ブレーキ',false);
     let lastTick=0;
     const loop=()=>{
       if(!st.isConnected){ res(null); return; }
@@ -101,46 +103,39 @@ function station(k){
   });
 }
 async function start(){
-  const price=crs.get();
-  if(!TI.begin(ID,price)){ msg('あんこが足りないよ'); return; }
-  busy=true; crs.lock(true); const t0=Date.now();
-  const res=[]; q('[data-chips]').innerHTML='<i></i><i></i><i></i>';
+  if(!(crs.get()>0)) return;
+  const bet=crs.take(); curTol=bet;
+  if(!TI.begin(ID,bet)){ crs.after(bet); msg('あんこが足りないよ'); return; }
+  crs.settle(); busy=true; crs.lock(true); tol(); const t0=Date.now(), T=tolOf(bet);
+  const res=[]; let pay=0; q('[data-chips]').innerHTML='<i></i><i></i><i></i>';
   msg('出発進行！ 停止線の手前でブレーキ',true);
   for(let k=0;k<3;k++){
     q('[data-d]').textContent=S.DIST.toFixed(1);
     q('[data-tr]').style.setProperty('--nx',noseX(0)+'%');
     banner(`${k+1}駅目`,'gold small'); await sleep(900);
     const e=await station(k); if(!st.isConnected) return;
-    q('[data-go]').disabled=true; q('[data-go] span').textContent='…';
-    const ok=e!=null&&S.ok(e,price); res.push({e,ok});
-    q('[data-chips]').children[k].className=ok?'ok':'ng';
-    const txt=e==null?'止まれなかった':e===0?'ぴったり 0cm！':Math.abs(e)+'cm'+(e>0?'行きすぎ':'手前');
-    q('.scene').insertAdjacentHTML('beforeend',`<div class="diff ${ok?'ok':'ng'}">${txt}</div>`);
-    if(ok){ Snd.coin(); burst(centerOf(q('[data-tr]')).x,centerOf(q('[data-tr]')).y,6,{img:'t02'}); } else Snd.lose();
+    crs.go('…',true);
+    const ok=e!=null&&Math.abs(e)<=T, pita=e!=null&&Math.abs(e)<=PITA_CM, v=pita?PITA:ok?OKP:0; pay+=v; res.push({e,ok});
+    q('[data-chips]').children[k].className=ok||pita?'ok':'ng';
+    const txt=e==null?'止まれなかった':(e===0?'0cm':Math.abs(e)+'cm'+(e>0?'行きすぎ':'手前'))+(pita?`　ぴったり ${PITA}`:ok?`　${OKP}`:'');
+    q('.scene').insertAdjacentHTML('beforeend',`<div class="diff ${ok||pita?'ok':'ng'}">${txt}</div>`);
+    if(ok||pita){ Snd.coin(); burst(centerOf(q('[data-tr]')).x,centerOf(q('[data-tr]')).y,pita?12:6,{img:'t02'}); } else Snd.lose();
     if(e!=null&&setRecMin(Math.abs(e))) msg('自己ベスト更新！',true);
-    await sleep(1300);
-    const okN=res.filter(r=>r.ok).length, ngN=res.length-okN;
-    if(ngN>=2) break; // 2駅成功が無理になったら終わる
+    await sleep(1300); q('.diff')?.remove();
   }
-  q('.diff')?.remove();
   const okN=res.filter(r=>r.ok).length, sec=Math.round((Date.now()-t0)/1000);
-  let pay=0, g=0;
-  if(okN>=2){ const d=ri(100); g=V2.grade(d); pay=V2.sPay(price,d);
-    if(okN===3){ TI.S.rec=TI.S.rec||{}; const r=TI.S.rec.S11=TI.S.rec.S11||{}; r.craft=(r.craft||0)+1; }
-    await showGrade(q('.paper'),g,okN===3?'3駅とも成功　職人の道に記録':'切符に'+['','銀の','金の'][g]+'刻印'+(g?'':'なし')); }
-  TI.finish(ID,price,pay,{skill:okN>=2,sec});
-  busy=false; crs.lock(false); best();
-  q('[data-go]').disabled=false; q('[data-go] span').textContent='発車';
+  if(pay>0){ TI.S.pend.res={pay}; TI.save(); }
+  TI.finish(ID,bet,pay,{skill:okN>=2,sec});
+  busy=false; crs.lock(false); crs.go('発車');
   const errs=res.filter(r=>r.e!=null).map(r=>r.e), avg=errs.length?Math.round(errs.reduce((a,b)=>a+b,0)/errs.length):null;
-  const tip=okN>=2?(okN===3?'3駅とも許容誤差の中でした。':'あと1駅で職人の道です。')+(avg!=null?` 平均の差は${Math.abs(avg)}cm${avg>0?'行きすぎ':'手前'}。`:'')
-    :res.some(r=>r.e==null)?'止まりきれずに通りすぎた駅がありました。速い列車ほど止まるまでに長く進みます（初速6m毎秒なら9m）。'
+  const tip=okN===3?'':res.some(r=>r.e==null)?'止まりきれずに通りすぎた駅がありました。速い列車ほど止まるまでに長く進みます（初速6m毎秒なら9m）。'
     :avg>0?`平均${avg}cm行きすぎ。ブレーキをもう少し早めに。`:`平均${-avg}cm手前。ブレーキをもう少し遅めに。`;
-  msg(okN>=2?'成功！':'2駅成功に届かなかった');
-  TI.result(st,{bet:price,pay,tip,face:okN>=2?(g?'t08':'t02'):'t15',again:()=>{ msg('コースを選んで 発車'); }});
+  msg(pay>0?'成功！':'ざんねん');
+  TI.result(st,{bet,pay,tip,face:pay>=PITA?'t08':pay>0?'t02':'t15',again:()=>{ crs.draw(); }});
 }
 function setRecMin(v){ TI.S.rec=TI.S.rec||{}; const r=TI.S.rec.S11=TI.S.rec.S11||{}; if(r.err==null||v<r.err){ r.err=v; TI.save(); return true; } return false; }
-TI.add({id:ID,no:'S11',area:'S',name:'ぴたり駅長',img:'t03',sec:15,kind:'skill',prices:S.PRICES,maxPay:1100,
-  mount(s){ st=s; busy=false; render(); },
+TI.add({id:ID,no:'S11',area:'S',name:'ぴたり駅長',img:'t03',sec:15,kind:'skill',prices:[100,200,300,400],maxPay:PITA*3,
+  mount(s){ st=s; busy=false; curTol=0; render(); },
   unmount(){ cancelAnimationFrame(raf); busy=false; curRun=null; },
   busy:()=>busy,
 });

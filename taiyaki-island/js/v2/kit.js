@@ -1,9 +1,9 @@
-/* 小型台の共通の枠（統合仕様書2.3 第03章）
-   料金コース・筐体・発車ボタン・成功後の銀金・精算・結果画面をまとめる。
-   台ごとに書くのは「画面」と「遊び（play）」だけ。
-   o = {id,no,name,img,sec,kind,prices,note(p,k),pays(p)|fixed:[通常,銀,金],even:{price,pay}（元返し専用コース）,
-        scene(ctx)→html（.paper の中身）, idle(ctx)（待機の盤面を描く。料金を変えたときも呼ぶ）,
-        play(ctx)→{ok,label,tip,face}, how:html, go:'スタート', btnImg, glow:'切符', rounds:3 } */
+/* 小型台の共通の枠
+   入れたあんこ・筐体・ボタン・精算・結果画面をまとめる。台ごとに書くのは「画面」と「遊び（play）」だけ。
+   入れたあんこが多いほど遊びが有利になる（100ごとに1段。段の数は prices の数）。報酬は台ごとに play が決め、入れた額では変わらない。
+   o = {id,no,name,img,sec,kind,prices:[段ごとの額],note(p,k)（その段で有利になること）,maxPay,
+        scene(ctx)→html（.paper の中身）, idle(ctx)（待機の盤面。段が変わったときも呼ぶ）, ready(ctx)→まだ始められない理由,
+        play(ctx)→{ok,pay,tip,face}, how:html, go:'スタート', rounds:3 } */
 'use strict';
 v2css('kitCss',`
 .sm .paper{display:flex;flex-direction:column}
@@ -40,17 +40,19 @@ function smallMachine(o){
     say(t,x,y){ ctx.stage.querySelector('.say')?.remove(); const e=h(`<div class="say" style="left:${x}%;top:${y}%;transform:translate(-50%,-100%)">${t}</div>`); ctx.stage.appendChild(e); setTimeout(()=>e.remove(),1500); },
     pt(e,el){ const r=(el||ctx.stage).getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100,w:r.width,h:r.height}; },
   };
-  const table=p=>o.fixed||(o.pays?o.pays(p):V2.SPAY[p]);
-  // 遊びの難しさは標準のコース（o.std、なければ2番目）に固定し、配当は入れたあんこに比例させる
-  const STD=o.std!=null?o.std:Math.min(1,o.prices.length-1), SP=o.prices[STD];
-  const payFor=(bet,g)=>Math.round(table(SP)[g]*bet/SP/10)*10;
-  const goal=bet=>bet>0?`${o.kind==='luck'?'当たれば':'成功で'} ${fmt(payFor(bet,0))}`:'あんこを入れて '+(o.go||'スタート');
+  // ミニゲーム台の決まり（2026-12-23 森さん）
+  // 入れたあんこが多いほど遊びが有利になる（100ごとに1段、o.prices の数だけ段がある）。配当は入れた額では変わらない。
+  // 成功したら報酬ルーレットが回り、止まった数のあんこがもらえる。たまに金のボーナスルーレットになる。
+  const LV=o.prices.length;
+  const lvOf=v=>Math.max(0,Math.min(LV-1,Math.floor(v/100)-1));
+  const setLv=k=>{ ctx.idx=k; ctx.price=o.prices[k]; };
   function render(){
     st.innerHTML='';
     const m=h(`<div class="machine sm ${ID.toLowerCase()} ${o.cls||''}"></div>`);
-    crs=creditCtl({id:ID,step:100,max:o.max||1000,go:o.go||'スタート',onHow:()=>howTo(o.name,howText()),
+    crs=creditCtl({id:ID,step:100,max:100*LV,go:o.go||'スタート',onHow:()=>howTo(o.name,howText()),
       onGo:e=>{ if(!busy) start(); else if(press) press(e); },
-      onDraw:v=>{ if(!busy) ctx.msg(goal(v)); }});
+      onDraw:v=>{ if(busy) return; const k=lvOf(v); if(k!==ctx.idx){ setLv(k); o.idle&&o.idle(ctx); }
+        ctx.msg(v>0?(o.note?o.note(o.prices[k],k):''):'あんこを入れて '+(o.go||'スタート')); }});
     m.append(crs.credit);
     m.insertAdjacentHTML('beforeend',cabinet('t-mini',`<div class="screen"><div class="paper">
       <div class="nHud"><span data-hud>${o.hud||''}</span><span class="chip3" data-chips>${'<i></i>'.repeat(o.rounds||0)}</span></div>
@@ -59,19 +61,16 @@ function smallMachine(o){
     m.append(crs.ctl,crs.ctl2);
     st.appendChild(m);
     ctx.stage.innerHTML=o.scene(ctx);
-    ctx.price=SP; ctx.idx=STD; o.idle&&o.idle(ctx);
+    setLv(lvOf(crs.get())); o.idle&&o.idle(ctx);
     crs.draw();
   }
   // 料金でコースを選んでいたころの説明を外し、今の決まりを足す
   function howText(){
-    const parts=String(o.how).split('<br>').filter(t=>!/料金/.test(t));
-    const n=o.note?o.note(SP,STD):'';
-    return parts.join('<br>')+`<br>${n?`この台は ${n}。`:''}<b>+100</b>を押すたびにあんこを入れます。入れたあんこが多いほど、もらえる額も同じ割合で増えます。ゲームが終わると、入れたあんこは0に戻ります。`;
+    return `${o.how}<br><b>+100</b>を押すたびにあんこを入れます。ゲームが終わると、入れたあんこは0に戻ります。`;
   }
-  function best(){}
   async function start(){
-    if(!(crs.get()>0)) return;
-    ctx.price=SP; ctx.idx=STD;
+    const v=crs.get(); if(!(v>0)) return;
+    setLv(lvOf(v));
     if(o.ready){ const e=o.ready(ctx); if(e){ ctx.msg(e,true); Snd.lose(); return; } }
     const bet=crs.take();
     if(!TI.begin(ID,bet)){ crs.after(bet); ctx.msg('あんこが足りないよ'); return; }
@@ -82,19 +81,16 @@ function smallMachine(o){
     try{ r=await o.play(ctx); }catch(err){ console.error(err); r={ok:false,tip:'うまく動かなかったので、不成功として精算しました。'}; }
     if(!ctx.alive()) return;
     press=null;
-    let pay=0,g=0;
-    if(r.ok){
-      const d=ri(100); g=V2.grade(d); pay=payFor(bet,g);
-      TI.S.pend.res={pay}; TI.save();
-      await showGrade(q('.paper'),g,(o.glow?`${o.glow}が${['光った','銀に光った','金に光った'][g]}`:'')+(r.label?'　'+r.label:''));
-    }
+    // 報酬の出し方は台ごとに決める（play が返す r.pay）。入れたあんこの額では変わらない
+    const pay=r.ok?(r.pay||0):0;
+    if(pay>0){ TI.S.pend.res={pay}; TI.save(); }
     if(!ctx.alive()) return;
     TI.finish(ID,bet,pay,{skill:o.kind==='luck'?undefined:!!r.ok,sec:Math.round((Date.now()-t0)/1000)});
     busy=false; crs.lock(false); ctx.btn(o.go||'スタート',false);
     ctx.msg(r.ok?(o.kind==='luck'?'当たり！':'成功！'):(r.failMsg||'ざんねん'));
-    TI.result(st,{bet,pay,tip:r.tip,face:r.face||(r.ok?(g?'t08':'t02'):'t15'),again:()=>{ crs.draw(); o.idle&&o.idle(ctx); }});
+    TI.result(st,{bet,pay,tip:r.tip,face:r.face||(r.ok?'t02':'t15'),again:()=>{ crs.draw(); o.idle&&o.idle(ctx); }});
   }
-  TI.add({id:ID,no:o.no,area:'S',name:o.name,img:o.img,sec:o.sec,kind:o.kind||'skill',prices:o.prices,maxPay:o.fixed?o.fixed[2]:(o.pays?o.pays(o.prices[o.prices.length-1])[2]:V2.SPAY[o.prices[o.prices.length-1]][2]),
+  TI.add({id:ID,no:o.no,area:'S',name:o.name,img:o.img,sec:o.sec,kind:o.kind||'skill',prices:o.prices,maxPay:o.maxPay,
     mount(s){ st=s; busy=false; dead=false; press=null; render(); },
     unmount(){ dead=true; busy=false; press=null; rafs.forEach(cancelAnimationFrame); rafs.clear(); o.unmount&&o.unmount(ctx); },
     busy:()=>busy,
@@ -105,3 +101,4 @@ function smallMachine(o){
 const lerp=(a,b,t)=>a+(b-a)*t;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=ri(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+

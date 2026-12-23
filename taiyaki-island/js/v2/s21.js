@@ -1,8 +1,8 @@
-/* S21 反射ビリヤード（統合仕様書2.3 第03章）
-   楽しさ：丸い皿のふちに1回だけ当てて、跳ね返りで穴に入れる「読み」。
-   引いて放す。力で転がる距離が決まる。料金で、跳ね返ったあとのガイド線が行程の0・25・50・100%見える。3投中2投。 */
+/* S21 反射ビリヤード（2026-12-23 作り直し）
+   球を引いて放し、皿のふちに1回だけ当ててから穴に入れる。3投して、入れた穴に書かれた数を合計してもらえる。
+   穴の数は球から遠いほど大きい（60・100・160）。入れたあんこ（100〜400）で跳ね返りのガイド線が0・25・50・100%見える。 */
 (function(){
-const GUIDE=[0,.25,.5,1], C=50, R=45, BR=3.6, HR=6.2, MAXL=230;
+const GUIDE=[0,.25,.5,1], HV=d=>d<42?60:d<56?100:160, C=50, R=45, BR=3.6, HR=6.2, MAXL=230;
 v2css('s21Css',`
 .s21 .paper{background:radial-gradient(ellipse at 50% 30%,#1f5a3a,#0e2e1e 80%)!important}
 .s21 .stage{display:flex;align-items:center;justify-content:center;padding:4px 6px 14px;touch-action:none}
@@ -29,19 +29,19 @@ function trace(p0,dir,L,step=.5){ // 壁で反射しながら進む点列
     else pts.push({...p,d,b}); }
   return pts;
 }
-smallMachine({id:'S21',no:'S21',name:'反射ビリヤード',img:'t30',btnImg:'t30',sec:20,prices:[50,100,150,200],rounds:3,
-  note:(p,k)=>`ガイド${GUIDE[k]*100}%`,go:'投げる',glow:'球の軌跡',idleMsg:'ガイドの長さを選んで 投げる',
-  how:`たい焼きの球を<b>後ろへ引いて放す</b>と、反対向きに転がります。引く長さで転がる距離が決まります。<br><b>皿のふちに1回だけ当てて</b>から穴に入れば成功。ふちに当たる前に穴を通っても入りません。2回当たると失敗です。<br>料金で、跳ね返ったあとのガイド線の長さが変わります（0・25・50・100%）。<b>3投中2投</b>入れれば成功。`,
+smallMachine({id:'S21',no:'S21',name:'反射ビリヤード',img:'t30',btnImg:'t30',sec:20,prices:[100,200,300,400],rounds:3,maxPay:480,
+  note:(p,k)=>`ガイド ${GUIDE[k]*100}%`,go:'投げる',
+  how:`たい焼きの球を<b>後ろへ引いて放す</b>と、反対向きに転がります。引く長さで転がる距離が決まります。<br><b>皿のふちに1回だけ当てて</b>から穴に入れば成功。ふちに当たる前に穴を通っても入りません。2回当たると入りません。<br>3投して、入れた穴に書かれた数のあんこがもらえます。穴が球から遠いほど数が大きくなります。<br>あんこを多く入れるほど、跳ね返ったあとのガイド線が長く見えます。`,
   scene:()=>`<svg viewBox="0 0 100 100" data-sv><circle class="rim" cx="50" cy="50" r="${R+1.6}"/><circle class="rim2" cx="50" cy="50" r="${R-.6}"/>
     <circle class="rimlit" data-lit cx="50" cy="50" r="${R}"/>
-    <circle class="hole" data-hole r="${HR}"/><circle class="holeRing" data-hr r="${HR+2.2}"/>
+    <circle class="hole" data-hole r="${HR}"/><circle class="holeRing" data-hr r="${HR+2.2}"/><text data-hv text-anchor="middle" font-family="Dela Gothic One" font-size="6" fill="#ffd23f" stroke="#0e2e1e" stroke-width="1.2" paint-order="stroke"></text>
     <polyline class="trail" data-trail points=""/><polyline class="guide" data-g1 points=""/><polyline class="guide2" data-g2 points=""/>
     <line class="pull" data-pull x1="0" y1="0" x2="0" y2="0"/>
     <g data-ball><image href="${IMG('t30')}" x="-6" y="-5" width="12" height="10"/><path d="M6.5 -1.6 L9.4 0 L6.5 1.6 Z" fill="#ffd23f" stroke="#6d0a1e" stroke-width=".4"/></g>
     <g data-pw opacity="0"><rect class="pw" x="80" y="92" width="18" height="3" rx="1.5"/><rect class="pwi" data-pwi x="80" y="92" width="0" height="3" rx="1.5"/></g></svg>`,
-  idle(ctx){ ctx.hud(`ガイド ${GUIDE[ctx.idx]*100}%`); ctx.data.lay=null; lay(ctx,{x:36,y:62},{x:64,y:34}); ctx.q('[data-trail]').setAttribute('points',''); },
+  idle(ctx){ ctx.hud(''); ctx.data.lay=null; lay(ctx,{x:36,y:62},{x:64,y:34}); ctx.q('[data-trail]').setAttribute('points',''); },
   async play(ctx){
-    const G=GUIDE[ctx.idx], sv=ctx.q('[data-sv]'), q=ctx.q; let okN=0, ngN=0;
+    const G=GUIDE[ctx.idx], sv=ctx.q('[data-sv]'), q=ctx.q; let okN=0, ngN=0, pay=0;
     for(let k=0;k<3;k++){
       let ball, hole; do{ const a=rand(0,6.283), r=rand(0,R*.55); ball={x:C+Math.cos(a)*r,y:C+Math.sin(a)*r}; const a2=rand(0,6.283), r2=rand(R*.2,R*.68); hole={x:C+Math.cos(a2)*r2,y:C+Math.sin(a2)*r2}; }while(dist(ball,hole)<30);
       lay(ctx,ball,hole); q('[data-trail]').setAttribute('points','');
@@ -83,17 +83,18 @@ smallMachine({id:'S21',no:'S21',name:'反射ビリヤード',img:'t30',btnImg:'t
       if(r==null) return {};
       const ok=r==='in';
       if(ok){ q('[data-ball]').setAttribute('transform',`translate(${hole.x} ${hole.y}) scale(.4)`); burst(...Object.values(centerOf(q('[data-hole]'))),10); }
+      const v=HV(dist(ball,hole)); if(ok) pay+=v;
       ok?okN++:ngN++; ctx.chip(k,ok);
-      ctx.pop(ok?'イン！':r==='twice'?'2回当たった':pts.some(p=>p.b>=1)?'届かず':'ふちに当たらず',ok);
+      ctx.pop(ok?`イン！ ${v}`:r==='twice'?'2回当たった':pts.some(p=>p.b>=1)?'届かず':'ふちに当たらず',ok);
       if(!await ctx.wait(1100)) return {};
-      if(okN>=2||ngN>=2) break;
     }
-    const ok=okN>=2;
-    return {ok,label:okN===3?'3投とも':'',face:ok?'t30':'t14',tip:ok?'':'ガイド線の先が穴の手前で切れていても、線の向きが穴を向いていれば入ります。強さはやや強めに。'};
+    const ok=pay>0;
+    return {ok,pay,face:ok?'t30':'t14',tip:ok?'':'あんこを多く入れるほど、跳ね返ったあとのガイド線が長く見えます。ガイド線の先が穴の手前で切れていても、線の向きが穴を向いていれば入ります。強さはやや強めに。'};
   },
 });
 function lay(ctx,ball,hole){ const q=ctx.q;
   ['[data-hole]','[data-hr]'].forEach(s=>{ q(s).setAttribute('cx',hole.x); q(s).setAttribute('cy',hole.y); });
+  const hv=q('[data-hv]'); hv.setAttribute('x',hole.x); hv.setAttribute('y',hole.y-HR-3.2); hv.textContent=HV(dist(ball,hole));
   q('[data-ball]').setAttribute('transform',`translate(${ball.x} ${ball.y}) rotate(${Math.atan2(hole.y-ball.y,hole.x-ball.x)*57.3})`);
   ['[data-g1]','[data-g2]'].forEach(s=>q(s).setAttribute('points',''));
   const pl=q('[data-pull]'); pl.setAttribute('x1',ball.x); pl.setAttribute('y1',ball.y); pl.setAttribute('x2',ball.x); pl.setAttribute('y2',ball.y);

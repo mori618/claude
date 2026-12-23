@@ -1,8 +1,8 @@
-/* S42 砂浜の潮干狩り（統合仕様書2.3 第03章）
-   楽しさ：砂から一瞬だけ上がる泡の場所を覚えて、3回掘る。2個以上見つければ成功。
-   料金で泡が見える時間が0.4・0.8・1.5・3秒。 */
+/* S42 砂浜の潮干狩り（2026-12-23 作り直し）
+   12区画のうち5か所に貝が隠れている。はじめに泡が上がり、大きい貝ほど泡が大きい。泡が消えたら3回掘る。
+   見つけた貝の数を合計してもらえる（10・20・30・40・80）。入れたあんこ（100〜400）で泡が見える時間が0.4・0.8・1.5・3秒になる。 */
 (function(){
-const SHOW=[.4,.8,1.5,3];
+const SHOW=[.4,.8,1.5,3], VAL=[10,20,30,40,80], BUB=v=>v>=80?1.5:v>=30?1.1:.75;
 v2css('s42Css',`
 .s42 .paper{background:linear-gradient(180deg,#7ec8e8 0%,#a8dcf0 14%,#f6e2b0 15%,#ecd096 100%)!important}
 .s42 .stage{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px 12px}
@@ -24,33 +24,35 @@ v2css('s42Css',`
 .s42 .cell.miss .shell img{display:none}
 .s42 .cell .x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:clamp(12px,4cqw,16px);color:#5a3a12;pointer-events:none}
 .s42 .bucket{position:absolute;right:4px;top:2px;z-index:3;display:flex;gap:2px}
+.s42 .cell .v{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:3;font-family:"Dela Gothic One";font-size:clamp(12px,4cqw,16px);color:#fff;-webkit-text-stroke:2px #6d0a1e;paint-order:stroke fill}
 .s42 .bucket img{width:clamp(18px,6cqw,26px);opacity:.25}.s42 .bucket img.on{opacity:1}
 `);
-smallMachine({id:'S42',no:'S42',name:'砂浜の潮干狩り',img:'t32',btnImg:'t02',sec:20,prices:[50,100,150,200],rounds:3,
-  note:(p,k)=>`泡${SHOW[k]}秒`,go:'はじめ',glow:'貝の内側',idleMsg:'泡の見える時間を選んで はじめ',
-  how:`砂浜の12区画のどこかに、貝が3つ隠れています。はじめに貝の上で<b>泡</b>が上がるので、場所を覚えてください。<br>泡が消えたら<b>3回</b>掘れます。2個以上見つければ成功。<br>料金で泡の見える時間が変わります（0.4・0.8・1.5・3秒）。`,
+smallMachine({id:'S42',no:'S42',name:'砂浜の潮干狩り',img:'t32',btnImg:'t02',sec:20,prices:[100,200,300,400],rounds:3,maxPay:150,
+  note:(p,k)=>`泡 ${SHOW[k]}秒`,go:'はじめ',
+  how:`砂浜の12区画のうち5か所に貝が隠れています。はじめに貝の上で<b>泡</b>が上がります。大きい貝ほど泡も大きくなります。<br>泡が消えたら<b>3回</b>掘れます。見つけた貝の数（10・20・30・40・80）を合計してもらえます。<br>あんこを多く入れるほど、泡が長く見えます（100で0.4秒、200で0.8秒、300で1.5秒、400で3秒）。`,
   scene:()=>`<div class="sea"></div><div class="bucket" data-bk>${[0,1,2].map(()=>`<img src="${IMG('t02')}">`).join('')}</div>
     <div class="grid">${Array.from({length:12},(_,k)=>`<button class="cell" data-c="${k}"><div class="shell"><img src="${IMG(['t02','t07','t11'][k%3])}"></div></button>`).join('')}</div>`,
-  idle(ctx){ ctx.hud(`泡は${SHOW[ctx.idx]}秒`); ctx.q('.grid').querySelectorAll('.cell').forEach(c=>{ c.className='cell'; c.querySelector('.bub')?.remove(); c.querySelector('.x')?.remove(); }); ctx.q('[data-bk]').querySelectorAll('img').forEach(i=>i.className=''); },
+  idle(ctx){ ctx.hud(''); ctx.q('.grid').querySelectorAll('.cell').forEach(c=>{ c.className='cell'; c.querySelector('.bub')?.remove(); c.querySelector('.x')?.remove(); c.querySelector('.v')?.remove(); }); ctx.q('[data-bk]').querySelectorAll('img').forEach(i=>i.className=''); },
   async play(ctx){
-    const cs=[...ctx.q('.grid').querySelectorAll('.cell')], sh=shuffle([...Array(12).keys()]).slice(0,3);
+    const cs=[...ctx.q('.grid').querySelectorAll('.cell')], sh=shuffle([...Array(12).keys()]).slice(0,5), val={}; sh.forEach((k,i)=>val[k]=VAL[i]);
     ctx.msg('泡が出るよ　よく見て',true); if(!await ctx.wait(700)) return {};
-    sh.forEach(k=>cs[k].insertAdjacentHTML('beforeend',`<div class="bub"><i></i><i></i><i></i></div>`)); Snd.tone(1600,.2,'sine',.03,0,1.6);
+    sh.forEach(k=>cs[k].insertAdjacentHTML('beforeend',`<div class="bub" style="width:${46*BUB(val[k])}%"><i></i><i></i><i></i></div>`)); Snd.tone(1600,.2,'sine',.03,0,1.6);
     if(!await ctx.wait(SHOW[ctx.idx]*1000)) return {};
     cs.forEach(c=>c.querySelector('.bub')?.remove());
     ctx.msg('3回掘れるよ　タップ',true); ctx.btn('掘る',true);
-    let found=0, dug=0; const bk=ctx.q('[data-bk]').querySelectorAll('img');
+    let found=0, dug=0, pay=0; const bk=ctx.q('[data-bk]').querySelectorAll('img');
     await new Promise(res=>{ ctx.q('.grid').onclick=e=>{ const c=e.target.closest('[data-c]'); if(!c||c.classList.contains('dug')||dug>=3) return; const k=+c.dataset.c; dug++;
       c.classList.add('dug'); const hit=sh.includes(k);
-      if(hit){ c.classList.add('found'); bk[found].className='on'; found++; Snd.coin(); const p=centerOf(c); burst(p.x,p.y,4,{img:'t02'}); }
+      if(hit){ c.classList.add('found'); pay+=val[k]; c.insertAdjacentHTML('beforeend',`<span class="v">${val[k]}</span>`); if(bk[found]) bk[found].className='on'; found++; Snd.coin(); const p=centerOf(c); burst(p.x,p.y,4,{img:'t02'}); }
       else { c.insertAdjacentHTML('beforeend','<span class="x">砂だけ</span>'); Snd.tone(180,.1,'triangle',.05); }
-      ctx.chip(dug-1,hit); ctx.hud(`残り ${3-dug}回　見つけた ${found}`);
+      ctx.chip(dug-1,hit); ctx.hud(`残り ${3-dug}回　${pay}`);
       if(dug>=3) res(); }; const iv=setInterval(()=>{ if(!ctx.alive()){ clearInterval(iv); res(); } },300); });
     ctx.q('.grid').onclick=null; if(!ctx.alive()) return {};
     sh.filter(k=>!cs[k].classList.contains('found')).forEach(k=>cs[k].classList.add('miss'));
-    const ok=found>=2;
+    sh.filter(k=>!cs[k].classList.contains('found')).forEach(k=>cs[k].insertAdjacentHTML('beforeend',`<span class="v" style="opacity:.6">${val[k]}</span>`));
+    const ok=pay>0;
     if(!await ctx.wait(1000)) return {};
-    return {ok,label:found===3?'3個とも見つけた':'',face:ok?'t32':'t13',tip:ok?'':`貝は${found}個。泡が出たら、3か所を順に目で結んで覚えると忘れにくくなります。`};
+    return {ok,pay,face:ok?'t32':'t13',tip:ok?'':'大きい泡の場所から覚えると、数の大きい貝を掘りやすくなります。あんこを多く入れるほど、泡が長く見えます。'};
   },
 });
 })();
