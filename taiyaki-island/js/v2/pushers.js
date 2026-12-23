@@ -92,6 +92,7 @@ function pusher(o){
     const cc=creditCtl({id:ID,fixed:P.COST,go:'投入',onHow:()=>howTo(o.name,COMMON+o.how),onGo:()=>throwIt()});
     m.prepend(cc.credit); m.append(cc.ctl,cc.ctl2); cc.draw();
     st.appendChild(m);
+    q('[data-bd]').onclick=e=>{ if(busy) return; const r=q('[data-bd]').getBoundingClientRect(); const l=Math.max(0,Math.min(4,Math.floor((e.clientX-r.left)/r.width*5))); if(l===sel) return; Snd.click(); sel=l; TI.S.last[key+'sel']=sel; chutes(); };
     q('[data-ch]').onclick=e=>{ const b=e.target.closest('[data-l]'); if(!b) return; Snd.click(); sel=+b.dataset.l; TI.S.last[key+'sel']=sel; chutes(); };
     chutes(); board(); cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
   }
