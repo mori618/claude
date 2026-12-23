@@ -27,7 +27,7 @@ v2css('s12Css',`
 `);
 smallMachine({id:'S12',no:'S12',name:'焼きたてたい焼き',img:'t02',btnImg:'t03',sec:12,prices:[50,100,150,200],rounds:3,
   note:(p,k)=>`食べ頃${WIN[k]}秒`,go:'焼く',glow:'あんこの断面',idleMsg:'食べ頃の長さを選んで 焼く',
-  how:`鉄板のたい焼きが焼けていきます。焼き色が<b>緑に光っている間</b>に、たい焼きをタップして裏返します（下の丸いボタンでもOK）。<br>緑になる直前に、湯気が一度だけ出ます。早すぎると生焼け、遅れるとこげます。<br>料金で食べ頃の長さが変わります（0.15・0.3・0.5・0.8秒）。<b>3個中2個</b>うまく返せば成功です。`,
+  how:`鉄板のたい焼きが焼けていきます。型のふちが<b>光っている間</b>に、たい焼きをタップして裏返します（下の丸いボタンでもOK）。<br>ふちが光る直前に、湯気が一度だけ出ます。早すぎると生焼け、遅れるとこげます。<br>料金で食べ頃の長さが変わります（0.15・0.3・0.5・0.8秒）。<b>3個中2個</b>うまく返せば成功です。`,
   scene:()=>`<div class="plate"><div class="mold"></div><div class="ring" data-ring></div><img class="ty" data-ty src="${IMG('t00')}"><div class="steam" data-sm><i></i><i></i><i></i></div><img class="chef" data-ch src="${IMG('t03')}"></div>
     <div class="left" data-left>${[0,1,2].map(()=>`<img src="${IMG('t00')}">`).join('')}</div>`,
   idle(ctx){ ctx.hud(`食べ頃 ${WIN[ctx.idx]}秒`); const t=ctx.q('[data-ty]'); t.src=IMG('t00'); t.style.filter=''; ctx.q('[data-left]').querySelectorAll('img').forEach(i=>{ i.className=''; i.src=IMG('t00'); }); },
@@ -36,7 +36,7 @@ smallMachine({id:'S12',no:'S12',name:'焼きたてたい焼き',img:'t02',btnImg
     let okN=0, ngN=0, errs=[];
     for(let k=0;k<3;k++){
       ty.src=IMG('t00'); ty.style.filter='brightness(1.6) saturate(.2) sepia(.2)'; ring.classList.remove('go'); ch.src=IMG('t03');
-      ctx.msg(`${k+1}個目　緑になったら返す`); ctx.btn('返す');
+      ctx.msg(`${k+1}個目　型のふちが光ったら返す`); ctx.btn('返す');
       if(!await ctx.wait(500)) return {};
       const g0=rand(1.6,3.2); let tap=null, steamed=false;
       const onTap=()=>{ if(tap==null) tap=t; };
