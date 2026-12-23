@@ -172,7 +172,7 @@ function casinoTable(o){
    o.run(ctx,bet) が最後に {pay,said,tip} を返す。途中で離れたときのために ctx.hold(pay) で「いま止めたらの払出」を保存する */
 v2css('ckActsCss',`
 .ck .acts{width:100%;display:none;gap:8px;flex:none;margin-top:auto}
-.ck.playing .acts{display:flex}.ck.playing .ctl{display:none}.ck.playing .acts:empty+.ctl,.ck.playing .acts:empty{display:none}
+.ck.playing .acts:not(:empty){display:flex}.ck.playing .acts:not(:empty)~.ctl{display:none}
 .ck .acts button{position:relative;flex:1;min-height:68px;border:none;border-radius:12px;padding:2px;font-family:"Dela Gothic One";font-size:clamp(13px,4.2cqw,16px);line-height:1.1;color:#fff;background:linear-gradient(180deg,#5a3a8a,#2c164e);box-shadow:0 3px 0 #0008}
 .ck .acts button small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:10px;opacity:.9}
 .ck .acts button.red{background:linear-gradient(180deg,#e8304a,#9a0a1e)}.ck .acts button.gold{background:linear-gradient(180deg,#fff1b8,#ffc23a 60%,#e8890c);color:#5a1e00}
@@ -220,14 +220,14 @@ function casinoCustom(o){
   }
   function draw(){
     if(!st||!cc) return;
-    if(!busy) ctx.msg(cc.get()>0?(o.idleMsg||''):'あんこを入れて '+(o.goLabel||'配る'));
+    if(!busy){ const t=(o.idleMsg||'').replace(/掛け金を決めて\s*/,''); ctx.msg(cc.get()>0?(t===(o.goLabel||'配る')?'':t):'あんこを入れて '+(o.goLabel||'配る')); }
     o.draw&&o.draw(ctx,cc.get()||100);
   }
   async function play(){
     if(!(cc.get()>0)) return;
     const bet=cc.take();
     if(!TI.begin(ID,bet)){ cc.after(bet); ctx.msg('あんこが足りないよ'); return; }
-    cc.settle(); busy=true; cc.lock(true); q('.machine').classList.add('playing');
+    cc.settle(); busy=true; cc.lock(true); cc.go(null,true); q('.machine').classList.add('playing');
     TI.S.pend.res={pay:0}; TI.save();
     const r=await o.run(ctx,bet);
     if(!ctx.alive()||!r) return;
