@@ -74,7 +74,8 @@ function creditSet(id,v){ TI.S.cr=v>0?{id,v}:null; TI.save(); }
 /* 入れたままのあんこを手持ちへ返す（台を離れるとき・読み直したとき） */
 function refundCredit(){ const c=TI.S.cr; if(!c||!(c.v>0)) { TI.S.cr=null; return; } TI.S.cr=null; setAnko(TI.S.hand+c.v); }
 /* o={id,step,max,fixed(1回の額が決まっている台),go:'焼く',onGo(bet),onHow,goal(bet)→文字}
-   返り値: {credit,ctl,ctl2,lock(b),go(label,dis),get(),after(bet)} */
+   返り値: {credit,ctl,ctl2,lock(b),go(label,dis),get(),take(),settle(),after(bet)}
+   ゲームが終わると入れたあんこは0。毎回入れてから遊ぶ（2026-12-23 森さん） */
 function creditCtl(o){
   const step=o.step||100, max=o.max||1000;
   const credit=h(`<div class="credit ${o.fixed?'fixed':''}"><small>${o.fixed?'1回':'入れたあんこ'}</small><b data-cr>0</b></div>`);
@@ -97,7 +98,7 @@ function creditCtl(o){
     go(label,dis){ const g=ctl.querySelector('[data-go]'); if(label!=null) g.querySelector('span').textContent=label; if(dis!=null) g.disabled=!!dis; },
     // 始めるとき：入れたあんこを掛け金にする（手持ちに戻してから台の精算に回す。手持ちの合計は変わらない）
     take(){ if(o.fixed) return o.fixed; const v=creditGet(o.id); if(v<=0) return 0; TI.S.cr=null; TI.S.hand+=v; TI.save(); playing=v; return v; },
-    // 遊び終わったら、同じ額を入れ直しておく（手持ちが足りる分だけ）
+    // 始められなかったときに、入れたあんこを台へ戻す
     // 手持ちの表示の動きを止めて、今の額に合わせる（take の直後に使う）
     settle(){ setAnko.tok=(setAnko.tok||0)+1; const el=document.getElementById('ankoV'); if(el) el.textContent=fmt(TI.S.hand); document.getElementById('ankoBox')?.classList.remove('up','down'); },
     after(bet){ if(o.fixed||!(bet>0)) { draw(); return; } const v=Math.min(bet,max,Math.floor(TI.S.hand/step)*step); if(v>0){ setAnko(TI.S.hand-v); creditSet(o.id,v); } draw(); },

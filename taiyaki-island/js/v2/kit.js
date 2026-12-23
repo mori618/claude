@@ -48,7 +48,7 @@ function smallMachine(o){
   function render(){
     st.innerHTML='';
     const m=h(`<div class="machine sm ${ID.toLowerCase()} ${o.cls||''}"></div>`);
-    crs=creditCtl({id:ID,step:100,max:o.max||1000,go:o.go||'スタート',onHow:()=>howTo(o.name,o.how),
+    crs=creditCtl({id:ID,step:100,max:o.max||1000,go:o.go||'スタート',onHow:()=>howTo(o.name,howText()),
       onGo:e=>{ if(!busy) start(); else if(press) press(e); },
       onDraw:v=>{ if(!busy) ctx.msg(goal(v)); }});
     m.append(crs.credit);
@@ -61,6 +61,12 @@ function smallMachine(o){
     ctx.stage.innerHTML=o.scene(ctx);
     ctx.price=SP; ctx.idx=STD; o.idle&&o.idle(ctx);
     crs.draw();
+  }
+  // 料金でコースを選んでいたころの説明を外し、今の決まりを足す
+  function howText(){
+    const parts=String(o.how).split('<br>').filter(t=>!/料金/.test(t));
+    const n=o.note?o.note(SP,STD):'';
+    return parts.join('<br>')+`<br>${n?`この台は ${n}。`:''}<b>+100</b>を押すたびにあんこを入れます。入れたあんこが多いほど、もらえる額も同じ割合で増えます。ゲームが終わると、入れたあんこは0に戻ります。`;
   }
   function best(){}
   async function start(){
@@ -86,7 +92,7 @@ function smallMachine(o){
     TI.finish(ID,bet,pay,{skill:o.kind==='luck'?undefined:!!r.ok,sec:Math.round((Date.now()-t0)/1000)});
     busy=false; crs.lock(false); ctx.btn(o.go||'スタート',false);
     ctx.msg(r.ok?'成功！':(r.failMsg||'ざんねん'));
-    TI.result(st,{bet,pay,tip:r.tip,face:r.face||(r.ok?(g?'t08':'t02'):'t15'),again:()=>{ crs.after(bet); o.idle&&o.idle(ctx); }});
+    TI.result(st,{bet,pay,tip:r.tip,face:r.face||(r.ok?(g?'t08':'t02'):'t15'),again:()=>{ crs.draw(); o.idle&&o.idle(ctx); }});
   }
   TI.add({id:ID,no:o.no,area:'S',name:o.name,img:o.img,sec:o.sec,kind:o.kind||'skill',prices:o.prices,maxPay:o.fixed?o.fixed[2]:(o.pays?o.pays(o.prices[o.prices.length-1])[2]:V2.SPAY[o.prices[o.prices.length-1]][2]),
     mount(s){ st=s; busy=false; dead=false; press=null; render(); },

@@ -178,9 +178,9 @@ function lslot(o){
     if(!st.isConnected) return;
     TI.finish(ID,paid,payout,{});
     if(payout>0){ q('[data-win]').textContent=fmt(payout); celebrate(payout,unit,q('[data-g]')); msg(`${NAME[k]}そろい ${V2.LMUL[k]}倍 ＋${fmt(payout)}`,true); setRec(ID,'max',V2.LMUL[k]); }
-    else if(k==='rep'){ free={bet:unit}; TI.S.last[ID+'free']=free; TI.save(); Snd.reach(); banner('次は無料','blue'); msg('ふつうがそろった。次の1回は同じBETで無料',true); }
+    else if(k==='rep'){ free={bet:unit}; TI.S.last[ID+'free']=free; TI.save(); Snd.reach(); banner('次は無料','blue'); msg('ふつうがそろった。次の1回は同じ額で無料',true); }
     else { msg(wasFree?'無料の1回は はずれ':'はずれ'); }
-    busy=false; bet.lock(false); if(paid) bet.after(paid); drawFree();
+    busy=false; bet.lock(false); drawFree();
   }
   TI.add({id:ID,no:ID,area:'L',name:o.name,img:o.img,sec:4,kind:'luck',prices:V2.LPRICES,maxPay:100000,
     mount(s){ st=s; busy=false; render(); },
