@@ -1523,6 +1523,9 @@ function cutin(img,text,cls=''){
   const d=document.createElement('div'); d.className='cutin '+cls;
   d.innerHTML=`<img src="img/${img}.png" alt=""><div class="ct">${text}</div>`;
   document.body.appendChild(d); setTimeout(()=>d.remove(),1700);
+  // 長い文は、せまい画面でも左右16pxをあけて収まるように字を小さくする
+  const t=d.querySelector('.ct'), max=d.clientWidth-32;
+  if(t.offsetWidth>max) t.style.fontSize=Math.floor(36*max/t.offsetWidth)+'px';
 }
 // ジャンボ予告：リールの高さを、頭から入ってしっぽまで横切る
 function jumboCross(){
