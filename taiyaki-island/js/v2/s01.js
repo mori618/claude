@@ -21,12 +21,12 @@ v2css('s01Css',`
 .s01 .opp.show{animation:pop .3s}
 .s01 .hands{flex:none;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .s01 .hands button{position:relative;height:clamp(64px,24cqh,96px);border:none;border-radius:16px;background:linear-gradient(180deg,#fff8ea,#f3dcb0);box-shadow:0 0 0 3px #8a4b0f,0 4px 0 #8a4b0f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
-.s01 .hands svg{height:70%;max-width:80%}
+.s01 .hands svg{height:52%;max-width:80%}
 .s01 .hands b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(11px,3.4cqw,13px);color:#6d0a1e;line-height:1}
 .s01 .hands button.on{background:linear-gradient(180deg,#fff1b8,#ffc23a);box-shadow:0 0 0 3px #c8102e,0 4px 0 #6d0a1e,0 0 14px #ffb02a;transform:translateY(-3px)}
 .s01 .hands button.win{animation:pop .4s ease-in-out 2;box-shadow:0 0 0 4px var(--gold),0 0 22px #ffd23f}
 .s01 .hands button.dim{opacity:.45}
-.s01 .hands button i{position:absolute;right:6px;top:4px;font-style:normal;font-family:"Dela Gothic One";font-size:clamp(12px,4cqw,16px);color:#c8102e}
+.s01 .hands button i{position:static;line-height:1.1;font-style:normal;font-family:"Dela Gothic One";font-size:clamp(12px,4cqw,16px);color:#c8102e}
 `);
 let pick=[], vals=[100,180,280];
 const VALS=[100,180,280];
