@@ -1,17 +1,15 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=390">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="base.css"><style>
-.stp{display:flex;align-items:center;height:64px;border-radius:16px;background:#140a1c;flex:none}
-.stp i{width:52px;height:64px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:30px;font-weight:800;color:#ffd23f}
-.stp b{width:72px;text-align:center;font-family:"Dela Gothic One";font-weight:400;font-size:24px;color:#fff;line-height:1}
-.stp b small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:11px;color:#e8c9b0;margin-top:4px}
-.start{flex:1}
-.links{display:flex;justify-content:space-between;padding:0 16px 14px;font-size:13px;font-weight:800;color:#e8c9b0}
-</style></head><body><div class="app">
-<div class="top"><div class="ib">島へ</div><div class="hand"><span>手持ち</span><b>53,260</b></div><div class="ib">音</div></div>
+<link rel="stylesheet" href="base.css"><style>.links{display:flex;justify-content:space-between;padding:0 16px 14px;font-size:13px;font-weight:800;color:#e8c9b0}.add{background:#3a1d4a;color:#fff;font-weight:800;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}.add b{font-family:"Dela Gothic One";font-weight:400;font-size:20px;color:#ffd23f}.add span{font-size:12px}.amt{font-family:"Dela Gothic One";font-weight:400;color:#fff}.ctl{padding:10px 12px 14px;display:flex;gap:8px;align-items:stretch}
+.ctl .add{width:96px;height:72px}
+.mid{width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#140a1c;border-radius:16px}
+.mid small{font-size:11px;font-weight:800;color:#e8c9b0}.mid .amt{font-size:24px;line-height:1.1}.mid em{font-style:normal;font-size:11px;font-weight:800;color:#ffd23f}
+.ctl .start{flex:1;height:72px}
+.back{text-align:center;font-size:12px;font-weight:800;color:#e8c9b0;padding:0 0 8px}</style></head><body><div class="app">
+<div class="top"><div class="ib">島へ</div><div class="hand"><span>手持ち</span><b>52,960</b></div><div class="ib">音</div></div>
 <div class="nav"><div class="arr"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></div><div class="ttl">焼きたてたい焼き</div><div class="arr"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></div></div>
 <div class="stage"><div class="plate"><img src="../img/t02.png"></div></div>
-<div class="pay">成功で <b>300</b> もらえる</div>
-<div class="bar"><div class="stp"><i>−</i><b>100<small>かける</small></b><i>＋</i></div><div class="start">焼く</div></div>
+<div class="ctl"><div class="add"><b>+100</b><span>入れる</span></div><div class="mid"><small>入れたあんこ</small><span class="amt">300</span><em>成功で 900</em></div><div class="start">焼く</div></div>
+<div class="back">入れたあんこを返す</div>
 <div class="links"><span>あそびかた</span><span>ほかの台</span></div>
 </div></body></html>

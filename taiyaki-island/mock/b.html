@@ -1,22 +1,14 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=390">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="base.css"><style>
-.pile{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#0002;border-radius:30px;padding:6px 14px 6px 8px}
-.stack{position:relative;width:44px;height:44px}
-.stack i{position:absolute;left:0;width:44px;height:14px;border-radius:50%;background:#d8a21c;box-shadow:inset 0 -3px 0 #8a5a00}
-.pile b{font-family:"Dela Gothic One";font-weight:400;font-size:22px;color:#4a1a00}
-.chips{display:flex;justify-content:space-between;padding:4px 16px 10px}
-.chip{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:18px;border:5px dashed #fff8}
-.c1{background:#5a7d9a}.c2{background:#3d8a5a}.c3{background:#b0452e}.c4{background:#2b2b33}
-.bar .start{flex:1}
-.links{display:flex;justify-content:space-between;padding:0 16px 14px;font-size:13px;font-weight:800;color:#e8c9b0}
-</style></head><body><div class="app">
-<div class="top"><div class="ib">島へ</div><div class="hand"><span>手持ち</span><b>53,260</b></div><div class="ib">音</div></div>
+<link rel="stylesheet" href="base.css"><style>.links{display:flex;justify-content:space-between;padding:0 16px 14px;font-size:13px;font-weight:800;color:#e8c9b0}.add{background:#3a1d4a;color:#fff;font-weight:800;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}.add b{font-family:"Dela Gothic One";font-weight:400;font-size:20px;color:#ffd23f}.add span{font-size:12px}.amt{font-family:"Dela Gothic One";font-weight:400;color:#fff}.credit{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#140a1c;border-radius:12px;padding:6px 16px;display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.credit small{font-size:12px;font-weight:800;color:#e8c9b0}.credit .amt{font-size:28px;color:#ffd23f}
+.goal{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-weight:800;font-size:15px;color:#4a1a00}.goal b{font-family:"Dela Gothic One";font-weight:400;font-size:20px}
+.ctl{padding:12px 12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ctl .add,.ctl .start{height:76px}
+.back{grid-column:1/3;text-align:center;font-size:12px;font-weight:800;color:#e8c9b0}</style></head><body><div class="app">
+<div class="top"><div class="ib">島へ</div><div class="hand"><span>手持ち</span><b>52,960</b></div><div class="ib">音</div></div>
 <div class="nav"><div class="arr"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></div><div class="ttl">焼きたてたい焼き</div><div class="arr"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></div></div>
-<div class="stage"><div class="plate" style="margin-bottom:60px"><img src="../img/t02.png"></div>
-<div class="pile"><div class="stack"><i style="top:30px"></i><i style="top:22px"></i><i style="top:14px"></i></div><b>150</b></div></div>
-<div class="pay">成功で <b>450</b> もらえる</div>
-<div class="chips"><div class="chip c1">10</div><div class="chip c2">50</div><div class="chip c3">100</div><div class="chip c4">500</div></div>
-<div class="bar"><div class="start">焼く</div></div>
+<div class="stage"><div class="credit"><small>入れたあんこ</small><span class="amt">300</span></div><div class="plate"><img src="../img/t02.png"></div><div class="goal">成功で <b>900</b></div></div>
+<div class="ctl"><div class="add"><b>+100</b><span>あんこを入れる</span></div><div class="start">焼く</div><div class="back">入れたあんこを返す</div></div>
 <div class="links"><span>あそびかた</span><span>ほかの台</span></div>
 </div></body></html>
