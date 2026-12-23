@@ -63,10 +63,10 @@ smallMachine({id:'S31',no:'S31',name:'どっちの袋',img:'t28',btnImg:'t02',se
     Snd.click(); bags[sel].classList.add('pick');
     const ok=sel===real;
     bags[real].classList.add('up','open'); ty.classList.toggle('sil',!ok); ty.src=IMG(ok?prize.img:'t02');
-    ty.style.left=(25+pos[real]*50)+'%'; ty.style.opacity='1'; ty.style.bottom='70%';
-    ctx.q('[data-host]').src=IMG(ok?'t15':'t12');
+    ty.style.left=(25+pos[real]*50)+'%'; ty.style.opacity='1'; ty.style.bottom='60%';
+    ctx.q('[data-host]').style.opacity=ok?'0':'1'; ctx.q('[data-host]').src=IMG(ok?'t15':'t12');
     if(ok){ tb.insertAdjacentHTML('beforeend',`<div class="prize">${prize.name}　${fmt(prize.pay)} あんこ</div>`); }
-    ctx.pop(ok?'あたり！':'ちがう袋',ok,tb);
+    if(!ok) ctx.pop('ちがう袋',false,tb); else Snd.coin();
     if(ok&&prize.pay>=800) party(1500);
     if(!await ctx.wait(1500)) return {};
     return {ok,pay:ok?prize.pay:0,face:ok?prize.img:'t11',tip:ok?'':'あんこを多く入れるほど、袋の動きがゆっくりになって追いやすくなります。'};

@@ -13,11 +13,11 @@ v2css('s24Css',`
 .s24 .hook .claw{position:absolute;left:-12px;top:calc(clamp(28px,10cqh,44px) + 4px);width:24px;height:10px;border:3px solid #333;border-top:none;border-radius:0 0 12px 12px}
 .s24 .ty{position:absolute;left:0;top:0;width:${TW*100}%;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 3px #0005);will-change:transform}
 .s24 .ty.steam::after{content:"";position:absolute}
-.s24 .plate{position:absolute;left:0;bottom:16%;height:clamp(44px,15cqh,70px);z-index:2;will-change:transform}
-.s24 .plate .back{position:absolute;left:4%;right:4%;top:0;height:22%;border-radius:3px 3px 0 0;background:#9a6a32}
-.s24 .plate .front{position:absolute;left:0;right:0;top:14%;bottom:0;z-index:5;border-radius:2px 2px 6px 6px;background:linear-gradient(90deg,#c99456,#e0b07a 45%,#c99456);box-shadow:inset 0 0 0 2px #7a4a1a,0 4px 0 #5a3410}
-.s24 .plate .front::before{content:"";position:absolute;left:0;right:0;top:0;height:16%;background:#b88446;box-shadow:inset 0 -2px 0 #7a4a1a}
-.s24 .plate .front img{position:absolute;left:50%;top:38%;width:38%;transform:translateX(-50%);opacity:.85}
+.s24 .plate{position:absolute;left:0;bottom:16%;height:60px;z-index:2;will-change:transform}
+.s24 .plate .back{position:absolute;left:3%;right:3%;top:0;height:16%;border-radius:50%;background:#5a3410;box-shadow:inset 0 3px 0 #3a1e06}
+.s24 .plate .front{position:absolute;left:0;right:0;top:8%;bottom:0;z-index:5;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#b8844a 0 10%,#d9a86a 10% 90%,#b8844a 90%);box-shadow:inset 0 0 0 2px #7a4a1a,0 4px 0 #5a3410}
+.s24 .plate .front::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(135deg,#c99456 0 5px,#b07a3e 5px 10px);box-shadow:inset 0 -2px 0 #7a4a1a}
+.s24 .plate .front img{position:absolute;left:50%;top:40%;width:46%;transform:translateX(-50%);opacity:.9}
 .s24 .road{position:absolute;left:0;right:0;bottom:calc(16% - 6px);height:4px;background:repeating-linear-gradient(90deg,#8a5a1a 0 14px,transparent 14px 24px);opacity:.6}
 .s24 .left{position:absolute;right:8px;top:30px;display:flex;gap:3px}
 .s24 .left img{width:22px;opacity:.9}
@@ -34,10 +34,10 @@ smallMachine({id:'S24',no:'S24',name:'焼きたて空中配達',img:'t37',btnImg
   async play(ctx){
     const sp=SPD[ctx.idx], S=ctx.stage, ty=ctx.q('[data-ty]'), pl=ctx.q('[data-pl]');
     const W=S.clientWidth, H=S.clientHeight, tw=W*TW, th=ty.clientHeight||tw*.8, pw=tw*BW;
-    const hookY=H*.09+Math.min(44,Math.max(28,H*.1))+14, bagH=pl.clientHeight, mouth=H*.84-bagH+bagH*.14;
+    const hookY=H*.09+Math.min(44,Math.max(28,H*.1))+14, bagH=pw*1.2, mouth=H*.84-bagH+bagH*.14;
     const A=W*rand(.28,.34), wH=6.283/rand(1.5,2.1)*sp, ph=rand(0,6.283), B=W*.5-pw/2-6, wP=6.283/rand(2.2,3.2)*sp*(Math.random()<.5?-1:1), ph2=rand(0,6.283);
     const hx=t=>W/2+A*Math.sin(wH*t+ph), hv=t=>A*wH*Math.cos(wH*t+ph), px=t=>W/2+B*Math.sin(wP*t+ph2);
-    pl.style.width=pw+'px'; ty.src=IMG('t04'); ty.style.opacity=1; ty.style.zIndex=4;
+    pl.style.width=pw+'px'; pl.style.height=pw*1.2+'px'; ty.src=IMG('t04'); ty.style.opacity=1; ty.style.zIndex=4;
     ctx.msg('紙袋の上で はなす'); ctx.btn('はなす');
     let drop=null, t=0, x0=0, v0=0, land=null; const g=H*2.6;
     const go=()=>{ if(drop==null){ drop=t; x0=hx(t); v0=hv(t)*.85; Snd.tone(500,.06,'triangle',.05); } };
@@ -71,5 +71,5 @@ smallMachine({id:'S24',no:'S24',name:'焼きたて空中配達',img:'t37',btnImg
 function place(ctx,hxr,pxr){ const S=ctx.stage, W=S.clientWidth||300, H=S.clientHeight||400, tw=W*TW, pw=tw*BW;
   const hookY=H*.09+Math.min(44,Math.max(28,H*.1))+14;
   ctx.q('[data-hk]').style.transform=`translateX(${W*hxr}px)`; ctx.q('[data-ty]').style.transform=`translate(${W*hxr-tw/2}px,${hookY}px)`; ctx.q('[data-ty]').style.opacity=1;
-  const pl=ctx.q('[data-pl]'); pl.style.width=pw+'px'; pl.style.transform=`translateX(${W*pxr-pw/2}px)`; }
+  const pl=ctx.q('[data-pl]'); pl.style.width=pw+'px'; pl.style.height=pw*1.2+'px'; pl.style.transform=`translateX(${W*pxr-pw/2}px)`; }
 })();

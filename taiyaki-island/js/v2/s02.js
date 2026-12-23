@@ -18,8 +18,8 @@ v2css('s02Css',`
 .s02 .sec.on path{stroke:#fff;stroke-width:2.6;stroke-linejoin:round}
 .s02 .sec.on{filter:drop-shadow(0 0 2px #1a0b2e)}
 .s02 .hub{position:absolute;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff6dc;box-shadow:0 0 0 3px #6d0a1e;display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:clamp(14px,5cqw,22px);color:#1a0b2e;text-align:center;line-height:1.1}
-.s02 .rwt{position:absolute;left:0;right:0;top:-30px;text-align:center;font-family:"Dela Gothic One";font-size:clamp(15px,5cqw,22px);color:#fff;-webkit-text-stroke:2px #6d0a1e;paint-order:stroke fill}
-.s02 .rwt.gold{color:var(--gold)}
+.s02 .rwt{position:absolute;left:0;right:0;top:-32px;text-align:center;font-family:"Dela Gothic One";font-size:clamp(15px,5cqw,22px);color:#6d0a1e}
+.s02 .rwt.gold{color:#a8700a}
 `);
 let picks=[0];
 const pt=(a,rr)=>`${(50+rr*Math.cos(a)).toFixed(2)},${(50+rr*Math.sin(a)).toFixed(2)}`;
