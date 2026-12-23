@@ -1380,10 +1380,11 @@ const GKM={red:new THREE.MeshLambertMaterial({color:0xd84a3a}),yel:new THREE.Mes
   wood:new THREE.MeshLambertMaterial({color:0xb07a44}),dark:new THREE.MeshLambertMaterial({color:0x3a3442}),
   shadow:new THREE.MeshBasicMaterial({color:0x1a1020,transparent:true,opacity:0.55,depthWrite:false}),
   arrow:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.9,depthWrite:false}),
+  belt:new THREE.MeshBasicMaterial({color:0xf2c230}),
   stone:new THREE.MeshLambertMaterial({color:0x8d8984}),stoneTop:new THREE.MeshLambertMaterial({color:0xb9b2a6})};
 const GK_RB=[{on:new THREE.MeshLambertMaterial({color:0xe04848}),off:new THREE.MeshBasicMaterial({color:0xe04848,transparent:true,opacity:0.22,depthWrite:false})},
   {on:new THREE.MeshLambertMaterial({color:0x3f78e0}),off:new THREE.MeshBasicMaterial({color:0x3f78e0,transparent:true,opacity:0.22,depthWrite:false})}];
-const GK_TALL=2.7,GK_CW=LANE*0.9;
+const GK_TALL=2.7,GK_CW=LANE*0.9,GK_BELT_F=6,GK_BELT_T=0.3; // 奥へ流す床は 6m/秒 足す、外へ流す床は 0.3秒ごとに1レーン
 function gkCrate(h){const m=new THREE.Mesh(CRATE_GEO,CRATE_M);m.scale.set(GK_CW,h,GK_CW*0.85);return m;}
 function gkTall(lanes){const g=new THREE.Group();for(const l of lanes)for(let k=0;k<2;k++){const m=gkCrate(GK_TALL/2-0.02);m.position.set(l*LANE,GK_TALL/4+k*GK_TALL/2,0);g.add(m);}return g;}
 function gkSpring(){const g=new THREE.Group();part(g,new THREE.CylinderGeometry(0.62,0.66,0.12,24),GKM.iron,0,0.06,0);
@@ -1392,6 +1393,11 @@ function gkSpring(){const g=new THREE.Group();part(g,new THREE.CylinderGeometry(
 function gkKick(dir,len){const g=new THREE.Group();const base=new THREE.Mesh(new THREE.PlaneGeometry(LANE*0.92,len),new THREE.MeshLambertMaterial({color:0x2f9a7a}));base.rotation.x=-Math.PI/2;base.position.y=0.02;g.add(base);
   const sh=new THREE.Shape();sh.moveTo(-0.45,-0.22);sh.lineTo(0.1,-0.22);sh.lineTo(0.1,-0.42);sh.lineTo(0.5,0);sh.lineTo(0.1,0.42);sh.lineTo(0.1,0.22);sh.lineTo(-0.45,0.22);
   for(let z=-len/2+0.8;z<len/2-0.4;z+=1.4){const a=new THREE.Mesh(new THREE.ShapeGeometry(sh),GKM.arrow);a.rotation.x=-Math.PI/2;a.rotation.z=dir>0?0:Math.PI;a.position.set(0,0.03,z);g.add(a);}return g;}
+// ベルトコンベア: 奥へ流す（進む向きへ運ぶ）・外へ流す（横へ流して、道のはしから落とす）（2026-12-23 森さん、迷路コース）
+function gkBelt(dir,len,nl){const g=new THREE.Group(),w=LANE*nl*0.97;const base=new THREE.Mesh(new THREE.PlaneGeometry(w,len),new THREE.MeshLambertMaterial({color:0x4a4a52}));base.rotation.x=-Math.PI/2;base.position.y=0.02;g.add(base);
+  const sh=new THREE.Shape();sh.moveTo(-0.45,-0.22);sh.lineTo(0.1,-0.22);sh.lineTo(0.1,-0.42);sh.lineTo(0.5,0);sh.lineTo(0.1,0.42);sh.lineTo(0.1,0.22);sh.lineTo(-0.45,0.22);
+  const arrows=[];for(let z=-len/2+0.8;z<len/2-0.4;z+=1.6)for(let x=-(nl-1)/2;x<=(nl-1)/2;x++){const a=new THREE.Mesh(new THREE.ShapeGeometry(sh),GKM.belt);a.rotation.x=-Math.PI/2;a.rotation.z=dir==='f'?Math.PI/2:dir>0?0:Math.PI;a.position.set(x*LANE,0.03,z);g.add(a);arrows.push(a);}
+  g.userData.arrows=arrows;g.userData.z0=-len/2+0.8;g.userData.len=len;return g;}
 function gkSwitch(){const g=new THREE.Group();part(g,bx(LANE*0.8,0.1,1.1),GKM.iron,0,0.05,0);const b=new THREE.Mesh(bx(LANE*0.6,0.16,0.8),GKM.yel);b.position.y=0.16;g.add(b);g.userData.b=b;return g;}
 function gkDoor(){const g=new THREE.Group(),w=ROADW+0.4;const p=new THREE.Group();g.add(p);
   part(p,bx(w,GK_TALL,0.3),GKM.door,0,GK_TALL/2,0);const c=new THREE.Mesh(new THREE.CircleGeometry(0.45,24),GKM.yel);c.position.set(0,GK_TALL/2,0.16);p.add(c);
@@ -1402,6 +1408,36 @@ function gkFrame(){const g=new THREE.Group(),px=ROADW/2+0.3,H=5.4;for(const x of
 function gkRing(){const g=new THREE.Group();const r=new THREE.Mesh(new THREE.TorusGeometry(0.75,0.12,10,28),GKM.yel);g.add(r);g.userData.r=r;return g;}
 function gkShadow(){const m=new THREE.Mesh(new THREE.CircleGeometry(0.8,24),GKM.shadow);m.rotation.x=-Math.PI/2;const g=new THREE.Group();g.add(m);return g;}
 function gkCloseDoor(){const g=new THREE.Group();part(g,bx(LANE,GK_TALL,0.3),GKM.wood,0,GK_TALL/2,0);part(g,bx(LANE*0.9,0.12,0.32),GKM.dark,0,GK_TALL*0.66,0);part(g,bx(LANE*0.9,0.12,0.32),GKM.dark,0,GK_TALL*0.33,0);return g;}
+
+// ===== 2つ目の試しコース（2026-12-23 森さん「もっと色々みたいかも」）=====
+// bar: 回る棒（道の真ん中を軸に低い棒が回る。跳んでこえる）、goo: ねばねば床（乗っている間は跳べない）、ice: 氷の床（横に動くと、はしまですべる）
+// bal: 風船（空中でさわると1秒浮いていられる）、tun: 低いトンネル（すべってくぐる）、ball: 転がってくる玉（よけるか跳ぶ）
+// wind: 横風（跳んでから0.2秒たつと1レーン流される）、trap: 開く床（開いているときに乗ると落ちる）
+const GK2={goo:new THREE.MeshLambertMaterial({color:0x8a4fb0}),gooD:new THREE.MeshLambertMaterial({color:0x5e2f80}),
+  ice:new THREE.MeshLambertMaterial({color:0xbfe6f5}),iceL:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.75,depthWrite:false}),
+  bal:new THREE.MeshLambertMaterial({color:0xe85a8a}),str:new THREE.MeshBasicMaterial({color:0x444444}),
+  tun:new THREE.MeshLambertMaterial({color:0x8a8076,transparent:true,opacity:0.72}),tunW:new THREE.MeshLambertMaterial({color:0x6a6058}),
+  ball:new THREE.MeshLambertMaterial({color:0x3a7ad8}),ballS:new THREE.MeshLambertMaterial({color:0xf2f2f2}),
+  wind:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.6,depthWrite:false,side:THREE.DoubleSide}),
+  trap:new THREE.MeshLambertMaterial({color:0xc08a3e}),trapE:new THREE.MeshLambertMaterial({color:0x6a4a28})};
+const GK_BAR_R=3.4,GK_BAR_H=0.6,GK_BALL_V=7,GK_TUN_H=1.0,GK_HANG=1.0,GK_WIND_T=0.2;
+function gkFloor(L,len,mat,deco){const g=new THREE.Group();for(const l of L){const p=new THREE.Mesh(new THREE.PlaneGeometry(LANE*0.96,len),mat);p.rotation.x=-Math.PI/2;p.position.set(l*LANE,0.025,0);g.add(p);
+  for(let z=-len/2+1;z<len/2-0.5;z+=1.7){const q=deco(l,z);if(q){q.position.x+=l*LANE;g.add(q);}}}return g;}
+function gkGooDot(l,z){const m=new THREE.Mesh(new THREE.CircleGeometry(0.18+0.08*((z*7+l*3)%3+3)%3,14),GK2.gooD);m.rotation.x=-Math.PI/2;m.position.set(((z*5+l)%3-1)*0.35,0.03,z);return m;}
+function gkIceLine(l,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(0.08,0.9),GK2.iceL);m.rotation.x=-Math.PI/2;m.rotation.z=0.6;m.position.set(((z*3+l)%3-1)*0.3,0.03,z);return m;}
+function gkBar(){const g=new THREE.Group();part(g,new THREE.CylinderGeometry(0.2,0.24,GK_BAR_H+0.1,12),GKM.dark,0,(GK_BAR_H+0.1)/2,0);
+  const r=new THREE.Group();g.add(r);part(r,bx(GK_BAR_R*2,0.24,0.3),GKM.red,0,GK_BAR_H-0.14,0);for(const x of[GK_BAR_R-0.3,-GK_BAR_R+0.3])part(r,bx(0.6,0.27,0.33),GKM.yel,x,GK_BAR_H-0.14,0);g.userData.r=r;return g;}
+function gkBalloon(){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(0.42,18,14),GK2.bal);b.scale.y=1.15;b.position.y=0.45;g.add(b);part(g,bx(0.03,0.9,0.03),GK2.str,0,-0.4,0);return g;}
+function gkBall(){const g=new THREE.Group();const r=new THREE.Group();r.position.y=0.5;g.add(r);r.add(new THREE.Mesh(new THREE.SphereGeometry(0.5,20,16),GK2.ball));
+  const band=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.06,6,24),GK2.ballS);band.rotation.y=Math.PI/2;r.add(band);g.userData.r=r;return g;}
+function gkTunnel(len){const g=new THREE.Group(),w=ROADW+0.3;part(g,bx(w,0.5,len),GK2.tun,0,GK_TUN_H+0.25,0);for(const x of[-w/2,w/2])part(g,bx(0.3,GK_TUN_H+0.5,len),GK2.tunW,x,(GK_TUN_H+0.5)/2,0);
+  part(g,bx(w+0.3,0.2,0.4),GK2.tunW,0,GK_TUN_H+0.1,len/2);return g;}
+function gkWind(len,dir){const g=new THREE.Group(),ss=[];for(let k=0;k<16;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.07),GK2.wind);
+  m.position.set(0,0.7+(k*0.37)%1.6,-len/2+((k*0.61)%1)*len);m.userData.ph=(k*0.37)%1;g.add(m);ss.push(m);}g.userData.ss=ss;g.userData.dir=dir;return g;}
+function gkTrapPanel(){const g=new THREE.Group();const p=new THREE.Group();g.add(p);part(p,bx(LANE*0.94,0.1,3),GK2.trap,0,-0.05,1.5);part(p,bx(LANE*0.94,0.11,0.12),GK2.trapE,0,-0.05,2.9);p.position.z=-1.5;g.userData.p=p;return g;}
+function gkOn(list){const L=Math.round(st.laneX);return (list||[]).some(o=>st.d>=o.d0&&st.d<=o.d1&&o.L.includes(L));}
+function gkGoo(){return st.grounded&&gkOn(st.seg.gkGoo);}
+function gkIce(){return st.grounded&&gkOn(st.seg.gkIce);}
 // 配置図の1行を置く（buildMission から呼ぶ）
 function gkItem(seg,i,a){const k=i[0],d=i[1]-a;
   if(k==='spr'){misAdd(seg,'spr',d,gkSpring(),{lx:i[2],lanes:[],lane:i[2]});return true;}
@@ -1421,10 +1457,21 @@ function gkItem(seg,i,a){const k=i[0],d=i[1]-a;
     for(const l of i[3]){const m=new THREE.Mesh(bx(LANE*0.96,0.3,len),GK_RB[c].on);m.position.set(l*LANE,h-0.15,0);g.add(m);ms.push(m);}
     placeLocal(g,seg,d+len/2,0,0);seg.group.add(g);const kd={d0:d,d1,lanes:i[3].slice(),h,up:0,down:0,rbc:c,boxes:ms};seg.decks.push(kd);gkRBShow();return true;}
   if(k==='ring'){const o=misAdd(seg,'ring',d,gkRing(),{lx:i[2],lane:i[2],ry:i[3]||1.6,lanes:[]});o.m.userData.r.position.y=o.ry;return true;}
+  if(k==='belt'){const d1=i[2]-a,len=d1-d,L=i[3],cx=(L[0]+L[L.length-1])/2;misAdd(seg,'belt',d,gkBelt(i[4],len,L.length),{d0:d,d1,lanes:[],L,dir:i[4],lx:cx,dc:d+len/2});return true;}
   if(k==='mfl'){ // 動く床: 水や空の上を左右に行き来する床。乗ると運ばれる（2026-12-23 森さん「動く箱は、動く床にもできる？」）
     const d1=i[2]-a,len=d1-d;seg.holes.push({d0:d,d1,lanes:[-1,0,1]});
     const g=new THREE.Group();part(g,bx(LANE*0.95,0.5,len),GKM.stone,0,-0.25,0);part(g,bx(LANE*0.95+0.08,0.06,len+0.08),GKM.stoneTop,0,0.0,0);
     const o=misAdd(seg,'mfl',d,g,{lanes:[],d0:d,d1,lx:i[3],lxA:i[3],dirA:i[4],per:i[5]||2.4});seg.gkMfl=(seg.gkMfl||[]).concat([o]);return true;}
+  if(k==='bar'){misAdd(seg,'bar',d,gkBar(),{lanes:[],per:i[2]||2.4,thA:i[3]||0,th:0});return true;}
+  if(k==='goo'||k==='ice'){const d1=i[2]-a,len=d1-d,g=gkFloor(i[3],len,k==='goo'?GK2.goo:GK2.ice,k==='goo'?gkGooDot:gkIceLine);placeLocal(g,seg,d+len/2,0,0);seg.group.add(g);
+    const key=k==='goo'?'gkGoo':'gkIce';seg[key]=(seg[key]||[]).concat([{d0:d,d1,L:i[3]}]);return true;}
+  if(k==='bal'){misAdd(seg,'bal',d,gkBalloon(),{lx:i[2],lane:i[2],ry:i[3]||2.0,lanes:[]});return true;}
+  if(k==='ball'){misAdd(seg,'ball',d,gkBall(),{lx:i[2],lane:i[2],lanes:[]});return true;}
+  if(k==='tun'){const d1=i[2]-a,len=d1-d,g=gkTunnel(len);placeLocal(g,seg,d+len/2,0,0);seg.group.add(g);seg.gkTun=(seg.gkTun||[]).concat([{d0:d,d1}]);return true;}
+  if(k==='wind'){const d1=i[2]-a,len=d1-d;const o=misAdd(seg,'wind',d+len/2,gkWind(len,i[3]),{lanes:[],d0:d,d1,dir:i[3]});seg.gkWind=(seg.gkWind||[]).concat([o]);return true;}
+  if(k==='trap'){const L=i[2],per=i[3]||1.6,u0=i[4]||0;seg.holes.push({d0:d,d1:d+3,lanes:L.slice()});
+    const kd={d0:d,d1:d+3,lanes:L.slice(),h:0,up:0,down:0,boxes:[]};seg.decks.push(kd);
+    for(const l of L){const g=gkTrapPanel();misAdd(seg,'trap',d,g,{lx:l,lane:l,lanes:[],per,u0,kd,dc:d+1.5});}return true;}
   if(k==='close'){const g=i[2];const ps=[];
     for(let l=-1;l<=1;l++){if(l===g)continue;const m=gkCloseDoor();misAdd(seg,'cls',d,m,{lane:l,side:l<g?-1:1,lx:l<g?-2.4:2.4,lanes:[]});}
     const fr=gkFrame();placeLocal(fr,seg,d,0,0);seg.group.add(fr);return true;}
@@ -1436,6 +1483,7 @@ function gkMove(o,s,dt,near){
   if(o.type==='kick'||o.type==='tall'||o.type==='rbb'){placeLocal(o.m,s,o.d,o.lx||0,o.h||0);return true;}
   if(o.type==='sw'){placeLocal(o.m,s,o.d,o.lx,0);o.m.userData.b.position.y=o.on?0.06:0.16;return true;}
   if(o.type==='door'){const p=o.m.userData.p;if(o.open)p.position.y=Math.max(-GK_TALL-0.1,p.position.y-dt*9);placeLocal(o.m,s,o.d,0,0);return true;}
+  if(o.type==='belt'){const u=o.m.userData,sp=dt*(o.dir==='f'?6:3);for(const a of u.arrows){if(o.dir==='f'){a.position.z-=sp;if(a.position.z<u.z0)a.position.z+=Math.ceil(u.len/1.6-0.75)*1.6;}}placeLocal(o.m,s,o.dc,o.lx,0);return true;}
   if(o.type==='mfl'){const w=Math.PI*2/o.per,ph0=Math.asin(Math.max(-1,Math.min(1,o.lxA)))*(o.dirA>0?1:-1)+(o.dirA>0?0:Math.PI);
     o.lx=Math.sin(ph0-w*gkTA(near));placeLocal(o.m,s,(o.d0+o.d1)/2,o.lx,0);return true;}
   if(o.type==='shut'){ // 着いたときに lxA にいて dirA の向きに動いている。往復は per 秒
@@ -1447,6 +1495,12 @@ function gkMove(o,s,dt,near){
     if(u<0.12)o.fall=1;else if(o.fall&&near<40&&near>-5){o.fall=0;snd('crash');}else o.fall=0;
     o.m.userData.p.position.y=o.by;placeLocal(o.m,s,o.d,o.lx,0);return true;}
   if(o.type==='ring'){o.m.userData.r.rotation.y=Math.sin(st.t*2)*0.25;placeLocal(o.m,s,o.d,o.lx,0);return true;}
+  if(o.type==='bar'){o.th=o.thA-2*Math.PI/o.per*gkTA(near);o.m.userData.r.rotation.y=o.th;placeLocal(o.m,s,o.d,0,0);return true;}
+  if(o.type==='bal'){if(o.got&&st.gkHang>0){placeLocal(o.m,st.seg,st.d,st.laneX,st.y+1.35);}else if(!o.got){placeLocal(o.m,s,o.d,o.lx,o.ry+Math.sin(st.t*2.4+o.d)*0.08);}return true;}
+  if(o.type==='ball'){const ta=gkTA(near);o.m.visible=ta<6;placeLocal(o.m,s,o.d+GK_BALL_V*ta,o.lx,0);o.m.userData.r.rotation.x=-(o.d+GK_BALL_V*ta)/0.5;return true;}
+  if(o.type==='wind'){const u=o.m.userData,w=ROADW+1;for(const m of u.ss){const x=((st.t*5*u.dir/w+m.userData.ph)%1+1)%1;m.position.x=-w/2+x*w;}placeLocal(o.m,s,o.d,0,0);return true;}
+  if(o.type==='trap'){let u=(o.u0-gkTA(near+o.dc-o.d)/o.per)%1;if(u<0)u+=1;const open=u<0.5;o.kd.gone=open;
+    const p=o.m.userData.p,want=open?1.35:0;p.rotation.x+=(want-p.rotation.x)*Math.min(1,dt*14);placeLocal(o.m,s,o.d,o.lx,0);return true;}
   if(o.type==='cls'){ // 2.4秒前から動きだし、0.7秒前にしまりきる
     const k=Math.max(0,Math.min(1,(2.4-gkTA(near))/1.7));o.lx=o.side*2.4+(o.lane-o.side*2.4)*k;placeLocal(o.m,s,o.d,o.lx,0);
     if(k>0&&!o.snd){o.snd=1;snd('cart');}return true;}
@@ -1457,21 +1511,34 @@ function gkHit(o){const dd=Math.abs(o.d-st.d),y=st.y,y1=st.y+(st.slide>0?0.62:1.
   else if(o.type==='shut'&&dd<0.6&&Math.abs(o.lx-st.laneX)<0.62&&y<1.8)why='動く箱にぶつかった';
   else if(o.type==='pis'&&dd<0.65&&Math.abs(o.lane-st.laneX)<0.55&&o.by<y1&&o.by+1.3>y+0.15)why='おもりにぶつかった';
   else if(o.type==='rbb'&&dd<0.6&&(st.gkRB||0)===o.c&&o.L.some(l=>Math.abs(l-st.laneX)<0.55)&&y-(o.h||0)<1.8&&y-(o.h||0)>-0.6)why=(o.c?'青':'赤')+'の箱にぶつかった';
+  else if(o.type==='bar'&&dd<GK_BAR_R+0.3&&y<GK_BAR_H+0.05){const px=st.laneX*LANE,pz=st.d-o.d,c=Math.cos(o.th),sn=Math.sin(o.th),t=Math.max(-GK_BAR_R,Math.min(GK_BAR_R,px*c+pz*sn));if(Math.hypot(px-t*c,pz-t*sn)<0.45)why='回る棒にぶつかった';}
+  else if(o.type==='ball'&&Math.abs(o.d+GK_BALL_V*(o.d-st.d)/Math.max(1,st.speed)-st.d)<0.65&&Math.abs(o.lane-st.laneX)<0.55&&y<0.95)why='玉にぶつかった';
   else if(o.type==='cls'&&dd<0.45&&Math.abs(o.lx-st.laneX)<0.6&&y<GK_TALL)why='戸にぶつかった';
   if(why)gameOver(why);return GK_TYPES.has(o.type);}
-const GK_TYPES=new Set(['spr','tall','kick','sw','door','shut','pis','rbb','ring','cls']);
+const GK_TYPES=new Set(['spr','tall','kick','sw','door','shut','pis','rbb','ring','cls','bar','bal','ball','wind','trap']);
 function gkRBShow(){const col=st?(st.gkRB||0):0;for(const s of segs){for(const o of s.obs)if(o.type==='rbb')for(const m of o.boxes)m.material=col===o.c?GK_RB[o.c].on:GK_RB[o.c].off;
   for(const k of s.decks)if(k.rbc!=null){k.gone=col!==k.rbc;for(const m of k.boxes)m.material=k.gone?GK_RB[k.rbc].off:GK_RB[k.rbc].on;}}}
 function gkJump(){st.gkRB=(st.gkRB||0)?0:1;gkRBShow();}
 function gkStep(dt){const S=st.seg.sec||{};
   if(st.gkSeg!==st.seg){st.gkSeg=st.seg;if(!st.seg.lead&&st.seg.secI!==st.gkSecI){st.gkSecI=st.seg.secI;st.gkRB=0;gkRBShow();}if(MIS_ENV.gk&&S.sign&&!st.seg.lead){flash(S.sign,true);msgT=2.2;}}
   const s=st.seg,on=st.grounded,L=Math.round(st.laneX);
+  let onLat=false;
+  for(const o of s.obs)if(o.type==='belt'&&on&&st.d>=o.d0&&st.d<=o.d1&&o.L.includes(Math.round(st.laneX))){
+    if(o.dir==='f'){st.d+=GK_BELT_F*dt;if(!s.det)st.dist+=GK_BELT_F*dt;}
+    else{onLat=true;st.beltT=(st.beltT||0)+dt;if(st.beltT>=GK_BELT_T){st.beltT=0;const nl=st.lane+o.dir;st.lane=nl;if(nl<-1||nl>1)startFall('外に流されて落ちた');else snd('lane');}}}
+  if(!onLat)st.beltT=0;
   for(const o of (s.gkMfl||[]))if(on&&st.d>=o.d0&&st.d<=o.d1&&Math.abs(o.lx-st.laneX)<0.6){st.laneX=o.lx;st.lane=Math.round(o.lx);}
   for(const o of s.obs){
     if(o.type==='spr'&&on&&Math.abs(o.d-st.d)<0.8&&Math.abs(o.lane-st.laneX)<0.5){st.vy=14.5;st.grounded=false;st.slide=0;o.fire=0.25;snd('jump');}
     else if(o.type==='kick'&&!o.done&&on&&st.d>=o.d0&&st.d<=o.d1&&o.lane===L){o.done=true;const nl=Math.max(-1,Math.min(1,st.lane+o.dir));if(nl!==st.lane){st.lane=nl;snd('lane');}}
     else if(o.type==='sw'&&!o.on&&on&&Math.abs(o.d-st.d)<0.7&&o.lane===L){o.on=true;snd('mile');for(const s2 of segs.slice(0,3))for(const q of s2.obs)if(q.type==='door'&&q.id===o.id)q.open=true;}
     else if(o.type==='ring'&&!o.got&&!on&&Math.abs(o.d-st.d)<0.6&&Math.abs(o.lane-st.laneX)<0.5&&Math.abs(st.y+0.6-o.ry)<0.75){o.got=true;st.vy=9;st.tapUsed=false;snd('jump');o.m.visible=false;emit(TEX.star,o.m.position.clone().add(new THREE.Vector3(0,o.ry,0)),6,{size:.35,spread:3,up:1,life:.4});}}
+  // 2つ目の試しコース: 風船・トンネル・横風
+  if(st.gkHang>0){if(st.stamp||st.grounded)st.gkHang=0;else{st.gkHang-=dt;st.vy=28*dt;if(st.gkHang<=0){for(const o of s.obs)if(o.type==='bal'&&o.got&&o.m.visible){o.m.visible=false;emit(TEX.star,player.position.clone().add(new THREE.Vector3(0,1.4,0)),6,{size:.35,spread:3,up:1,life:.4});snd('anko');}}}}
+  for(const o of s.obs)if(o.type==='bal'&&!o.got&&!on&&Math.abs(o.d-st.d)<0.7&&Math.abs(o.lane-st.laneX)<0.5&&Math.abs(st.y+0.6-o.ry)<0.8){o.got=true;st.gkHang=GK_HANG;st.vy=28*dt;snd('power');}
+  for(const o of (s.gkTun||[]))if(st.d>=o.d0&&st.d<=o.d1+0.3&&st.y+(st.slide>0?0.62:1.25)>GK_TUN_H){gameOver('トンネルにぶつかった');return;}
+  if(!on)st.gkAirT=(st.gkAirT||0)+dt;else{st.gkAirT=0;st.gkBlown=0;}
+  for(const o of (s.gkWind||[]))if(!on&&!st.gkBlown&&st.gkAirT>=GK_WIND_T&&st.d>=o.d0&&st.d<=o.d1){st.gkBlown=1;const nl=Math.max(-1,Math.min(1,st.lane+o.dir));if(nl!==st.lane){st.lane=nl;st.spin=o.dir;st.spinT=0;snd('spin');}}
   // 落ちてくる箱: 1.7秒前に影、0.45秒前に落ちきる
   for(const s2 of segs.slice(0,2))for(const o of (s2.gkDrops||[])){const near=(s2.startDist+o.d)-st.dist,ta=gkTA(near);
     if(ta<1.7&&ta>-1){for(const sh of o.shs){sh.visible=true;const k=Math.min(1,(1.7-ta)/1.25);sh.scale.setScalar(0.6+0.5*k);}
@@ -1479,8 +1546,9 @@ function gkStep(dt){const S=st.seg.sec||{};
       if(k>=1&&!o.landed){o.landed=true;snd('crash');for(const sh of o.shs)sh.visible=false;}}}
 }
 const MIS_M7=[{"n":"ばね床","sign":"ばね床に乗ると高く跳べる","a":0,"b":150,"v":18,"l0":0,"dark":[],"it":[["spr",40,-1],["tall",49],["box",62,[-1]],["spr",75,0],["tall",84],["fence",100],["spr",110,1],["tall",119],["noren",138]]},{"n":"横おしの床","sign":"横おしの床は矢印の向きへ動く","a":150,"b":300,"v":18,"l0":1,"dark":[],"it":[["kick",190,0,4,1],["box",204,[-1,0]],["kick",225,1,4,-1],["box",240,[-1,0]],["kick",260,-1,4,1],["kick",260,1,4,-1],["box",275,[0]],["noren",288]]},{"n":"スイッチと扉","sign":"スイッチをふむと扉が開く","a":300,"b":450,"v":18,"l0":1,"dark":[],"it":[["sw",330,-1,1],["box",345,[0,1]],["door",360,1],["sw",385,0,2],["fence",395],["door",410,2],["box",418,[0]],["sw",425,1,3],["door",444,3]]},{"n":"落ちてくる箱","sign":"影のところに箱が落ちてくる","a":450,"b":600,"v":18,"l0":1,"dark":[],"it":[["drop",490,[0]],["drop",520,[-1,1]],["drop",545,[0]],["fence",555],["drop",575,[-1,1]],["noren",590]]},{"n":"行き来する箱","sign":"箱が左右に行き来する","a":600,"b":750,"v":18,"l0":0,"dark":[],"it":[["shut",640,0,1],["shut",670,-1,1],["shut",700,0.5,-1],["shut",728,-1,1],["shut",735,1,-1]]},{"n":"上下するおもり","sign":"おもりが上がったレーンを通る","a":750,"b":900,"v":18,"l0":0,"dark":[],"it":[["pis",790,[1]],["pis",820,[0]],["fence",838],["pis",850,[-1,1]],["pis",880,[0]]]},{"n":"赤と青の箱","sign":"跳ぶたびに赤と青が入れかわる","a":900,"b":1050,"v":18,"l0":0,"dark":[],"it":[["rbb",940,[0,1],0],["rbb",940,[-1],1],["fence",960],["rbb",975,[-1],1],["rbb",975,[0,1],0],["fence",990],["rbb",1000,[0],0],["rbb",1000,[1],1],["noren",1020],["rbb",1030,[-1,0,1],1],["rbb",1042,[-1,0,1],0]]},{"n":"空中の輪","sign":"空中の輪をくぐるともう一度跳べる","a":1050,"b":1200,"v":18,"l0":1,"dark":[],"it":[["hole",1080,1096,[-1,0,1]],["ring",1086,0,1.6],["hole",1120,1136,[-1,0,1]],["ring",1126,1,1.6],["hole",1155,1183,[-1,0,1]],["ring",1161,1,1.6],["ring",1172,0,2.0]]},{"n":"しまる戸","sign":"戸がしまって1レーンだけ残る","a":1200,"b":1350,"v":18,"l0":0,"dark":[],"it":[["close",1240,-1],["close",1270,0],["close",1300,1],["box",1312,[0]],["close",1330,0]]}];
+const MIS_M8=[{"n":"回る棒","sign":"回る棒は跳んでこえる","a":0,"b":150,"v":18,"l0":0,"dark":[],"it":[["bar",35,2.4,0],["bar",65,2.4,1.5707963267948966],["box",82,[1]],["bar",98,2.4,0],["fence",112],["bar",130,2.4,1.5707963267948966]]},{"n":"ねばねば床","sign":"ねばねば床の上では跳べない","a":150,"b":300,"v":18,"l0":1,"dark":[],"it":[["goo",180,212,[0,1]],["fence",202],["goo",222,256,[-1,0]],["box",238,[1]],["noren",246],["fence",264],["goo",272,296,[-1,1]],["fence",286]]},{"n":"氷の床","sign":"氷の床では横に動くと はしまですべる","a":300,"b":450,"v":18,"l0":0,"dark":[],"it":[["ice",330,372,[-1,0,1]],["box",346,[-1,0]],["box",364,[0,1]],["fence",382],["ice",394,432,[-1,0,1]],["box",408,[-1,0]],["box",424,[0,1]],["noren",440]]},{"n":"風船","sign":"風船にさわると少し浮いていられる","a":450,"b":600,"v":18,"l0":-1,"dark":[],"it":[["hole",481,505,[-1,0,1]],["bal",485,0,2.0],["box",518,[0,1]],["hole",532,556,[-1,0,1]],["bal",536,-1,2.0],["noren",568],["hole",576,598,[-1,0,1]],["bal",580,0,2.0]]},{"n":"低いトンネル","sign":"トンネルはすべってくぐる","a":600,"b":750,"v":18,"l0":0,"dark":[],"it":[["tun",635,645],["fence",652],["tun",670,686],["box",696,[-1,0]],["tun",712,721],["box",732,[1]],["fence",740]]},{"n":"転がってくる玉","sign":"玉が転がってくる","a":750,"b":900,"v":18,"l0":0,"dark":[],"it":[["ball",785,0],["ball",808,-1],["ball",808,1],["ball",832,-1],["ball",832,0],["ball",832,1],["ball",856,0],["ball",856,1],["ball",876,-1],["ball",876,0],["ball",876,1],["noren",890]]},{"n":"横風","sign":"跳ぶと横風で流される","a":900,"b":1050,"v":18,"l0":-1,"dark":[],"it":[["wind",930,962,1],["fence",940],["box",952,[1]],["wind",974,1008,-1],["fence",984],["box",996,[-1]],["wind",1018,1048,1],["fence",1028],["box",1040,[-1,0]]]},{"n":"開く床","sign":"床が開いたり閉じたりする","a":1050,"b":1200,"v":18,"l0":1,"dark":[],"it":[["trap",1085,[-1,0,1],1.6,0.25],["trap",1110,[-1,1],1.6,0.25],["trap",1110,[0],1.6,0.75],["trap",1135,[0,1],1.6,0.25],["trap",1135,[-1],1.6,0.75],["fence",1146],["trap",1165,[-1,0,1],1.6,0.25],["trap",1178,[-1,1],1.6,0.25],["trap",1178,[0],1.6,0.75],["noren",1192]]}];
 // ===== ここまでしかけの試しコース =====
-const MISSIONS=[{id:'m1',name:'夏祭りの一夜',secs:MIS1,deco:true,env:'night'},{id:'m2',name:'飛び石の池',secs:MIS_M2,env:'pondA'},{id:'m3',name:'天空の道',secs:MIS_M3,env:'skyB'},{id:'m4',name:'時間の試しコース',secs:MIS_M4,env:'clock',free:1},{id:'m5',name:'時計塔の街',secs:MIS_M5,env:'tower'},{id:'m6',name:'迷路の庭',secs:MIS_M6,env:'maze',maze:true},{id:'m7',name:'しかけの試しコース',secs:MIS_M7,env:'gk',free:1}];
+const MISSIONS=[{id:'m1',name:'夏祭りの一夜',secs:MIS1,deco:true,env:'night'},{id:'m2',name:'飛び石の池',secs:MIS_M2,env:'pondA'},{id:'m3',name:'天空の道',secs:MIS_M3,env:'skyB'},{id:'m4',name:'時間の試しコース',secs:MIS_M4,env:'clock',free:1},{id:'m5',name:'時計塔の街',secs:MIS_M5,env:'tower'},{id:'m6',name:'迷路の庭',secs:MIS_M6,env:'maze',maze:true},{id:'m7',name:'しかけの試しコース',secs:MIS_M7,env:'gk',free:1},{id:'m8',name:'しかけの試しコース2',secs:MIS_M8,env:'gk',free:1}];
 let MIS_ID='m1',MIS_NAME='夏祭りの一夜',MIS_DECO=true,MIS_MAZE=false;
 function misUse(id){const m=MISSIONS.find(x=>x.id===id)||MISSIONS[0];MIS_ID=m.id;MIS_NAME=m.name;MIS_DECO=!!m.deco;MIS_MAZE=!!m.maze;MIS1=m.secs;MIS_ENV=ENVS[QS.get('env')&&ENVS[QS.get('env')]?QS.get('env'):m.env]||ENVS.night;}
 if(misOn&&QS.get('mcourse'))misUse(QS.get('mcourse')); // 確認用: ?mis&mcourse=m2 でそのコースを走る
@@ -1706,9 +1774,9 @@ function act(a){
     const nl=Math.max(-1,Math.min(1,st.lane+dirv));if(nl===st.lane)return;
     if(st.grounded&&railBetween(st.seg,st.d,st.lane,nl)){snd('bonk');st.wob=0.25;return;} // 柵があると地面では移れない
     if(!st.grounded){st.spin=dirv;st.spinT=0;snd('spin');}else{snd('lane');} // ジャンプ中はくるっと回って横へ
-    st.lane=nl;
+    st.lane=nl;if(st.mis&&gkIce()){st.lane=dirv;snd('spin');} // 氷の床: はしまですべる
   }else if(a==='jump'){
-    if(st.grounded){if(st.mis)gkJump();st.vy=9;st.slide=0;st.grounded=false;snd('jump');emit(TEX.puff,player.position,5,{size:.4,spread:2.5,up:.6,life:.35});}
+    if(st.grounded){if(st.mis&&gkGoo()){snd('bonk');st.wob=0.25;return;}if(st.mis)gkJump();st.vy=9;st.slide=0;st.grounded=false;snd('jump');emit(TEX.puff,player.position,5,{size:.4,spread:2.5,up:.6,life:.35});}
     else if(!st.tapUsed){st.tapUsed=true;airPulse();} // 空中でタップ: 1回のジャンプで1回、まわりのあんこを集める
   }else if(a==='down'){
     if(!st.grounded){st.vy=-14;st.stamp=true;}else  // ジャンプ中の下スライドはスタンプ。着地したところのあんこを集める
