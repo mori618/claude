@@ -2,7 +2,7 @@
    12区画のうち5か所に貝が隠れている。はじめに泡が上がり、大きい貝ほど泡が大きい。泡が消えたら3回掘る。
    見つけた貝の数を合計してもらえる（10・20・30・40・80）。入れたあんこ（100〜400）で泡が見える時間が0.4・0.8・1.5・3秒になる。 */
 (function(){
-const SHOW=[.4,.8,1.5,3], VAL=[10,20,30,40,80], BUB=v=>v>=80?1.5:v>=30?1.1:.75;
+const SHOW=[.4,.8,1.5,3], VAL=[10,20,30,40,80], BUB=v=>v>=80?1.9:v>=30?1.2:.6;
 v2css('s42Css',`
 .s42 .paper{background:linear-gradient(180deg,#7ec8e8 0%,#a8dcf0 14%,#f6e2b0 15%,#ecd096 100%)!important}
 .s42 .stage{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px 12px}
