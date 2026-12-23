@@ -9,9 +9,9 @@ v2css('s02Css',`
 .s02 .wbox::before{content:"";position:absolute;left:50%;top:-2px;z-index:5;margin-left:-11px;border:11px solid transparent;border-top:18px solid #c8102e;filter:drop-shadow(0 2px 0 #6d0a1e)}
 .s02 svg.wh{position:absolute;inset:0;width:100%;height:100%;transition:transform 3.4s cubic-bezier(.12,.62,.18,1)}
 .s02 .sec{cursor:pointer}
-.s02 .sec text{font-family:"Dela Gothic One";font-size:7px;fill:#1a0b2e;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
-.s02 .sec.on path{stroke:#1a0b2e;stroke-width:2.2}
-.s02 .sec.dim path{opacity:.45}
+.s02 .sec text{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:9px;fill:#1a0b2e;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.s02 .sec.on path{stroke:#fff;stroke-width:2.6;stroke-linejoin:round}
+.s02 .sec.on{filter:drop-shadow(0 0 2px #1a0b2e)}
 .s02 .hub{position:absolute;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff6dc;box-shadow:0 0 0 3px #6d0a1e;display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:clamp(16px,6cqw,24px);color:#1a0b2e}
 `);
 let pick=0;
@@ -26,7 +26,7 @@ function wheel(){
   return `<svg class="wh" data-wh viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#6d0a1e"/>${p}</svg>`;
 }
 function mark(ctx){
-  ctx.q('[data-wh]').querySelectorAll('[data-s]').forEach(g=>{ const i=+g.dataset.s; g.classList.toggle('on',i===pick); g.classList.toggle('dim',i!==pick); });
+  ctx.q('[data-wh]').querySelectorAll('[data-s]').forEach(g=>{ const i=+g.dataset.s; g.classList.toggle('on',i===pick); if(i===pick) g.parentNode.appendChild(g); });
   ctx.q('.hub').textContent=COLS[pick][0];
   ctx.hud(`${COLS[pick][0]}に賭ける`);
 }
