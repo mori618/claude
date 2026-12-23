@@ -129,13 +129,13 @@ async function settle(){
   const bet=TI.S.pend.bet, pt=M.score(s), pay=PAY(bet,pt);
   setRec(ID,'pt',pt);
   TI.finish(ID,bet,pay,{skill:pt>=6,sec:Math.round((Date.now()-(TI.S.pend.t0||Date.now()))/1000)});
-  busy=false; crs.lock(false); crs.go('はじめる'); crs.after(bet);
+  busy=false; crs.lock(false); crs.go('はじめる');
   if(pay>=bet*1.2) celebrate(pay,bet/3,q('.board'));
   const tip=pt>=9?'満点。8手以内に4軒とも点けました。':
     pt>=8?'4軒点灯。8手以内なら追加1点で満点です。赤い点の隣から直すと手数が減ります。':
     pt>=6?'3軒で元返し。電気の通った道を回すと先の店が消えるので、途切れた赤い点のマスを回します。':
     '赤い点は電気が途切れている場所です。そのマスかすぐ先のマスを回すと、少ない手数で道がつながります。';
-  TI.result(st,{bet,pay,tip,title:`${pt}点`,face:pt>=9?'t08':pt>=6?'t02':'t15',again:()=>render()});
+  TI.result(st,{bet,pay,tip,title:`${pt}点`,face:pt>=9?'t08':pt>=6?'t02':'t15',again:()=>{ render(); crs.after(bet); }});
 }
 TI.add({id:ID,no:'M02',area:'M',name:'地下街の停電を救え',img:'t13',sec:60,kind:'skill',prices:V2.MPRICES,maxPay:700,
   mount(x){ st=x; busy=false; render(); },

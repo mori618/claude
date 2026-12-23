@@ -138,8 +138,8 @@ function casinoTable(o){
     else if(payout===bet){ ctx.msg(`${said||'引き分け'}　掛け金が戻った`); await sleep(1100); }
     else { Snd.lose(); ctx.msg(`${said||'はずれ'}`); await sleep(1300); }
     if(!ctx.alive()) return;
-    busy=false; cc.lock(false); cc.after(bet);
-    TI.result(st,{bet,pay:fin,face:fin>bet?(o.dealer||'t30'):'t15',title:fin>bet?`＋${fmt(fin-bet)}`:undefined,tip:o.tip,again:()=>{ o.idle&&o.idle(ctx); cc.draw(); }});
+    busy=false; cc.lock(false);
+    TI.result(st,{bet,pay:fin,face:fin>bet?(o.dealer||'t30'):'t15',title:fin>bet?`＋${fmt(fin-bet)}`:undefined,tip:o.tip,again:()=>{ o.idle&&o.idle(ctx); cc.after(bet); }});
   }
   async function extend(bet,payout){
     const net=payout-bet;
@@ -239,8 +239,8 @@ function casinoCustom(o){
     else if(r.pay===total&&total>0){ ctx.msg(`${r.said||'引き分け'}　掛け金が戻った`); await sleep(1100); }
     else { Snd.lose(); ctx.msg(r.said||'負け'); await sleep(1300); }
     if(!ctx.alive()) return;
-    busy=false; cc.lock(false); q('.machine').classList.remove('playing'); cc.after(bet);
-    TI.result(st,{bet:total,pay:fin,face:fin>total?(o.dealer||'t30'):'t15',title:fin>total?`＋${fmt(fin-total)}`:undefined,tip:r.tip||o.tip,again:()=>{ o.idle&&o.idle(ctx); cc.draw(); }});
+    busy=false; cc.lock(false); q('.machine').classList.remove('playing');
+    TI.result(st,{bet:total,pay:fin,face:fin>total?(o.dealer||'t30'):'t15',title:fin>total?`＋${fmt(fin-total)}`:undefined,tip:r.tip||o.tip,again:()=>{ o.idle&&o.idle(ctx); cc.after(bet); }});
   }
   async function extend(bet,payout){
     const net=payout-bet;

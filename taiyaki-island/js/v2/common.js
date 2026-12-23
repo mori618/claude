@@ -79,10 +79,10 @@ function creditCtl(o){
   const step=o.step||100, max=o.max||1000;
   const credit=h(`<div class="credit ${o.fixed?'fixed':''}"><small>${o.fixed?'1回':'入れたあんこ'}</small><b data-cr>0</b></div>`);
   const ctl=h(`<div class="ctl ${o.fixed?'one':''}">${o.fixed?'':`<button class="add" data-add><b>+${fmt(step)}</b><span>あんこを入れる</span></button>`}<button class="go" data-go><span>${o.go||'スタート'}</span></button></div>`);
-  const ctl2=h(`<div class="ctl2"><button data-how>あそびかた</button><button data-back hidden>返す</button></div>`);
-  let locked=false;
+  const ctl2=h(`<div class="ctl2"><button data-how>あそびかた</button><button data-back hidden>あんこを戻す</button></div>`);
+  let locked=false, playing=0;
   const get=()=>o.fixed?o.fixed:creditGet(o.id);
-  const draw=()=>{ const v=get(); credit.querySelector('[data-cr]').textContent=fmt(v);
+  const draw=()=>{ const v=get(); credit.querySelector('[data-cr]').textContent=fmt(locked&&playing?playing:v);
     if(!o.fixed){ ctl.querySelector('[data-add]').disabled=locked||v+step>max||TI.S.hand<step; ctl2.querySelector('[data-back]').hidden=locked||v<=0; }
     if(!locked) ctl.querySelector('[data-go]').disabled=v<=0||(o.fixed&&TI.S.hand<o.fixed);
     o.onDraw&&o.onDraw(v); };
@@ -93,10 +93,10 @@ function creditCtl(o){
   ctl2.querySelector('[data-how]').onclick=()=>o.onHow&&o.onHow();
   ctl.querySelector('[data-go]').onpointerdown=e=>{ e.preventDefault(); Snd.init(); o.onGo&&o.onGo(e); };
   return {credit,ctl,ctl2,get,draw,
-    lock(b){ locked=!!b; draw(); },
+    lock(b){ locked=!!b; if(!b) playing=0; draw(); },
     go(label,dis){ const g=ctl.querySelector('[data-go]'); if(label!=null) g.querySelector('span').textContent=label; if(dis!=null) g.disabled=!!dis; },
     // 始めるとき：入れたあんこを掛け金にする（手持ちに戻してから台の精算に回す。手持ちの合計は変わらない）
-    take(){ if(o.fixed) return o.fixed; const v=creditGet(o.id); if(v<=0) return 0; TI.S.cr=null; TI.S.hand+=v; TI.save(); return v; },
+    take(){ if(o.fixed) return o.fixed; const v=creditGet(o.id); if(v<=0) return 0; TI.S.cr=null; TI.S.hand+=v; TI.save(); playing=v; return v; },
     // 遊び終わったら、同じ額を入れ直しておく（手持ちが足りる分だけ）
     // 手持ちの表示の動きを止めて、今の額に合わせる（take の直後に使う）
     settle(){ setAnko.tok=(setAnko.tok||0)+1; const el=document.getElementById('ankoV'); if(el) el.textContent=fmt(TI.S.hand); document.getElementById('ankoBox')?.classList.remove('up','down'); },
