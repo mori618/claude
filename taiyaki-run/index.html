@@ -1425,7 +1425,8 @@ const GK2_IMG={slime:'data:image/webp;base64,UklGRtJIAABXRUJQVlA4ID4yAACwygCdASo
 const GK2T={slime:new THREE.TextureLoader().load(GK2_IMG.slime),ball:new THREE.TextureLoader().load(GK2_IMG.ball)};GK2T.slime.wrapS=GK2T.slime.wrapT=THREE.RepeatWrapping;
 GK2.goo=new THREE.MeshLambertMaterial({map:GK2T.slime});GK2.ballSp=new THREE.SpriteMaterial({map:GK2T.ball,transparent:true});
 const GK_BAR_R=3.4,GK_BAR_H=0.6,GK_BALL_V=7,GK_TUN_H=1.0,GK_HANG=1.0,GK_WIND_T=0.2;
-function gkFloor(L,len,mat,deco){const g=new THREE.Group();for(const l of L){const pg=new THREE.PlaneGeometry(LANE*0.96,len);if(mat.map){const uv=pg.attributes.uv;for(let i=0;i<uv.count;i++){uv.setX(i,uv.getX(i)*LANE*0.96/3);uv.setY(i,uv.getY(i)*len/3);}}const p=new THREE.Mesh(pg,mat);p.rotation.x=-Math.PI/2;p.position.set(l*LANE,0.025,0);g.add(p);
+function gkFloor(L,len,mat,deco){const g=new THREE.Group();for(const l of L){const xin=l*LANE-(l||1)*LANE*0.48,xout=l?l*(ROADW/2-0.05):LANE*0.48,fw=Math.abs(xout-xin),fx=l?(xin+xout)/2:0; // はじの列は道のはじまで敷く（2026-12-24 森さん「はじが床のはじまでないのなぜ」）
+    const pg=new THREE.PlaneGeometry(fw,len);if(mat.map){const uv=pg.attributes.uv;for(let i=0;i<uv.count;i++){uv.setX(i,uv.getX(i)*fw/3);uv.setY(i,uv.getY(i)*len/3);}}const p=new THREE.Mesh(pg,mat);p.rotation.x=-Math.PI/2;p.position.set(fx,0.025,0);g.add(p);
   for(let z=-len/2+1;z<len/2-0.5;z+=1.7){const q=deco(l,z);if(q){q.position.x+=l*LANE;g.add(q);}}}return g;}
 function gkGooDot(l,z){const m=new THREE.Mesh(new THREE.CircleGeometry(0.18+0.08*((z*7+l*3)%3+3)%3,14),GK2.gooD);m.rotation.x=-Math.PI/2;m.position.set(((z*5+l)%3-1)*0.35,0.03,z);return m;}
 function gkIceLine(l,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(0.08,0.9),GK2.iceL);m.rotation.x=-Math.PI/2;m.rotation.z=0.6;m.position.set(((z*3+l)%3-1)*0.3,0.03,z);return m;}
