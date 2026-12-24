@@ -488,6 +488,7 @@ body.fever #fgFill{height:100%!important;background:linear-gradient(0deg,#ff3b3b
 #moreBox tr.txt td:last-child{white-space:normal;font-family:"M PLUS Rounded 1c",sans-serif;font-size:11px;line-height:1.5}
 #moreBox h3{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:14px;color:var(--gold);margin:8px 0 4px}
 #moreBox p{margin-top:4px;font-size:11px;line-height:1.6}
+#ver{margin-top:12px;text-align:center;font-size:11px;color:rgb(var(--t15))}
 .panel .close{display:block;margin:14px auto 0;padding:10px 40px;border:none;border-radius:20px;background:var(--gold);color:rgb(var(--t1));font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:16px}
 
 /* スプラッシュ */
@@ -778,6 +779,7 @@ body[data-mode=normal][data-reel=niji] #reelBg div,.sprev.reel-niji span{backgro
   <button class="more" id="moreBtn">くわしい確率を見る</button>
   <div id="moreBox" hidden></div>
   <button class="close" data-close>とじる</button>
+  <p id="ver"></p>
 </div>
 </div></div>
 
@@ -918,6 +920,7 @@ const CHAIN_BOOST = [1,1.25,1.5,1.75,2];
 const CHAIN_START = 3;
 const CHAIN_FEVER_RATE = c => c>=5 ? .3 : c===4 ? .15 : .08;   // 12-18 フィーバーが強くなったぶん、連チャンからの突入を減らした（1/.5/.3から）
 const CHAIN_FEVER_SPINS = FEVER_SPINS;
+const VERSION = '1.0'; // 配当表のいちばん下に出る。スロット2を公開するたびに上げる
 // フィーバー継続：土台はチャレンジが何回目かで決まる（1回目65%、2回目40%、3回目からは20%）。その上に、前のチャレンジのあとの当たり1回ごとに+3%
 const CONT_BASE = [.65,.4,.2], CONT_HIT = .03;
 const CONT_RATE = (n,h) => Math.min(1,CONT_BASE[Math.min(n,CONT_BASE.length)-1]+CONT_HIT*h);
@@ -1424,6 +1427,7 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
   row(['t33','t33','t33'],'ぽっ<small>ほかほかだけ</small>',`×${SYM.pon.mult}`);
   row(['t21','t22'],'くっついた！<small>ひえひえだけ</small>',`×${HALF_PAY}`);
   row(['t23','t23','t23'],'こげ<small>こげが1つたまる</small>','—');
+  $('#ver').textContent='バージョン '+VERSION;
   // くわしい確率（設定値から自動で作る）
   const one=p=>'約 1/'+Math.round(1/p).toLocaleString();
   const pct=p=>Math.round(p*100)+'%';
