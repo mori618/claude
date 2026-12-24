@@ -33,13 +33,11 @@ body.onTitle #app{visibility:hidden}
   padding:calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 6px);gap:5px}
 
 /* 見出しと情報 */
-.title{font-size:26px;line-height:1.1;letter-spacing:2px;
-  background:linear-gradient(180deg,#fffbe0 0%,var(--gold) 45%,var(--gold2) 60%,#ffe58a 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 3px 0 var(--deep)) drop-shadow(0 0 10px rgba(255,160,40,.6));
-  display:flex;align-items:center;justify-content:center;gap:6px}
-.title img{width:32px;filter:none;animation:bob 1.2s ease-in-out infinite}
+.title{display:flex;align-items:center;justify-content:center;gap:6px}
+.title svg{display:block}
+.title img{width:26px;animation:bob 1.2s ease-in-out infinite}
 .title img:last-child{transform:scaleX(-1);animation-delay:.6s}
+#app>.title svg{width:128px;height:28px}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
 
 #info{width:100%;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px}
@@ -93,21 +91,21 @@ body.onTitle #app{visibility:hidden}
 #msg{min-height:17px;line-height:17px;font-size:12px;font-weight:800;color:#ffe0b0;text-align:center;text-shadow:0 1px 3px #000}
 
 /* たい焼きボタン（同じたい焼きを決まった数消すと使える） */
-#powers{display:flex;gap:4px;width:100%;justify-content:center;padding:2px 4px}
-#powers button{position:relative;flex:1;max-width:52px;aspect-ratio:1;border-radius:12px;padding:3px 3px 9px;
-  background:linear-gradient(180deg,#5a2a10,#3a1408);box-shadow:0 0 0 2px #6a3a1a,0 3px 0 #2a0e04;overflow:hidden}
-#powers button img{width:100%;height:100%;object-fit:contain;filter:grayscale(.75) brightness(.7);display:block}
-#powers button .g{position:absolute;left:4px;right:4px;bottom:4px;height:5px;border-radius:3px;background:#2a0e04}
-#powers button .g b{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#ffb020,var(--gold));transition:width .3s}
-#powers button.ready{background:linear-gradient(180deg,#e0263f,var(--deep));box-shadow:0 0 0 2px var(--gold),0 3px 0 #3a0410,0 0 12px rgba(255,200,60,.8);animation:pulse 1s ease-in-out infinite}
-#powers button.ready img{filter:drop-shadow(0 0 4px #fff)}
+#powers{display:flex;gap:10px;width:100%;justify-content:center;padding:2px 4px}
+#powers button{position:relative;flex:1;min-width:0;max-width:60px;aspect-ratio:1;border-radius:50%;padding:0;background:none}
+#powers button svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#powers button circle{fill:none;stroke:#7a4a24;stroke-width:6}
+#powers button .in{fill:#4a1e0a;stroke:#2a0e04;stroke-width:9}
+#powers button .g{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:100 200;stroke-dashoffset:100;transition:stroke-dashoffset .3s}
+#powers button img{position:absolute;left:14%;top:14%;width:72%;height:72%;object-fit:contain;opacity:.5}
+#powers button.ready{animation:pulse 1s ease-in-out infinite}
+#powers button.ready .in{fill:#b81a35}
+#powers button.ready img{opacity:1}
 #powers button:disabled{cursor:default}
 
 /* 下のボタン */
 #foot{display:flex;gap:8px;width:100%;justify-content:center;margin-top:auto;padding:2px 0 3px}
 #foot .btn{padding:6px 16px;font-size:13px}
-#app>.title{font-size:22px}
-#app>.title img{width:26px}
 button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cursor:pointer;color:#fff}
 .btn{padding:9px 16px;border-radius:999px;font-size:14px;background:linear-gradient(180deg,#7a3e1a,#4a1e0a);box-shadow:0 0 0 2px #c58a3a,0 3px 0 #2a0e04}
 .btn:active{transform:translateY(2px);box-shadow:0 0 0 2px #c58a3a,0 1px 0 #2a0e04}
@@ -116,7 +114,12 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 /* タイトル画面と結果画面 */
 .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 .screen.hide{display:none}
-#titleScreen .big{font-size:40px;line-height:1.15}
+/* 題字は、画面の高さが足りないときだけ小さくなる */
+#titleScreen{padding:16px 24px}
+#titleScreen>*{flex:none}
+#titleScreen .logo{flex:0 1 162px;min-height:56px;width:100%}
+#titleScreen .logo svg{width:100%;height:100%}
+#titleScreen .logo .row{display:none}
 #titleScreen .heroes{display:flex;gap:2px;justify-content:center;margin:4px 0}
 #titleScreen .heroes img{width:58px;animation:bob 1.4s ease-in-out infinite}
 #titleScreen .heroes img:nth-child(2n){animation-delay:.35s}
@@ -173,15 +176,29 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 .rankList .who{flex:1;min-width:0}
 .rankList .nm,.rankList .dt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;color:#fff}
 .rankList .dt{font-size:12px;color:#ffe0b0}
+/* 低い画面（iPhoneのSafariなど）：まわりを詰めて、題字の場所をつくる */
+@media (max-height:780px){
+  #titleScreen{gap:8px;padding:10px 24px}
+  #titleScreen .heroes{margin:0}
+  #titleScreen .panel{padding:8px 16px}
+  #titleScreen .panel h3{margin-bottom:6px}
+  #titleScreen .ver{top:8px}
+  #titleScreen .kinds button{padding:6px 0}
+  #titleScreen .best,#titleScreen .rankOpen{margin-top:4px}
+  #titleScreen .how{line-height:1.5}
+  #titleScreen .start{padding:8px 44px}
+}
 @media (max-width:360px){#titleScreen .panel h3{text-align:left}#rankScreen{padding:24px 10px}#rankScreen .panel{padding-left:10px;padding-right:10px}.rankList .no{width:22px}.rankList .nm{font-size:13px}}
 .rankList .sc{font-family:"Dela Gothic One","M PLUS Rounded 1c";color:var(--gold)}
 </style>
 </head>
 <body class="onTitle">
+<!-- 題字。字の形は Zen Maru Gothic Black から作った（すべりの題字と同じ字） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="lg-ta" d="M-35 42.8Q-37.7 41.2 -38.5 38.2Q-39.2 35.2 -37.6 32.6Q-32.3 23.6 -28.5 12.2Q-24.7 0.8 -22.8 -10.9Q-25.5 -10.6 -28.1 -10.4Q-30.6 -10.2 -32.9 -10.1Q-36 -9.9 -38.3 -11.8Q-40.5 -13.8 -40.7 -16.9Q-40.9 -20 -38.9 -22.2Q-36.8 -24.5 -33.7 -24.6Q-30.6 -24.8 -27.4 -25Q-24.1 -25.3 -21 -25.6Q-20.7 -31.2 -20.7 -36.1Q-20.8 -39.2 -18.9 -41.5Q-16.9 -43.8 -13.8 -43.9Q-10.7 -44 -8.4 -41.9Q-6.1 -39.9 -6 -36.7Q-6 -32.6 -6.3 -27.6Q-3.6 -28.1 -1.2 -28.5Q1.8 -29.2 4.4 -27.6Q7 -26 7.6 -23Q8.3 -19.9 6.6 -17.4Q4.9 -14.9 1.9 -14.3Q-0.2 -13.9 -2.7 -13.5Q-5.2 -13.1 -8 -12.6Q-9.4 -3.3 -11.8 6.4Q-14.2 16 -17.5 24.8Q-20.7 33.5 -24.8 40.2Q-26.4 42.8 -29.4 43.6Q-32.4 44.4 -35 42.8ZM34.8 40.9Q19.2 44.6 8.3 41Q-2.5 37.4 -6.9 28.6Q-8.2 25.8 -7.4 22.9Q-6.6 19.9 -3.9 18.5Q-1.2 17 1.7 17.9Q4.7 18.7 6.2 21.4Q8.5 25.5 14.7 27.1Q20.9 28.7 31.8 26.3Q34.8 25.6 37.3 27.3Q39.9 29 40.6 32.1Q41.2 35.1 39.5 37.6Q37.8 40.1 34.8 40.9ZM29.8 3.3Q26.7 2.5 22.4 2.3Q18.2 2 13.8 2.2Q9.4 2.3 5.7 2.9Q2.7 3.3 0.2 1.7Q-2.2 0.1 -2.8 -2.8Q-3.3 -5.7 -1.7 -8.2Q-0 -10.7 2.9 -11.3Q7.6 -12.2 13.1 -12.4Q18.6 -12.6 23.9 -12.2Q29.2 -11.8 33.3 -10.8Q36.2 -10.1 37.7 -7.5Q39.3 -5 38.6 -2.1Q37.9 0.8 35.3 2.4Q32.7 3.9 29.8 3.3Z"/><path id="lg-i" d="M-34.5 19.9Q-37.5 14.9 -39.5 8.1Q-41.4 1.2 -42.2 -6.9Q-42.9 -15 -42.5 -23.4Q-42.4 -26.5 -40.2 -28.5Q-37.9 -30.5 -34.8 -30.3Q-31.7 -30.2 -29.8 -27.9Q-27.8 -25.6 -28 -22.5Q-28.5 -15.7 -28 -9.3Q-27.4 -2.9 -26.1 2.4Q-24.7 7.6 -23 11Q-20.7 15.3 -17.6 14.5Q-14.4 13.7 -12.2 7Q-11.2 4.1 -8.5 2.6Q-5.7 1.1 -2.8 2.1Q0.1 3.1 1.3 5.8Q2.6 8.5 1.8 11.5Q-0.6 19.9 -5.2 24.5Q-9.8 29.1 -15.2 30Q-20.6 30.9 -25.8 28.3Q-30.9 25.7 -34.5 19.9ZM37.9 12.2Q35.1 13.2 32.2 11.9Q29.4 10.6 28.2 7.8Q26.9 4.5 24.3 0.9Q21.8 -2.8 18.7 -6.1Q15.7 -9.4 12.6 -11.6Q10.1 -13.4 9.3 -16.3Q8.6 -19.3 10.5 -22Q12.3 -24.4 15.3 -24.9Q18.3 -25.5 20.8 -23.7Q25.5 -20.3 29.7 -15.8Q34 -11.4 37.2 -6.6Q40.5 -1.9 42.2 2.5Q43.3 5.3 42 8.2Q40.8 11.1 37.9 12.2Z"/><path id="lg-ya" d="M31.6 46.4Q22.8 46.4 19.1 43.7Q15.4 41 15.4 33.5V13.8H11.9Q11.5 25.7 6.4 33.7Q1.2 41.7 -9.6 46.2Q-12.8 47.5 -15.5 46.8Q-18.2 46.1 -19.6 43.2Q-21 40.4 -19.8 38Q-18.6 35.5 -15.5 34.2Q-8.1 31.3 -4.7 26.7Q-1.4 22 -0.7 13.8H-9.3Q-11.7 13.8 -13.3 12.1Q-15 10.4 -15 8Q-15 5.6 -13.3 4Q-11.7 2.3 -9.3 2.3H-5.9V-3.8H-10.9Q-13.5 -3.8 -15 -5.4Q-16.5 -7.1 -16.5 -9.3Q-16.5 -11.6 -15 -13.2Q-13.5 -14.9 -10.9 -14.9H-5.9V-17.8Q-5.9 -20.8 -4 -22.5Q-2.1 -24.3 0.6 -24.3Q3.3 -24.3 5.2 -22.5Q7 -20.8 7 -17.8V-14.9H22.4V-17.8Q22.4 -20.8 24.3 -22.5Q26.2 -24.3 28.9 -24.3Q31.6 -24.3 33.5 -22.5Q35.3 -20.8 35.3 -17.8V-14.9H40.8Q43.1 -14.9 44.8 -13.2Q46.4 -11.6 46.4 -9.3Q46.4 -7.1 44.8 -5.4Q43.1 -3.8 40.8 -3.8H35.3V2.3H38.6Q41 2.3 42.7 4Q44.4 5.6 44.4 8Q44.4 10.4 42.7 12.1Q41 13.8 38.6 13.8H28.2V30.9Q28.2 32.7 29.1 33.2Q30 33.6 31.8 33.6Q33.6 33.6 34.6 33Q35.5 32.4 36.5 30.2Q37.7 27.8 39.9 27Q42 26.2 44.6 27.1Q47.2 28 48.3 30.2Q49.3 32.3 48.5 35.1Q46.9 40.7 43 43.6Q39.1 46.4 31.6 46.4ZM-43.4 45.3Q-45.6 43.8 -46.2 41.2Q-46.8 38.6 -45.2 36.4Q-39 27.5 -36.4 17.9Q-33.8 8.3 -33.8 -4.1V-39.2Q-33.8 -42.1 -31.9 -43.8Q-30.1 -45.5 -27.5 -45.5Q-24.9 -45.5 -23 -43.8Q-21.2 -42.1 -21.2 -39.2V-24.5Q-20.8 -24.9 -20.4 -25.3Q-20.1 -25.7 -19.8 -26.1Q-18.1 -28.1 -15.5 -28.4Q-13 -28.7 -11 -27Q-9 -25.3 -8.8 -22.7Q-8.7 -20.1 -10.6 -18.2Q-12.8 -15.9 -15.7 -13.2Q-18.6 -10.5 -21.2 -8.2V-4.1Q-21.2 -1.6 -21.2 0.7Q-21.2 3 -21.4 5.2Q-19.8 7.4 -17.6 10.1Q-15.5 12.8 -13.3 15.3Q-11.1 17.7 -9.6 19.2Q-7.6 21.1 -7.5 23.9Q-7.4 26.6 -9.5 28.8Q-11.4 30.8 -14.2 30.9Q-17.1 30.9 -19.1 28.8Q-20.1 27.7 -21.4 26.2Q-22.7 24.6 -24 22.9Q-25.4 28.1 -27.7 33Q-30 37.9 -33.4 43.2Q-35 45.7 -37.9 46.3Q-40.9 46.9 -43.4 45.3ZM14.7 -16.2Q12 -16.2 10.1 -17.9Q8.1 -19.7 8.1 -22.8V-25.9H-7.2Q-9.5 -25.9 -11.1 -27.5Q-12.8 -29.2 -12.8 -31.5Q-12.8 -33.8 -11.1 -35.4Q-9.5 -37.1 -7.2 -37.1H8.1V-40.5Q8.1 -43.6 10.1 -45.3Q12 -47.1 14.7 -47.1Q17.5 -47.1 19.4 -45.3Q21.3 -43.6 21.3 -40.5V-37.1H37.8Q40.1 -37.1 41.8 -35.4Q43.4 -33.8 43.4 -31.5Q43.4 -29.2 41.8 -27.5Q40.1 -25.9 37.8 -25.9H21.3V-22.8Q21.3 -19.7 19.4 -17.9Q17.5 -16.2 14.7 -16.2ZM-44.1 5.4Q-46.6 4.9 -47.9 3.2Q-49.2 1.4 -48.8 -1.3Q-48.4 -3.7 -48 -7Q-47.6 -10.3 -47.2 -13.6Q-46.9 -16.9 -46.8 -19.2Q-46.7 -21.9 -44.9 -23.3Q-43.2 -24.8 -40.9 -24.6Q-38.5 -24.5 -36.7 -23Q-35 -21.6 -35.2 -18.8Q-35.3 -16.1 -35.6 -12.5Q-36 -9 -36.4 -5.5Q-36.8 -2 -37.2 0.4Q-37.6 3.2 -39.6 4.5Q-41.6 5.8 -44.1 5.4ZM7 2.3H22.4V-3.8H7Z"/><path id="lg-ki" d="M9.1 47.5Q-1.9 48.1 -9.6 46.2Q-17.2 44.2 -21.7 40.4Q-26.2 36.6 -27.8 31.5Q-29.3 26.3 -28.3 20.5Q-27.2 14.4 -22.9 10.5Q-18.6 6.5 -12 4.9Q-5.4 3.2 2.6 4.2Q1.8 2.8 1 1.4Q0.2 -0.1 -0.6 -1.6Q-6.2 -0.7 -11.9 0.1Q-17.5 0.8 -22.7 1.3Q-25.7 1.6 -28 -0.3Q-30.2 -2.3 -30.4 -5.3Q-30.7 -8.3 -28.8 -10.6Q-26.8 -12.9 -23.8 -13.1Q-19.9 -13.4 -15.7 -13.9Q-11.4 -14.4 -7 -15.1Q-7.4 -16.2 -7.9 -17.4Q-8.3 -18.6 -8.8 -19.7Q-12.5 -19.1 -16 -18.6Q-19.4 -18.2 -22.5 -17.8Q-25.5 -17.5 -27.9 -19.3Q-30.2 -21.2 -30.5 -24.2Q-30.9 -27.1 -29 -29.5Q-27.1 -31.9 -24.2 -32.2Q-21.8 -32.4 -19.1 -32.8Q-16.3 -33.2 -13.5 -33.6Q-13.8 -34.8 -14.2 -36Q-14.5 -37.2 -14.8 -38.4Q-15.5 -41.3 -14 -44Q-12.4 -46.7 -9.4 -47.4Q-6.4 -48.2 -3.8 -46.6Q-1.1 -45.1 -0.4 -42.1Q-0 -40.6 0.4 -39.1Q0.8 -37.6 1.2 -36.1Q4 -36.7 6.6 -37.2Q9.3 -37.8 11.6 -38.3Q14.5 -39 17 -37.4Q19.6 -35.8 20.3 -32.9Q21 -30 19.4 -27.5Q17.8 -25 14.9 -24.2Q12.7 -23.8 10.4 -23.3Q8.1 -22.8 5.7 -22.3Q6.4 -20.1 7.5 -17.7Q11.3 -18.5 14.9 -19.3Q18.6 -20.2 21.7 -21Q24.6 -21.8 27.1 -20.1Q29.7 -18.5 30.4 -15.6Q31.1 -12.7 29.5 -10.2Q27.9 -7.7 25 -6.9Q22.5 -6.2 19.7 -5.5Q16.9 -4.9 13.8 -4.3Q16.1 -0.3 18.5 3.1Q21 6.5 23.6 9Q25.6 10.8 25.9 13.5Q26.2 16.1 24.8 18.4Q23.4 20.6 20.9 21.5Q18.4 22.4 15.9 21.4Q7.5 17.7 0.8 17.2Q-5.8 16.7 -9.8 18.4Q-13.7 20 -14.1 23.1Q-14.7 28.3 -9.6 30.8Q-4.4 33.3 8.3 32.7Q11.4 32.5 13.7 34.6Q16 36.6 16.1 39.8Q16.3 42.9 14.2 45.1Q12.2 47.3 9.1 47.5Z"/><path id="lg-na" d="M-1.9 45.7Q-10.3 45.7 -15.6 41.2Q-20.8 36.9 -20.8 28.9Q-20.8 21.4 -15.5 16.9Q-10.2 12.5 -1.6 12.5Q0.6 12.5 2.8 12.8V-4.1Q2.8 -7.2 4.9 -9.4Q7 -11.5 10.1 -11.5Q13.2 -11.5 15.2 -9.4Q17.3 -7.2 17.3 -4.1V16Q22.6 17.8 27.3 20.1Q32 22.5 35.5 25Q38.1 26.8 38.5 29.8Q39 32.9 37.2 35.4Q35.4 37.9 32.3 38.4Q29.3 39 26.8 37.1Q24.7 35.5 22.2 33.9Q19.8 32.4 17.1 31.1Q16.1 38 11.2 41.8Q6.3 45.7 -1.9 45.7ZM-38 18.1Q-40.2 15.8 -40.2 12.7Q-40.2 9.6 -37.9 7.5Q-32.8 2.9 -28.8 -2.8Q-24.7 -8.5 -21.9 -14.9Q-24 -14.6 -26 -14.4Q-28 -14.2 -29.7 -14.1Q-32.8 -13.9 -35.1 -15.9Q-37.3 -17.9 -37.5 -21.1Q-37.6 -24.2 -35.8 -26.3Q-33.9 -28.4 -30.5 -28.7Q-27.5 -29.1 -24.2 -29.5Q-20.9 -29.9 -17.5 -30.4Q-16.9 -34.2 -16.9 -38.2Q-16.8 -41.4 -14.8 -43.5Q-12.7 -45.6 -9.6 -45.6Q-6.5 -45.6 -4.3 -43.5Q-2 -41.4 -2.1 -38.2Q-2.2 -36.9 -2.3 -35.6Q-2.3 -34.2 -2.5 -32.9L-2 -33.1Q1 -33.7 3.6 -32.1Q6.2 -30.4 6.8 -27.4Q7.5 -24.4 5.8 -21.9Q4.1 -19.4 1.1 -18.8Q-0.3 -18.4 -2 -18.1Q-3.7 -17.8 -5.7 -17.4Q-8.9 -7 -14.5 2.3Q-20.1 11.6 -27.5 18.1Q-29.8 20.2 -32.8 20.2Q-35.8 20.3 -38 18.1ZM28.6 -8Q25.2 -10.1 21.5 -11.9Q17.8 -13.8 14.6 -14.9Q11.8 -15.9 10.1 -18.3Q8.5 -20.8 9.2 -23.8Q10 -26.7 12.6 -28.4Q15.3 -30.1 18.2 -29.1Q21.3 -28.2 24.7 -26.8Q28.2 -25.4 31.4 -23.8Q34.7 -22.1 37 -20.6Q39.6 -19 40.1 -15.9Q40.6 -12.8 38.9 -10.1Q37.2 -7.6 34.2 -7Q31.2 -6.4 28.6 -8ZM-2.1 32.2Q2.8 32.2 2.8 27.3V26Q1.5 25.8 0.3 25.7Q-0.9 25.6 -2.1 25.6Q-6.7 25.6 -6.7 28.9Q-6.7 32.2 -2.1 32.2Z"/><path id="lg-ra" d="M-9.3 43.6Q-12.4 43.6 -14.6 41.5Q-16.8 39.3 -16.9 36.2Q-17 33.1 -14.9 30.9Q-12.7 28.7 -9.6 28.7Q3.9 28.5 10.5 24.7Q17.2 20.9 17.2 14.2Q17.2 9.8 14.1 7.1Q11 4.3 5.2 4.3Q1 4.3 -3.5 5.8Q-7.9 7.3 -12 10.1Q-16 12.8 -19 16.6Q-20.6 18.5 -23.3 18.9Q-26 19.3 -28.1 18.2Q-30.3 17.1 -31.3 14.9Q-32.2 12.7 -31.8 10.3Q-31.1 5.8 -30.2 0.5Q-29.2 -4.8 -28.2 -9.8Q-27.1 -14.8 -26.3 -18.2Q-25.5 -21.2 -22.9 -22.8Q-20.2 -24.4 -17.3 -23.6Q-14.3 -22.9 -12.7 -20.2Q-11.1 -17.5 -11.9 -14.5Q-13.1 -9.4 -14.8 -3.5Q-9.8 -6.5 -4.7 -8.1Q0.4 -9.8 5.7 -9.8Q13.8 -9.8 19.7 -6.8Q25.6 -3.9 28.8 1.5Q32 6.8 32 14.2Q32 27.8 21.3 35.6Q10.7 43.3 -9.3 43.6ZM6.1 -19.6Q3.1 -21.1 -0.9 -22.9Q-4.8 -24.8 -8.9 -26.5Q-13 -28.3 -16.5 -29.6Q-19.3 -30.7 -20.3 -33.7Q-21.3 -36.7 -20 -39.5Q-18.6 -42.3 -15.8 -43.2Q-12.9 -44.1 -10 -43Q-4.7 -41 1 -38.5Q6.7 -36 11.9 -33.3Q14.6 -32 15.8 -29.2Q17 -26.5 15.8 -23.6Q14.7 -20.8 11.8 -19.5Q8.9 -18.3 6.1 -19.6Z"/><path id="lg-be" d="M33.6 30.5Q28.7 26.9 22.8 22.2Q16.8 17.4 10.8 12.2Q4.8 7 -0.5 2.1Q-3.9 -1.2 -6 -2.2Q-8.2 -3.3 -10.4 -2.3Q-12.6 -1.4 -16.3 1.5Q-21.1 5.2 -25.5 8.4Q-29.9 11.6 -34 14.2Q-36.6 15.8 -39.7 15.2Q-42.8 14.5 -44.5 11.9Q-46.1 9.3 -45.5 6.2Q-44.9 3.1 -42.4 1.5Q-38.8 -0.8 -33.5 -4.3Q-28.3 -7.8 -23.7 -11.2Q-17.7 -15.6 -12.6 -17.1Q-7.6 -18.6 -2.6 -16.8Q2.4 -15 8.1 -9.6Q13.1 -5 19.3 0.1Q25.4 5.1 31.6 9.8Q37.7 14.5 42.6 18Q45.1 19.9 45.5 23Q45.9 26 44.2 28.6Q42.4 31.1 39.3 31.7Q36.2 32.3 33.6 30.5ZM30.5 -17.6Q29.5 -18.7 27.2 -20.6Q24.9 -22.6 23.4 -24Q22.4 -25 22.2 -26.8Q22 -28.6 23.3 -30.2Q24.3 -31.5 26.1 -31.8Q27.8 -32.2 29.4 -31.3Q31.1 -30.3 33.5 -28.6Q35.8 -26.9 37.4 -25.3Q38.8 -23.8 39 -21.8Q39.1 -19.8 37.7 -18.1Q36.4 -16.5 34.3 -16.3Q32.2 -16.1 30.5 -17.6ZM28.1 -7.9Q26.8 -6.5 24.6 -6.5Q22.4 -6.5 21 -8.1Q20 -9.2 18 -11.4Q15.9 -13.6 14.5 -15.2Q13.5 -16.3 13.6 -18.1Q13.6 -19.9 15 -21.4Q16.1 -22.5 17.9 -22.7Q19.7 -22.9 21.1 -21.8Q22.8 -20.7 25 -18.7Q27.2 -16.8 28.5 -15.1Q29.9 -13.5 29.8 -11.5Q29.7 -9.5 28.1 -7.9Z"/></defs><symbol id="logoStack" viewBox="14 0 272.1 162"><rect x="48" y="80" width="204" height="80" rx="14" fill="#fff"/><rect x="51" y="83" width="198" height="74" rx="12" fill="#3b1c08"/><rect x="57" y="89" width="186" height="62" rx="4" fill="#fff6e2"/><rect x="119" y="89" width="62" height="62" fill="#f6e3bd"/><use href="#lg-na" fill="#d8392b" stroke="#d8392b" stroke-width="4.3" stroke-linejoin="round" transform="translate(88 120) scale(0.58)"/><use href="#lg-ra" fill="#5f8f1e" stroke="#5f8f1e" stroke-width="4.3" stroke-linejoin="round" transform="translate(150 120) scale(0.58)"/><use href="#lg-be" fill="#e0527a" stroke="#e0527a" stroke-width="4.3" stroke-linejoin="round" transform="translate(212 120) scale(0.58)"/><g fill="#fff" stroke="#fff" stroke-width="27" stroke-linejoin="round"><use href="#lg-ta" transform="translate(55.1 48) scale(0.74)"/><use href="#lg-i" transform="translate(119.8 48) scale(0.74)"/><use href="#lg-ya" transform="translate(190.6 48) scale(0.74)"/><use href="#lg-ki" transform="translate(252.4 48) scale(0.74)"/></g><g fill="#3b1c08" stroke="#3b1c08" stroke-width="16.2" stroke-linejoin="round"><use href="#lg-ta" transform="translate(55.1 48) scale(0.74)"/><use href="#lg-i" transform="translate(119.8 48) scale(0.74)"/><use href="#lg-ya" transform="translate(190.6 48) scale(0.74)"/><use href="#lg-ki" transform="translate(252.4 48) scale(0.74)"/></g><g fill="#ffa400"><use href="#lg-ta" transform="translate(55.1 48) scale(0.74)"/><use href="#lg-i" transform="translate(119.8 48) scale(0.74)"/><use href="#lg-ya" transform="translate(190.6 48) scale(0.74)"/><use href="#lg-ki" transform="translate(252.4 48) scale(0.74)"/></g></symbol><symbol id="logoRow" viewBox="0 0 402.5 78"><rect x="215.5" y="2" width="186" height="74" rx="14" fill="#fff"/><rect x="218.5" y="5" width="180" height="68" rx="12" fill="#3b1c08"/><rect x="224.5" y="11" width="168" height="56" rx="4" fill="#fff6e2"/><rect x="280.5" y="11" width="56" height="56" fill="#f6e3bd"/><use href="#lg-na" fill="#d8392b" stroke="#d8392b" stroke-width="5" stroke-linejoin="round" transform="translate(252.5 39) scale(0.50)"/><use href="#lg-ra" fill="#5f8f1e" stroke="#5f8f1e" stroke-width="5" stroke-linejoin="round" transform="translate(308.5 39) scale(0.50)"/><use href="#lg-be" fill="#e0527a" stroke="#e0527a" stroke-width="5" stroke-linejoin="round" transform="translate(364.5 39) scale(0.50)"/><g fill="#fff" stroke="#fff" stroke-width="26.7" stroke-linejoin="round"><use href="#lg-ta" transform="translate(33.4 39) scale(0.60)"/><use href="#lg-i" transform="translate(85.5 39) scale(0.60)"/><use href="#lg-ya" transform="translate(142.4 39) scale(0.60)"/><use href="#lg-ki" transform="translate(192.1 39) scale(0.60)"/></g><g fill="#3b1c08" stroke="#3b1c08" stroke-width="16.7" stroke-linejoin="round"><use href="#lg-ta" transform="translate(33.4 39) scale(0.60)"/><use href="#lg-i" transform="translate(85.5 39) scale(0.60)"/><use href="#lg-ya" transform="translate(142.4 39) scale(0.60)"/><use href="#lg-ki" transform="translate(192.1 39) scale(0.60)"/></g><g fill="#ffa400"><use href="#lg-ta" transform="translate(33.4 39) scale(0.60)"/><use href="#lg-i" transform="translate(85.5 39) scale(0.60)"/><use href="#lg-ya" transform="translate(142.4 39) scale(0.60)"/><use href="#lg-ki" transform="translate(192.1 39) scale(0.60)"/></g></symbol></svg>
 <div id="bg"></div><div id="bgDim"></div><div id="bgPattern"></div>
 
 <div id="app">
-  <div class="title dg"><img src="img/t04.png" alt="">たい焼きならべ<img src="img/t04.png" alt=""></div>
+  <div class="title"><img src="img/t04.png" alt=""><svg role="img" aria-label="たい焼きならべ"><use href="#logoRow"/></svg><img src="img/t04.png" alt=""></div>
   <div id="info">
     <div class="box" id="scoreBox"><div class="lb">スコア</div><div class="v" id="score">0</div></div>
     <div class="box" id="movesBox"><div class="lb" id="movesLb">のこり</div><div class="v" id="moves">1:30</div></div>
@@ -198,7 +215,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 </div>
 
 <div class="screen" id="titleScreen">
-  <div class="title big dg">たい焼きならべ</div>
+  <div class="logo" role="img" aria-label="たい焼きならべ"><svg class="stack"><use href="#logoStack"/></svg><svg class="row"><use href="#logoRow"/></svg></div>
   <div class="heroes" id="heroes"></div>
   <div class="panel" style="position:relative">
     <h3>あそびかた</h3>
@@ -643,7 +660,7 @@ function renderPowers(){
     box.innerHTML = '';
     for(let t=0;t<K;t++){
       const b = document.createElement('button');
-      b.innerHTML = `<img src="img/${TYPES[t].img}.png" alt="${TYPES[t].name}" draggable="false"><span class="g"><b></b></span>`;
+      b.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle class="in" cx="30" cy="30" r="25.5"/><circle cx="30" cy="30" r="26"/><circle class="g" cx="30" cy="30" r="26" pathLength="100"/></svg><img src="img/${TYPES[t].img}.png" alt="${TYPES[t].name}" draggable="false">`;
       b.onclick = () => usePower(t);
       box.appendChild(b);
     }
@@ -653,7 +670,8 @@ function renderPowers(){
     b.classList.toggle('ready', ready);
     b.disabled = !ready;
     b.setAttribute('aria-label', `${TYPES[t].name}を消すボタン　${n}/${POWER_NEED}`);
-    b.querySelector('.g b').style.width = (n / POWER_NEED * 100) + '%';
+    const g = b.querySelector('.g');
+    g.style.strokeDashoffset = 100 - n / POWER_NEED * 100; g.style.opacity = n ? 1 : 0; // 0こなら、丸い線のはしも出さない
   });
 }
 function usePower(t){
@@ -1043,7 +1061,7 @@ $('#pickOk').onclick = () => {
   $('#pickScreen').classList.add('hide'); $('#titleScreen').classList.remove('hide');
 };
 
-const VERSION = '1.1.1';   // 画面に出すバージョン番号。決めるのはここだけ
+const VERSION = '1.2.0';   // 画面に出すバージョン番号。決めるのはここだけ
 $('#ver').textContent = 'バージョン ' + VERSION;
 $('#startBtn').onclick = startGame;
 $('#again').onclick = startGame;
