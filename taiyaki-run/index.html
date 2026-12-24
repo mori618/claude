@@ -2089,7 +2089,9 @@ function misSelShow(){const L=$('misList');L.innerHTML='';
 let mcpSel=0;
 // チェックポイントのある区間（迷路は区間が多いので、cp の付いた区間だけ）
 function misCPs(M){return M.secs.filter(S=>S.cp!==false);}
-function misCPShow(id){const M=MISSIONS.find(x=>x.id===id),{r,best,cp}=misStat(M),C=misCPs(M),n=C.length,len=M.secs[M.secs.length-1].b,test=QS.has('mis');
+// 確認用ページ（portal の preview- で始まるブランチの pages.dev）だけ、まだ通っていないチェックポイントからも始められる。公開版（yurand.com・本番の pages.dev）には出ない（2026-12-24 森さん「確認ようのページでは全コース全箇所チェックポイントからはじめられるようにしといて」）
+const MIS_PREVIEW=/^preview-[a-z0-9-]+\.pokename-maker\.pages\.dev$/.test(location.hostname);
+function misCPShow(id){const M=MISSIONS.find(x=>x.id===id),{r,best,cp}=misStat(M),C=misCPs(M),n=C.length,len=M.secs[M.secs.length-1].b,test=QS.has('mis')||MIS_PREVIEW;
   $('mcpName').textContent=M.name;
   const R=$('mcpRoad');R.innerHTML='<div class="ln"></div><span class="goal">ゴール '+Math.round(len)+'m</span>';
   mcpSel=Math.max(0,C.filter(S=>S.a<=cp).length-1);
