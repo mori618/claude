@@ -1570,11 +1570,14 @@ function gkJump(){st.gkRB=(st.gkRB||0)?0:1;gkRBShow();}
 function gkStep(dt){const S=st.seg.sec||{};
   if(st.gkSeg!==st.seg){st.gkSeg=st.seg;if(!st.seg.lead&&st.seg.secI!==st.gkSecI){st.gkSecI=st.seg.secI;st.gkRB=0;gkRBShow();}if(MIS_ENV.gk&&S.sign&&!st.seg.lead){flash(S.sign,true);msgT=2.2;}}
   const s=st.seg,on=st.grounded,L=Math.round(st.laneX);
-  let onLat=false;
-  for(const o of s.obs)if(o.type==='belt'&&on&&st.d>=o.d0&&st.d<=o.d1&&o.L.includes(Math.round(st.laneX))){
+  let onLat=false,out=0;const bl=Math.max(-1,Math.min(1,L)); // 道の外へずれている間も、はしのレーンの床に乗っている
+  for(const o of s.obs)if(o.type==='belt'&&on&&st.d>=o.d0&&st.d<=o.d1&&o.L.includes(bl)){
     if(o.dir==='f'){st.d+=GK_BELT_F*dt;if(!s.det)st.dist+=GK_BELT_F*dt;}
-    else{onLat=true;st.beltT=(st.beltT||0)+dt;if(st.beltT>=GK_BELT_T){st.beltT=0;const nl=st.lane+o.dir;st.lane=nl;if(nl<-1||nl>1)startFall('外に流されて落ちた');else snd('lane');}}}
-  if(!onLat)st.beltT=0;
+    else if(o.L.includes(st.lane)){onLat=true;st.beltT=(st.beltT||0)+dt;const nl=st.lane+o.dir;
+      if(nl<-1||nl>1){out=o.dir;const k=o.dir*Math.min(dt/GK_BELT_T,1);st.beltO=(st.beltO||0)+k;st.laneX+=k; // はしのレーン: 道の外へ少しずつ流す。横へ移るか跳べば止まる
+        if(st.beltT>=GK_BELT_T&&Math.abs(st.laneX)*LANE>ROADW/2){st.outV=o.dir;startFall('外に流されて落ちた');}}
+      else if(st.beltT>=GK_BELT_T){st.beltT=0;st.lane=nl;snd('lane');}}}
+  if(!onLat)st.beltT=0;if(!out)st.beltO=0;
   for(const o of (s.gkMfl||[]))if(on&&st.d>=o.d0&&st.d<=o.d1&&Math.abs(o.lx-st.laneX)<0.6){st.laneX=o.lx;st.lane=Math.round(o.lx);}
   for(const o of s.obs){
     if(o.type==='spr'&&on&&Math.abs(o.d-st.d)<0.8&&Math.abs(o.lane-st.laneX)<0.5){st.vy=14.5;st.grounded=false;st.slide=0;o.fire=0.25;snd('jump');}
@@ -1900,7 +1903,7 @@ function step(dt){
         startFall(st.seg.base>0?'空から落ちた':'海に落ちた');
       }
     }
-    st.laneX+=(st.lane-st.laneX)*Math.min(1,dt*14);
+    st.laneX+=(st.lane+(st.beltO||0)-st.laneX)*Math.min(1,dt*14);
     // 高さ（台・坂・穴）
     gh=groundAt(st.seg,st.d,st.laneX,st.y);if(TEST&&gh===null)gh=0;
     st.vy-=28*dt;let ny=st.y+st.vy*dt;
@@ -1957,7 +1960,7 @@ function step(dt){
     $('pw').classList.toggle('hide',!(st.power>0));$('pwbar').style.width=(st.power/7*100)+'%';
     updateHUD();
   }else if(st.falling&&st.y+(st.seg.base||0)>-1.5){ // 海まで落ちていく。海に着いたら倒れたことにし、少し沈んだら止める
-    st.fallVy-=dt*16;st.y+=Math.max(st.fallVy,-16)*dt;st.d+=st.speed*dt*(st.splashed&&!st.sky?0.1:0.5);st.fallT+=dt;
+    st.fallVy-=dt*16;st.y+=Math.max(st.fallVy,-16)*dt;st.d+=st.speed*dt*(st.splashed&&!st.sky?0.1:0.5);st.fallT+=dt;if(st.outV)st.laneX+=st.outV*dt/GK_BELT_T; // 外へ流されたときは、流された向きのまま落ちる
     if(!st.splashed&&(st.fallSky?st.fallT>=0.25:st.y+(st.seg.base||0)<=SEA_Y)){st.splashed=true;st.sky=st.fallSky;
       if(!st.sky){const sp=player.position.clone();sp.y=SEA_Y+0.2;emit(TEX.puff,sp,10,{size:.6,spread:5,up:4,life:.7});}
       gameOver(st.fallReason);}
@@ -1980,7 +1983,7 @@ function step(dt){
   {const sw=player.userData.sw;sw.visible=!!st.top;if(st.top){const k=st.topT/0.42;sw.rotation.z=k*Math.PI*3;sw.position.y=spr.position.y-0.1;
     const sc=1+0.25*k;sw.scale.set(sc,sc,1);player.userData.swM.opacity=0.9*(1-k*k);}}
   const spinA=st.spin?-st.spin*Math.PI*2*(1-Math.pow(1-st.spinT/0.38,2)):0;
-  pMat.rotation=(st.lane-st.laneX)*0.5+(!st.grounded&&!st.spin?0.2:0)+spinA+(st.wob>0?Math.sin(st.wob*50)*0.2:0)+(st.falling?(st.fallT||0)*6:0)+(!st.alive&&!st.falling?(1-(st.knock||0))*1.6:0);
+  pMat.rotation=(st.outV?0:(st.lane+(st.beltO||0)-st.laneX)*0.5)+(!st.grounded&&!st.spin?0.2:0)+spinA+(st.wob>0?Math.sin(st.wob*50)*0.2:0)+(st.falling?(st.fallT||0)*6:0)+(!st.alive&&!st.falling?(1-(st.knock||0))*1.6:0);
   {const sh=player.userData.sh,on=st.power>0;const useS=on&&(st.power>1.5||Math.floor(st.power*8)%2===0);sh.visible=false;
    if(pMat.map!==(useS?pTexS:pTex)){pMat.map=useS?pTexS:pTex;pMat.needsUpdate=true;}
    const ox=-0.08*spr.scale.x/1.5,oy=0.12*spr.scale.y/1.5,r=pMat.rotation,c=Math.cos(r),sn=Math.sin(r);
