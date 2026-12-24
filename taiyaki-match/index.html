@@ -172,11 +172,11 @@ body.onEnd #app{visibility:hidden}
 .rankForm .btn{flex:none;height:46px;font-size:14px;padding:0 14px}
 .rankMsg{font-size:14px;font-weight:800;color:#ffe0b0}
 .rankMsg:empty{display:none}
-.rankList{list-style:none;margin:0;padding:0;text-align:left;display:flex;flex-direction:column;overflow-y:auto;touch-action:pan-y}
+.rankList{list-style:none;margin:0;padding:0;text-align:left;display:flex;flex-direction:column;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#8a5a2a transparent}
 .rankList:empty{display:none}
-.rankList li{flex:0 1 60px;min-height:46px;display:flex;gap:12px;align-items:center;padding:0 14px 0 10px;border-radius:10px;box-shadow:inset 0 -1.5px 0 rgba(160,110,90,.55)}
-.rankList li:last-child{box-shadow:none}
-.rankList li.me{background:linear-gradient(180deg,#e0263f,var(--deep));box-shadow:inset 0 0 0 2px var(--gold)}
+.rankList li{flex:0 1 60px;min-height:46px;display:flex;gap:12px;align-items:center;padding:0 14px 0 10px;border-bottom:1.5px solid rgba(160,110,90,.55)}
+.rankList li:last-child{border-bottom:0}
+.rankList li.me{border-radius:10px;border-bottom:0;background:linear-gradient(180deg,#e0263f,var(--deep));box-shadow:inset 0 0 0 2px var(--gold)}
 .rankList .no{flex:none;width:30px;text-align:center;font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:20px;color:var(--gold)}
 .rankList .who{flex:1;min-width:0}
 .rankList .nm,.rankList .dt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25;color:#fff}
@@ -935,7 +935,8 @@ function drawPhoto(g, x, y, w, h, shot, imgs, wood){
     s = (w - f*2)/COLS, bh = s*ROWS + f*2;
   // 高さに入りきらないときは、れんさになった列が見えるところを写す
   const r0 = Math.min(...shot.rows), r1 = Math.max(...shot.rows);
-  const top = Math.max(0, Math.min(bh - h, f + (r0 + r1 + 1)/2*s - h/2));
+  let top = Math.max(0, Math.min(bh - h, f + (r0 + r1 + 1)/2*s - h/2));
+  if(!wood) top = Math.round(top/s)*s; // 上の列がとちゅうで切れないようにする
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y - top);
   g.fillStyle = '#c98a4a'; g.fillRect(0, 0, w, bh); if(wood) g.drawImage(wood, 0, 0, w, bh);
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
