@@ -920,7 +920,7 @@ const CHAIN_BOOST = [1,1.25,1.5,1.75,2];
 const CHAIN_START = 3;
 const CHAIN_FEVER_RATE = c => c>=5 ? .3 : c===4 ? .15 : .08;   // 12-18 フィーバーが強くなったぶん、連チャンからの突入を減らした（1/.5/.3から）
 const CHAIN_FEVER_SPINS = FEVER_SPINS;
-const VERSION = '1.0.0'; // 配当表のいちばん下に出る。スロット2を公開するたびに上げる
+const VERSION = '1.0.1'; // 配当表のいちばん下に出る。スロット2を公開するたびに上げる
 // フィーバー継続：土台はチャレンジが何回目かで決まる（1回目65%、2回目40%、3回目からは20%）。その上に、前のチャレンジのあとの当たり1回ごとに+3%
 const CONT_BASE = [.65,.4,.2], CONT_HIT = .03;
 const CONT_RATE = (n,h) => Math.min(1,CONT_BASE[Math.min(n,CONT_BASE.length)-1]+CONT_HIT*h);
@@ -977,17 +977,10 @@ const persist = ()=>store.save({credits:S.credits,betIdx:S.betIdx,gauge:S.gauge,
 /* ========== サウンド（WebAudio合成） ========== */
 const Snd = {
   ctx:null, master:null,
-  // iPhone はマナーモードだと Web Audio が鳴らないので、再生用の音として扱ってもらう
+  // 裏で流している YouTube などを止めないよう、ほかの音と混ざる種類にする（iPhone はマナーモードだと鳴らない）
   unlock(){
-    try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+    try{ if(navigator.audioSession) navigator.audioSession.type='ambient'; }catch(e){}
     if(this.ctx && this.ctx.state!=='running') this.ctx.resume().catch(()=>{});
-    if(!this.silent){
-      // 無音の短い音を audio 要素で鳴らすと、iPhone で音が出る状態になる
-      const a=document.createElement('audio'); a.setAttribute('playsinline',''); a.volume=0.01;
-      a.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
-      this.silent=a;
-    }
-    this.silent.play().catch(()=>{});
   },
   init(){ this.unlock(); if(this.ctx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
     this.ctx=new AC(); this.master=this.ctx.createGain(); this.master.connect(this.ctx.destination);
