@@ -301,6 +301,8 @@ const store = {
 
 /* ===== 音 ===== */
 const Snd = (() => {
+  // 裏で流している YouTube などを止めないよう、ほかの音と混ざる種類にする（iPhone はマナーモードだと鳴らない）
+  try{ if(navigator.audioSession) navigator.audioSession.type = 'ambient'; }catch(e){}
   let ctx = null, on = store.get('sound', false), bgm = null;
   const ac = () => { if(!ctx){ try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(ctx && ctx.state==='suspended') ctx.resume(); return ctx; };
   function tone(freq, dur, type='sine', vol=.18, slide=0, delay=0){
@@ -1041,7 +1043,7 @@ $('#pickOk').onclick = () => {
   $('#pickScreen').classList.add('hide'); $('#titleScreen').classList.remove('hide');
 };
 
-const VERSION = '1.1.0';   // 画面に出すバージョン番号。決めるのはここだけ
+const VERSION = '1.1.1';   // 画面に出すバージョン番号。決めるのはここだけ
 $('#ver').textContent = 'バージョン ' + VERSION;
 $('#startBtn').onclick = startGame;
 $('#again').onclick = startGame;
