@@ -459,6 +459,8 @@ function drawRank(list, rows, me){
     const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = Number(r.score).toLocaleString() + 'm';
     li.append(no, nm, sc); list.appendChild(li);
   });
+  const mine = list.querySelector('.me');   // 画面が低くて表が収まらないときも、自分の行が見えるように
+  if(mine) list.scrollTop = mine.offsetTop + mine.offsetHeight + 6 - list.offsetTop - list.clientHeight;
 }
 function rankEnd(){
   $id('over').classList.remove('ranked'); $id('rankList').innerHTML = '';
