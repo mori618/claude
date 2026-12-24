@@ -493,7 +493,7 @@ function titleScene(){
   reset(); introT = 0; cheers = [];
   const low = W > H && H <= 500, cw = low ? W : Math.min(W, 480), left = (W - cw)/2;
   const s = (low ? 100 : Math.min(150, H*0.2))/90;
-  const top = H*(low ? 0.56 : 0.45), bottom = H*(low ? 0.88 : 0.68), half = cw*(low ? 0.67 : 1.1), x0 = left - cw*0.06;
+  const top = H*(low ? 0.42 : 0.45), bottom = H*(low ? 0.72 : 0.68), half = cw*(low ? 0.67 : 1.1), x0 = left - cw*0.06;
   cam = {x:0, y:0, s, gy:0};
   keys = []; segHint = 0;
   for(let i=-4;i<=6;i++) keys.push({x:(x0 + half*i - W/2)/s, y:((i % 2 ? bottom : top) - H/2)/s, w:0, id:keySeq++});
@@ -508,7 +508,7 @@ function placePick(){
   put('pickPrev', low ? x - size*0.6 - 58 : left + 16, y - size*0.36 - 26);
   put('pickNext', low ? x + size*0.6 + 6 : left + cw - 68, y - size*0.36 - 26);
   const room = document.querySelector('#start .menu').offsetTop - 62;   // 画面が隠れているときは測れない（0になる）
-  put('pickOpen', low ? x : left + cw/2, low ? H - 66 : room > 0 ? Math.min(y + size*0.42, room) : y + size*0.42);
+  put('pickOpen', low ? x : left + cw/2, low ? H - 62 : room > 0 ? Math.min(y + size*0.42, room) : y + size*0.42);
 }
 titleScene();
 window.addEventListener('resize', () => { if(state === 'title') titleScene(); else if(state === 'over') drawShot(); });
