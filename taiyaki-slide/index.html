@@ -78,8 +78,8 @@
   .deep{flex:1 1 0;min-height:0;width:100%;background:#14518f;display:flex;flex-direction:column;align-items:center;}
   .deep>*{width:min(440px,100%);box-sizing:border-box;}
   .deep .rankMsg{text-align:center;margin:0;padding:0 24px 8px;}
-  .rankList{flex:1 1 0;min-height:0;list-style:none;margin:0;padding:0 12px;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#3f7fb5 transparent;}
-  .rankList li{display:flex;align-items:center;height:47px;padding:0 14px;border-radius:12px;}
+  .rankList{flex:1 1 0;min-height:0;list-style:none;margin:0;padding:0 12px;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#3f7fb5 transparent;display:flex;flex-direction:column;}
+  .rankList li{display:flex;align-items:center;flex:1 0 46px;max-height:58px;padding:0 14px;border-radius:12px;}
   .rankList li.me{background:#fff;color:#14518f;}
   .rankList .no{width:34px;flex:none;font-size:19px;color:#8fd6f2;}
   .rankList .who{flex:1;min-width:0;}
@@ -831,9 +831,9 @@ function drawSky(){
     ctx.globalAlpha = 1;
   }
   // 太陽・月
-  const r = Math.min(W,H)*0.07;
+  const r = Math.min(W,H)*0.07, title = state === 'title';   // タイトルでは、太陽と雲がロゴにかぶらない所に置く
   ctx.fillStyle = S.sun;
-  ctx.beginPath(); ctx.arc(W*0.8, H*S.sunY, r, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(W*0.8, H*(title ? 0.37 : S.sunY), r, 0, Math.PI*2); ctx.fill();
   if(S.stars > 0.01){ // 三日月にする
     ctx.fillStyle = S.top; ctx.globalAlpha = S.stars;
     ctx.beginPath(); ctx.arc(W*0.8 + r*0.45, H*S.sunY - r*0.2, r*0.9, 0, Math.PI*2); ctx.fill();
@@ -841,7 +841,8 @@ function drawSky(){
   }
   // 雲
   ctx.fillStyle = S.cloud; ctx.globalAlpha = 0.8;
-  for(let i=0;i<5;i++){
+  if(title) cloud(W*0.17, H*0.35, 24);
+  else for(let i=0;i<5;i++){
     const px = ((i*397 - cam.x*0.015) % (W+300) + W+300) % (W+300) - 150;
     const py = H*0.12 + (i*73 % 120);
     cloud(px, py, 30 + (i*17%25));
@@ -887,7 +888,7 @@ function drawGround(){
   const viewW = W/cam.s;
   const x0 = cam.x - viewW/2 - 50, x1 = cam.x + viewW/2 + 50;
   const stepW = Math.max(4, 6/cam.s);
-  const fever = p.fever > 0;
+  const fever = p.fever > 0, title = state === 'title';
   const now = performance.now()/1000;
   // 水面の形を一度だけ計算
   const pts = [];
@@ -905,9 +906,10 @@ function drawGround(){
   ctx.lineTo(pts[pts.length-1][0], H+10); ctx.closePath(); ctx.fill();
   // 水面近くの明るい帯
   ctx.strokeStyle = S.band; ctx.globalAlpha = 0.5;
-  ctx.lineWidth = Math.max(6, 70*cam.s); ctx.lineJoin = 'round';
+  const bs = title ? 0.35 : cam.s;   // タイトルは大きく写すので、帯とふちだけ細くする
+  ctx.lineWidth = Math.max(6, 70*bs); ctx.lineJoin = 'round';
   ctx.beginPath();
-  for(let i=0;i<pts.length;i++){ const [sx,sy] = pts[i]; const yy = sy + Math.max(3, 35*cam.s); if(i===0) ctx.moveTo(sx,yy); else ctx.lineTo(sx,yy); }
+  for(let i=0;i<pts.length;i++){ const [sx,sy] = pts[i]; const yy = sy + Math.max(3, 35*bs); if(i===0) ctx.moveTo(sx,yy); else ctx.lineTo(sx,yy); }
   ctx.stroke(); ctx.globalAlpha = 1;
   // 水中のゆれる線
   ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = Math.max(1.5, 4*cam.s);
@@ -922,7 +924,7 @@ function drawGround(){
     ctx.stroke();
   }
   // 水面のふち（細い明るい線だけ）
-  ctx.strokeStyle = fever ? '#fff6d8' : S.edge; ctx.lineWidth = Math.max(3, 7*cam.s);
+  ctx.strokeStyle = fever ? '#fff6d8' : S.edge; ctx.lineWidth = Math.max(3, title ? 5 : 7*cam.s);
   ctx.beginPath();
   for(let i=0;i<pts.length;i++){ const [sx,sy] = pts[i]; if(i===0) ctx.moveTo(sx,sy); else ctx.lineTo(sx,sy); }
   ctx.stroke();
