@@ -947,8 +947,10 @@ function drawPlayer(){
   const [shx, shy] = w2s(p.x, gy);
   const hgt = Math.max(0, gy - p.y);
   const sh = Math.max(0.2, 1 - hgt/800);
-  ctx.fillStyle = `rgba(10,60,110,${0.25*sh})`;
-  ctx.beginPath(); ctx.ellipse(shx, shy, 26*cam.s*sh+3, 6*cam.s*sh+2, Math.atan(groundSlope(p.x)), 0, Math.PI*2); ctx.fill();
+  if(state !== 'title'){
+    ctx.fillStyle = `rgba(10,60,110,${0.25*sh})`;
+    ctx.beginPath(); ctx.ellipse(shx, shy, 26*cam.s*sh+3, 6*cam.s*sh+2, Math.atan(groundSlope(p.x)), 0, Math.PI*2); ctx.fill();
+  }
 
   const [sx, sy] = w2s(p.x, p.y);
   const size = 90*cam.s;   // 画面の引きに合わせて丘と同じ割合で縮む
