@@ -833,7 +833,8 @@ function drawSky(){
   // 太陽・月
   const r = Math.min(W,H)*0.07, title = state === 'title';   // タイトルでは、太陽と雲がロゴにかぶらない所に置く
   ctx.fillStyle = S.sun;
-  ctx.beginPath(); ctx.arc(W*0.8, H*(title ? 0.37 : S.sunY), r, 0, Math.PI*2); ctx.fill();
+  const low = W > H && H <= 500, sunX = W*(title && low ? 0.5 : 0.8), sunY = H*(title ? (low ? 0.2 : 0.37) : S.sunY);
+  ctx.beginPath(); ctx.arc(sunX, sunY, r, 0, Math.PI*2); ctx.fill();
   if(S.stars > 0.01){ // 三日月にする
     ctx.fillStyle = S.top; ctx.globalAlpha = S.stars;
     ctx.beginPath(); ctx.arc(W*0.8 + r*0.45, H*S.sunY - r*0.2, r*0.9, 0, Math.PI*2); ctx.fill();
@@ -841,7 +842,7 @@ function drawSky(){
   }
   // 雲
   ctx.fillStyle = S.cloud; ctx.globalAlpha = 0.8;
-  if(title) cloud(W*0.17, H*0.35, 24);
+  if(title) cloud(W*(low ? 0.38 : 0.17), H*(low ? 0.28 : 0.35), 24);
   else for(let i=0;i<5;i++){
     const px = ((i*397 - cam.x*0.015) % (W+300) + W+300) % (W+300) - 150;
     const py = H*0.12 + (i*73 % 120);
