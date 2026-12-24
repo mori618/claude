@@ -214,7 +214,7 @@ const IMG_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9z
 let img = new Image(); img.src = IMG_SRC;   // すべるたい焼き。えらぶと差しかわる
 // えらべるたい焼き。番号は画像の名前で、ランキングにもこの番号で残る（あとから変えない）。空はいつものたい焼き
 const LOOKS = [''];
-for(let i = 2; i <= 42; i++) if(i < 25 || i > 27) LOOKS.push('t' + String(i).padStart(2, '0'));
+for(let i = 2; i <= 40; i++) if(![25, 26, 27, 35].includes(i)) LOOKS.push('t' + String(i).padStart(2, '0'));
 const lookSrc = id => LOOKS.indexOf(id) > 0 ? `./img/${id}.webp` : IMG_SRC;
 
 const cv = document.getElementById('c');
