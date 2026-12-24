@@ -1335,11 +1335,8 @@ function twClock(k){if(!(misOn&&MIS_ENV.towerLook))return false;const c=TW_CLK[k
 function twClkHands(a){$('twClkM').setAttribute('transform','rotate('+a+' 50 50)');$('twClkH').setAttribute('transform','rotate('+(a/12+300)+' 50 50)');}
 function twClkStep(dt){const c=st.twClk;if(!c)return;c.t+=dt;c.a+=TW_CLK[c.k][1]*dt;twClkHands(c.a);if(c.k==='rew'?(!st.rw&&c.t>0.3):c.t>1.3){$('twClk').classList.remove('on');st.twClk=null;}}
 const TZ_TXT={slowW:['スロー：ふりこ','#2f63c8'],slowP:['スロー：両方','#2f63c8'],fastW:['早送り：ふりこ','#d8661c'],fastP:['早送り：両方','#d8661c']};
-// 時間の帯: 入口の門（名前の札はなくした。2026-12-24 森さん「どんなステージか書かれている看板あるけど全部無くして」）と、帯の長さだけ道に色をしく（見た目の長さ＝効いている長さ）
-function twZone(seg,i,a){const d0=i[1]-a,d1=i[2]-a,col=TZ_TXT[i[3]][1],c=new THREE.Color(col),g=new THREE.Group(),px=ROADW/2+0.35;
-  const pm=new THREE.MeshLambertMaterial({color:c,emissive:c.clone().multiplyScalar(0.35)});
-  for(const x of[-px,px])part(g,new THREE.BoxGeometry(0.24,3.6,0.24),pm,x,1.8,0);part(g,new THREE.BoxGeometry(2*px+0.4,0.22,0.26),pm,0,3.6,0);
-  placeLocal(g,seg,d0,0,0);seg.group.add(g);
+// 時間の帯: 入口の門はなくした（2026-12-24 森さん「どんなステージか書かれている看板あるけど全部無くして」「門の看板、門の枠も無くして」）。帯の長さだけ道に色をしく（見た目の長さ＝効いている長さ）
+function twZone(seg,i,a){const d0=i[1]-a,d1=i[2]-a,col=TZ_TXT[i[3]][1],c=new THREE.Color(col);
   const len=d1-d0,strip=new THREE.Mesh(new THREE.PlaneGeometry(ROADW-0.3,len),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.3,depthWrite:false}));
   strip.rotation.x=-Math.PI/2;const h=new THREE.Group();h.add(strip);placeLocal(h,seg,(d0+d1)/2,0,0.03);seg.group.add(h);
   for(const dd of[d0,d1]){const e=new THREE.Mesh(new THREE.PlaneGeometry(ROADW-0.3,0.35),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.7,depthWrite:false}));e.rotation.x=-Math.PI/2;const h2=new THREE.Group();h2.add(e);placeLocal(h2,seg,dd,0,0.035);seg.group.add(h2);}}
@@ -1483,7 +1480,9 @@ function gkItem(seg,i,a){const k=i[0],d=i[1]-a;
     const fr=gkFrame();placeLocal(fr,seg,d,0,0);seg.group.add(fr);return true;}
   return false;}
 // 着くまでの時間（秒）。速さはコースの中で変わらない
-const gkTA=near=>near/Math.max(1,st.speed);
+// 走る前（3秒のカウント中）も、走り出したときと同じ速さで時刻を出す（2026-12-24 森さん「最初にある動く石が、3秒カウントと、走り出した時で位置がかわる」）
+const gkV=()=>st.mis&&st.seg&&st.seg.sec?st.seg.sec.v*(st.pk==null?1:st.pk):Math.max(1,st.speed);
+const gkTA=near=>near/gkV();
 function gkMove(o,s,dt,near){
   if(o.type==='spr'){const u=o.m.userData.top;if(o.fire>0){o.fire-=dt;u.position.y=0.48+Math.sin((1-o.fire/0.25)*Math.PI)*0.35;}else u.position.y=0.48;placeLocal(o.m,s,o.d,o.lx,0);return true;}
   if(o.type==='kick'||o.type==='tall'||o.type==='rbb'){placeLocal(o.m,s,o.d,o.lx||0,o.h||0);return true;}
@@ -1640,7 +1639,7 @@ function buildMission(seg){const S=seg.sec,a=S.a,A=[-1,0,1],ext=d1=>d1>=S.b?seg.
       misAdd(seg,'giant',dm+run,g,{dMin:dm,run,sp,lx:0,lanes:[-1,0,1],body:g.userData.body});}
   }}
 function misDarkK(dist){let k=0;for(const S of MIS1)for(const[a,b]of S.dark)k=Math.max(k,Math.min(1,(dist-a+3)/6,(b+3-dist)/6));return Math.max(0,k);}
-function misMove(o,s,dt,near){const v=st.speed;if(MIS_ENV.clock&&tmMove(o,s,dt,near))return;if(gkMove(o,s,dt,near))return;
+function misMove(o,s,dt,near){const v=gkV();if(MIS_ENV.clock&&tmMove(o,s,dt,near))return;if(gkMove(o,s,dt,near))return;
   if(o.type==='stall'){ // 着く1.0秒前にせり出す（前ぶれのゆれはなし）
     if(!o.out&&near<v*1.0){o.out=true;snd('cart');}
     if(o.out){const r=dt*5.2;o.lx=o.side>0?Math.max(o.side,o.lx-r):Math.min(o.side,o.lx+r);}
@@ -1968,7 +1967,8 @@ function loop(now){
   else if(state==='pause'){}
   else if(st){st.t+=dt;player.userData.spr.position.y=0.62+Math.sin(st.t*3)*0.05;}
   updParts(dt);updFly(dt);
-  if(cd>0){const prev=Math.ceil(cd);cd-=dt;const now=Math.ceil(cd);if(cd<=0){state='play';$('cnt').classList.remove('on');flash('スタート');snd('go');}else if(now!==prev){showCnt(String(now));snd('count');}}
+  if(cd>0){if(misOn&&st.mis)moveMovers(0); // カウント中も、走り出したときと同じ位置に動く物を置く
+    const prev=Math.ceil(cd);cd-=dt;const now=Math.ceil(cd);if(cd<=0){state='play';$('cnt').classList.remove('on');flash('スタート');snd('go');}else if(now!==prev){showCnt(String(now));snd('count');}}
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0;}
   renderer.render(scene,camera);
   requestAnimationFrame(loop);
