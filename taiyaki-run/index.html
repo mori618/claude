@@ -1511,7 +1511,7 @@ function gkMove(o,s,dt,near){
   if(o.type==='vfr'){placeLocal(o.m,s,o.d,o.lx,0);return true;}
   if(o.type==='vfl'){const on=st.alive&&st.seg===s&&st.grounded&&st.d>=o.d0&&st.d<=o.d1&&Math.round(st.laneX)===o.lane;
     if(o.vs===0&&on){if(!GKV.has(o.row)){GKV.add(o.row);GKV.add(o.row+'@'+o.lane);}if(GKV.has(o.row+'@'+o.lane)){o.vs=1;GKV.add(o.key);}} // 着地している間だけ数える（跳び越えた板は残る。2026-12-24 森さん「ジャンプして触れていなければ消えない」）。1つの並び（行きの床のかたまり）で消えるのは、最初に乗った列だけ。並びはかならず2列以上なので、帰りに通れる列がかならず残る
-    else if(o.vs===1&&!on){o.vs=2;o.vt=0;}
+    else if(o.vs===1&&!on){o.vs=3;o.kd.gone=true;o.m.visible=false;} // 離れたら一瞬で消す（2026-12-24 森さん「もっと突然消える感じで 動いて消えないで」）
     else if(o.vs===2){o.vt+=dt;const op=Math.max(0,1-o.vt/0.12);for(const m of o.m.userData.mats){m.opacity=op;m.depthWrite=op>=1;}if(op<=0){o.vs=3;o.kd.gone=true;o.m.visible=false;}}
     placeLocal(o.m,s,o.d,o.lx,0);return true;}
   if(o.type==='spr'){const u=o.m.userData.top;if(o.fire>0){o.fire-=dt;u.position.y=0.48+Math.sin((1-o.fire/0.25)*Math.PI)*0.35;}else u.position.y=0.48;placeLocal(o.m,s,o.d,o.lx,0);return true;}
