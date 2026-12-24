@@ -62,6 +62,11 @@
   #rankScreen .rankBox{margin:12px 0 20px;}
   #rankScreen .rankList{max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);}
   @media (orientation:landscape) and (max-height:500px){
+    /* 横画面は高さが足りずボタンが切れるので、説明を右に置く */
+    #start:not(.hide){display:grid;grid-template-columns:auto minmax(0,340px);grid-template-rows:auto auto auto auto;column-gap:36px;align-content:center;justify-content:center;justify-items:center;}
+    #start .title{font-size:36px;}
+    #start .rule{grid-column:2;grid-row:1 / span 4;align-self:center;margin:0;}
+    #start .sub{margin-bottom:16px;}
     #over:not(.hide){display:grid;grid-template-columns:auto minmax(0,320px);column-gap:36px;align-content:center;justify-content:center;}
     #over .rankBox{grid-column:2;grid-row:1 / span 2;align-self:center;margin:0;}
     #over .btn{justify-self:center;align-self:start;}
