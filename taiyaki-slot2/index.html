@@ -920,7 +920,7 @@ const CHAIN_BOOST = [1,1.25,1.5,1.75,2];
 const CHAIN_START = 3;
 const CHAIN_FEVER_RATE = c => c>=5 ? .3 : c===4 ? .15 : .08;   // 12-18 フィーバーが強くなったぶん、連チャンからの突入を減らした（1/.5/.3から）
 const CHAIN_FEVER_SPINS = FEVER_SPINS;
-const VERSION = '1.0'; // 配当表のいちばん下に出る。スロット2を公開するたびに上げる
+const VERSION = '1.0.0'; // 配当表のいちばん下に出る。スロット2を公開するたびに上げる
 // フィーバー継続：土台はチャレンジが何回目かで決まる（1回目65%、2回目40%、3回目からは20%）。その上に、前のチャレンジのあとの当たり1回ごとに+3%
 const CONT_BASE = [.65,.4,.2], CONT_HIT = .03;
 const CONT_RATE = (n,h) => Math.min(1,CONT_BASE[Math.min(n,CONT_BASE.length)-1]+CONT_HIT*h);
