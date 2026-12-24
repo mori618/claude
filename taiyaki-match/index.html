@@ -166,7 +166,10 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 .rankList li:nth-child(odd){background:rgba(255,255,255,.06)}
 .rankList li.me{background:linear-gradient(90deg,rgba(224,38,63,.75),rgba(224,38,63,.35));box-shadow:0 0 0 1px var(--gold)}
 .rankList .no{width:28px;text-align:right;font-family:"Dela Gothic One","M PLUS Rounded 1c";color:var(--gold)}
-.rankList .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+.rankList .who{flex:1;min-width:0}
+.rankList .nm,.rankList .dt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;color:#fff}
+.rankList .dt{font-size:12px;color:#ffe0b0}
+@media (max-width:360px){#rankScreen,#endScreen{padding:24px 10px}#rankScreen .panel,#endScreen .panel{padding-left:10px;padding-right:10px}.rankList .no{width:22px}.rankList .nm{font-size:13px}}
 .rankList .sc{font-family:"Dela Gothic One","M PLUS Rounded 1c";color:var(--gold)}
 </style>
 </head>
@@ -769,16 +772,26 @@ function rankStart(){
   const board = rankBoard();
   rankApi('start', {board}).then(r => { rankToken = r.token; rankFor = board; }).catch(() => {});
 }
+// 送った日時。見る人の端末の時間で「2026/12/24 09:25」の形にする
+function rankWhen(ms){
+  const d = new Date(Number(ms)), z = n => String(n).padStart(2, '0');
+  return ms && !isNaN(d) ? `${d.getFullYear()}/${z(d.getMonth() + 1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}` : '';
+}
 function drawRank(list, rows, me){
   list.innerHTML = '';
   rows.forEach((r, i) => {
     const li = document.createElement('li');
     if(me && i === me - 1) li.className = 'me';
     const no = document.createElement('span'); no.className = 'no'; no.textContent = i + 1;
+    const who = document.createElement('span'); who.className = 'who';
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
+    const dt = document.createElement('span'); dt.className = 'dt'; dt.textContent = rankWhen(r.created);
+    who.append(nm, dt);
     const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = Number(r.score).toLocaleString();
-    li.append(no, nm, sc); list.appendChild(li);
+    li.append(no, who, sc); list.appendChild(li);
   });
+  const mine = list.querySelector('.me');   // 表が収まらないときも、自分の行が見えるように
+  if(mine) list.scrollTop = mine.offsetTop + mine.offsetHeight + 6 - list.offsetTop - list.clientHeight;
 }
 function rankEnd(){
   const box = $('#rankBox'), form = $('#rankForm'), msg = $('#rankMsg');
