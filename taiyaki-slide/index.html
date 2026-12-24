@@ -502,7 +502,7 @@ function drawPhoto(g, x, y, w, h, shot){
   const keep = {ctx, W, H, p, cam, keys, segHint}, k = Math.min(w, h*1.3)/390, L = w/k;   // 横に長いときは、まわりを広く写す
   ctx = g; W = L; H = h/k; p = shot.p; keys = shot.keys; segHint = 0;
   const s = Math.min(0.45, Math.max(0.07, H*0.44/Math.max(1, shot.h)));
-  cam = {s, x:p.x, y:p.y + H*0.12/s, gy:groundY(p.x)};
+  cam = {s, x:p.x, y:p.y + H*(shot.h > 0 ? 0.12 : -0.1)/s, gy:groundY(p.x)};
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); g.scale(k, k);
   try{
     drawSky(); drawGround();
