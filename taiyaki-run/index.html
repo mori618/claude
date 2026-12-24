@@ -81,8 +81,19 @@ canvas{display:block;width:100%;height:100%}
 .pbtns .btn{margin-top:8px;padding:8px 30px;font-size:20px}
 .pbtns .tbtn{min-width:150px}
 .vol{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:14px;font-weight:800}
+#ver{margin-top:12px;font-size:12px}
 .vol input{width:130px;accent-color:#e9862c;touch-action:auto}
 #pHow .how{margin-top:4px}
+/* 結果のカード。上の絵がそのままシェアする画像になる */
+@font-face{font-family:"CardZen";src:url(data:font/woff2;base64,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) format("woff2");font-weight:900} /* Zen Maru Gothic Black のうち、カードに出る文字だけ */
+#over .card{padding:0 0 18px;overflow-x:hidden}
+#rcard{display:block;width:100%;height:auto;aspect-ratio:1;border-bottom:3px solid #7a4518}
+#over .ob{display:block;width:86%;margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}
+#share{margin-top:14px;font-size:17px;padding-top:8px;padding-bottom:8px}
+.rsn{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin-top:10px;min-height:32px}
+#over #newrec{margin-top:0;font-size:14px;padding:1px 10px}
+.kv{display:flex;justify-content:space-around;margin-top:4px;font-size:16px;font-weight:800}
+@media (max-height:640px){#rcard{width:min(100%,calc(100vh - 330px));margin:0 auto}}
 </style>
 </head>
 <body>
@@ -125,15 +136,16 @@ canvas{display:block;width:100%;height:100%}
     <div id="pHow" class="hide"></div>
     <div class="vol"><button class="tbtn" id="pBgm" style="margin-top:0">BGM オン</button></div>
     <div class="vol">BGMの音量 <input type="range" id="pVol" min="0" max="100" step="5"></div>
+    <div id="ver">バージョン 1.1.0</div>
   </div></div>
   <div id="over" class="screen hide"><div class="card">
-    <div class="sub" id="reason">ぶつかった</div><div id="newrec" class="hide">しんきろく</div>
-    <div class="big"><span id="fdist">0</span>m</div>
-    <div class="sub">あんこ <span id="fak">0</span>こ　／　さいこう <span id="best">0</span>m</div>
-    <div class="sub">あつめたあんこ　ごうけい <span id="ftotal">0</span>こ</div>
+    <canvas id="rcard" width="1080" height="1080" role="img"></canvas>
+    <button class="tbtn ob" id="share">この画像をシェア</button>
+    <div class="rsn"><div id="newrec" class="hide">しんきろく</div><div class="sub" id="reason">ぶつかった</div></div>
+    <div class="kv"><div>あんこ <span id="fak">0</span>こ</div><div>さいこう <span id="best">0</span>m</div></div>
     <div id="newskin" class="newskin hide"></div>
-    <div><button class="btn" id="retry">もういちど</button></div>
-    <div><button class="tbtn" id="overLook">見た目をかえる</button></div>
+    <button class="btn ob" id="retry">もういちど</button>
+    <button class="tbtn ob" id="overLook">見た目をかえる</button>
   </div></div>
 </div></div>
 
@@ -1018,6 +1030,52 @@ function startFall(reason){
   st.alive=false;st.falling=true;st.fallReason=reason;st.fallVy=Math.max(-3,Math.min(0,st.vy||0));st.fallT=0;
   st.fallSky=st.y+(st.seg.base||0)>1; // 空からは0.25秒落ちたところで終わり、地面からは海に着いたところで終わり$('pauseBtn').classList.add('hide');
 }
+// ---------- 結果のシェア ----------
+// 画像は結果を出すときに先に作っておく（iPhoneは、押したその場で共有を開かないと止められるため）。
+// 画像の共有ができないブラウザでは、画像を保存する
+const Share = (() => {
+  let file = null, text = '', n = 0;
+  let can = false;
+  try{ can = !!navigator.canShare && navigator.canShare({files:[new File(['a'], 'a.jpg', {type:'image/jpeg'})]}); }catch(e){}
+  function save(){
+    const a = document.createElement('a'), u = URL.createObjectURL(file);
+    a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 10000);
+  }
+  return {
+    can,
+    set(canvas, name, t){ const id = ++n; file = null; text = t; canvas.toBlob(b => { if(b && id === n) file = new File([b], name, {type:'image/jpeg'}); }, 'image/jpeg', .92); },
+    go(){
+      if(!file) return;
+      if(!can){ save(); return; }
+      navigator.share({files:[file], text}).catch(e => { if(!e || e.name !== 'AbortError') save(); });
+    },
+  };
+})();
+if(!Share.can)$('share').textContent='この画像を保存';
+$('share').onclick=()=>Share.go();
+// 記録のカード。遠くまで走るほど、出るたい焼きがかわる
+const CARD_FACE=[[5000,'t30'],[3000,'t08'],[2000,'t29'],[1500,'t06'],[1000,'t14'],[750,'t37'],[500,'t00'],[250,'t13'],[100,'t15'],[0,'t16']];
+const cardImg=n=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='img/card/'+n+'.webp';});
+const cardBg=cardImg('bg'),cardFont=document.fonts?document.fonts.load('900 200px CardZen','0m').catch(()=>{}):null;
+let cardRun=0;
+async function drawCard(d){
+  const run=++cardRun,cv=$('rcard'),g=cv.getContext('2d'),K=1080/330,num=d.toLocaleString('en-US'),F='CardZen,"Hiragino Maru Gothic ProN",sans-serif';
+  const [bg,face]=await Promise.all([cardBg,cardImg(CARD_FACE.find(f=>d>=f[0])[1]),cardFont]);
+  if(run!==cardRun)return;
+  g.setTransform(K,0,0,K,0,0);g.imageSmoothingQuality='high';
+  g.fillStyle='#3aa0e8';g.fillRect(0,0,330,330);if(bg)g.drawImage(bg,0,0,330,330);
+  if(face)g.drawImage(face,70,98,190,190);
+  const fs=(t,s)=>{g.font=`900 ${s}px ${F}`;return g.measureText(t).width;};
+  let s=66;while(s>30&&fs(num,s)+3+fs('m',s/2)>300)s-=2;
+  const w1=fs(num,s),w2=fs('m',s/2),x=(330-w1-3-w2)/2,y=77;
+  g.textAlign='left';g.textBaseline='alphabetic';g.lineJoin='round';g.lineWidth=8;g.strokeStyle='#7a4518';g.fillStyle='#fff';
+  for(const m of ['strokeText','fillText']){g.font=`900 ${s}px ${F}`;g[m](num,x,y);g.font=`900 ${s/2}px ${F}`;g[m]('m',x+w1+3,y);}
+  g.fillStyle='#fff6e4';g.fillRect(0,292,330,38);
+  g.fillStyle='#7a4518';g.font=`900 15px ${F}`;g.fillText('たい焼きラン',16,316.5);g.textAlign='right';g.fillText('yurand.com',314,316.5);
+  cv.setAttribute('aria-label',num+'m');
+  Share.set(cv,'taiyaki-run.jpg',`たい焼きランで${num}m走った\nhttps://yurand.com/games/taiyaki-run/`);
+}
 function gameOver(reason){
   if(TEST)return;
   st.alive=false;state='over';snd(st.falling?(st.sky?'fallout':'splash'):'crash');st.shake=0.45;$('pauseBtn').classList.add('hide');
@@ -1025,7 +1083,7 @@ function gameOver(reason){
   const f=$('hit');f.style.transition='none';f.style.opacity=.7;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0;});
   let best=0;try{best=+localStorage.getItem('taiyakiRunBest')||0;}catch(e){}
   const d=Math.floor(st.dist);if(d>best){st.newRec=true;best=d;try{localStorage.setItem('taiyakiRunBest',best);}catch(e){}}
-  $('reason').textContent=reason;$('fdist').textContent=d;$('fak').textContent=st.anko;$('best').textContent=best;$('newrec').classList.toggle('hide',!st.newRec);
+  $('reason').textContent=reason;drawCard(d);$('fak').textContent=st.anko;$('best').textContent=best;$('newrec').classList.toggle('hide',!st.newRec);
   if(st.fever){st.fever=false;setFever(false);Bgm.play('main');}
   addTotal(st.anko);
   setTimeout(()=>$('over').classList.remove('hide'),600);
@@ -1207,7 +1265,7 @@ async function drawSkinList(){
     const stx=document.createElement('div');stx.className='st';stx.textContent=!ok?'あと'+(sk.need-ankoTotal)+'こ':sk.id===skinId?'つかっている':'えらぶ';
     b.append(im,nm,stx);if(ok)b.onclick=async()=>{await applySkin(sk.id);drawSkinList();};box.appendChild(b);}}
 function addTotal(n){const before=ankoTotal;ankoTotal+=n;try{if(!QS.has('lookview'))localStorage.setItem(LS_TOTAL,ankoTotal);}catch(e){}
-  $('ftotal').textContent=ankoTotal;const got=SKINS.filter(k=>k.need>before&&k.need<=ankoTotal);
+  const got=SKINS.filter(k=>k.need>before&&k.need<=ankoTotal);
   const ns=$('newskin');if(got.length){ns.textContent='新しい見た目「'+got.map(k=>k.name).join('」「')+'」がつかえるようになった';ns.classList.remove('hide');}else ns.classList.add('hide');}
 let lookFrom='title';
 function openLook(from){lookFrom=from;$(from).classList.add('hide');$('skins').classList.remove('hide');drawSkinList();}
