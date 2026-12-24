@@ -123,6 +123,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 #titleScreen .heroes img:nth-child(3n){animation-delay:.7s}
 .panel{background:rgba(40,12,26,.82);border:2px solid #c58a3a;border-radius:16px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.5);width:min(330px,100%)}
 .panel h3{font-size:13px;color:#ffb27a;letter-spacing:1px;margin-bottom:8px}
+.ver{position:absolute;top:12px;right:14px;font-size:11px;line-height:17px;color:#ffe0b0}
 .kinds{display:flex;gap:8px;justify-content:center}
 .kinds button{flex:1;padding:8px 0;border-radius:12px;font-size:15px;background:#4a1e0a;box-shadow:0 0 0 2px #8a5a2a}
 .kinds button.on{background:linear-gradient(180deg,#e0263f,var(--deep));box-shadow:0 0 0 2px var(--gold)}
@@ -143,16 +144,19 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 .pickGrid button i{position:absolute;right:1px;top:0;font-style:normal;font-size:11px;font-weight:800;color:#5a1e00;background:var(--gold);border-radius:999px;min-width:15px;line-height:15px}
 .pickInfo{font-size:12px;color:#ffe0b0;margin:6px 0 2px}
 #pickScreen .row{display:flex;gap:8px;justify-content:center;margin-top:8px}
-#endScreen{background:rgba(20,6,14,.72)}
-#endScreen .panel{padding:18px 16px}
-#endScreen .face{width:110px;margin:0 auto 4px;display:block;animation:bob 1.2s ease-in-out infinite}
+/* 結果：上にいちばん長いれんさの写真、下に点数と操作 */
+#endScreen{background:var(--navy);padding:0;gap:0;justify-content:flex-start}
+#endScreen .shot{position:relative;flex:0 1 auto;min-height:0;width:100%;max-width:480px;aspect-ratio:39/42;border-bottom:3px solid #c58a3a;overflow:hidden}
+#endScreen .shot canvas{display:block;width:100%;height:100%;object-fit:cover}
+#endScreen .shot .btn{position:absolute;right:14px;bottom:14px;font-size:17px;padding:9px 18px;background:#5a2a10;box-shadow:0 0 0 2px var(--gold)}
+#endScreen .endBody{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:min(342px,100%);padding:14px 16px calc(env(safe-area-inset-bottom) + 14px)}
 #endScreen .score{font-size:44px;color:var(--gold);text-shadow:0 0 12px rgba(255,200,60,.6);line-height:1.1}
 #endScreen .newBest{color:#ff6b8b;font-weight:800;font-size:15px;animation:blink .5s steps(2) infinite}
 #endScreen .row,#rankScreen .row{display:flex;gap:10px;justify-content:center;margin-top:14px}
-#endScreen.ranked .face{width:72px}
+#endScreen.ranked .shot{flex:0 0 120px;aspect-ratio:auto}
 .rankOpen{margin-top:8px;font-size:13px;padding:6px 16px}
 #rankScreen{background:rgba(20,6,14,.78);z-index:12}
-#rankScreen .panel,#endScreen.ranked .panel{background:rgba(40,12,26,.97)}
+#rankScreen .panel{background:rgba(40,12,26,.97)}
 .rankBox{margin-top:10px}
 .rankBox.hide{display:none}
 .rankForm{display:flex;gap:6px;justify-content:center}
@@ -167,6 +171,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 .rankList li.me{background:linear-gradient(90deg,rgba(224,38,63,.75),rgba(224,38,63,.35));box-shadow:0 0 0 1px var(--gold)}
 .rankList .no{width:28px;text-align:right;font-family:"Dela Gothic One","M PLUS Rounded 1c";color:var(--gold)}
 .rankList .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+@media (max-width:360px){#titleScreen .panel h3{text-align:left}}
 .rankList .sc{font-family:"Dela Gothic One","M PLUS Rounded 1c";color:var(--gold)}
 </style>
 </head>
@@ -193,8 +198,9 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 <div class="screen" id="titleScreen">
   <div class="title big dg">たい焼きならべ</div>
   <div class="heroes" id="heroes"></div>
-  <div class="panel">
+  <div class="panel" style="position:relative">
     <h3>あそびかた</h3>
+    <div class="ver" id="ver"></div>
     <div class="kinds" id="modes"></div>
     <div class="kinds" id="counts" style="margin-top:8px"></div>
     <div class="best" id="modeHow"></div>
@@ -238,8 +244,8 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 </div>
 
 <div class="screen hide" id="endScreen">
-  <div class="panel">
-    <img class="face" id="endFace" src="img/t39.png" alt="">
+  <div class="shot"><canvas id="shot" width="780" height="840" role="img" aria-label="いちばん長いれんさの写真"></canvas><button class="btn" id="shareBtn">写真をシェア</button></div>
+  <div class="endBody">
     <div style="font-size:14px;color:#ffb27a;font-weight:800">焼き上がり</div>
     <div class="score dg" id="endScore">0</div>
     <div class="newBest" id="endNew"></div>
@@ -543,6 +549,7 @@ function popRuns(runs, cells){
   }
   comboUntil = Math.max(comboUntil, t + POP_MS + COMBO_KEEP);
   if(combo >= 2) showCombo(combo);
+  if(combo >= 2 && combo > bestShot.combo) bestShot = {combo, cells:snapBoard(), row:Math.floor([...cells][0]/COLS)};
   $('#msg').textContent = combo>=2 ? `${combo}れんさ　+${gained}` : (runs.some(x=>x.len>=4) ? `${Math.max(...runs.map(x=>x.len))}つそろった！　+${gained}` : `+${gained}`);
   Snd.pop(combo);
   renderPowers(); updateInfo();
@@ -823,6 +830,77 @@ async function openRank(){
   }catch(e){ msg.textContent = 'ランキングにつながりませんでした'; }
 }
 
+/* ===== 結果のシェア ===== */
+// 画像は結果を出すときに先に作っておく（iPhoneは、押したその場で共有を開かないと止められるため）。
+// 画像の共有ができないブラウザでは、画像を保存する
+const Share = (() => {
+  let file = null, text = '', n = 0;
+  let can = false;
+  try{ can = !!navigator.canShare && navigator.canShare({files:[new File(['a'], 'a.jpg', {type:'image/jpeg'})]}); }catch(e){}
+  function save(){
+    const a = document.createElement('a'), u = URL.createObjectURL(file);
+    a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 10000);
+  }
+  return {
+    can,
+    set(canvas, name, t){ const id = ++n; file = null; text = t; canvas.toBlob(b => { if(b && id === n) file = new File([b], name, {type:'image/jpeg'}); }, 'image/jpeg', .92); },
+    go(){
+      if(!file) return;
+      if(!can){ save(); return; }
+      navigator.share({files:[file], text}).catch(e => { if(!e || e.name !== 'AbortError') save(); });
+    },
+  };
+})();
+if(!Share.can) $('#shareBtn').textContent = '写真を保存';
+$('#shareBtn').onclick = () => Share.go();
+// いちばん長いれんさになったときの盤を覚えておき、結果で写真にする
+let bestShot = {combo:0};
+const snapBoard = () => grid.map(r => r.map(p => p ? TYPES[p.t].img : null));
+const shotImgs = {};
+const shotImg = src => shotImgs[src] ||= new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete shotImgs[src]; ok(null); }; i.src = src; });
+function drawPhoto(g, x, y, w, h, shot, imgs, wood){
+  const f = w*.035, s = (w - f*2)/COLS, bh = s*ROWS + f*2;
+  // 高さに入りきらないときは、れんさになった列が見えるところを写す
+  const top = Math.max(0, Math.min(bh - h, f + (shot.row + .5)*s - h/2));
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y - top);
+  g.fillStyle = '#c98a4a'; g.fillRect(0, 0, w, bh); if(wood) g.drawImage(wood, 0, 0, w, bh);
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    g.fillStyle = (r+c)%2 ? '#f6e3bd' : '#fff6e2'; g.fillRect(f + c*s, f + r*s, s + 1, s + 1);
+  }
+  g.imageSmoothingQuality = 'high';
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const i = imgs[shot.cells[r][c]]; if(i) g.drawImage(i, f + c*s + s*.02, f + r*s + s*.02, s*.96, s*.96); }
+  g.restore();
+  if(shot.combo < 2) return;
+  const fs = w*.15;
+  g.save(); g.font = `400 ${fs}px "Dela Gothic One","M PLUS Rounded 1c",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = fs*.16; g.strokeStyle = '#6d0a1e'; g.fillStyle = '#ffd23f';
+  g.strokeText(shot.combo + 'れんさ！', x + w/2, y + h/2, w*.94); g.fillText(shot.combo + 'れんさ！', x + w/2, y + h/2, w*.94); g.restore();
+}
+let shotRun = 0;
+async function makeShot(){
+  const run = ++shotRun, sc = score, shot = bestShot.combo >= 2 ? bestShot : {combo:0, cells:snapBoard(), row:0};
+  const names = [...new Set(shot.cells.flat().filter(Boolean))], num = sc.toLocaleString('en-US');
+  const fonts = document.fonts ? Promise.all([document.fonts.load('400 40px "Dela Gothic One"', shot.combo + 'れんさ！点' + num), document.fonts.load('800 40px "M PLUS Rounded 1c"', 'いちばん長いれんささいごの盤たい焼きならべyurand.com')]).catch(() => {}) : null;
+  const late = new Promise(ok => setTimeout(ok, 2500)); // 文字が届かないときは、端末の文字で作る
+  const [wood, ...list] = await Promise.all([shotImg('img/wood.webp'), ...names.map(n => shotImg(`img/${n}.png`)), Promise.race([fonts, late])]);
+  if(run !== shotRun) return;
+  const imgs = {}; names.forEach((n, i) => imgs[n] = list[i]);
+  const cv = $('#shot'); drawPhoto(cv.getContext('2d'), 0, 0, cv.width, cv.height, shot, imgs, wood);
+  // シェアする画像：写真の下に、点数とゲームの名前
+  const out = document.createElement('canvas'); out.width = out.height = 1080;
+  const g = out.getContext('2d'), R = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif', D = '"Dela Gothic One","M PLUS Rounded 1c",sans-serif';
+  g.fillStyle = '#fffaf0'; g.fillRect(0, 0, 1080, 1080);
+  drawPhoto(g, 33, 33, 1014, 786, shot, imgs, wood);
+  g.fillStyle = '#6d0a1e'; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.font = `800 46px ${R}`;
+  [shot.combo >= 2 ? 'いちばん長いれんさ' : 'さいごの盤', 'たい焼きならべ', 'yurand.com'].forEach((t, i) => g.fillText(t, 33, 898 + i*66));
+  const wid = (t, s) => { g.font = `400 ${s}px ${D}`; return g.measureText(t).width; };
+  let s = 110; while(s > 50 && wid(num, s) + 8 + wid('点', s/2) > 540) s -= 2;
+  const w2 = wid('点', s/2), w1 = wid(num, s);
+  g.fillText(num, 1047 - w2 - 8 - w1, 984); g.font = `400 ${s/2}px ${D}`; g.fillText('点', 1047 - w2, 984);
+  Share.set(out, 'taiyaki-match.jpg', `たい焼きならべで${num}点とった\nhttps://yurand.com/games/taiyaki-match/`);
+}
+
 /* ===== 画面の切りかえ ===== */
 const MODE_NAME = {time:`じかん（${TIME_LIMIT}秒）`, free:'ひたすら'};
 function renderTitle(){
@@ -860,6 +938,7 @@ function renderTitle(){
 function startGame(){
   Snd.unlock();
   clearTimeout(loopT);
+  bestShot = {combo:0};
   score = 0; cleared = 0; playing = true; locked = false; ending = false; sel = null; charge = [];
   combo = 0; comboUntil = 0; pendings = []; hinted = false; startT = 0; lastAct = now();
   locked = true; // 3・2・1のカウントのあいだは盤にさわれない。時間もまだ減らない
@@ -897,7 +976,7 @@ function endGame(){
   $('#endScore').textContent = score.toLocaleString();
   $('#endNew').textContent = isNew ? 'さいこう記録！' : '';
   $('#endInfo').textContent = `${MODE_NAME[mode]}　${useCustom?`えらんだ${K}種類の`:`${K}種類の`}さいこう記録　${Math.max(best,score).toLocaleString()}`;
-  $('#endFace').src = 'img/' + (isNew ? 't39' : score >= best*.6 ? 't11' : 't13') + '.png';
+  makeShot();
   rankEnd();
   $('#endScreen').classList.remove('hide');
   Snd.end();
@@ -947,6 +1026,8 @@ $('#pickOk').onclick = () => {
   $('#pickScreen').classList.add('hide'); $('#titleScreen').classList.remove('hide');
 };
 
+const VERSION = '1.0.0';   // 画面に出すバージョン番号。決めるのはここだけ
+$('#ver').textContent = 'バージョン ' + VERSION;
 $('#startBtn').onclick = startGame;
 $('#again').onclick = startGame;
 $('#toTitle').onclick = toTitle;
