@@ -1490,10 +1490,10 @@ function gkItem(seg,i,a){const k=i[0],d=i[1]-a;
   if(k==='wind'){const d1=i[2]-a,len=d1-d;const o=misAdd(seg,'wind',d+len/2,gkWind(len,i[3]),{lanes:[],d0:d,d1,dir:i[3]});seg.gkWind=(seg.gkWind||[]).concat([o]);return true;}
   if(k==='vfl'||k==='vfr'){const d1=i[2]-a,len=d1-d,L=i[3],id=i[4];
     for(const l of L){const key=id+':'+(k==='vfl'?l:-l);seg.holes.push({d0:d,d1,lanes:[l],trap:true});
-      if(k==='vfl')GKV.delete(key); // 行きの道を作るたび（はじめから・やり直し）に、消えた記録を消す
+      if(k==='vfl'){GKV.delete(key);GKV.delete('r'+id);} // 行きの道を作るたび（はじめから・やり直し）に、消えた記録を消す
       if(k==='vfr'&&GKV.has(key))continue; // 行きで消えた床は穴のまま
       const kd={d0:d,d1,lanes:[l],h:0,up:0,down:0,boxes:[]};seg.decks.push(kd);const li=l+1,cx=(LX[li][0]+LX[li][1])/2/LANE,g=gkVPanel(li,len,GKV_TINT);
-      misAdd(seg,k==='vfl'?'vfl':'vfr',d,g,{lx:cx,lane:l,lanes:[],kd,d0:d,d1,key,vs:0,vt:0});}
+      misAdd(seg,k==='vfl'?'vfl':'vfr',d,g,{lx:cx,lane:l,lanes:[],kd,d0:d,d1,key,row:'r'+id,vs:0,vt:0});}
     return true;}
   if(k==='trap'){const L=i[2],per=i[3]||1.6,u0=i[4]||0;seg.holes.push({d0:d,d1:d+3,lanes:L.slice(),trap:true});
     const kd={d0:d,d1:d+3,lanes:L.slice(),h:0,up:0,down:0,boxes:[]};seg.decks.push(kd);
@@ -1509,7 +1509,7 @@ const gkTA=near=>near/gkV();
 function gkMove(o,s,dt,near){
   if(o.type==='vfr'){placeLocal(o.m,s,o.d,o.lx,0);return true;}
   if(o.type==='vfl'){const on=st.alive&&st.seg===s&&st.grounded&&st.d>=o.d0&&st.d<=o.d1&&Math.round(st.laneX)===o.lane;
-    if(o.vs===0&&on){o.vs=1;GKV.add(o.key);}
+    if(o.vs===0&&on&&!GKV.has(o.row)){o.vs=1;GKV.add(o.key);GKV.add(o.row);} // 1つの列（横の並び）で消えるのは最初に乗った1枚だけ。帰りに通れる床がかならず残る
     else if(o.vs===1&&!on){o.vs=2;o.vt=0;}
     else if(o.vs===2){o.vt+=dt;const op=Math.max(0,1-o.vt/0.35);for(const m of o.m.userData.mats){m.opacity=op;m.depthWrite=op>=1;}if(op<=0){o.vs=3;o.kd.gone=true;o.m.visible=false;}}
     placeLocal(o.m,s,o.d,o.lx,0);return true;}
