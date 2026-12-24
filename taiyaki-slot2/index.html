@@ -1440,7 +1440,7 @@ function setMsg(t,hl){ const m=$('#msg'); m.textContent=t; m.classList.toggle('h
       +[1,2,3,4].map(c=>tr(`${c}連チャン中`,'当たり '+CHAIN_BOOST[c]+'倍')).join('')
       +tt('フィーバーゲージ','当たるとたまる・満タンで突入')
       +tt('フィーバー中',`当たり約${pct(.2075*FEVER_BOOST)}（ほかほか約${pct(.22*FEVER_BOOST_HAPPY)}、ひえひえ約${pct(.212*FEVER_BOOST_COOL)}）・配当2倍（ほかほか中は2.5倍）・何本も同時にそろいやすい`)
-      +tr('フィーバー継続',`1回目${pct(CONT_BASE[0])}<br>2回目${pct(CONT_BASE[1])}<br>3回目から${pct(CONT_BASE[2])}`)
+      +tt('フィーバー継続',`1回目${pct(CONT_BASE[0])}<br>2回目${pct(CONT_BASE[1])}<br>3回目から${pct(CONT_BASE[2])}`)
       +`</table><p>当たりの倍率は、通常時と比べた当たりやすさです。フィーバー継続は、フィーバー中の当たり1回ごとに+${pct(CONT_HIT)}されます。</p><h3>そのほか</h3><table>`
       +tr('焼き直しでそろう',pct(RESPIN_RATE))+tr('もうひと焼きで焼きたて（2倍）','50%')
       +tt('こげがたまる','こげこげで1つ・ハズレでときどき1つ')+GAUGE_REWARDS.map(r=>tr('満タンで「'+r.name.replace('！','')+'」',Math.round(r.w/GAUGE_REWARDS.reduce((a,x)=>a+x.w,0)*100)+'%')).join('')+tr('窯にたまる量',`BETの ${pct(POT_RATE)}`)
