@@ -498,12 +498,17 @@ function titleScene(){
   keys = []; segHint = 0;
   for(let i=-4;i<=6;i++) keys.push({x:(x0 + half*i - W/2)/s, y:((i % 2 ? bottom : top) - H/2)/s, w:0, id:keySeq++});
   p.x = (left + cw*(low ? 0.42 : 0.4) - W/2)/s; p.y = groundY(p.x); p.ang = Math.atan(groundSlope(p.x));
-  // たい焼きをえらぶボタン：左右の丸はたい焼きの両わき、一覧を開くボタンはすぐ下
-  const [fx, fy] = w2s(p.x, p.y), size = 90*s, put = (id, x, y) => { const st = document.getElementById(id).style; st.left = x + 'px'; st.top = y + 'px'; };
-  const y = fy - size*0.36 - 26;
-  put('pickPrev', low ? fx - size*0.6 - 58 : left + 16, y);
-  put('pickNext', low ? fx + size*0.6 + 6 : left + cw - 68, y);
-  put('pickOpen', low ? fx : left + cw/2, low ? H - 66 : fy + size*0.42);
+  placePick();
+}
+// たい焼きをえらぶボタン：左右の丸はたい焼きの両わき、一覧を開くボタンはすぐ下（画面が低いときは、下の説明に重ならない所まで）
+function placePick(){
+  const low = W > H && H <= 500, cw = low ? W : Math.min(W, 480), left = (W - cw)/2;
+  const [x, y] = w2s(p.x, p.y), size = 90*cam.s, el = id => document.getElementById(id);
+  const put = (id, x, y) => { el(id).style.left = x + 'px'; el(id).style.top = y + 'px'; };
+  put('pickPrev', low ? x - size*0.6 - 58 : left + 16, y - size*0.36 - 26);
+  put('pickNext', low ? x + size*0.6 + 6 : left + cw - 68, y - size*0.36 - 26);
+  const room = document.querySelector('#start .menu').offsetTop - 62;   // 画面が隠れているときは測れない（0になる）
+  put('pickOpen', low ? x : left + cw/2, low ? H - 66 : room > 0 ? Math.min(y + size*0.42, room) : y + size*0.42);
 }
 titleScene();
 window.addEventListener('resize', () => { if(state === 'title') titleScene(); else if(state === 'over') drawShot(); });
@@ -711,7 +716,7 @@ $id('rankName').addEventListener('keydown', e => {   // スペースやEnterを�
 $id('rankOpen').addEventListener('click', openRank);
 $id('overRank').addEventListener('click', openRank);
 $id('rankGo').addEventListener('click', start);
-$id('rankClose').addEventListener('click', () => { $id('rankScreen').classList.add('hide'); $id(state === 'title' ? 'start' : 'over').classList.remove('hide'); });
+$id('rankClose').addEventListener('click', () => { $id('rankScreen').classList.add('hide'); $id(state === 'title' ? 'start' : 'over').classList.remove('hide'); if(state === 'title') placePick(); });
 
 // ---------- たい焼きをえらぶ ----------
 // えらんだたい焼きは端末に残し、タイトル・ゲーム中・終わり画面の写真・ランキングのぜんぶで同じ絵を使う
@@ -750,7 +755,7 @@ $id('pickPrev').addEventListener('click', () => setLook(lookAt(-1)));
 $id('pickNext').addEventListener('click', () => setLook(lookAt(1)));
 $id('pickOpen').addEventListener('click', openPick);
 $id('pickGo').addEventListener('click', start);
-$id('pickClose').addEventListener('click', () => { $id('pickScreen').classList.add('hide'); $id('start').classList.remove('hide'); });
+$id('pickClose').addEventListener('click', () => { $id('pickScreen').classList.add('hide'); $id('start').classList.remove('hide'); placePick(); });
 
 // ---------- 物理 ----------
 function step(dt){
