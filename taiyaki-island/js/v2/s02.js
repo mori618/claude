@@ -27,7 +27,7 @@ function segs(n,fill,label,cls='',pic){
   let p=''; const S=360/n;
   for(let i=0;i<n;i++){
     const a0=(i*S-90-S/2)*Math.PI/180, a1=((i+1)*S-90-S/2)*Math.PI/180, am=(i*S-90)*Math.PI/180, tx=(50+30*Math.cos(am)).toFixed(2), ty=(50+30*Math.sin(am)).toFixed(2);
-    p+=`<g class="sec" data-s="${i}"><path d="M50,50 L${pt(a0,44)} A44 44 0 0 1 ${pt(a1,44)} Z" fill="${fill(i)}" stroke="#6d0a1e" stroke-width=".8"/>
+    p+=`<g class="sec" data-s="${i}"${pic?` role="button" aria-label="${i+1}番目の絵"`:''}><path d="M50,50 L${pt(a0,44)} A44 44 0 0 1 ${pt(a1,44)} Z" fill="${fill(i)}" stroke="#6d0a1e" stroke-width=".8"/>
       ${pic?`<image href="${IMG(pic(i))}" x="${(+tx-11).toFixed(2)}" y="${(+ty-9).toFixed(2)}" width="22" height="18"/>`:`<text x="${tx}" y="${ty}" transform="rotate(${i*S} ${tx} ${ty})">${label(i)}</text>`}</g>`;
   }
   return `<svg class="wh ${cls}" data-${cls||'wh'} viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#6d0a1e"/>${p}</svg>`;
