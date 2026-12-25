@@ -136,7 +136,7 @@ canvas{display:block;width:100%;height:100%}
     <div id="pHow" class="hide"></div>
     <div class="vol"><button class="tbtn" id="pBgm" style="margin-top:0">BGM オン</button></div>
     <div class="vol">BGMの音量 <input type="range" id="pVol" min="0" max="100" step="5"></div>
-    <div id="ver">バージョン 1.1.1</div>
+    <div id="ver">バージョン 1.2.0</div>
   </div></div>
   <div id="over" class="screen hide"><div class="card">
     <canvas id="rcard" width="1080" height="1080" role="img"></canvas>
@@ -1019,7 +1019,10 @@ let ms=null;
 canvas.addEventListener('mousedown',e=>{ms={x:e.clientX,y:e.clientY};});
 canvas.addEventListener('mouseup',e=>{if(!ms)return;const dx=e.clientX-ms.x,dy=e.clientY-ms.y;ms=null;
   if(Math.hypot(dx,dy)<20)act('jump');else if(Math.abs(dx)>Math.abs(dy))act(dx>0?'right':'left');else act(dy>0?'down':'jump');});
-addEventListener('keydown',e=>{const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'down',' ':'jump'}[e.key];if(k){act(k);e.preventDefault();}});
+// WASDとスペースは e.code（キーの位置）で見る。CapsLock・Shift・日本語入力の状態に左右されない。Ctrl+S などのショートカットは横取りしない
+const KEY_ACT={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'down',' ':'jump'};
+const CODE_ACT={KeyA:'left',KeyD:'right',KeyW:'jump',KeyS:'down',Space:'jump'};
+addEventListener('keydown',e=>{const k=KEY_ACT[e.key]||(e.ctrlKey||e.metaKey||e.altKey?null:CODE_ACT[e.code]);if(k){act(k);e.preventDefault();}});
 
 // ループ
 let state='title',last=performance.now();
