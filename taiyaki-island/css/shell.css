@@ -78,11 +78,13 @@ body[data-view=game] #bottom{display:none}
 .endFx img{width:34%;max-width:130px;animation:pop .35s}
 @keyframes endIn{from{opacity:0}}
 /* 確認用の案（?fx=a|b|c）。森さんが選んだら1つだけ残して消す */
-.endFx.v-a b{color:#3b1208;-webkit-text-stroke:0;background:#fff6e2;border:4px solid #3b1208;border-radius:14px;padding:4px 26px}
-.endFx.v-b{background:none}
-.endFx.v-b b{width:calc(100% - 16px);text-align:center;border:0;border-radius:0;border-top:3px solid var(--gold);border-bottom:3px solid var(--gold);background:rgba(42,11,24,.92);-webkit-text-stroke:0;padding:8px 0}
-.endFx.v-c{background:rgba(20,6,14,.72)}
-.endFx.v-c b{background:none;border:0;padding:0;-webkit-text-stroke:0;color:#fff;font-size:clamp(56px,20vw,96px)}
+.endFx .fxA{display:flex;flex-direction:column;align-items:center}
+.endFx .fxA img{width:120px;max-width:none;margin-bottom:-30px;position:relative;z-index:1;animation:pop .35s}
+.endFx.v-b b{width:calc(100% - 16px);text-align:center;border:0;border-radius:0;border-top:3px solid var(--gold);border-bottom:3px solid var(--gold);background:rgba(42,11,24,.92);-webkit-text-stroke:0;padding:6px 0 10px}
+.endFx.v-b b small{display:block;font-family:inherit;font-size:18px;line-height:1.2;color:#fff;letter-spacing:4px}
+.endFx .fxC{position:relative;width:88%;max-width:340px}
+.endFx .fxC img{width:100%;max-width:none;display:block;animation:pop .35s}
+.endFx .fxC b{position:absolute;left:22%;right:4%;top:50%;transform:translateY(-50%);text-align:center;background:none;border:0;padding:0;color:#fff;-webkit-text-stroke:6px #5a2a08;animation:none}
 
 /* 銀行 */
 .dlg.bank .bk{display:flex;gap:8px;margin:4px 0 12px}
