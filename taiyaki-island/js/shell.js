@@ -55,16 +55,14 @@ TI.silverGold=(r=ri(100))=>r>=99?'gold':r>=95?'silver':'normal';
    出ている間は台を押せない（again で盤面を戻すので、その前に次のゲームが始まらないように）。タップで飛ばせる。 */
 TI.result=function(st,{pay,again}){
   const win=pay>0, scr=st.querySelector('.screen')||st;
-  const fx=h(`<div class="endFx ${win?'win':'lose'}">${win?`<b>${fmt(pay)}</b>`:`<img src="${IMG('t15')}">`}</div>`);
-  // 確認用ページだけ：?fx=a|b|c で案を見比べる（森さんが選んだら1つだけ残して消す）
-  const dv=TI.DEV&&TI.DEV.fx; if(win&&dv) fx.innerHTML=dv==='a'?`<div class="fxA"><img src="${IMG('t04')}"><b>${fmt(pay)}</b></div>`:dv==='b'?`<b><small>あんこ</small>+${fmt(pay)}</b>`:dv==='c'?`<div class="fxC"><img src="${IMG('t03')}"><b><small>あんこ</small>+${fmt(pay)}</b></div>`:fx.innerHTML;
+  // 当たりは明るい札に王冠のたい焼きと「あんこ +数」（12-25 森さん「数字だけだと味気ない」→「案3 たい焼きと「あんこ」の札」）
+  const fx=h(`<div class="endFx ${win?'win':'lose'}">${win?`<div class="endCard"><img src="${IMG('t03')}"><b><small>あんこ</small>+${fmt(pay)}</b></div>`:`<img src="${IMG('t15')}">`}</div>`);
   const block=h(`<div class="endBlock"></div>`);
   scr.appendChild(fx); st.appendChild(block);
   if(win){ const p=centerOf(fx.querySelector('b')); burst(p.x,p.y,pay>=1000?14:8); }
   let done=false;
   const end=()=>{ if(done) return; done=true; fx.remove(); block.remove(); if(st.isConnected) again&&again(); };
   block.onpointerdown=e=>{ e.preventDefault(); end(); };
-  if(TI.DEV&&TI.DEV.fx){ fx.classList.add('v-'+TI.DEV.fx); return; } // 確認用ページだけ：演出を出したままにして案を見比べる
   setTimeout(end,win?1600:1000);
 };
 
@@ -166,7 +164,6 @@ function openMachine(id,dir=0){
   $('#dots').innerHTML=ms.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('');
   const st=$('#stage'); st.innerHTML=''; st.scrollTop=0; st.classList.remove('slideL','slideR'); void st.offsetWidth; if(dir) st.classList.add(dir>0?'slideL':'slideR');
   m.mount(st);
-  if(TI.DEV&&TI.DEV.fx) setTimeout(()=>TI.result(st,{pay:TI.DEV.pay}),900); // 確認用ページだけ：?fx=案&pay=数 で終わりの演出を見る
   if(minPrice(m)>0) checkBroke(); // あそび場の台はあんこ0でも遊べるので、開店準備を出さない
 }
 function step(d){ if(!TI.area||TI.cur?.busy?.()||TI.S.pend) return; const ms=areaMachines(TI.area); const i=(ms.indexOf(TI.cur)+d+ms.length)%ms.length; openMachine(ms[i].id,d); }
@@ -293,7 +290,7 @@ function boot(){
   // 確認用ページだけ：?anko=N で手持ちを置きかえて試せる（本番のドメインでは効かない）
   if(q.get('anko')&&/^(preview-|localhost)/.test(location.hostname)){ const n=+q.get('anko'); if(n>=0&&n<=1e7){ TI.S.hand=Math.floor(n); TI.save(); setAnko(TI.S.hand,false); } }
   // 確認用ページだけ：?lk=x100 などで新作スロットの次の結果を決めて演出を試せる
-  TI.DEV=/^(preview-|localhost)/.test(location.hostname)?{lk:q.get('lk'),fx:q.get('fx'),pay:+q.get('pay')||570}:{};
+  TI.DEV=/^(preview-|localhost)/.test(location.hostname)?{lk:q.get('lk')}:{};
   if(q.get('m')&&TI.machines.some(m=>m.id===q.get('m'))) openMachine(q.get('m'));
   else if(q.get('v')==='led') showLedger(); else if(q.get('v')==='bank'){ renderIsland(); showBank(); } else renderIsland();
 }

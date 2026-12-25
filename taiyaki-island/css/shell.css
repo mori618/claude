@@ -73,19 +73,13 @@ body[data-view=game] #bottom{display:none}
 .endBlock{position:absolute;inset:0;z-index:30}
 .endFx{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;border-radius:inherit;pointer-events:none;animation:endIn .15s}
 .endFx.lose{background:rgba(10,4,20,.35)}
-/* 数の後ろに背景と枠（12-25 森さん「見にくいので、枠、背景つける」） */
-.endFx b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(44px,15vw,72px);line-height:1.15;color:var(--gold);-webkit-text-stroke:3px #6d0a1e;paint-order:stroke fill;background:#2a0b18;border:3px solid var(--gold);border-radius:18px;padding:6px 22px;animation:pop .35s}
-.endFx img{width:34%;max-width:130px;animation:pop .35s}
+/* 当たりの札（12-25 森さん「案3 たい焼きと「あんこ」の札」） */
+.endFx .endCard{display:flex;align-items:center;gap:4px;background:#fff6e2;border:4px solid #5a2a08;border-radius:20px;padding:6px 20px 6px 8px;animation:pop .35s}
+.endFx .endCard img{width:96px}
+.endFx .endCard b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(40px,13vw,60px);line-height:1.15;color:#5a2a08}
+.endFx .endCard b small{display:block;font-size:16px;line-height:1.3;letter-spacing:4px}
+.endFx.lose img{width:34%;max-width:130px;animation:pop .35s}
 @keyframes endIn{from{opacity:0}}
-/* 確認用の案（?fx=a|b|c）。森さんが選んだら1つだけ残して消す */
-.endFx .fxA{display:flex;flex-direction:column;align-items:center}
-.endFx .fxA img{width:120px;max-width:none;margin-bottom:-30px;position:relative;z-index:1;animation:pop .35s}
-.endFx.v-b b{width:calc(100% - 16px);text-align:center;border:0;border-radius:0;border-top:3px solid var(--gold);border-bottom:3px solid var(--gold);background:rgba(42,11,24,.92);-webkit-text-stroke:0;padding:6px 0 10px}
-.endFx.v-b b small{display:block;font-family:inherit;font-size:18px;line-height:1.2;color:#fff;letter-spacing:4px}
-.endFx .fxC{display:flex;align-items:center;gap:4px;background:#fff6e2;border:4px solid #5a2a08;border-radius:20px;padding:6px 20px 6px 8px;animation:pop .35s}
-.endFx .fxC img{width:96px;max-width:none;animation:none}
-.endFx .fxC b{background:none;border:0;padding:0;color:#5a2a08;-webkit-text-stroke:0;animation:none;font-size:clamp(40px,13vw,60px)}
-.endFx .fxC b small{display:block;font-size:16px;line-height:1.3;letter-spacing:4px}
 
 /* 銀行 */
 .dlg.bank .bk{display:flex;gap:8px;margin:4px 0 12px}
