@@ -57,7 +57,7 @@ TI.result=function(st,{pay,again}){
   const win=pay>0, scr=st.querySelector('.screen')||st;
   const fx=h(`<div class="endFx ${win?'win':'lose'}">${win?`<b>${fmt(pay)}</b>`:`<img src="${IMG('t15')}">`}</div>`);
   // 確認用ページだけ：?fx=a|b|c で案を見比べる（森さんが選んだら1つだけ残して消す）
-  const dv=TI.DEV&&TI.DEV.fx; if(win&&dv) fx.innerHTML=dv==='a'?`<div class="fxA"><img src="${IMG('t04')}"><b>${fmt(pay)}</b></div>`:dv==='b'?`<b><small>あんこ</small>+${fmt(pay)}</b>`:dv==='c'?`<div class="fxC"><img src="${IMG('t00')}"><b>${fmt(pay)}</b></div>`:fx.innerHTML;
+  const dv=TI.DEV&&TI.DEV.fx; if(win&&dv) fx.innerHTML=dv==='a'?`<div class="fxA"><img src="${IMG('t04')}"><b>${fmt(pay)}</b></div>`:dv==='b'?`<b><small>あんこ</small>+${fmt(pay)}</b>`:dv==='c'?`<div class="fxC"><img src="${IMG('t03')}"><b><small>あんこ</small>+${fmt(pay)}</b></div>`:fx.innerHTML;
   const block=h(`<div class="endBlock"></div>`);
   scr.appendChild(fx); st.appendChild(block);
   if(win){ const p=centerOf(fx.querySelector('b')); burst(p.x,p.y,pay>=1000?14:8); }
