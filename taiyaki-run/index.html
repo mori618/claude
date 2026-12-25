@@ -1019,10 +1019,18 @@ let ms=null;
 canvas.addEventListener('mousedown',e=>{ms={x:e.clientX,y:e.clientY};});
 canvas.addEventListener('mouseup',e=>{if(!ms)return;const dx=e.clientX-ms.x,dy=e.clientY-ms.y;ms=null;
   if(Math.hypot(dx,dy)<20)act('jump');else if(Math.abs(dx)>Math.abs(dy))act(dx>0?'right':'left');else act(dy>0?'down':'jump');});
-// WASDとスペースは e.code（キーの位置）で見る。CapsLock・Shift・日本語入力の状態に左右されない。Ctrl+S などのショートカットは横取りしない
+// WASD・スペース・Shiftは e.code（キーの位置）で見る。CapsLock・Shift・日本語入力の状態に左右されない。Ctrl+S などのショートカットは横取りしない
 const KEY_ACT={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'down',' ':'jump'};
-const CODE_ACT={KeyA:'left',KeyD:'right',KeyW:'jump',KeyS:'down',Space:'jump'};
-addEventListener('keydown',e=>{const k=KEY_ACT[e.key]||(e.ctrlKey||e.metaKey||e.altKey?null:CODE_ACT[e.code]);if(k){act(k);e.preventDefault();}});
+const CODE_ACT={KeyA:'left',KeyD:'right',KeyW:'jump',KeyS:'down',ShiftLeft:'down',ShiftRight:'down',Space:'jump'};
+addEventListener('keydown',e=>{const k=KEY_ACT[e.key]||(e.ctrlKey||e.metaKey||e.altKey?null:CODE_ACT[e.code]);if(k){act(k);e.preventDefault();}
+  shiftOn=e.shiftKey&&(shiftOn||(e.key==='Shift'&&k==='down'));
+  // 終わりの画面はスペースでもういちど。ジャンプの連打や押しっぱなしでは始めない
+  if(e.code==='Space'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&state==='over'&&!$('over').classList.contains('hide')&&performance.now()-overAt>700)$('retry').click();});
+// Shiftは押しているあいだしゃがむ（Macでは押しっぱなしのキー入力がくり返されないので、自分で覚える）。別のウィンドウへ移ったら離したことにする
+let shiftOn=false,overAt=0;
+addEventListener('keyup',e=>{if(!e.shiftKey)shiftOn=false;});
+addEventListener('blur',()=>{shiftOn=false;});
+new MutationObserver(()=>{if(!$('over').classList.contains('hide'))overAt=performance.now();}).observe($('over'),{attributes:true,attributeFilter:['class']});
 
 // ループ
 let state='title',last=performance.now();
@@ -1133,6 +1141,7 @@ function step(dt){
     }else st.grounded=false;
     st.y=ny;
     if(st.slide>0)st.slide-=dt;
+    if(shiftOn&&st.grounded&&st.slide<0.1){if(st.slide<=0)snd('slide');st.slide=0.1;}
     if(st.spin){st.spinT+=dt;if(st.spinT>=0.38)st.spin=0;}
     if(st.top){st.topT+=dt;if(st.topT>=0.42)st.top=0;}
     if(st.wob>0)st.wob-=dt;
@@ -1295,7 +1304,7 @@ $('pHowBtn').onclick=()=>$('pHow').classList.toggle('hide');
 const showPBgm=()=>{$('pBgm').textContent='BGM '+(Bgm.on?'オン':'オフ');};
 $('pBgm').onclick=()=>{Bgm.setOn(!Bgm.on);showPBgm();showBgm();};
 $('pVol').oninput=e=>{Bgm.setVol(+e.target.value/100);if(!Bgm.on&&+e.target.value>0){Bgm.setOn(true);showPBgm();showBgm();}};
-addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'){if(state==='pause')resumeGame();else pauseGame();}});
+addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(state==='pause')resumeGame();else pauseGame();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame();});
 $('start').onclick=()=>{unlockAudio();$('title').classList.add('hide');go();};
 $('retry').onclick=()=>{unlockAudio();$('over').classList.add('hide');go();};
