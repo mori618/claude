@@ -58,7 +58,11 @@ TI.result=function(st,{pay,again}){
   // 当たりは明るい札に王冠のたい焼きと「あんこ +数」（12-25 森さん「数字だけだと味気ない」→「案3 たい焼きと「あんこ」の札」）
   const fx=h(`<div class="endFx ${win?'win':'lose'}">${win?`<div class="endCard"><img src="${IMG('t03')}"><b><small>あんこ</small>+${fmt(pay)}</b></div>`:`<img src="${IMG('t15')}">`}</div>`);
   const block=h(`<div class="endBlock"></div>`);
-  scr.appendChild(fx); st.appendChild(block);
+  // 札は紙吹雪（#fx）や「あたり！」の帯より必ず手前に出す（12-25 札の「あ」に飛ぶたい焼きが重なった）。
+  // 台の画面と同じ位置・大きさで、ページのいちばん上の層に置く
+  const r=scr.getBoundingClientRect();
+  Object.assign(fx.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',inset:'auto',borderRadius:getComputedStyle(scr).borderRadius});
+  document.body.appendChild(fx); st.appendChild(block);
   if(win){ const p=centerOf(fx.querySelector('b')); burst(p.x,p.y,pay>=1000?14:8); }
   let done=false;
   const end=()=>{ if(done) return; done=true; fx.remove(); block.remove(); if(st.isConnected) again&&again(); };
