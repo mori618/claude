@@ -1,10 +1,10 @@
-/* S31 どっちの袋（2026-12-23 森さん「どっちなのに4つも袋ある」「あんこ入れるほど動きが遅くなる」「中のたい焼きの絵によって報酬がかわる」）
-   袋は2つ。たい焼きがどちらかに入り、袋が何度も入れ替わる。入れたあんこ（100〜400）で動きが遅くなり、100だと目で追えない速さ。
+/* S31 どの袋に？（12-23 森さん「あんこ入れるほど動きが遅くなる」「中のたい焼きの絵によって報酬がかわる」、12-25「どの袋に？に」「５個の袋が動く」）
+   袋は5つ。たい焼きがどれかに入り、5つの袋がいっせいに入れ替わる。入れたあんこ（100〜400）で動きが遅くなり、100だと目で追えない速さ。
    当てると袋が開いて、中のたい焼きが見える。報酬はそのたい焼きの絵で決まる（入れた額では変わらない）。 */
 (function(){
-const MOVE=[.09,.2,.32,.48], SPN=['とても速い','速い','ふつう','ゆっくり'], MOVES=7;
-// 中のたい焼き：こげ・ふつう・ときめき・抹茶きらり。報酬の平均は約194
-const PRIZE=[{img:'t23',name:'こげ',pay:100,w:40},{img:'t00',name:'ふつう',pay:150,w:35},{img:'t07',name:'ときめき',pay:250,w:18},{img:'t29',name:'抹茶きらり',pay:800,w:7}];
+const MOVE=[.12,.26,.42,.62], SPN=['とても速い','速い','ふつう','ゆっくり'], MOVES=6, N=5;
+// 中のたい焼き：こげ・ふつう・ときめき・抹茶きらり。報酬の平均は440（でたらめに選ぶと当たりは5回に1回）
+const PRIZE=[{img:'t23',name:'こげ',pay:200,w:40},{img:'t00',name:'ふつう',pay:300,w:30},{img:'t07',name:'ときめき',pay:600,w:20},{img:'t29',name:'抹茶きらり',pay:1500,w:10}];
 v2css('s31Css',`
 .s31 .paper{background:radial-gradient(ellipse at 50% 110%,#e8b070,#f6dcae 60%,#fff1d6)!important}
 .s31 .stage{display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -27,47 +27,48 @@ v2css('s31Css',`
 .s31 .host{position:absolute;left:50%;top:4%;width:28%;z-index:1;transform:translateX(-50%);filter:drop-shadow(0 3px 2px #0004)}
 `);
 
-const n=2; let pos=[0,1];
-function layout(ctx){ ctx.q('.table').querySelectorAll('.bag').forEach((b,i)=>{ b.style.left=(25+pos[i]*50)+'%'; }); }
-function build(ctx){ pos=[0,1];
-  const tb=ctx.q('.table'); tb.style.setProperty('--bw','30%');
-  tb.innerHTML=`<img class="host" data-host src="${IMG('t28')}">`+[0,1].map(i=>`<button class="bag" data-b="${i}"><div class="neck"></div><div class="body"></div><div class="rope"></div></button>`).join('')+`<img class="ty sil" data-ty src="${IMG('t02')}" style="opacity:0;bottom:86%">`;
+let pos=[...Array(N).keys()];
+const X=k=>(10+k*20);
+function layout(ctx){ ctx.q('.table').querySelectorAll('.bag').forEach((b,i)=>{ b.style.left=X(pos[i])+'%'; }); }
+function build(ctx){ pos=[...Array(N).keys()];
+  const tb=ctx.q('.table'); tb.style.setProperty('--bw','18%');
+  tb.innerHTML=`<img class="host" data-host src="${IMG('t28')}">`+pos.map(i=>`<button class="bag" data-b="${i}"><div class="neck"></div><div class="body"></div><div class="rope"></div></button>`).join('')+`<img class="ty sil" data-ty src="${IMG('t02')}" style="opacity:0;bottom:86%">`;
   layout(ctx); }
 function drawPrize(){ let x=Math.random()*PRIZE.reduce((a,p)=>a+p.w,0), i=0; while(x>=PRIZE[i].w){ x-=PRIZE[i].w; i++; } return PRIZE[i]; }
-smallMachine({id:'S31',no:'S31',name:'どっちの袋',img:'t28',btnImg:'t02',sec:8,prices:[100,200,300,400],maxPay:800,
+smallMachine({id:'S31',no:'S31',name:'どの袋に？',img:'t28',btnImg:'t02',sec:9,prices:[100,200,300,400],maxPay:1500,
   note:(p,k)=>`動き ${SPN[k]}`,go:'はじめ',
-  how:`たい焼きがどちらかの袋に入ります。袋が何度も入れ替わったあと、たい焼きが入っている袋をタップします。<br>当てると袋が開いて、中のたい焼きが見えます。もらえるあんこはたい焼きの絵で決まります（こげ100・ふつう150・ときめき250・抹茶きらり800）。<br>あんこを多く入れるほど、袋の動きがゆっくりになります。`,
+  how:`たい焼きが5つの袋のどれかに入ります。5つの袋がいっせいに何度も入れ替わったあと、たい焼きが入っている袋をタップします。<br>当てると袋が開いて、中のたい焼きが見えます。もらえるあんこはたい焼きの絵で決まります（こげ200・ふつう300・ときめき600・抹茶きらり1,500）。<br>あんこを多く入れるほど、袋の動きがゆっくりになります。`,
   scene:()=>`<div class="table"></div>`,
   idle(ctx){ build(ctx); ctx.hud(''); },
   async play(ctx){
     build(ctx);
     const tb=ctx.q('.table'), bags=[...tb.querySelectorAll('.bag')], ty=ctx.q('[data-ty]');
     const sp=MOVE[ctx.idx]; tb.style.setProperty('--sp',sp+'s');
-    const real=ri(n), prize=drawPrize();
-    ctx.msg('たい焼きが袋に入るよ'); ty.style.transition='none'; ty.style.left=(25+pos[real]*50)+'%'; ty.style.bottom='86%'; ty.style.opacity='1';
+    const real=ri(N), prize=drawPrize();
+    ctx.msg('たい焼きが袋に入るよ'); ty.style.transition='none'; ty.style.left=X(pos[real])+'%'; ty.style.bottom='86%'; ty.style.opacity='1';
     if(!await ctx.wait(500)) return {}; ty.style.transition=''; Snd.tone(700,.1,'triangle',.06,0,.5);
     bags[real].classList.add('up'); ty.style.bottom='44%'; if(!await ctx.wait(500)) return {};
     ty.style.opacity='0'; bags[real].classList.remove('up'); if(!await ctx.wait(600)) return {};
     ctx.msg('よく見て…',true);
     for(let s=0;s<MOVES;s++){
-      const swap=Math.random()<.7, a=ri(2);
-      if(swap){ pos=[pos[1],pos[0]]; }
-      bags[a].classList.add('up'); if(!swap) bags[1-a].classList.add('up');
+      // 5つとも別の場所へ動かす。半分くらいは持ち上げて、すれちがいが見えるようにする
+      let np; do{ np=[...pos].sort(()=>Math.random()-.5); }while(np.some((v,i)=>v===pos[i]));
+      pos=np; bags.forEach(b=>{ if(Math.random()<.5) b.classList.add('up'); });
       layout(ctx); Snd.tone(400+s*40,.08,'triangle',.05);
       if(!await ctx.wait(sp*1000*.55)) return {}; bags.forEach(b=>b.classList.remove('up'));
       if(!await ctx.wait(sp*1000*.6)) return {};
     }
-    ctx.msg('どっちの袋？ タップして',true); ctx.btn('袋を選ぶ',true); ctx.q('[data-host]').src=IMG('t04');
+    ctx.msg('どの袋？ タップして',true); ctx.btn('袋を選ぶ',true); ctx.q('[data-host]').src=IMG('t04');
     const sel=await new Promise(res=>{ tb.onclick=e=>{ const b=e.target.closest('[data-b]'); if(b) res(+b.dataset.b); }; const iv=setInterval(()=>{ if(!ctx.alive()){ clearInterval(iv); res(null); } },300); });
     tb.onclick=null; if(sel==null||!ctx.alive()) return {};
     Snd.click(); bags[sel].classList.add('pick');
     const ok=sel===real;
     bags[real].classList.add('up','open'); ty.classList.toggle('sil',!ok); ty.src=IMG(ok?prize.img:'t02');
-    ty.style.left=(25+pos[real]*50)+'%'; ty.style.opacity='1'; ty.style.bottom='60%';
+    ty.style.left=X(pos[real])+'%'; ty.style.opacity='1'; ty.style.bottom='60%';
     ctx.q('[data-host]').style.opacity=ok?'0':'1'; ctx.q('[data-host]').src=IMG(ok?'t15':'t12');
     if(ok){ tb.insertAdjacentHTML('beforeend',`<div class="prize">${prize.name}　${fmt(prize.pay)} あんこ</div>`); }
     if(!ok) ctx.pop('ちがう袋',false,tb); else Snd.coin();
-    if(ok&&prize.pay>=800) party(1500);
+    if(ok&&prize.pay>=1500) party(1500);
     if(!await ctx.wait(1500)) return {};
     return {ok,pay:ok?prize.pay:0,face:ok?prize.img:'t11',tip:ok?'':'あんこを多く入れるほど、袋の動きがゆっくりになって追いやすくなります。'};
   },
