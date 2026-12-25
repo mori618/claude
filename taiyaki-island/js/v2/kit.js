@@ -19,7 +19,7 @@ v2css('kitCss',`
 .sm .say{position:absolute;z-index:7;padding:3px 10px;border-radius:12px;background:#fff;box-shadow:0 0 0 2px #6d0a1e,0 3px 0 #6d0a1e;font-weight:800;font-size:clamp(11px,3.4cqw,14px);color:#6d0a1e;white-space:nowrap;pointer-events:none;animation:pop .25s}
 `);
 function smallMachine(o){
-  const ID=o.id; let st,crs,busy=false,dead=false,press=null,rafs=new Set();
+  const ID=o.id; let st,crs,busy=false,ending=false,dead=false,press=null,rafs=new Set();
   const q=s=>st.querySelector(s);
   const ctx={
     get st(){ return st; }, q, get paper(){ return q('.paper'); }, get stage(){ return q('.stage'); },
@@ -51,7 +51,7 @@ function smallMachine(o){
     const m=h(`<div class="machine sm ${ID.toLowerCase()} ${o.cls||''}"></div>`);
     crs=creditCtl({id:ID,step:100,max:100*LV,go:o.go||'スタート',onHow:()=>howTo(o.name,howText()),
       onGo:e=>{ if(!busy) start(); else if(press) press(e); },
-      onDraw:v=>{ if(busy) return; const k=lvOf(v); if(k!==ctx.idx){ setLv(k); o.idle&&o.idle(ctx); }
+      onDraw:v=>{ if(busy||ending) return; const k=lvOf(v); if(k!==ctx.idx){ setLv(k); o.idle&&o.idle(ctx); }
         ctx.msg(v>0?(o.note?o.note(o.prices[k],k):''):'あんこを入れて '+(o.go||'スタート')); }});
     m.append(crs.credit);
     m.insertAdjacentHTML('beforeend',cabinet('t-mini',`<div class="screen"><div class="paper">
@@ -86,12 +86,13 @@ function smallMachine(o){
     if(pay>0){ TI.S.pend.res={pay}; TI.save(); }
     if(!ctx.alive()) return;
     TI.finish(ID,bet,pay,{skill:o.kind==='luck'?undefined:!!r.ok,sec:Math.round((Date.now()-t0)/1000)});
-    busy=false; crs.lock(false); ctx.btn(o.go||'スタート',false);
+    // 終わりの演出が出ている間は盤面を戻さない（遊んだ結果を見せたまま）
+    ending=true; busy=false; crs.lock(false); ctx.btn(o.go||'スタート',false);
     ctx.msg(r.ok?(o.kind==='luck'?'当たり！':'成功！'):(r.failMsg||'ざんねん'));
-    TI.result(st,{pay,again:()=>{ crs.draw(); o.idle&&o.idle(ctx); }});
+    TI.result(st,{pay,again:()=>{ ending=false; crs.draw(); o.idle&&o.idle(ctx); }});
   }
   TI.add({id:ID,no:o.no,area:'S',name:o.name,img:o.img,sec:o.sec,kind:o.kind||'skill',prices:o.prices,maxPay:o.maxPay,
-    mount(s){ st=s; busy=false; dead=false; press=null; render(); },
+    mount(s){ st=s; busy=false; ending=false; dead=false; press=null; render(); },
     unmount(){ dead=true; busy=false; press=null; rafs.forEach(cancelAnimationFrame); rafs.clear(); o.unmount&&o.unmount(ctx); },
     busy:()=>busy,
   });
