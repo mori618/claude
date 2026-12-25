@@ -61,7 +61,7 @@ TI.result=function(st,{pay,again}){
   // 札は紙吹雪（#fx）や「あたり！」の帯より必ず手前に出す（12-25 札の「あ」に飛ぶたい焼きが重なった）。
   // 台の画面と同じ位置・大きさで、ページのいちばん上の層に置く
   const r=scr.getBoundingClientRect();
-  Object.assign(fx.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',inset:'auto',borderRadius:getComputedStyle(scr).borderRadius});
+  Object.assign(fx.style,{position:'fixed',inset:'auto',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(scr).borderRadius});
   document.body.appendChild(fx); st.appendChild(block);
   if(win){ const p=centerOf(fx.querySelector('b')); burst(p.x,p.y,pay>=1000?14:8); }
   let done=false;
