@@ -29,6 +29,7 @@ const TI={
   // 区画。並び順がマップの順
   AREAS:{
     S:{name:'焼きたて通り',sub:'小型',img:'t02',theme:'t-mini',desc:'あんこを多く入れるほど遊びやすくなる'},
+    G:{name:'あそび場',sub:'あんこ0で遊べる',img:'t04',theme:'',desc:'あんこを入れずに遊べる。遊んで取ったあんこがもらえる'},
     M:{name:'港町',sub:'中型',img:'t37',theme:'t-port',desc:'1分ほどの勝負。途中で「今の額で終える」も選べる'},
     P:{name:'波止場',sub:'プッシャー',img:'t28',theme:'t-pier',desc:'1投10あんこ。盤面を見て落としどころを読む'},
     L:{name:'スロット',sub:'いつもの台',img:'t00',theme:'',desc:'無印と2、それに新作4台'},

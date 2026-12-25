@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1220">
+<title>たい焼きならべ</title>
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#ffd23f; --gold2:#ff9e1b; --red:#c8102e; --deep:#6d0a1e;
+  --cream:#fff6e2; --navy:#2a1220; --cell:44px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--navy);font-family:"M PLUS Rounded 1c",sans-serif;color:#fff;touch-action:none;overscroll-behavior:none}
+body{display:flex;justify-content:center}
+.dg{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif}
+
+/* 背景：夜店の通り（たい焼きバトルの絵）＋たい焼きの柄 */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:url(img/bg-street.webp) center top/cover no-repeat}
+#bgDim{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(30,8,24,.55),rgba(30,8,24,.82));transition:opacity .4s}
+#bgPattern{position:fixed;inset:-200px;z-index:0;pointer-events:none;opacity:.08;
+  background-image:url(../../img/bg-pattern.png);background-size:168px 168px;animation:bgScroll 22s linear infinite;transform:rotate(-12deg)}
+@keyframes bgScroll{from{background-position:0 0}to{background-position:168px 168px}}
+body.onTitle #bgDim{opacity:.35}
+body.onTitle #app{visibility:hidden}
+
+#app{position:relative;z-index:1;width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 6px);gap:5px}
+
+/* 見出しと情報 */
+.title{font-size:26px;line-height:1.1;letter-spacing:2px;
+  background:linear-gradient(180deg,#fffbe0 0%,var(--gold) 45%,var(--gold2) 60%,#ffe58a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 var(--deep)) drop-shadow(0 0 10px rgba(255,160,40,.6));
+  display:flex;align-items:center;justify-content:center;gap:6px}
+.title img{width:32px;filter:none;animation:bob 1.2s ease-in-out infinite}
+.title img:last-child{transform:scaleX(-1);animation-delay:.6s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+
+#info{width:100%;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px}
+.box{background:linear-gradient(180deg,#3a1428,#1c0814);border:2px solid #8a4b0f;border-radius:10px;padding:3px 8px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.box .lb{font-size:10px;color:#ffb27a;font-weight:800;letter-spacing:1px}
+.box .v{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:20px;color:var(--gold);text-align:right;line-height:1.15;text-shadow:0 0 8px rgba(255,200,60,.5)}
+#movesBox.low .v{color:#ff6b8b;animation:blink .6s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+.box.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.1)}}
+
+/* 盤：木の台に、クリーム色のマス */
+#boardWrap{position:relative;margin:4px 0;padding:5px;border-radius:14px;
+  background:url(img/wood.webp) center/cover;
+  box-shadow:0 0 0 2px #5a2e0a,0 0 0 5px var(--gold),0 0 0 7px #8a4b0f,0 12px 28px rgba(0,0,0,.6)}
+#board{position:relative;width:calc(var(--cell)*var(--cols,7));height:calc(var(--cell)*var(--rows,8));border-radius:10px;overflow:hidden;
+  background:
+    repeating-conic-gradient(#fff6e2 0 25%,#f6e3bd 0 50%) 0 0/calc(var(--cell)*2) calc(var(--cell)*2);
+  box-shadow:inset 0 0 0 2px #b0742a,inset 0 4px 10px rgba(90,40,0,.35)}
+.p{position:absolute;left:0;top:0;width:var(--cell);height:var(--cell);display:flex;align-items:center;justify-content:center;will-change:transform;pointer-events:none}
+.p img{width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 2px 1px rgba(80,30,0,.35));transition:transform .12s}
+.p.sel img{transform:scale(1.14);filter:drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 3px #fff)}
+.p.sel::before{content:"";position:absolute;inset:2px;border-radius:10px;border:3px solid var(--gold);box-shadow:0 0 8px rgba(255,200,60,.9)}
+.p.cur::after{content:"";position:absolute;inset:1px;border-radius:10px;border:3px dashed #fff;opacity:.85}
+.p.hint img{animation:hint .6s ease-in-out infinite alternate}
+@keyframes hint{from{transform:scale(1)}to{transform:scale(1.15) rotate(-6deg)}}
+.p.pop img{animation:popOut .26s ease-in forwards}
+@keyframes popOut{0%{transform:scale(1)}40%{transform:scale(1.3);filter:brightness(1.4) drop-shadow(0 0 8px #fff)}100%{transform:scale(0);opacity:0}}
+.spark{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;background:radial-gradient(#fff,#ffd23f 50%,transparent 70%);animation:spark .5s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.gain{position:absolute;pointer-events:none;font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:18px;color:#fff;
+  -webkit-text-stroke:3px #8a3a0a;paint-order:stroke fill;animation:gain .8s ease-out forwards;white-space:nowrap;transform:translate(-50%,-50%)}
+@keyframes gain{0%{opacity:0;margin-top:6px}20%{opacity:1}100%{opacity:0;margin-top:-30px}}
+
+/* 連鎖の文字 */
+#count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:6;pointer-events:none;border-radius:14px;background:rgba(30,8,18,.45);
+  font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:96px;color:var(--gold);-webkit-text-stroke:6px var(--deep);paint-order:stroke fill;text-shadow:0 0 20px rgba(255,160,40,.9)}
+#count.on{display:flex}
+#count span{animation:countPop .9s ease-out both}
+#count span.go{font-size:52px}
+@keyframes countPop{0%{transform:scale(1.8);opacity:0}25%{transform:scale(1);opacity:1}80%{transform:scale(1);opacity:1}100%{transform:scale(.85);opacity:.2}}
+#combo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;opacity:0;white-space:nowrap;
+  font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:40px;color:var(--gold);-webkit-text-stroke:4px var(--deep);paint-order:stroke fill;
+  text-shadow:0 0 16px rgba(255,160,40,.9)}
+#combo.on{animation:comboIn .9s ease-out forwards}
+@keyframes comboIn{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(.92)}30%{transform:translate(-50%,-50%) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+#comboBar{position:relative;width:70%;height:12px;flex:none;border-radius:6px;background:rgba(20,6,14,.7);box-shadow:0 0 0 2px #6a3a1a;overflow:hidden;opacity:0;transition:opacity .2s}
+#comboBar.on{opacity:1}
+#comboBar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a1b,var(--gold))}
+#comboBar span{position:absolute;inset:0;font-size:10px;font-weight:800;line-height:14px;text-align:center;color:#fff;text-shadow:0 1px 2px #5a1e00}
+#msg{min-height:17px;line-height:17px;font-size:12px;font-weight:800;color:#ffe0b0;text-align:center;text-shadow:0 1px 3px #000}
+
+/* たい焼きボタン（同じたい焼きを決まった数消すと使える） */
+#powers{display:flex;gap:10px;width:100%;justify-content:center;padding:2px 4px}
+#powers button{position:relative;flex:1;min-width:0;max-width:60px;aspect-ratio:1;border-radius:50%;padding:0;background:none}
+#powers button svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#powers button circle{fill:none;stroke:#7a4a24;stroke-width:6}
+#powers button .in{fill:#4a1e0a;stroke:#2a0e04;stroke-width:9}
+#powers button .g{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:100 200;stroke-dashoffset:100;transition:stroke-dashoffset .3s}
+#powers button img{position:absolute;left:14%;top:14%;width:72%;height:72%;object-fit:contain;opacity:.5}
+#powers button.ready{animation:pulse 1s ease-in-out infinite}
+#powers button.ready .in{fill:#b81a35}
+#powers button.ready img{opacity:1}
+#powers button:disabled{cursor:default}
+
+/* 下のボタン */
+#foot{display:flex;gap:8px;width:100%;justify-content:center;margin-top:auto;padding:2px 0 3px}
+#foot .btn{padding:6px 16px;font-size:13px}
+#app>.title{font-size:22px}
+#app>.title img{width:26px}
+button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cursor:pointer;color:#fff}
+.btn{padding:9px 16px;border-radius:999px;font-size:14px;background:linear-gradient(180deg,#7a3e1a,#4a1e0a);box-shadow:0 0 0 2px #c58a3a,0 3px 0 #2a0e04}
+.btn:active{transform:translateY(2px);box-shadow:0 0 0 2px #c58a3a,0 1px 0 #2a0e04}
+.btn.on{background:linear-gradient(180deg,#e0263f,var(--deep));box-shadow:0 0 0 2px var(--gold),0 3px 0 #3a0410}
+
+/* タイトル画面と結果画面 */
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.screen.hide{display:none}
+/* 題字は、画面の高さが足りないときだけ小さくなる */
+#titleScreen{justify-content:flex-end;gap:0;padding:calc(env(safe-area-inset-top) + 28px) 12px calc(env(safe-area-inset-bottom) + 6px)}
+#titleScreen .logo{flex:0 1 178px;min-height:80px;width:100%;margin-bottom:auto}
+#titleScreen .logo svg,.head svg{display:block;width:100%;height:100%}
+#titleScreen .heroes{flex:none;display:flex;width:100%;max-width:372px;justify-content:center;margin:8px 0 -2px;position:relative;z-index:1}
+#titleScreen .heroes img{flex:0 1 74px;width:74px;min-width:0;object-fit:contain;animation:bob 1.4s ease-in-out infinite}
+#titleScreen .heroes img:nth-child(2n){animation-delay:.35s}
+#titleScreen .heroes img:nth-child(3n){animation-delay:.7s}
+#titleScreen .ctl{flex:none;width:100%;max-width:342px;display:flex;flex-direction:column;gap:10px}
+.wide{flex:1;min-width:0;height:44px;padding:0;font-size:16px}
+.start{flex:none;font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:28px;height:62px;margin:8px 6px;border-radius:999px;color:#5a1e00;
+  background:linear-gradient(180deg,#fff3a0,var(--gold) 45%,var(--gold2));box-shadow:0 0 0 3px #fff6d0,0 0 0 6px #8a4b0f}
+.start:active{transform:translateY(3px)}
+@keyframes pulse{50%{transform:scale(1.04)}}
+/* 結果：上にいちばん長いれんさの写真、下に点数と操作 */
+/* ランキングとあそびかた：通りの絵の上に、そのまま並べる */
+.sheet{gap:10px;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 22px) 12px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(180deg,rgba(24,7,18,.72),rgba(24,7,18,.88))}
+.sheet>*{flex:none;width:100%;max-width:366px}
+.head{height:58px}
+.sheet .wide{flex:none;width:calc(100% - 24px);max-width:342px;height:48px;margin-top:auto}
+.howText{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;padding:4px 12px;text-align:left;font-size:16px;line-height:1.75;color:#fff}
+.howText p+p{margin-top:14px}
+/* 低い画面（iPhoneのSafariなど） */
+@media (max-height:740px){
+  #titleScreen{padding-top:calc(env(safe-area-inset-top) + 16px)}
+  .sheet{gap:6px;padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+  .head{height:50px}
+}
+/* 横向き：左に題字や写真、右に操作 */
+@media (max-height:500px) and (orientation:landscape){
+  #titleScreen:not(.hide){display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);align-items:center;justify-items:center;gap:0 20px;padding:10px max(24px,env(safe-area-inset-right)) 8px max(24px,env(safe-area-inset-left))}
+  #titleScreen .logo{grid-area:1/1;height:100%;max-height:178px;min-height:0;margin:0}
+  #titleScreen .heroes{grid-area:2/1;margin:0}
+  #titleScreen .ctl{grid-area:1/2/3/3;gap:8px}
+  #titleScreen .start{height:54px;margin:6px}
+  .head{height:40px}
+  .sheet .wide{height:40px}
+  .howText{max-width:640px;font-size:15px;line-height:1.6}
+  .howText p+p{margin-top:8px}
+}
+</style>
+</head>
+<body class="onTitle">
+<!-- 題字と見出し。字の形は Zen Maru Gothic Black から作った（すべりの題字と同じ字） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="lg-ta" d="M-35 42.8Q-37.7 41.2 -38.5 38.2Q-39.2 35.2 -37.6 32.6Q-32.3 23.6 -28.5 12.2Q-24.7 0.8 -22.8 -10.9Q-25.5 -10.6 -28.1 -10.4Q-30.6 -10.2 -32.9 -10.1Q-36 -9.9 -38.3 -11.8Q-40.5 -13.8 -40.7 -16.9Q-40.9 -20 -38.9 -22.2Q-36.8 -24.5 -33.7 -24.6Q-30.6 -24.8 -27.4 -25Q-24.1 -25.3 -21 -25.6Q-20.7 -31.2 -20.7 -36.1Q-20.8 -39.2 -18.9 -41.5Q-16.9 -43.8 -13.8 -43.9Q-10.7 -44 -8.4 -41.9Q-6.1 -39.9 -6 -36.7Q-6 -32.6 -6.3 -27.6Q-3.6 -28.1 -1.2 -28.5Q1.8 -29.2 4.4 -27.6Q7 -26 7.6 -23Q8.3 -19.9 6.6 -17.4Q4.9 -14.9 1.9 -14.3Q-0.2 -13.9 -2.7 -13.5Q-5.2 -13.1 -8 -12.6Q-9.4 -3.3 -11.8 6.4Q-14.2 16 -17.5 24.8Q-20.7 33.5 -24.8 40.2Q-26.4 42.8 -29.4 43.6Q-32.4 44.4 -35 42.8ZM34.8 40.9Q19.2 44.6 8.3 41Q-2.5 37.4 -6.9 28.6Q-8.2 25.8 -7.4 22.9Q-6.6 19.9 -3.9 18.5Q-1.2 17 1.7 17.9Q4.7 18.7 6.2 21.4Q8.5 25.5 14.7 27.1Q20.9 28.7 31.8 26.3Q34.8 25.6 37.3 27.3Q39.9 29 40.6 32.1Q41.2 35.1 39.5 37.6Q37.8 40.1 34.8 40.9ZM29.8 3.3Q26.7 2.5 22.4 2.3Q18.2 2 13.8 2.2Q9.4 2.3 5.7 2.9Q2.7 3.3 0.2 1.7Q-2.2 0.1 -2.8 -2.8Q-3.3 -5.7 -1.7 -8.2Q-0 -10.7 2.9 -11.3Q7.6 -12.2 13.1 -12.4Q18.6 -12.6 23.9 -12.2Q29.2 -11.8 33.3 -10.8Q36.2 -10.1 37.7 -7.5Q39.3 -5 38.6 -2.1Q37.9 0.8 35.3 2.4Q32.7 3.9 29.8 3.3Z"/><path id="lg-i" d="M-34.5 19.9Q-37.5 14.9 -39.5 8.1Q-41.4 1.2 -42.2 -6.9Q-42.9 -15 -42.5 -23.4Q-42.4 -26.5 -40.2 -28.5Q-37.9 -30.5 -34.8 -30.3Q-31.7 -30.2 -29.8 -27.9Q-27.8 -25.6 -28 -22.5Q-28.5 -15.7 -28 -9.3Q-27.4 -2.9 -26.1 2.4Q-24.7 7.6 -23 11Q-20.7 15.3 -17.6 14.5Q-14.4 13.7 -12.2 7Q-11.2 4.1 -8.5 2.6Q-5.7 1.1 -2.8 2.1Q0.1 3.1 1.3 5.8Q2.6 8.5 1.8 11.5Q-0.6 19.9 -5.2 24.5Q-9.8 29.1 -15.2 30Q-20.6 30.9 -25.8 28.3Q-30.9 25.7 -34.5 19.9ZM37.9 12.2Q35.1 13.2 32.2 11.9Q29.4 10.6 28.2 7.8Q26.9 4.5 24.3 0.9Q21.8 -2.8 18.7 -6.1Q15.7 -9.4 12.6 -11.6Q10.1 -13.4 9.3 -16.3Q8.6 -19.3 10.5 -22Q12.3 -24.4 15.3 -24.9Q18.3 -25.5 20.8 -23.7Q25.5 -20.3 29.7 -15.8Q34 -11.4 37.2 -6.6Q40.5 -1.9 42.2 2.5Q43.3 5.3 42 8.2Q40.8 11.1 37.9 12.2Z"/><path id="lg-ya" d="M31.6 46.4Q22.8 46.4 19.1 43.7Q15.4 41 15.4 33.5V13.8H11.9Q11.5 25.7 6.4 33.7Q1.2 41.7 -9.6 46.2Q-12.8 47.5 -15.5 46.8Q-18.2 46.1 -19.6 43.2Q-21 40.4 -19.8 38Q-18.6 35.5 -15.5 34.2Q-8.1 31.3 -4.7 26.7Q-1.4 22 -0.7 13.8H-9.3Q-11.7 13.8 -13.3 12.1Q-15 10.4 -15 8Q-15 5.6 -13.3 4Q-11.7 2.3 -9.3 2.3H-5.9V-3.8H-10.9Q-13.5 -3.8 -15 -5.4Q-16.5 -7.1 -16.5 -9.3Q-16.5 -11.6 -15 -13.2Q-13.5 -14.9 -10.9 -14.9H-5.9V-17.8Q-5.9 -20.8 -4 -22.5Q-2.1 -24.3 0.6 -24.3Q3.3 -24.3 5.2 -22.5Q7 -20.8 7 -17.8V-14.9H22.4V-17.8Q22.4 -20.8 24.3 -22.5Q26.2 -24.3 28.9 -24.3Q31.6 -24.3 33.5 -22.5Q35.3 -20.8 35.3 -17.8V-14.9H40.8Q43.1 -14.9 44.8 -13.2Q46.4 -11.6 46.4 -9.3Q46.4 -7.1 44.8 -5.4Q43.1 -3.8 40.8 -3.8H35.3V2.3H38.6Q41 2.3 42.7 4Q44.4 5.6 44.4 8Q44.4 10.4 42.7 12.1Q41 13.8 38.6 13.8H28.2V30.9Q28.2 32.7 29.1 33.2Q30 33.6 31.8 33.6Q33.6 33.6 34.6 33Q35.5 32.4 36.5 30.2Q37.7 27.8 39.9 27Q42 26.2 44.6 27.1Q47.2 28 48.3 30.2Q49.3 32.3 48.5 35.1Q46.9 40.7 43 43.6Q39.1 46.4 31.6 46.4ZM-43.4 45.3Q-45.6 43.8 -46.2 41.2Q-46.8 38.6 -45.2 36.4Q-39 27.5 -36.4 17.9Q-33.8 8.3 -33.8 -4.1V-39.2Q-33.8 -42.1 -31.9 -43.8Q-30.1 -45.5 -27.5 -45.5Q-24.9 -45.5 -23 -43.8Q-21.2 -42.1 -21.2 -39.2V-24.5Q-20.8 -24.9 -20.4 -25.3Q-20.1 -25.7 -19.8 -26.1Q-18.1 -28.1 -15.5 -28.4Q-13 -28.7 -11 -27Q-9 -25.3 -8.8 -22.7Q-8.7 -20.1 -10.6 -18.2Q-12.8 -15.9 -15.7 -13.2Q-18.6 -10.5 -21.2 -8.2V-4.1Q-21.2 -1.6 -21.2 0.7Q-21.2 3 -21.4 5.2Q-19.8 7.4 -17.6 10.1Q-15.5 12.8 -13.3 15.3Q-11.1 17.7 -9.6 19.2Q-7.6 21.1 -7.5 23.9Q-7.4 26.6 -9.5 28.8Q-11.4 30.8 -14.2 30.9Q-17.1 30.9 -19.1 28.8Q-20.1 27.7 -21.4 26.2Q-22.7 24.6 -24 22.9Q-25.4 28.1 -27.7 33Q-30 37.9 -33.4 43.2Q-35 45.7 -37.9 46.3Q-40.9 46.9 -43.4 45.3ZM14.7 -16.2Q12 -16.2 10.1 -17.9Q8.1 -19.7 8.1 -22.8V-25.9H-7.2Q-9.5 -25.9 -11.1 -27.5Q-12.8 -29.2 -12.8 -31.5Q-12.8 -33.8 -11.1 -35.4Q-9.5 -37.1 -7.2 -37.1H8.1V-40.5Q8.1 -43.6 10.1 -45.3Q12 -47.1 14.7 -47.1Q17.5 -47.1 19.4 -45.3Q21.3 -43.6 21.3 -40.5V-37.1H37.8Q40.1 -37.1 41.8 -35.4Q43.4 -33.8 43.4 -31.5Q43.4 -29.2 41.8 -27.5Q40.1 -25.9 37.8 -25.9H21.3V-22.8Q21.3 -19.7 19.4 -17.9Q17.5 -16.2 14.7 -16.2ZM-44.1 5.4Q-46.6 4.9 -47.9 3.2Q-49.2 1.4 -48.8 -1.3Q-48.4 -3.7 -48 -7Q-47.6 -10.3 -47.2 -13.6Q-46.9 -16.9 -46.8 -19.2Q-46.7 -21.9 -44.9 -23.3Q-43.2 -24.8 -40.9 -24.6Q-38.5 -24.5 -36.7 -23Q-35 -21.6 -35.2 -18.8Q-35.3 -16.1 -35.6 -12.5Q-36 -9 -36.4 -5.5Q-36.8 -2 -37.2 0.4Q-37.6 3.2 -39.6 4.5Q-41.6 5.8 -44.1 5.4ZM7 2.3H22.4V-3.8H7Z"/><path id="lg-ki" d="M9.1 47.5Q-1.9 48.1 -9.6 46.2Q-17.2 44.2 -21.7 40.4Q-26.2 36.6 -27.8 31.5Q-29.3 26.3 -28.3 20.5Q-27.2 14.4 -22.9 10.5Q-18.6 6.5 -12 4.9Q-5.4 3.2 2.6 4.2Q1.8 2.8 1 1.4Q0.2 -0.1 -0.6 -1.6Q-6.2 -0.7 -11.9 0.1Q-17.5 0.8 -22.7 1.3Q-25.7 1.6 -28 -0.3Q-30.2 -2.3 -30.4 -5.3Q-30.7 -8.3 -28.8 -10.6Q-26.8 -12.9 -23.8 -13.1Q-19.9 -13.4 -15.7 -13.9Q-11.4 -14.4 -7 -15.1Q-7.4 -16.2 -7.9 -17.4Q-8.3 -18.6 -8.8 -19.7Q-12.5 -19.1 -16 -18.6Q-19.4 -18.2 -22.5 -17.8Q-25.5 -17.5 -27.9 -19.3Q-30.2 -21.2 -30.5 -24.2Q-30.9 -27.1 -29 -29.5Q-27.1 -31.9 -24.2 -32.2Q-21.8 -32.4 -19.1 -32.8Q-16.3 -33.2 -13.5 -33.6Q-13.8 -34.8 -14.2 -36Q-14.5 -37.2 -14.8 -38.4Q-15.5 -41.3 -14 -44Q-12.4 -46.7 -9.4 -47.4Q-6.4 -48.2 -3.8 -46.6Q-1.1 -45.1 -0.4 -42.1Q-0 -40.6 0.4 -39.1Q0.8 -37.6 1.2 -36.1Q4 -36.7 6.6 -37.2Q9.3 -37.8 11.6 -38.3Q14.5 -39 17 -37.4Q19.6 -35.8 20.3 -32.9Q21 -30 19.4 -27.5Q17.8 -25 14.9 -24.2Q12.7 -23.8 10.4 -23.3Q8.1 -22.8 5.7 -22.3Q6.4 -20.1 7.5 -17.7Q11.3 -18.5 14.9 -19.3Q18.6 -20.2 21.7 -21Q24.6 -21.8 27.1 -20.1Q29.7 -18.5 30.4 -15.6Q31.1 -12.7 29.5 -10.2Q27.9 -7.7 25 -6.9Q22.5 -6.2 19.7 -5.5Q16.9 -4.9 13.8 -4.3Q16.1 -0.3 18.5 3.1Q21 6.5 23.6 9Q25.6 10.8 25.9 13.5Q26.2 16.1 24.8 18.4Q23.4 20.6 20.9 21.5Q18.4 22.4 15.9 21.4Q7.5 17.7 0.8 17.2Q-5.8 16.7 -9.8 18.4Q-13.7 20 -14.1 23.1Q-14.7 28.3 -9.6 30.8Q-4.4 33.3 8.3 32.7Q11.4 32.5 13.7 34.6Q16 36.6 16.1 39.8Q16.3 42.9 14.2 45.1Q12.2 47.3 9.1 47.5Z"/><path id="lg-na" d="M-1.9 45.7Q-10.3 45.7 -15.6 41.2Q-20.8 36.9 -20.8 28.9Q-20.8 21.4 -15.5 16.9Q-10.2 12.5 -1.6 12.5Q0.6 12.5 2.8 12.8V-4.1Q2.8 -7.2 4.9 -9.4Q7 -11.5 10.1 -11.5Q13.2 -11.5 15.2 -9.4Q17.3 -7.2 17.3 -4.1V16Q22.6 17.8 27.3 20.1Q32 22.5 35.5 25Q38.1 26.8 38.5 29.8Q39 32.9 37.2 35.4Q35.4 37.9 32.3 38.4Q29.3 39 26.8 37.1Q24.7 35.5 22.2 33.9Q19.8 32.4 17.1 31.1Q16.1 38 11.2 41.8Q6.3 45.7 -1.9 45.7ZM-38 18.1Q-40.2 15.8 -40.2 12.7Q-40.2 9.6 -37.9 7.5Q-32.8 2.9 -28.8 -2.8Q-24.7 -8.5 -21.9 -14.9Q-24 -14.6 -26 -14.4Q-28 -14.2 -29.7 -14.1Q-32.8 -13.9 -35.1 -15.9Q-37.3 -17.9 -37.5 -21.1Q-37.6 -24.2 -35.8 -26.3Q-33.9 -28.4 -30.5 -28.7Q-27.5 -29.1 -24.2 -29.5Q-20.9 -29.9 -17.5 -30.4Q-16.9 -34.2 -16.9 -38.2Q-16.8 -41.4 -14.8 -43.5Q-12.7 -45.6 -9.6 -45.6Q-6.5 -45.6 -4.3 -43.5Q-2 -41.4 -2.1 -38.2Q-2.2 -36.9 -2.3 -35.6Q-2.3 -34.2 -2.5 -32.9L-2 -33.1Q1 -33.7 3.6 -32.1Q6.2 -30.4 6.8 -27.4Q7.5 -24.4 5.8 -21.9Q4.1 -19.4 1.1 -18.8Q-0.3 -18.4 -2 -18.1Q-3.7 -17.8 -5.7 -17.4Q-8.9 -7 -14.5 2.3Q-20.1 11.6 -27.5 18.1Q-29.8 20.2 -32.8 20.2Q-35.8 20.3 -38 18.1ZM28.6 -8Q25.2 -10.1 21.5 -11.9Q17.8 -13.8 14.6 -14.9Q11.8 -15.9 10.1 -18.3Q8.5 -20.8 9.2 -23.8Q10 -26.7 12.6 -28.4Q15.3 -30.1 18.2 -29.1Q21.3 -28.2 24.7 -26.8Q28.2 -25.4 31.4 -23.8Q34.7 -22.1 37 -20.6Q39.6 -19 40.1 -15.9Q40.6 -12.8 38.9 -10.1Q37.2 -7.6 34.2 -7Q31.2 -6.4 28.6 -8ZM-2.1 32.2Q2.8 32.2 2.8 27.3V26Q1.5 25.8 0.3 25.7Q-0.9 25.6 -2.1 25.6Q-6.7 25.6 -6.7 28.9Q-6.7 32.2 -2.1 32.2Z"/><path id="lg-ra" d="M-9.3 43.6Q-12.4 43.6 -14.6 41.5Q-16.8 39.3 -16.9 36.2Q-17 33.1 -14.9 30.9Q-12.7 28.7 -9.6 28.7Q3.9 28.5 10.5 24.7Q17.2 20.9 17.2 14.2Q17.2 9.8 14.1 7.1Q11 4.3 5.2 4.3Q1 4.3 -3.5 5.8Q-7.9 7.3 -12 10.1Q-16 12.8 -19 16.6Q-20.6 18.5 -23.3 18.9Q-26 19.3 -28.1 18.2Q-30.3 17.1 -31.3 14.9Q-32.2 12.7 -31.8 10.3Q-31.1 5.8 -30.2 0.5Q-29.2 -4.8 -28.2 -9.8Q-27.1 -14.8 -26.3 -18.2Q-25.5 -21.2 -22.9 -22.8Q-20.2 -24.4 -17.3 -23.6Q-14.3 -22.9 -12.7 -20.2Q-11.1 -17.5 -11.9 -14.5Q-13.1 -9.4 -14.8 -3.5Q-9.8 -6.5 -4.7 -8.1Q0.4 -9.8 5.7 -9.8Q13.8 -9.8 19.7 -6.8Q25.6 -3.9 28.8 1.5Q32 6.8 32 14.2Q32 27.8 21.3 35.6Q10.7 43.3 -9.3 43.6ZM6.1 -19.6Q3.1 -21.1 -0.9 -22.9Q-4.8 -24.8 -8.9 -26.5Q-13 -28.3 -16.5 -29.6Q-19.3 -30.7 -20.3 -33.7Q-21.3 -36.7 -20 -39.5Q-18.6 -42.3 -15.8 -43.2Q-12.9 -44.1 -10 -43Q-4.7 -41 1 -38.5Q6.7 -36 11.9 -33.3Q14.6 -32 15.8 -29.2Q17 -26.5 15.8 -23.6Q14.7 -20.8 11.8 -19.5Q8.9 -18.3 6.1 -19.6Z"/><path id="lg-be" d="M33.6 30.5Q28.7 26.9 22.8 22.2Q16.8 17.4 10.8 12.2Q4.8 7 -0.5 2.1Q-3.9 -1.2 -6 -2.2Q-8.2 -3.3 -10.4 -2.3Q-12.6 -1.4 -16.3 1.5Q-21.1 5.2 -25.5 8.4Q-29.9 11.6 -34 14.2Q-36.6 15.8 -39.7 15.2Q-42.8 14.5 -44.5 11.9Q-46.1 9.3 -45.5 6.2Q-44.9 3.1 -42.4 1.5Q-38.8 -0.8 -33.5 -4.3Q-28.3 -7.8 -23.7 -11.2Q-17.7 -15.6 -12.6 -17.1Q-7.6 -18.6 -2.6 -16.8Q2.4 -15 8.1 -9.6Q13.1 -5 19.3 0.1Q25.4 5.1 31.6 9.8Q37.7 14.5 42.6 18Q45.1 19.9 45.5 23Q45.9 26 44.2 28.6Q42.4 31.1 39.3 31.7Q36.2 32.3 33.6 30.5ZM30.5 -17.6Q29.5 -18.7 27.2 -20.6Q24.9 -22.6 23.4 -24Q22.4 -25 22.2 -26.8Q22 -28.6 23.3 -30.2Q24.3 -31.5 26.1 -31.8Q27.8 -32.2 29.4 -31.3Q31.1 -30.3 33.5 -28.6Q35.8 -26.9 37.4 -25.3Q38.8 -23.8 39 -21.8Q39.1 -19.8 37.7 -18.1Q36.4 -16.5 34.3 -16.3Q32.2 -16.1 30.5 -17.6ZM28.1 -7.9Q26.8 -6.5 24.6 -6.5Q22.4 -6.5 21 -8.1Q20 -9.2 18 -11.4Q15.9 -13.6 14.5 -15.2Q13.5 -16.3 13.6 -18.1Q13.6 -19.9 15 -21.4Q16.1 -22.5 17.9 -22.7Q19.7 -22.9 21.1 -21.8Q22.8 -20.7 25 -18.7Q27.2 -16.8 28.5 -15.1Q29.9 -13.5 29.8 -11.5Q29.7 -9.5 28.1 -7.9Z"/></defs><symbol id="logoStack" viewBox="14 0 272.1 162"><rect x="48" y="80" width="204" height="80" rx="14" fill="#fff"/><rect x="51" y="83" width="198" height="74" rx="12" fill="#3b1c08"/><rect x="57" y="89" width="186" height="62" rx="4" fill="#fff6e2"/><rect x="119" y="89" width="62" height="62" fill="#f6e3bd"/><use href="#lg-na" fill="#d8392b" stroke="#d8392b" stroke-width="4.3" stroke-linejoin="round" transform="translate(88 120) scale(0.58)"/><use href="#lg-ra" fill="#5f8f1e" stroke="#5f8f1e" stroke-width="4.3" stroke-linejoin="round" transform="translate(150 120) scale(0.58)"/><use href="#lg-be" fill="#e0527a" stroke="#e0527a" stroke-width="4.3" stroke-linejoin="round" transform="translate(212 120) scale(0.58)"/><g fill="#fff" stroke="#fff" stroke-width="27" stroke-linejoin="round"><use href="#lg-ta" transform="translate(55.1 48) scale(0.74)"/><use href="#lg-i" transform="translate(119.8 48) scale(0.74)"/><use href="#lg-ya" transform="translate(190.6 48) scale(0.74)"/><use href="#lg-ki" transform="translate(252.4 48) scale(0.74)"/></g><g fill="#3b1c08" stroke="#3b1c08" stroke-width="16.2" stroke-linejoin="round"><use href="#lg-ta" transform="translate(55.1 48) scale(0.74)"/><use href="#lg-i" transform="translate(119.8 48) scale(0.74)"/><use href="#lg-ya" transform="translate(190.6 48) scale(0.74)"/><use href="#lg-ki" transform="translate(252.4 48) scale(0.74)"/></g><g fill="#ffa400"><use href="#lg-ta" transform="translate(55.1 48) scale(0.74)"/><use href="#lg-i" transform="translate(119.8 48) scale(0.74)"/><use href="#lg-ya" transform="translate(190.6 48) scale(0.74)"/><use href="#lg-ki" transform="translate(252.4 48) scale(0.74)"/></g></symbol><defs><path id="headHowP" d="M36.9 48.3Q35.6 48.7 34.3 48.1Q33.1 47.5 32.7 46.2Q32.4 44.9 33.1 43.8Q33.8 42.6 35.1 42.3Q38.5 41.3 40 39.5Q41.6 37.7 41.6 34.7Q41.6 32.6 40.5 31.1Q39.3 29.5 37 28.6Q36.3 31.8 34.9 34.6Q33.6 37.4 31.8 39.7Q31.9 39.9 31.9 40Q32 40.1 32.1 40.3Q32.8 41.4 32.6 42.7Q32.3 44 31.2 44.8Q30.2 45.4 29.1 45.3Q27.9 45.1 27.1 44.3Q25.1 45.8 23 46.7Q20.8 47.5 18.6 47.5Q15.2 47.5 13.1 45.7Q11 43.8 11 39.6Q11 36.3 12.4 33.4Q13.8 30.6 16.3 28.3Q18.7 26.1 21.7 24.6Q21.7 22.6 21.9 20.5Q18.2 20.7 15.1 20.6Q13.9 20.6 13 19.6Q12.1 18.6 12.1 17.4Q12.2 16.1 13.2 15.2Q14.2 14.3 15.4 14.4Q17.1 14.4 18.9 14.4Q20.7 14.3 22.5 14.3Q22.7 13.5 22.8 12.7Q23 12 23.1 11.2Q23.4 9.8 24.5 9.1Q25.6 8.4 26.9 8.7Q28.3 8.9 29 10.1Q29.7 11.2 29.4 12.5Q29.3 12.8 29.3 13.1Q29.2 13.5 29.1 13.8Q30.8 13.6 32.4 13.4Q33.9 13.2 35.3 13.1Q36.6 12.8 37.6 13.6Q38.7 14.3 38.9 15.6Q39.2 16.8 38.4 17.9Q37.7 19 36.4 19.2Q32.6 19.7 28.2 20.1Q28.1 20.7 28.1 21.3Q28 21.9 28 22.5Q30.1 22.1 32.2 22.1Q37.4 22.1 40.9 23.7Q44.4 25.3 46.1 28.2Q47.9 31 47.9 34.7Q47.9 39.9 45.3 43.5Q42.6 47.1 36.9 48.3ZM19.2 41.4Q20.4 41.4 21.7 40.8Q23 40.1 24.3 39Q23.6 37.2 23.1 35.1Q22.6 33.1 22.3 31Q19.9 32.6 18.6 34.8Q17.2 37.1 17.2 39.4Q17.2 40.6 17.7 41Q18.1 41.4 19.2 41.4ZM28.9 33.1Q30.3 30.7 31 28Q30.2 28 29.5 28.1Q28.8 28.2 28.1 28.4Q28.2 29.6 28.4 30.8Q28.6 31.9 28.9 33.1ZM77.6 48.8Q72.8 48.7 69.6 47.1Q66.3 45.5 64.7 42.8Q63 40 63 36.6Q63 33.2 65.2 30.5Q62.1 30.9 59.1 31.2Q56.2 31.5 54.4 31.7Q53 31.8 52 30.9Q51 30.1 50.9 28.8Q50.8 27.5 51.6 26.5Q52.5 25.5 53.8 25.3Q55.8 25.2 57.9 24.9Q61.2 23.4 64.3 21Q67.3 18.7 70 15.9Q72.6 13.1 74.6 10.5Q75.4 9.4 76.7 9.2Q78 9 79.1 9.8Q80.2 10.6 80.5 11.9Q80.7 13.2 79.8 14.3Q78 16.8 75.5 19.1Q73 21.5 70.2 23.6Q73.4 23.2 76.2 22.8Q79 22.3 80.9 22Q82.2 21.8 83.3 22.5Q84.4 23.2 84.7 24.5Q84.9 25.8 84.2 26.9Q83.4 28 82.2 28.2Q81.2 28.4 80.2 28.6Q79.1 28.8 77.9 28.9Q74.8 29.3 73 30.4Q71.2 31.5 70.4 33Q69.5 34.5 69.5 36.2Q69.5 38.8 71.7 40.5Q73.8 42.1 77.7 42.2Q79.1 42.3 80 43.2Q81 44.2 80.9 45.6Q80.9 46.9 79.9 47.9Q79 48.8 77.6 48.8ZM61 18.8 57.2 15Q56.2 14.1 56.2 12.7Q56.2 11.4 57.2 10.4Q58.1 9.5 59.5 9.5Q60.8 9.5 61.8 10.4L65.6 14.2Q66.6 15.2 66.6 16.5Q66.6 17.9 65.6 18.8Q64.7 19.8 63.3 19.8Q62 19.8 61 18.8ZM103.6 46.8Q100.2 46.8 97.3 45.5Q94.4 44.1 92.7 41.2Q91 38.2 91 33.4Q91 30 92.2 26.4Q93.4 22.8 95.6 19.7Q94.5 19.9 93.6 20.1Q92.8 20.3 91.6 20.5Q90.3 20.8 89.1 20.1Q88 19.3 87.8 18Q87.5 16.7 88.3 15.5Q89.1 14.4 90.4 14.2Q91.5 14.1 92.9 13.9Q94.3 13.8 95.9 13.6Q97.5 13.4 99 13.3Q100.6 13.1 101.7 13Q103 12.9 103.8 13.5Q104.7 14 105 15Q105.3 16 104.9 17.1Q104.5 18.2 103.5 19Q101.6 20.5 100.2 22.9Q98.8 25.2 98.1 27.9Q97.3 30.5 97.3 33Q97.3 35.7 98.1 37.3Q98.9 38.9 100.3 39.5Q101.7 40.2 103.5 40.2Q107 40.2 109.1 37.3Q111.2 34.3 111.2 27.5Q111.2 25.2 110.9 22.2Q110.7 19.2 110 16.5Q109.7 15.2 110.5 14.1Q111.2 13.1 112.4 12.8Q113.7 12.4 114.8 13Q115.9 13.6 116.4 14.8Q117 16.5 118.3 18.1Q119.5 19.7 121.1 21Q122.7 22.3 124.4 23.2Q125.6 23.8 126 25.1Q126.4 26.4 125.8 27.6Q125.2 28.8 123.8 29.3Q122.5 29.7 121.4 29Q120.4 28.4 119.2 27.5Q118.1 26.5 117.2 25.7Q117.3 26.1 117.4 26.7Q117.5 27.3 117.4 27.8Q117.4 33.7 115.8 38Q114.2 42.2 111.1 44.5Q108 46.8 103.6 46.8ZM123.5 17.7Q122.8 18.3 121.9 18.2Q121 18.1 120.4 17.4Q120 16.8 119.2 15.8Q118.3 14.8 117.8 14.1Q117.4 13.6 117.4 12.8Q117.5 11.9 118.2 11.3Q118.7 10.9 119.5 10.9Q120.3 10.9 120.9 11.3Q121.6 11.9 122.5 12.8Q123.4 13.8 123.9 14.6Q124.5 15.3 124.4 16.2Q124.3 17.1 123.5 17.7ZM128.1 13.5Q127.4 14.2 126.5 14.2Q125.6 14.2 124.9 13.5Q124.5 13 123.5 12.1Q122.6 11.2 121.9 10.5Q121.5 10 121.5 9.2Q121.5 8.4 122.1 7.7Q122.6 7.2 123.4 7.1Q124.1 7 124.8 7.5Q125.6 8 126.5 8.8Q127.5 9.6 128.1 10.4Q128.8 11.1 128.7 11.9Q128.7 12.8 128.1 13.5ZM144.6 47.1Q143.2 46.9 142.4 45.8Q141.6 44.7 141.8 43.4Q141.9 42 143 41.2Q144.1 40.4 145.4 40.6Q146.8 40.7 147.8 40.6Q148.8 40.5 149.4 39.7Q150.1 39 150.6 37.3Q151.1 35.6 151.5 32.7Q151.9 30 151.6 28.6Q151.3 27.3 150.2 26.8Q149.1 26.3 147.1 26.5Q145.5 32.1 143 37.3Q140.6 42.5 137.6 46.2Q136.7 47.2 135.4 47.4Q134.1 47.6 133 46.7Q131.9 45.9 131.8 44.5Q131.6 43.2 132.4 42.1Q134.8 39.3 136.9 35.4Q138.9 31.5 140.4 27.1Q139.3 27.2 138.1 27.3Q137 27.4 136 27.5Q134.6 27.7 133.5 26.8Q132.5 26 132.3 24.6Q132.2 23.3 133 22.2Q133.9 21.2 135.2 21Q136.9 20.8 138.7 20.7Q140.4 20.6 142.2 20.5Q142.6 18.6 142.8 16.9Q143.1 15.2 143.2 13.5Q143.3 12.1 144.3 11.2Q145.3 10.3 146.6 10.4Q148 10.5 148.9 11.5Q149.9 12.5 149.7 13.9Q149.3 16.9 148.7 20.2Q154.4 20.5 156.6 23.7Q158.7 26.9 157.9 33.6Q157.2 39.2 155.5 42.4Q153.9 45.5 151.2 46.5Q148.5 47.6 144.6 47.1ZM169.7 34Q168.5 34.6 167.2 34.2Q165.9 33.8 165.3 32.7Q164.5 31.4 163.4 29.8Q162.2 28.2 161 26.8Q159.8 25.3 158.8 24.3Q157.9 23.3 157.8 22Q157.7 20.7 158.6 19.7Q159.5 18.7 160.9 18.7Q162.3 18.6 163.2 19.6Q165.5 21.8 167.6 24.4Q169.6 27.1 171 29.5Q171.7 30.7 171.3 32Q170.9 33.3 169.7 34ZM176.9 47.4Q175.8 46.7 175.4 45.4Q175.1 44.1 175.8 42.9Q178.1 39 179.8 34Q181.5 28.9 182.3 23.8Q181.1 23.9 180 24Q178.9 24.1 177.9 24.1Q176.5 24.2 175.5 23.4Q174.5 22.5 174.4 21.2Q174.3 19.8 175.3 18.8Q176.2 17.8 177.5 17.8Q178.9 17.7 180.3 17.6Q181.7 17.5 183.1 17.3Q183.2 14.9 183.2 12.7Q183.2 11.3 184.1 10.3Q184.9 9.3 186.3 9.3Q187.6 9.2 188.6 10.1Q189.7 11 189.7 12.4Q189.7 14.2 189.6 16.4Q190.8 16.2 191.8 16.1Q193.1 15.7 194.3 16.4Q195.4 17.2 195.7 18.5Q196 19.8 195.2 20.9Q194.5 22 193.2 22.3Q192.3 22.5 191.2 22.7Q190.1 22.8 188.8 23Q188.2 27.1 187.2 31.4Q186.1 35.6 184.7 39.5Q183.2 43.3 181.4 46.3Q180.7 47.4 179.4 47.8Q178.1 48.1 176.9 47.4ZM207.7 46.6Q200.8 48.2 196 46.6Q191.2 45 189.3 41.2Q188.7 39.9 189.1 38.6Q189.4 37.3 190.6 36.7Q191.8 36.1 193.1 36.4Q194.4 36.8 195.1 38Q196.1 39.8 198.8 40.5Q201.5 41.2 206.3 40.2Q207.7 39.9 208.8 40.6Q209.9 41.4 210.2 42.7Q210.5 44 209.7 45.1Q209 46.2 207.7 46.6ZM205.5 30Q204.1 29.7 202.2 29.6Q200.4 29.5 198.4 29.5Q196.5 29.6 194.9 29.9Q193.5 30 192.5 29.3Q191.4 28.6 191.1 27.4Q190.9 26.1 191.6 25Q192.3 23.9 193.6 23.6Q195.7 23.2 198.1 23.1Q200.5 23 202.9 23.2Q205.2 23.4 207 23.8Q208.3 24.1 209 25.3Q209.6 26.4 209.3 27.7Q209 28.9 207.9 29.6Q206.7 30.3 205.5 30Z"/></defs><symbol id="headHow" viewBox="0 0 221.3 62"><use href="#headHowP" fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round"/><use href="#headHowP" fill="#3b1c08" stroke="#3b1c08" stroke-width="7" stroke-linejoin="round"/><use href="#headHowP" fill="#ffa400"/></symbol></svg>
+<div id="bg"></div><div id="bgDim"></div><div id="bgPattern"></div>
+
+<div id="app">
+  <div id="info">
+    <div class="box" id="scoreBox"><div class="lb">あんこ</div><div class="v" id="score">0</div></div>
+    <div class="box" id="movesBox"><div class="lb" id="movesLb">のこり</div><div class="v" id="moves">1:30</div></div>
+  </div>
+  <div id="boardWrap"><div id="board"></div><div id="combo"></div><div id="count"></div></div>
+  <div id="comboBar"><b></b><span></span></div>
+  <div id="msg">となりと入れかえて、3つ以上そろえよう</div>
+  <div id="powers"></div>
+  <div id="foot">
+    <button class="btn" id="quitBtn">やめる</button>
+  </div>
+</div>
+
+<div class="screen" id="titleScreen">
+  <div class="logo"><svg role="img" aria-label="たい焼きならべ"><use href="#logoStack"/></svg></div>
+  <div class="heroes" id="heroes"></div>
+  <div class="ctl">
+    <button class="start" id="startBtn">はじめる</button>
+    <button class="btn wide" id="howOpen">あそびかた</button>
+  </div>
+</div>
+
+<div class="screen sheet hide" id="howScreen">
+  <div class="head"><svg role="img" aria-label="あそびかた"><use href="#headHow"/></svg></div>
+  <div class="howText">
+    <p>同じたい焼きを縦か横に3つ以上ならべると消えます。となりどうしをスワイプするか、2つタップすると入れかえられます。</p>
+    <p>消すたびにあんこがもらえます。消えたあと、下のゲージが残っているうちに次をそろえると、れんさがつながってもらえるあんこがふえます。</p>
+    <p>同じたい焼きを<span id="needTxt">30</span>こ消すと下のボタンが使えるようになり、押すと盤にあるそのたい焼きがぜんぶ消えます。</p>
+  </div>
+  <button class="btn wide" id="howClose">もどる</button>
+</div>
+
+<script>
+'use strict';
+/* たい焼きアイランド「あそび場」用のコピー（12-25 森さん「あんこ0で遊べる台をついか」）。公開中の taiyaki-match/index.html 1.2.0 をもとにした。
+   じかん90秒・5種類だけ。消すたびにあんこがもらえ、れんさが続くほど増える。終わると島に取ったあんこを渡す。
+   公開中のならべの記録・ランキング・保存データにはさわらない。 */
+/* ===== 設定 ===== */
+const QS = new URLSearchParams(location.search);
+const ROWS = Math.min(9, Math.max(5, +QS.get('rows') || 8)); // 盤の縦の数
+const COLS = Math.min(9, Math.max(5, +QS.get('cols') || 7)); // 盤の横の数（8→7にして、たい焼きを大きく）
+const TIME_LIMIT = Math.max(5, +QS.get('time') || 90); // 「じかん」モードの秒数（確認用に ?time=秒 で変えられる）
+const COMBO_KEEP = 1500; // 消えて落ち終わってから、この時間（ミリ秒）のうちに次をそろえると、れんさがつながる
+const SWAP_MS = 170, POP_MS = 260;
+const COMBO_MAX = 10;   // 点数のかけ算は10れんさまで（それより先は×10のまま）
+// たい焼きの種類。本人がえらんだ5種類（2026-12-17）が標準
+const KINDS = [
+  {img:'t04', name:'にっこり'},
+  {img:'t15', name:'なみだ'},
+  {img:'t29', name:'抹茶'},
+  {img:'t08', name:'あまあま'},
+  {img:'t37', name:'おさんぽ'},
+];
+// たい焼きボタン：同じたい焼きを POWER_NEED こ消すと使える（確認用に ?need=数 で変えられる）。消した1こにつき POWER_POINT 点
+const POWER_NEED = Math.max(1, +(new URLSearchParams(location.search).get('need')) || 30); // 20から30へ（本人「1.5倍にして溜まりにくく」12-20）
+// もらえるあんこ（公開中の点数の10分の1）。3つで3、4つで6、5つで10、6つ以上は＋2ずつ。れんさの数をかける（10れんさまで）
+const POWER_POINT = 2;
+const RUN_POINT = {3:3, 4:6, 5:10};
+const runPoint = len => RUN_POINT[len] ?? (10 + (len-5)*2);
+
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* ===== 音 ===== */
+const Snd = (() => {
+  // 裏で流している YouTube などを止めないよう、ほかの音と混ざる種類にする（iPhone はマナーモードだと鳴らない）
+  try{ if(navigator.audioSession) navigator.audioSession.type = 'ambient'; }catch(e){}
+  let ctx = null, on = !!(parent.TI_mg && parent.TI_mg.sound()), bgm = null; // 音のオン・オフは島の音ボタンに合わせる
+  const ac = () => { if(!ctx){ try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(ctx && ctx.state==='suspended') ctx.resume(); return ctx; };
+  function tone(freq, dur, type='sine', vol=.18, slide=0, delay=0){
+    if(!on) return; const c = ac(); if(!c) return;
+    const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if(slide) o.frequency.exponentialRampToValueAtTime(freq*slide, t+dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.02);
+  }
+  function playBgm(){
+    if(!on) return;
+    if(!bgm){ bgm = new Audio('../sound/bgm.mp3'); bgm.loop = true; bgm.volume = .35; }
+    bgm.play().catch(()=>{});
+  }
+  return {
+    get on(){ return on; },
+    unlock(){ on = !!(parent.TI_mg && parent.TI_mg.sound()); if(on){ ac(); playBgm(); } },
+    stop(){ if(bgm) bgm.pause(); },
+    swap(){ tone(520, .07, 'triangle', .12, 1.4); },
+    bad(){ tone(220, .12, 'square', .07, .8); tone(180, .14, 'square', .06, .8, .09); },
+    pop(chain){ const b = 440 * Math.pow(1.122, Math.min(chain-1, 10)); tone(b, .12, 'triangle', .16, 1.5); tone(b*1.5, .1, 'sine', .08, 1.2, .04); },
+    land(){ tone(140, .06, 'sine', .08, .7); },
+    shuffle(){ for(let i=0;i<5;i++) tone(300+i*80, .06, 'triangle', .07, 1.2, i*.05); },
+    end(){ [523,659,784,1046].forEach((f,i)=>tone(f, .22, 'triangle', .14, 1, i*.12)); },
+  };
+})();
+
+/* ===== 盤のデータ ===== */
+let K = KINDS.length;                // 種類の数
+const TYPES = KINDS;                 // 5種類
+let grid = [];                       // grid[r][c] = {t, el}
+let score = 0, cleared = 0, playing = false, locked = true, ending = false, sel = null;
+let combo = 0, comboUntil = 0, pendings = [], startT = 0, lastAct = 0, hinted = false, loopT = 0;
+const now = () => performance.now();
+const settled = p => !!p && !p.popping && now() >= p.busyUntil; // 止まっていて、消えている途中でもない
+let charge = [];                     // charge[t] = その種類を消した数（ボタンを使うと0にもどる）
+const board = $('#board');
+const rnd = n => Math.floor(Math.random()*n);
+
+function cellSize(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell')) || 44; }
+function layout(){
+  // 画面の幅と高さを使い切る大きさにする（盤のまわりのほかの部品を実際に測って、残りを全部盤に回す）
+  const app = $('#app'), wrap = $('#boardWrap'), cs = getComputedStyle(app);
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const gap = parseFloat(cs.rowGap) || 0, RING = 7; // RING = 枠の外側の線（box-shadow）の太さ
+  const kids = [...app.children].filter(e => e !== wrap && !/absolute|fixed/.test(getComputedStyle(e).position) && getComputedStyle(e).display !== 'none');
+  const others = kids.reduce((a, e) => a + e.offsetHeight, 0) + gap * kids.length + 8; // 8 = 盤の上下のすきま
+  const chromeW = wrap.offsetWidth - board.offsetWidth + RING*2, chromeH = wrap.offsetHeight - board.offsetHeight;
+  const w = (Math.min(app.clientWidth, 480) - padX - chromeW) / COLS;
+  const h = (app.clientHeight - padY - others - chromeH - 2) / ROWS;
+  const cell = Math.max(28, Math.min(64, Math.floor(Math.min(w, h))));
+  const ds = document.documentElement.style;
+  ds.setProperty('--cell', cell + 'px'); ds.setProperty('--cols', COLS); ds.setProperty('--rows', ROWS);
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(grid[r] && grid[r][c]) place(grid[r][c], r, c, false);
+}
+function place(p, r, c, anim, dur=180){
+  const s = cellSize();
+  p.el.style.transition = anim ? `transform ${dur}ms cubic-bezier(.3,.1,.4,1)` : 'none';
+  p.el.style.transform = `translate(${c*s}px,${r*s}px)`;
+}
+function makePiece(t){
+  const el = document.createElement('div'); el.className = 'p';
+  el.innerHTML = `<img src="../../img/${TYPES[t].img}.png" alt="${TYPES[t].name}" draggable="false">`;
+  board.appendChild(el);
+  return {t, el, busyUntil:0, popping:false, popEnd:0, noCharge:false};
+}
+// 置いた瞬間にそろわない種類を選ぶ
+function safeType(r, c){
+  for(let i=0;i<20;i++){
+    const t = rnd(K);
+    if(c>=2 && grid[r][c-1] && grid[r][c-2] && grid[r][c-1].t===t && grid[r][c-2].t===t) continue;
+    if(r>=2 && grid[r-1][c] && grid[r-2][c] && grid[r-1][c].t===t && grid[r-2][c].t===t) continue;
+    return t;
+  }
+  return rnd(K);
+}
+function newBoard(){
+  board.innerHTML = '';
+  do{
+    grid = Array.from({length:ROWS}, () => Array(COLS).fill(null));
+    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) grid[r][c] = {t:safeType(r,c)};
+  }while(!findMove());
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const p = makePiece(grid[r][c].t); grid[r][c] = p; place(p, r, c, false); }
+}
+
+/* そろった列を探す。runs は列ごとの長さと場所、cells は消すマス */
+function findMatches(){
+  const runs = [], cells = new Set();
+  const scan = (get, isRow) => {
+    const A = isRow ? ROWS : COLS, B = isRow ? COLS : ROWS;
+    for(let a=0;a<A;a++){
+      let start = 0;
+      for(let b=1;b<=B;b++){
+        const cur = b<B ? get(a,b) : null, prev = get(a,start);
+        if(b<B && cur && prev && cur.t===prev.t) continue;
+        const len = b - start;
+        if(len>=3 && prev){
+          const list = [];
+          for(let k=start;k<b;k++){ const [r,c] = isRow ? [a,k] : [k,a]; list.push([r,c]); cells.add(r*COLS+c); }
+          runs.push({len, list});
+        }
+        start = b;
+      }
+    }
+  };
+  const g = (r,c) => settled(grid[r][c]) ? grid[r][c] : null; // 止まっているたい焼きだけでそろいを見る
+  scan((r,c)=>g(r,c), true);
+  scan((c,r)=>g(r,c), false);
+  return {runs, cells};
+}
+// 入れかえて1つでもそろう手があるか
+function findMove(){
+  const t = (r,c) => grid[r][c].t;
+  const lineAt = (r,c) => {
+    const v = t(r,c); let h = 1, k;
+    for(k=c-1;k>=0&&t(r,k)===v;k--) h++; for(k=c+1;k<COLS&&t(r,k)===v;k++) h++;
+    let w = 1;
+    for(k=r-1;k>=0&&t(k,c)===v;k--) w++; for(k=r+1;k<ROWS&&t(k,c)===v;k++) w++;
+    return h>=3 || w>=3;
+  };
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    for(const [dr,dc] of [[0,1],[1,0]]){
+      const r2 = r+dr, c2 = c+dc; if(r2>=ROWS||c2>=COLS) continue;
+      if(t(r,c)===t(r2,c2)) continue;
+      swapData(r,c,r2,c2);
+      const ok = lineAt(r,c) || lineAt(r2,c2);
+      swapData(r,c,r2,c2);
+      if(ok) return [[r,c],[r2,c2]];
+    }
+  }
+  return null;
+}
+function swapData(r1,c1,r2,c2){ const a = grid[r1][c1]; grid[r1][c1] = grid[r2][c2]; grid[r2][c2] = a; }
+
+/* ===== 演出 ===== */
+function sparks(r, c){
+  const s = cellSize();
+  for(let i=0;i<4;i++){
+    const d = document.createElement('div'); d.className = 'spark';
+    const a = Math.random()*Math.PI*2, dist = s*(.5+Math.random()*.5);
+    d.style.left = (c*s + s/2 - 5)+'px'; d.style.top = (r*s + s/2 - 5)+'px';
+    d.style.setProperty('--dx', Math.cos(a)*dist+'px'); d.style.setProperty('--dy', Math.sin(a)*dist+'px');
+    board.appendChild(d); setTimeout(()=>d.remove(), 520);
+  }
+}
+function gainText(r, c, txt){
+  const s = cellSize(), d = document.createElement('div'); d.className = 'gain'; d.textContent = txt;
+  d.style.left = (c*s + s/2)+'px'; d.style.top = (r*s + s/2)+'px';
+  board.appendChild(d); setTimeout(()=>d.remove(), 820);
+}
+function showCombo(n){
+  const el = $('#combo'); el.textContent = n + 'れんさ！';
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+}
+function bump(id){ const el = $(id); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+function updateInfo(){
+  $('#score').textContent = score.toLocaleString();
+  {
+    const left = startT ? Math.max(0, Math.ceil(timeLeft()/1000)) : TIME_LIMIT;
+    $('#movesLb').textContent = 'のこり';
+    $('#moves').textContent = Math.floor(left/60) + ':' + String(left%60).padStart(2,'0');
+    $('#movesBox').classList.toggle('low', left <= 10 && playing);
+  }
+}
+function clearHint(){ document.querySelectorAll('.p.hint').forEach(e=>e.classList.remove('hint')); }
+function select(p){
+  if(sel) sel.el.classList.remove('sel');
+  sel = p; if(sel) sel.el.classList.add('sel');
+}
+function posOf(p){
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(grid[r][c]===p) return [r,c];
+  return null;
+}
+function move(p, r, c, dur){ place(p, r, c, true, dur); p.busyUntil = now() + dur; }
+const timeLeft = () => TIME_LIMIT*1000 - (now() - startT);
+// 盤が止まっている（消えている途中・落ちている途中・入れかえ中のたい焼きがない）
+function isIdle(){
+  if(locked || pendings.length) return false;
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(!settled(grid[r][c])) return false;
+  return true;
+}
+
+/* ===== 入れかえ ===== */
+// となりどうしで、どちらも止まっているたい焼きなら入れかえる。落ちている間や、れんさの最中でもよい
+function trySwap(r1,c1,r2,c2){
+  if(!playing || locked || ending) return;
+  if(r2<0||r2>=ROWS||c2<0||c2>=COLS) return;
+  if(Math.abs(r1-r2) + Math.abs(c1-c2) !== 1) return;
+  const a = grid[r1][c1], b = grid[r2][c2];
+  if(!settled(a) || !settled(b)) return;
+  select(null); clearHint(); lastAct = now(); hinted = false;
+  swapData(r1,c1,r2,c2); move(a, r2, c2, SWAP_MS); move(b, r1, c1, SWAP_MS); Snd.swap();
+  a.noCharge = b.noCharge = false;
+  pendings.push({a, b, end: now() + SWAP_MS});
+  if(combo > 0) comboUntil = Math.max(comboUntil, now() + SWAP_MS + 60); // れんさ中の入れかえは、結果が出るまでれんさを切らない
+}
+// 入れかえが終わったら、そろったか見る。そろわなければ元にもどす
+function checkPendings(){
+  const t = now(), keep = [];
+  let cells = null;
+  for(const pd of pendings){
+    if(t < pd.end){ keep.push(pd); continue; }
+    if(pd.a.popping || pd.b.popping) continue;
+    const pa = posOf(pd.a), pb = posOf(pd.b);
+    if(!pa || !pb || Math.abs(pa[0]-pb[0]) + Math.abs(pa[1]-pb[1]) !== 1) continue;
+    if(!cells) cells = findMatches().cells;
+    if(cells.has(pa[0]*COLS+pa[1]) || cells.has(pb[0]*COLS+pb[1])) continue;
+    swapData(pa[0],pa[1],pb[0],pb[1]); move(pd.a, pb[0], pb[1], SWAP_MS); move(pd.b, pa[0], pa[1], SWAP_MS); Snd.bad();
+    if(combo < 2) $('#msg').textContent = 'そろわないので、もとにもどったよ';
+  }
+  pendings = keep;
+}
+
+/* ===== 消える・落ちる（時間で進む） ===== */
+function popRuns(runs, cells){
+  const t = now();
+  combo = (combo > 0 && t < comboUntil) ? combo + 1 : 1;
+  let gained = 0;
+  const chargeCells = new Set();
+  for(const run of runs){
+    const pts = runPoint(run.len) * Math.min(combo, COMBO_MAX); gained += pts;
+    const [r,c] = run.list[Math.floor(run.list.length/2)];
+    gainText(r, c, '+'+pts);
+    if(!run.list.some(([r,c]) => grid[r][c].noCharge)) run.list.forEach(([r,c]) => chargeCells.add(r*COLS+c));
+  }
+  score += gained; cleared += cells.size; bump('#scoreBox');
+  for(const k of cells){
+    const r = Math.floor(k/COLS), c = k%COLS, p = grid[r][c];
+    if(chargeCells.has(k)) charge[p.t] = (charge[p.t]||0) + 1; else p.noCharge = true;
+    p.popping = true; p.popEnd = t + POP_MS; p.el.classList.add('pop'); sparks(r,c);
+    if(p === sel) select(null);
+  }
+  comboUntil = Math.max(comboUntil, t + POP_MS + COMBO_KEEP);
+  if(combo >= 2) showCombo(combo);
+  $('#msg').textContent = combo>=2 ? `${combo}れんさ　+${gained}` : (runs.some(x=>x.len>=4) ? `${Math.max(...runs.map(x=>x.len))}つそろった！　+${gained}` : `+${gained}`);
+  Snd.pop(combo);
+  renderPowers(); updateInfo();
+  lastAct = t; hinted = false; clearHint();
+}
+// 空いたところへ上のたい焼きを落とし、上から新しいたい焼きを入れる。消えている途中のたい焼きは、その場でせき止める
+function gravity(ncCols){
+  const t = now(), moved = [], fresh = [];
+  for(let c=0;c<COLS;c++){
+    let w = ROWS-1;
+    for(let r=ROWS-1;r>=0;r--){
+      const p = grid[r][c];
+      if(!p) continue;
+      if(p.popping){ w = r-1; continue; }
+      if(w !== r){ grid[w][c] = p; grid[r][c] = null; moved.push([p, w, c, w-r]); if(ncCols.has(c)) p.noCharge = true; }
+      w--;
+    }
+    const empty = w+1;
+    for(let i=0;i<empty;i++){
+      const r = w - i, p = makePiece(rnd(K));
+      place(p, r - empty, c, false);
+      if(ncCols.has(c)) p.noCharge = true;
+      grid[r][c] = p; fresh.push([p, r, c, empty]);
+    }
+  }
+  if(fresh.length) void board.offsetWidth;
+  let last = t;
+  for(const [p, r, c, dist] of moved.concat(fresh)){
+    const dur = 110 + dist*55;
+    move(p, r, c, dur); last = Math.max(last, t + dur);
+  }
+  if(combo > 0) comboUntil = Math.max(comboUntil, last + COMBO_KEEP);
+  if(moved.length || fresh.length) setTimeout(() => { if(playing) Snd.land(); }, last - t);
+}
+function tick(){
+  if(!playing) return;
+  const t = now();
+  // 1) 消え終わったたい焼きをとりのぞいて、落とす
+  let removed = false; const ncCols = new Set();
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const p = grid[r][c];
+    if(p && p.popping && t >= p.popEnd){ p.el.remove(); if(p.noCharge) ncCols.add(c); grid[r][c] = null; removed = true; }
+  }
+  if(removed) gravity(ncCols);
+  // 2) 入れかえの結果を見る
+  if(pendings.length) checkPendings();
+  // 3) そろった列を消す
+  const {runs, cells} = findMatches();
+  if(cells.size) popRuns(runs, cells);
+  // 4) れんさが切れたか
+  const active = !isIdle();
+  if(combo > 0 && t >= comboUntil && !anyFalling()){ combo = 0; }
+  const bar = $('#comboBar');
+  if(combo > 0){
+    bar.classList.add('on');
+    const f = anyFalling() ? 1 : Math.max(0, Math.min(1, (comboUntil - t) / COMBO_KEEP));
+    bar.firstElementChild.style.width = (f*100) + '%';
+    bar.lastElementChild.textContent = combo >= 2 ? combo + 'れんさ中' : 'れんさのチャンス';
+  } else bar.classList.remove('on');
+  // 5) 時間
+  if(true && !ending && timeLeft() <= 0){
+    ending = true; select(null); clearHint();
+    const el = $('#combo'); el.textContent = 'そこまで！'; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    $('#msg').textContent = 'そこまで！';
+  }
+  updateInfo();
+  // 6) 盤が止まっているとき：終わり、まぜなおし、ヒント
+  if(!active && !locked){
+    if(ending){ playing = false; setTimeout(endGame, 500); return; }
+    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) grid[r][c].noCharge = false;
+    if(!findMove()){ shuffle(); }
+    else if(!hinted && t - lastAct > 6000){ hinted = true; findMove().forEach(([r,c]) => grid[r][c].el.classList.add('hint')); }
+  }
+  loopT = setTimeout(tick, 33);
+}
+// 消えている途中・落ちている途中のたい焼きがあるか（入れかえ中はのぞく）
+function anyFalling(){
+  const t = now(), sw = new Set(pendings.flatMap(pd => [pd.a, pd.b]));
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const p = grid[r][c]; if(!p || p.popping || (t < p.busyUntil && !sw.has(p))) return true; }
+  return false;
+}
+
+/* ===== たい焼きボタン ===== */
+function renderPowers(){
+  const box = $('#powers');
+  if(box.children.length !== K){
+    box.innerHTML = '';
+    for(let t=0;t<K;t++){
+      const b = document.createElement('button');
+      b.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle class="in" cx="30" cy="30" r="25.5"/><circle cx="30" cy="30" r="26"/><circle class="g" cx="30" cy="30" r="26" pathLength="100"/></svg><img src="../../img/${TYPES[t].img}.png" alt="${TYPES[t].name}" draggable="false">`;
+      b.onclick = () => usePower(t);
+      box.appendChild(b);
+    }
+  }
+  [...box.children].forEach((b, t) => {
+    const n = Math.min(POWER_NEED, charge[t]||0), ready = n >= POWER_NEED;
+    b.classList.toggle('ready', ready);
+    b.disabled = !ready;
+    b.setAttribute('aria-label', `${TYPES[t].name}を消すボタン　${n}/${POWER_NEED}`);
+    const g = b.querySelector('.g');
+    g.style.strokeDashoffset = 100 - n / POWER_NEED * 100; g.style.opacity = n ? 1 : 0; // 0こなら、丸い線のはしも出さない
+  });
+}
+function usePower(t){
+  if(!playing || locked || ending || (charge[t]||0) < POWER_NEED) return;
+  const list = [];
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const p = grid[r][c]; if(p && p.t === t && !p.popping) list.push([r,c]); }
+  if(!list.length){ $('#msg').textContent = `いまは盤に${TYPES[t].name}がないよ`; return; }
+  select(null); clearHint(); lastAct = now(); hinted = false;
+  charge[t] = 0; renderPowers();
+  const gained = list.length * POWER_POINT;
+  score += gained; cleared += list.length; updateInfo(); bump('#scoreBox');
+  $('#msg').textContent = `${TYPES[t].name}を${list.length}こ消した！　+${gained}`;
+  Snd.pop(3);
+  const end = now() + 300;
+  list.forEach(([r,c]) => { const p = grid[r][c]; p.popping = true; p.popEnd = end; p.noCharge = true; p.el.classList.add('pop'); sparks(r,c); });
+  gainText(ROWS/2-.5, COLS/2-.5, '+'+gained);
+}
+
+async function shuffle(){
+  locked = true; select(null); clearHint();
+  $('#msg').textContent = '動かせる手がないので、まぜなおすね';
+  Snd.shuffle();
+  const all = grid.flat();
+  all.forEach(p => { p.el.style.transition = 'transform .25s, opacity .25s'; p.el.style.opacity = '0'; });
+  await sleep(260);
+  if(!playing) return;
+  all.forEach(p => p.el.remove());
+  newBoard();
+  board.querySelectorAll('.p').forEach(e => { e.style.opacity = '0'; });
+  void board.offsetWidth;
+  board.querySelectorAll('.p').forEach(e => { e.style.transition = 'opacity .25s'; e.style.opacity = '1'; });
+  await sleep(260);
+  locked = false; lastAct = now();
+}
+
+/* ===== 操作：スワイプ、またはタップで2つえらぶ ===== */
+let drag = null, cur = null;
+function cellAt(e){
+  const rect = board.getBoundingClientRect(), s = rect.width / COLS;
+  const c = Math.floor((e.clientX - rect.left)/s), r = Math.floor((e.clientY - rect.top)/s);
+  if(r<0||r>=ROWS||c<0||c>=COLS) return null;
+  return [r,c];
+}
+const canTouch = () => playing && !locked && !ending;
+// 盤の上の指の動きは、ページのスクロールやブラウザの操作に使わせない（入れかえはpointerで読む）
+board.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
+board.addEventListener('touchmove', e => e.preventDefault(), {passive:false});
+board.addEventListener('pointerdown', e => {
+  if(!canTouch()) return;
+  const rc = cellAt(e); if(!rc) return;
+  drag = {r:rc[0], c:rc[1], x:e.clientX, y:e.clientY, moved:false};
+  board.setPointerCapture?.(e.pointerId);
+});
+board.addEventListener('pointermove', e => {
+  if(!drag || drag.moved) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, th = board.getBoundingClientRect().width / COLS * .35;
+  if(Math.max(Math.abs(dx), Math.abs(dy)) < th) return;
+  drag.moved = true;
+  const [dr,dc] = Math.abs(dx) > Math.abs(dy) ? [0, Math.sign(dx)] : [Math.sign(dy), 0];
+  trySwap(drag.r, drag.c, drag.r+dr, drag.c+dc);
+});
+board.addEventListener('pointerup', () => {
+  if(!drag) return;
+  const d = drag; drag = null;
+  if(d.moved || !canTouch()) return;
+  tapCell(d.r, d.c);
+});
+board.addEventListener('pointercancel', () => { drag = null; });
+// タップ（Enter）したマス：2つめがとなりなら入れかえ、離れていたらえらび直す
+function tapCell(r, c){
+  const p = grid[r][c]; if(!p || p.popping) return;
+  if(sel && sel !== p){
+    const sp = posOf(sel);
+    if(sp && Math.abs(sp[0]-r) + Math.abs(sp[1]-c) === 1){ trySwap(sp[0], sp[1], r, c); return; }
+  }
+  select(sel === p ? null : p);
+  cur = [r, c];
+}
+
+/* キーボード：矢印でカーソル、Enterかスペースでえらぶ。えらんだあと、となりのマスでEnterを押すと入れかえ。数字キーでたい焼きボタン */
+function showCur(){ document.querySelectorAll('.p.cur').forEach(e=>e.classList.remove('cur')); if(cur && grid[cur[0]] && grid[cur[0]][cur[1]]) grid[cur[0]][cur[1]].el.classList.add('cur'); }
+addEventListener('keydown', e => {
+  if(!playing) { if((e.key==='Enter'||e.key===' ') && !$('#titleScreen').classList.contains('hide')){ e.preventDefault(); startGame(); } return; }
+  if(/^[1-8]$/.test(e.key) && +e.key <= K){ e.preventDefault(); usePower(+e.key - 1); return; }
+  const dir = {ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+  if(!dir && e.key!=='Enter' && e.key!==' ') return;
+  e.preventDefault();
+  if(!canTouch()) return;
+  if(!cur) cur = [Math.floor(ROWS/2), Math.floor(COLS/2)];
+  if(dir) cur = [Math.min(ROWS-1,Math.max(0,cur[0]+dir[0])), Math.min(COLS-1,Math.max(0,cur[1]+dir[1]))];
+  else tapCell(cur[0], cur[1]);
+  showCur();
+});
+
+/* ===== 画面の切りかえ ===== */
+function renderTitle(){
+  $('#heroes').innerHTML = TYPES.map(k=>`<img src="../../img/${k.img}.png" alt="${k.name}">`).join('');
+}
+function startGame(){
+  Snd.unlock();
+  clearTimeout(loopT);
+  score = 0; cleared = 0; playing = true; locked = false; ending = false; sel = null; charge = [];
+  combo = 0; comboUntil = 0; pendings = []; hinted = false; startT = 0; lastAct = now();
+  locked = true; // 3・2・1のカウントのあいだは盤にさわれない。時間もまだ減らない
+  $('#powers').innerHTML = '';
+  document.body.classList.remove('onTitle');
+  $('#titleScreen').classList.add('hide');
+  $('#msg').textContent = 'となりと入れかえて、3つ以上そろえよう';
+  renderPowers(); layout(); newBoard(); locked = true; updateInfo();
+  parent.TI_mg && parent.TI_mg.busy(GAME_ID, true);
+  countdown();
+}
+// スタート前の3・2・1。おわったら時間を動かしはじめる
+let cdId = 0;
+function countdown(){
+  const id = ++cdId, el = $('#count');
+  const show = (txt, go) => { el.innerHTML = `<span class="${go ? 'go' : ''}">${txt}</span>`; };
+  el.classList.add('on');
+  const step = n => {
+    if(id !== cdId || !playing) return;
+    if(n > 0){ show(n); Snd.swap(); setTimeout(() => step(n-1), 900); return; }
+    show('スタート！', true); Snd.shuffle();
+    startT = now(); lastAct = startT; locked = false; updateInfo(); tick();
+    setTimeout(() => { if(id === cdId) el.classList.remove('on'); }, 550);
+  };
+  step(3);
+}
+function stopCountdown(){ cdId++; $('#count').classList.remove('on'); }
+// 終わり：取ったあんこを島に渡す。島が台の画面に数字を出し、そのあと TI_again で始めの画面に戻す
+function endGame(){
+  playing = false; clearTimeout(loopT); clearHint(); select(null); stopCountdown();
+  $('#comboBar').classList.remove('on');
+  updateInfo(); Snd.end(); Snd.stop();
+  if(parent.TI_mg) parent.TI_mg.end(GAME_ID, score); else toTitle();
+}
+function toTitle(){
+  playing = false; clearTimeout(loopT); clearHint(); stopCountdown();
+  $('#comboBar').classList.remove('on');
+  document.body.classList.add('onTitle');
+  $('#titleScreen').classList.remove('hide');
+  renderTitle();
+}
+window.TI_again = toTitle;
+
+const GAME_ID = 'G01';
+$('#startBtn').onclick = startGame;
+const backToTitle = id => () => { $(id).classList.add('hide'); $('#titleScreen').classList.remove('hide'); };
+$('#howOpen').onclick = () => { $('#titleScreen').classList.add('hide'); $('#howScreen').classList.remove('hide'); };
+$('#howClose').onclick = backToTitle('#howScreen');
+// 遊んでいる途中の「やめる」は、そこまでに取ったあんこをもらって終える
+$('#quitBtn').onclick = () => { if(playing && !locked) endGame(); };
+addEventListener('resize', layout);
+$('#needTxt').textContent = POWER_NEED;
+renderTitle(); updateInfo();
+</script>
+</body>
+</html>

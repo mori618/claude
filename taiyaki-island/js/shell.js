@@ -74,7 +74,7 @@ function drawWallet(){
 /* ===== 島マップ ===== */
 const FILTERS=[['now','今遊べる'],['skill','腕試し'],['luck','運試し'],['short','30秒以内'],['new','未体験']];
 let mapArea='all', mapF=new Set();
-function minPrice(m){ return Math.min(...(m.prices||[0])); }
+function minPrice(m){ return m.prices?.length?Math.min(...m.prices):0; }
 function pass(m){
   for(const f of mapF){
     if(f==='now'&&minPrice(m)>TI.S.hand) return false;
@@ -91,7 +91,7 @@ function cardHTML(m){
   return `<div class="mCard ${TI.AREAS[m.area].theme}" data-id="${m.id}">
     <img src="${IMG(m.img||TI.AREAS[m.area].img)}"><div class="mi">
     <div class="mn"><span class="no">${m.no||''}</span>${m.name}</div>
-    <div class="mt"><span>${priceTxt(m)}あんこ</span><span>${m.sec?'約'+m.sec+'秒':''}</span><span class="${m.kind}">${m.kind==='skill'?'腕試し':'運試し'}</span></div>
+    <div class="mt"><span>${priceTxt(m)||0}あんこ</span><span>${m.sec?'約'+m.sec+'秒':''}</span><span class="${m.kind}">${m.kind==='skill'?'腕試し':'運試し'}</span></div>
     <div class="mm">${pend?'<b>前回の続き</b>':'最大 '+(typeof m.maxPay==='number'?fmt(m.maxPay):m.maxPay||'変動')}${TI.S.played[m.id]?'':'<i>未体験</i>'}</div></div>
     <button class="star ${fav?'on':''}" data-star aria-label="お気に入り"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button></div>`;
 }
@@ -163,7 +163,7 @@ function openMachine(id,dir=0){
   $('#dots').innerHTML=ms.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('');
   const st=$('#stage'); st.innerHTML=''; st.scrollTop=0; st.classList.remove('slideL','slideR'); void st.offsetWidth; if(dir) st.classList.add(dir>0?'slideL':'slideR');
   m.mount(st);
-  checkBroke();
+  if(minPrice(m)>0) checkBroke(); // あそび場の台はあんこ0でも遊べるので、開店準備を出さない
 }
 function step(d){ if(!TI.area||TI.cur?.busy?.()||TI.S.pend) return; const ms=areaMachines(TI.area); const i=(ms.indexOf(TI.cur)+d+ms.length)%ms.length; openMachine(ms[i].id,d); }
 
