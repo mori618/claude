@@ -219,12 +219,12 @@ const KINDS = [
 // たい焼きボタン：同じたい焼きを POWER_NEED こ消すと使える（確認用に ?need=数 で変えられる）。消した1こにつき POWER_POINT 点
 const POWER_NEED = Math.max(1, +(new URLSearchParams(location.search).get('need')) || 30); // 20から30へ（本人「1.5倍にして溜まりにくく」12-20）
 // もらえるあんこ。たい焼きランの1分あたりに合わせた（12-25 森さん「ランと並べで、あんこ取得の効率が違いすぎるな」）
-// 1列そろえて 3つで0.5、4つで1、5つで1.5、6つ以上は＋0.5ずつ。れんさが続くと COMBO_STEP ずつ増え、COMBO_CAP 倍まで。
+// 1列そろえて 3つで0.5、4つで1、5つで1.5、6つ以上は＋0.5ずつ。
+// れんさが続くほど増える（12-25 森さん「コンボ繋げばたくさんに」）: 11れんさまでは1つごとに＋0.15倍、そのあとも1つごとに＋0.03倍
 // 1より小さい分はためておき、1になったら手持ちの数に足す（earn）
 const POWER_POINT = 0.25;
 const RUN_POINT = {3:0.5, 4:1, 5:1.5};
-const COMBO_STEP = 0.5, COMBO_CAP = 3;
-const comboMult = n => Math.min(1 + (n-1)*COMBO_STEP, COMBO_CAP);
+const comboMult = n => 1 + 0.15*Math.min(n-1, 10) + 0.03*Math.max(0, n-11);
 const runPoint = len => RUN_POINT[len] ?? (1.5 + (len-5)*0.5);
 let frac = 0;
 function earn(x){ frac += x; const w = Math.floor(frac + 1e-9); frac -= w; score += w; return w; }

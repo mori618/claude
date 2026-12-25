@@ -118,6 +118,8 @@ canvas{display:block;width:100%;height:100%}
    公開中のランの記録・見た目・BGMの設定（localStorage）にはさわらない。 */
 const GAME_ID='G02',ISLAND=parent!==window&&parent.TI_mg;
 const SOUND_ON=()=>!!(ISLAND&&parent.TI_mg.sound()); // 音のオン・オフは島の音ボタンに合わせる
+// あんこ1個の値うち。1,000m走るごとに1ずつ上がる（12-25 森さん「ラン　後半の方があんこ多く」）。右上の数も手持ちに入る数もこの合計
+const ANKO_STEP_M=1000,ankoVal=()=>1+Math.floor(st.dist/ANKO_STEP_M);
 const LANE=1.5, ROADW=LANE*3+1.2;
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]]; // x,z  dir+1 = 右折
 const $=id=>document.getElementById(id);
@@ -269,7 +271,7 @@ function grabNear(back,fwd,lo,hi,air){let n=0;const list=[[st.seg,0]];if(st.seg.
     for(const o of s.obs){if(o.type!=='anko'||o.got)continue;const dd=o.d+off-st.d;if(dd<-back||dd>fwd)continue;
       const hh=(o.h||0.6)+dB-st.y;if(hh<lo||hh>hi)continue;
       const gh=groundAt(s,o.d,o.lane);if(air!==((gh===null?-9:gh)<(o.h||0.6)-1.0))continue;
-      o.got=true;st.anko++;if(!st.fever)st.fevA++;else st.fevGot=(st.fevGot||0)+1;n++;
+      o.got=true;st.anko+=ankoVal();if(!st.fever)st.fevA++;else st.fevGot=(st.fevGot||0)+ankoVal();n++;
       sucks.push({m:o.mesh,from:o.mesh.position.clone(),t:0,dur:0.18+Math.min(n,10)*0.02});}}
   if(n){snd('anko');bump('akp');}return n;}
 function ringFx(pos,flat,color,r1){const m=new THREE.Mesh(new THREE.RingGeometry(0.42,0.6,40),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));
@@ -1056,7 +1058,7 @@ function step(dt){
       if(o.mv){moverHit(o);if(!st.alive)break;continue;}
       if(Math.abs(o.d-st.d)>0.6)continue;
       if(o.type==='anko'){
-        if(!o.got&&Math.abs(o.lane-st.laneX)<0.5&&Math.abs(st.y+0.62-(o.h||0.6))<0.8){o.got=true;o.mesh.visible=false;st.anko++;if(!st.fever)st.fevA++;else st.fevGot=(st.fevGot||0)+1;snd('anko');emit(TEX.star,o.mesh.position,4,{size:.3,spread:2,up:2,life:.4});bump('akp');}
+        if(!o.got&&Math.abs(o.lane-st.laneX)<0.5&&Math.abs(st.y+0.62-(o.h||0.6))<0.8){o.got=true;o.mesh.visible=false;st.anko+=ankoVal();if(!st.fever)st.fevA++;else st.fevGot=(st.fevGot||0)+ankoVal();snd('anko');emit(TEX.star,o.mesh.position,4,{size:.3,spread:2,up:2,life:.4});bump('akp');}
         continue;
       }
       if(o.type==='glass'){
