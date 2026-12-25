@@ -62,6 +62,7 @@ TI.result=function(st,{pay,again}){
   let done=false;
   const end=()=>{ if(done) return; done=true; fx.remove(); block.remove(); if(st.isConnected) again&&again(); };
   block.onpointerdown=e=>{ e.preventDefault(); end(); };
+  if(TI.DEV&&TI.DEV.fx){ fx.classList.add('v-'+TI.DEV.fx); return; } // 確認用ページだけ：演出を出したままにして案を見比べる
   setTimeout(end,win?1600:1000);
 };
 
@@ -163,6 +164,7 @@ function openMachine(id,dir=0){
   $('#dots').innerHTML=ms.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('');
   const st=$('#stage'); st.innerHTML=''; st.scrollTop=0; st.classList.remove('slideL','slideR'); void st.offsetWidth; if(dir) st.classList.add(dir>0?'slideL':'slideR');
   m.mount(st);
+  if(TI.DEV&&TI.DEV.fx) setTimeout(()=>TI.result(st,{pay:TI.DEV.pay}),900); // 確認用ページだけ：?fx=案&pay=数 で終わりの演出を見る
   if(minPrice(m)>0) checkBroke(); // あそび場の台はあんこ0でも遊べるので、開店準備を出さない
 }
 function step(d){ if(!TI.area||TI.cur?.busy?.()||TI.S.pend) return; const ms=areaMachines(TI.area); const i=(ms.indexOf(TI.cur)+d+ms.length)%ms.length; openMachine(ms[i].id,d); }
@@ -289,7 +291,7 @@ function boot(){
   // 確認用ページだけ：?anko=N で手持ちを置きかえて試せる（本番のドメインでは効かない）
   if(q.get('anko')&&/^(preview-|localhost)/.test(location.hostname)){ const n=+q.get('anko'); if(n>=0&&n<=1e7){ TI.S.hand=Math.floor(n); TI.save(); setAnko(TI.S.hand,false); } }
   // 確認用ページだけ：?lk=x100 などで新作スロットの次の結果を決めて演出を試せる
-  TI.DEV=/^(preview-|localhost)/.test(location.hostname)?{lk:q.get('lk')}:{};
+  TI.DEV=/^(preview-|localhost)/.test(location.hostname)?{lk:q.get('lk'),fx:q.get('fx'),pay:+q.get('pay')||570}:{};
   if(q.get('m')&&TI.machines.some(m=>m.id===q.get('m'))) openMachine(q.get('m'));
   else if(q.get('v')==='led') showLedger(); else if(q.get('v')==='bank'){ renderIsland(); showBank(); } else renderIsland();
 }

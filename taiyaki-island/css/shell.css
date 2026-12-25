@@ -77,6 +77,12 @@ body[data-view=game] #bottom{display:none}
 .endFx b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(44px,15vw,72px);line-height:1.15;color:var(--gold);-webkit-text-stroke:3px #6d0a1e;paint-order:stroke fill;background:#2a0b18;border:3px solid var(--gold);border-radius:18px;padding:6px 22px;animation:pop .35s}
 .endFx img{width:34%;max-width:130px;animation:pop .35s}
 @keyframes endIn{from{opacity:0}}
+/* 確認用の案（?fx=a|b|c）。森さんが選んだら1つだけ残して消す */
+.endFx.v-a b{color:#3b1208;-webkit-text-stroke:0;background:#fff6e2;border:4px solid #3b1208;border-radius:14px;padding:4px 26px}
+.endFx.v-b{background:none}
+.endFx.v-b b{width:100%;text-align:center;border:0;border-radius:0;border-top:3px solid var(--gold);border-bottom:3px solid var(--gold);background:rgba(42,11,24,.92);-webkit-text-stroke:0;padding:8px 0}
+.endFx.v-c{background:rgba(20,6,14,.72)}
+.endFx.v-c b{background:none;border:0;padding:0;-webkit-text-stroke:0;color:#fff;font-size:clamp(56px,20vw,96px)}
 
 /* 銀行 */
 .dlg.bank .bk{display:flex;gap:8px;margin:4px 0 12px}
