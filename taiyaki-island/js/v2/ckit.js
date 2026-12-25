@@ -139,7 +139,7 @@ function casinoTable(o){
     else { Snd.lose(); ctx.msg(`${said||'はずれ'}`); await sleep(1300); }
     if(!ctx.alive()) return;
     busy=false; cc.lock(false);
-    TI.result(st,{bet,pay:fin,face:fin>bet?(o.dealer||'t30'):'t15',title:fin>bet?`＋${fmt(fin-bet)}`:undefined,tip:o.tip,again:()=>{ o.idle&&o.idle(ctx); cc.draw(); }});
+    TI.result(st,{pay:fin,again:()=>{ o.idle&&o.idle(ctx); cc.draw(); }});
   }
   async function extend(bet,payout){
     const net=payout-bet;
@@ -169,7 +169,7 @@ function casinoTable(o){
 }
 
 /* 手順のある卓（C04〜C08）の枠。掛け金を決めて「配る」、そのあと卓ごとの行動ボタン（acts）で進める。
-   o.run(ctx,bet) が最後に {pay,said,tip} を返す。途中で離れたときのために ctx.hold(pay) で「いま止めたらの払出」を保存する */
+   o.run(ctx,bet) が最後に {pay,said} を返す。途中で離れたときのために ctx.hold(pay) で「いま止めたらの払出」を保存する */
 v2css('ckActsCss',`
 .ck .acts{width:100%;display:none;gap:8px;flex:none;margin-top:auto}
 .ck.playing .acts:not(:empty){display:flex}.ck.playing .acts:not(:empty)~.ctl{display:none}
@@ -240,7 +240,7 @@ function casinoCustom(o){
     else { Snd.lose(); ctx.msg(r.said||'負け'); await sleep(1300); }
     if(!ctx.alive()) return;
     busy=false; cc.lock(false); q('.machine').classList.remove('playing');
-    TI.result(st,{bet:total,pay:fin,face:fin>total?(o.dealer||'t30'):'t15',title:fin>total?`＋${fmt(fin-total)}`:undefined,tip:r.tip||o.tip,again:()=>{ o.idle&&o.idle(ctx); cc.draw(); }});
+    TI.result(st,{pay:fin,again:()=>{ o.idle&&o.idle(ctx); cc.draw(); }});
   }
   async function extend(bet,payout){
     const net=payout-bet;

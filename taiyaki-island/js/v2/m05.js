@@ -144,9 +144,7 @@ function settle(p){
   busy=false; crs.lock(false); best(); phase='idle';
   q('[data-go]').disabled=false; q('[data-go] span').textContent='開店';
   if(pay>=bet*1.2) celebrate(pay,bet/3,q('[data-cs]'));
-  const tip=p>=11?'満点。セットも決めました。':p>=8?'焼き芋が2つ並ぶ回は15秒では焼けません。前の回の余った時間に1つ作り置きしておきます。':
-    '上の「次の回の注文」を見て、時間が余った回に1品だけ作り置きすると、きつい回に間に合います。';
-  TI.result(st,{bet,pay,tip,title:`${p}点`,face:p>=10?'t08':p>=8?'t02':'t15',again:()=>render()});
+  TI.result(st,{pay,again:()=>render()});
 }
 TI.add({id:ID,no:'M05',area:'M',name:'百鬼夜市の屋台番',img:'t24',sec:80,kind:'skill',prices:V2.MPRICES,maxPay:700,
   mount(x){ st=x; busy=false; render(); },

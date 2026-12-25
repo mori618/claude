@@ -33,7 +33,7 @@ smallMachine({id:'S12',no:'S12',name:'焼きたてたい焼き',img:'t02',btnImg
   idle(ctx){ ctx.hud(''); const t=ctx.q('[data-ty]'); t.src=IMG('t00'); t.style.filter=''; ctx.q('[data-left]').querySelectorAll('img').forEach(i=>{ i.className=''; i.src=IMG('t00'); }); },
   async play(ctx){
     const W=WIN[ctx.idx], ty=ctx.q('[data-ty]'), ring=ctx.q('[data-ring]'), sm=ctx.q('[data-sm]'), ch=ctx.q('[data-ch]'), lf=ctx.q('[data-left]').querySelectorAll('img');
-    let okN=0, ngN=0, errs=[];
+    let okN=0, ngN=0;
     for(let k=0;k<3;k++){
       ty.src=IMG('t00'); ty.style.filter='brightness(1.6) saturate(.2) sepia(.2)'; ring.classList.remove('go'); ch.src=IMG('t03');
       ctx.msg(`${k+1}個目　型のふちが光ったら返す`); ctx.btn('返す');
@@ -58,15 +58,12 @@ smallMachine({id:'S12',no:'S12',name:'焼きたてたい焼き',img:'t02',btnImg
       else { ty.classList.remove('flip'); void ty.offsetWidth; ty.classList.add('flip'); setTimeout(()=>{ ty.style.filter=res==='raw'?'brightness(1.4) saturate(.4)':''; ty.src=IMG(ok?'t02':'t24'); },220); }
       ok?okN++:ngN++; ctx.chip(k,ok);
       lf[k].className=ok?'ok':'ng'; lf[k].src=IMG(ok?'t02':res==='burn'?'t23':'t24');
-      if(tap!=null) errs.push(tap<g0?-(g0-tap):tap>g0+W?tap-(g0+W):0);
       ctx.pop(ok?'焼き頃！':res==='raw'?'まだ生焼け':'こげた…',ok);
       ch.src=IMG(ok?'t04':'t14');
       if(!await ctx.wait(1000)) return {};
     }
     const ok=okN>=2;
-    const early=errs.filter(e=>e<0).length, late=errs.filter(e=>e>0).length;
-    return {ok,pay:PAY[okN],face:ok?'t02':'t23',
-      tip:ok?(okN===3?'3個とも焼き頃でした。':'3個とも焼き頃に返すと400です。'):early>late?'早めに返しすぎています。湯気が見えてから一呼吸待って。':'返すのが遅れています。湯気が出たら構えておきましょう。'};
+    return {ok,pay:PAY[okN]};
   },
 });
 })();

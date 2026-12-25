@@ -116,7 +116,7 @@ async function go(){
   sky(null);
   busy=false; cc.go('乗る'); drawJP();
   msg(fin>0?`${KNAME[r.k]} ${fmt(fin)}`:'くもりで何も見えなかった。次のゴンドラへ',fin>COST);
-  if(r.k==='jp'||r.k==='unkai') TI.result(st,{bet:COST,pay:fin,face:fin>COST?'t08':'t15',title:r.k==='jp'?'ジャックポット':undefined,tip:'ジャックポットは平均1,000回に1回。表示が大きいほど1回あたりの期待値が上がります。',again:()=>{}});
+  if(r.k==='jp'||r.k==='unkai') TI.result(st,{pay:fin,again:()=>{}});
 }
 TI.add({id:ID,no:'J01',area:'J',name:'天空の大観覧車',img:'t29',sec:25,kind:'luck',prices:[COST],maxPay:'JP',
   mount(s){ st=s; busy=false; render(); },

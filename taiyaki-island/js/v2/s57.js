@@ -62,7 +62,7 @@ smallMachine({id:'S57',no:'S57',name:'こげたいの宝箱',img:'t23',btnImg:'t
     const ok=pay>0; if(!ok){ kp.src=IMG('t35'); ctx.msg('宝はなかった'); }
     if(!await ctx.wait(ok?600:1200)) return {};
     kp.src=IMG('t23');
-    return {ok,pay,face:ok?'t04':'t35',tip:ok?'':'宝は2つの箱に入っています。100入れるごとに開けられる箱が1つ増えます。'};
+    return {ok,pay};
   },
 });
 })();

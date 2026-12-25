@@ -101,7 +101,7 @@ async function play(){
   if(payout>bet){ celebrate(payout,bet,q('.wheelBox')); msg(`${n}　当たり！ 総払出 ${fmt(payout)}`,true); await sleep(900); fin=await extend(bet,payout); }
   else { Snd.lose(); msg(`${n}${n===0?'（緑）':''}　はずれ`); await sleep(1300); }
   busy=false; q('[data-go]').disabled=false; amt=100; draw();
-  TI.result(st,{bet,pay:fin,face:fin>bet?'t30':'t15',title:fin>bet?`＋${fmt(fin-bet)}`:undefined,tip:pick==='n'?'番号は1/37。0も同じ確率で選べます。':'赤黒は0（緑）が出ると負け。長く遊ぶと還元は97.3%です。',again:()=>{}});
+  TI.result(st,{pay:fin,again:()=>{}});
 }
 async function extend(bet,payout){
   const net=payout-bet;

@@ -3,7 +3,7 @@
    入れたあんこが多いほど遊びが有利になる（100ごとに1段。段の数は prices の数）。報酬は台ごとに play が決め、入れた額では変わらない。
    o = {id,no,name,img,sec,kind,prices:[段ごとの額],note(p,k)（その段で有利になること）,maxPay,
         scene(ctx)→html（.paper の中身）, idle(ctx)（待機の盤面。段が変わったときも呼ぶ）, ready(ctx)→まだ始められない理由,
-        play(ctx)→{ok,pay,tip,face}, how:html, go:'スタート', rounds:3 } */
+        play(ctx)→{ok,pay}, how:html, go:'スタート', rounds:3 } */
 'use strict';
 v2css('kitCss',`
 .sm .paper{display:flex;flex-direction:column}
@@ -78,7 +78,7 @@ function smallMachine(o){
     busy=true; crs.lock(true); press=null; ctx.data={}; const t0=Date.now();
     if(o.rounds) ctx.chips(o.rounds);
     let r;
-    try{ r=await o.play(ctx); }catch(err){ console.error(err); r={ok:false,tip:'うまく動かなかったので、不成功として精算しました。'}; }
+    try{ r=await o.play(ctx); }catch(err){ console.error(err); r={ok:false}; }
     if(!ctx.alive()) return;
     press=null;
     // 報酬の出し方は台ごとに決める（play が返す r.pay）。入れたあんこの額では変わらない
@@ -88,7 +88,7 @@ function smallMachine(o){
     TI.finish(ID,bet,pay,{skill:o.kind==='luck'?undefined:!!r.ok,sec:Math.round((Date.now()-t0)/1000)});
     busy=false; crs.lock(false); ctx.btn(o.go||'スタート',false);
     ctx.msg(r.ok?(o.kind==='luck'?'当たり！':'成功！'):(r.failMsg||'ざんねん'));
-    TI.result(st,{bet,pay,tip:r.tip,face:r.face||(r.ok?'t02':'t15'),again:()=>{ crs.draw(); o.idle&&o.idle(ctx); }});
+    TI.result(st,{pay,again:()=>{ crs.draw(); o.idle&&o.idle(ctx); }});
   }
   TI.add({id:ID,no:o.no,area:'S',name:o.name,img:o.img,sec:o.sec,kind:o.kind||'skill',prices:o.prices,maxPay:o.maxPay,
     mount(s){ st=s; busy=false; dead=false; press=null; render(); },

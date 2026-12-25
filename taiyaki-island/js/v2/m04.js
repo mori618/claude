@@ -143,9 +143,7 @@ function settle(pt){
   q('[data-go] span').textContent='潜る';
   if(pay>=bet*1.2) celebrate(pay,bet/3,q('[data-sea]'));
   const b=M.best(map);
-  const tip=pt>=b+3?'化石も当たって最高の結果です。':pt>=b?`この海の帰れる最高は${b}点（化石を除く）。いちばん良い道でした。`:
-    `この海の帰れる最高は${b}点（化石を除く）。浅い段の高い試料は酸素を食うので、深い段で取り返せるかを見て選びます。`;
-  TI.result(st,{bet,pay,tip,title:`${pt}点`,face:pt>=10?'t08':pt>=7?'t02':'t15',again:()=>render()});
+  TI.result(st,{pay,again:()=>render()});
 }
 TI.add({id:ID,no:'M04',area:'M',name:'深海調査の帰り道',img:'t05',sec:45,kind:'skill',prices:V2.MPRICES,maxPay:700,
   mount(x){ st=x; busy=false; render(); },

@@ -50,20 +50,19 @@ TI.adjust=function(id,diff){
 /* 成功後の銀・金（第03章）。0〜94 通常、95〜98 銀（2倍）、99 金（5倍） */
 TI.silverGold=(r=ri(100))=>r>=99?'gold':r>=95?'silver':'normal';
 
-/* ===== 結果画面（投入・総払出・差額・残高・改善点） ===== */
-TI.result=function(st,{bet,pay,tip,title,again,face='t02'}){
-  const d=pay-bet, cls=d>0?'plus':d<0?'minus':'even';
-  const r=h(`<div class="resCard ${cls}"><div class="rc">
-    <img class="rf" src="${IMG(face)}"><div class="rt">${title||(d>0?'＋'+fmt(d):d<0?'ざんねん':'戻った')}</div>
-    <table><tr><td>投入</td><td>${fmt(bet)}</td></tr><tr><td>総払出</td><td>${fmt(pay)}</td></tr>
-    <tr class="df"><td>差額</td><td>${d>0?'＋':d<0?'−':''}${fmt(Math.abs(d))}</td></tr><tr><td>手持ち</td><td>${fmt(TI.S.hand)}</td></tr></table>
-    ${tip?`<div class="tip">${tip}</div>`:''}
-    <div class="rb"><button class="pill" data-a>同じ台で</button><button class="pill dark" data-l>記録帳</button><button class="pill dark" data-m>マップ</button></div></div></div>`);
-  st.appendChild(r);
-  r.querySelector('[data-a]').onclick=()=>{ Snd.click(); r.remove(); again&&again(); };
-  r.querySelector('[data-l]').onclick=()=>{ Snd.click(); showLedger(); };
-  r.querySelector('[data-m]').onclick=()=>{ Snd.click(); renderIsland(); };
-  return r;
+/* ===== 終わったときの演出（12-25 森さん「演出でカバーできるでしょ 文字あんな出さなくても」） =====
+   台の画面の上に、当たりはもらったあんこの数、外れはしょんぼりのたい焼きを短く出し、そのまま次を遊べる状態に戻す。
+   出ている間は台を押せない（again で盤面を戻すので、その前に次のゲームが始まらないように）。タップで飛ばせる。 */
+TI.result=function(st,{pay,again}){
+  const win=pay>0, scr=st.querySelector('.screen')||st;
+  const fx=h(`<div class="endFx ${win?'win':'lose'}">${win?`<b>${fmt(pay)}</b>`:`<img src="${IMG('t15')}">`}</div>`);
+  const block=h(`<div class="endBlock"></div>`);
+  scr.appendChild(fx); st.appendChild(block);
+  if(win){ const p=centerOf(fx.querySelector('b')); burst(p.x,p.y,pay>=1000?14:8); }
+  let done=false;
+  const end=()=>{ if(done) return; done=true; fx.remove(); block.remove(); if(st.isConnected) again&&again(); };
+  block.onpointerdown=e=>{ e.preventDefault(); end(); };
+  setTimeout(end,win?1600:1000);
 };
 
 /* ===== 上の帯 ===== */

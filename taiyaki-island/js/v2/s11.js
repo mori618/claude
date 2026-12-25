@@ -128,10 +128,8 @@ async function start(){
   TI.finish(ID,bet,pay,{skill:okN>=2,sec});
   busy=false; crs.lock(false); crs.go('発車');
   const errs=res.filter(r=>r.e!=null).map(r=>r.e), avg=errs.length?Math.round(errs.reduce((a,b)=>a+b,0)/errs.length):null;
-  const tip=okN===3?'':res.some(r=>r.e==null)?'止まりきれずに通りすぎた駅がありました。速い列車ほど止まるまでに長く進みます（初速6m毎秒なら9m）。'
-    :avg>0?`平均${avg}cm行きすぎ。ブレーキをもう少し早めに。`:`平均${-avg}cm手前。ブレーキをもう少し遅めに。`;
   msg(pay>0?'成功！':'ざんねん');
-  TI.result(st,{bet,pay,tip,face:pay>=PITA?'t08':pay>0?'t02':'t15',again:()=>{ crs.draw(); }});
+  TI.result(st,{pay,again:()=>{ crs.draw(); }});
 }
 function setRecMin(v){ TI.S.rec=TI.S.rec||{}; const r=TI.S.rec.S11=TI.S.rec.S11||{}; if(r.err==null||v<r.err){ r.err=v; TI.save(); return true; } return false; }
 TI.add({id:ID,no:'S11',area:'S',name:'ぴたり駅長',img:'t03',sec:15,kind:'skill',prices:[100,200,300,400],maxPay:PITA*3,

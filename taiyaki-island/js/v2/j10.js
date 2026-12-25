@@ -92,7 +92,7 @@ async function go(){
   }
   busy=false; q('[data-go]').disabled=false; drawJP();
   msg(fin>0?`${KNAME[r.k]} ${fmt(fin)}`:'はずれ。次の発車へ',fin>COST);
-  if(r.k==='jp'||r.k==='tokkyu'||(r.k==='kyuko')) TI.result(st,{bet:COST,pay:fin,face:fin>COST?'t08':'t15',title:r.k==='jp'?'ジャックポット':undefined,tip:'ジャックポットは平均1,000回に1回。表示が大きいほど1回あたりの期待値が上がります。',again:()=>{}});
+  if(r.k==='jp'||r.k==='tokkyu'||(r.k==='kyuko')) TI.result(st,{pay:fin,again:()=>{}});
 }
 TI.add({id:ID,no:'J10',area:'J',name:'メダル中央駅',img:'t03',sec:45,kind:'luck',prices:[COST],maxPay:'JP',
   mount(s){ st=s; busy=false; render(); },

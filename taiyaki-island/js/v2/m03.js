@@ -164,10 +164,7 @@ function settle(pt){
   busy=false; crs.lock(false); best(); phase='idle';
   q('[data-go]').disabled=false; q('[data-go] span').textContent='発車';
   if(pay>=bet*1.2) celebrate(pay,bet/3,q('.scene'));
-  const tip=pt>=8?'満点。急行を3・2・2秒だけ使うと、締切に間に合って1秒残ります。':
-    pt>=5?'締切に間に合わせるには、急行が1駅目で3秒、2・3駅目で2秒ずつ要ります。使いすぎると最後の駅で足りません。':
-    '止めるボタンを押すとその場で止まります。急行中は1秒で10m進むので、止める前に急行を離すと合わせやすくなります。';
-  TI.result(st,{bet,pay,tip,title:`${pt}点`,face:pt>=8?'t08':pt>=5?'t02':'t15',again:()=>render()});
+  TI.result(st,{pay,again:()=>render()});
 }
 TI.add({id:ID,no:'M03',area:'M',name:'峠の郵便列車',img:'t03',sec:70,kind:'skill',prices:V2.MPRICES,maxPay:700,
   mount(x){ st=x; busy=false; render(); },

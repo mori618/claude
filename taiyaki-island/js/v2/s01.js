@@ -61,8 +61,7 @@ smallMachine({id:'S01',no:'S01',name:'じゃんけん横丁',img:'t03',sec:5,kin
     if(ok) ctx.pop(`${vals[win]} あんこ`,true);
     if(!await ctx.wait(1100)) return {};
     boss.src=IMG('t03'); const pay=ok?vals[win]:0; ctx.data.dealt=0;
-    return {ok,pay,face:ok?'t02':'t04',
-      tip:ok?'':`大将は${HANDS[opp]}。勝てる手は${HANDS[win]}でした。`+(mine.length===1?'200入れると2手出せます。':'')};
+    return {ok,pay};
   },
 });
 })();

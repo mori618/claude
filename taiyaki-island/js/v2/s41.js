@@ -121,10 +121,7 @@ async function cast(){
   } else { Snd.lose(); msg(why); await sleep(700); }
   TI.finish(ID,price,pay,{skill:ok,sec:Math.round((Date.now()-t0)/1000)});
   busy=false; crs.lock(false); zukan(); btn('投げる'); q('[data-t]').textContent=''; q('[data-zt]').textContent='';
-  const tip=ok?'':
-    why.startsWith('食いつかなかった')?`この餌の食いつき率は${S.BITE[k]*100}%。あんこを多く入れるほど食いつきやすくなります。`:
-    why.startsWith('合わせ')?'ウキがぐっと沈んでから0.8秒以内に押します。小さく動くのはまだ合図ではありません。':'押しっぱなしだと張りすぎます。短く押して離すのを繰り返すと、緑の帯にとどまります。';
-  TI.result(st,{bet:price,pay,tip,face:ok?(g?'t08':'t04'):'t15',title:ok?fish[0]+'が釣れた':undefined,again:()=>{ q('.card')?.remove(); crs.draw(); }});
+  TI.result(st,{pay,again:()=>{ q('.card')?.remove(); crs.draw(); }});
 }
 function ring(){ q('.pond').insertAdjacentHTML('beforeend',`<div class="ring" style="left:${ukiPos.x}%;top:${ukiPos.y}%"></div>`); setTimeout(()=>q('.ring')?.remove(),1000); }
 function fight(){

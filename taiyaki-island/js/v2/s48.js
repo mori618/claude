@@ -56,8 +56,7 @@ smallMachine({id:'S48',no:'S48',name:'ひとくちたい焼き屋台',img:'t04',
     const pay=okN*EACH+(okN===6?FULL:0), ok=pay>0;
     ctx.pop(okN===6?`完売！ ${pay}`:`${okN}個 ${pay}`,ok);
     if(!await ctx.wait(1000)) return {};
-    const raw=st.filter(s=>s==='raw').length, burn=st.filter(s=>s==='burn').length;
-    return {ok,pay,face:ok?'t04':'t23',tip:okN===6?'':raw>burn?'生焼けが多めでした。輪が一周して緑になってからタップ。':'こげが多めでした。焼き始めの早い型から順に回すと間に合います。'};
+    return {ok,pay};
   },
 });
 })();

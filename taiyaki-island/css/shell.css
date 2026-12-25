@@ -69,23 +69,13 @@ body[data-view=game] #bottom{display:none}
 .ud button{flex:1;width:40px;border:none;border-radius:10px;font-weight:800;font-size:12px;color:#ffd9c2;background:#3a1a46}
 .ud button:disabled{opacity:.3}
 
-/* 結果カード */
-.resCard{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,4,20,.6);backdrop-filter:blur(2px)}
-.resCard .rc{width:min(340px,100%);padding:16px 16px 14px;border-radius:24px;text-align:center;background:linear-gradient(160deg,rgba(70,16,46,.97),rgba(22,8,40,.98));
-  box-shadow:0 0 0 2px rgba(255,210,63,.85),0 0 0 7px rgba(255,210,63,.14),0 0 50px rgba(255,140,40,.45);animation:dlgIn .35s cubic-bezier(.2,1.5,.4,1) forwards;transform:scale(.4);opacity:0}
-.resCard .rf{width:84px;height:84px;object-fit:contain;margin-top:-50px;filter:drop-shadow(0 6px 8px #0008);animation:bob 1.2s ease-in-out infinite}
-.resCard .rt{font-family:"Dela Gothic One";font-size:28px;color:var(--gold);text-shadow:0 3px 0 #6d0a1e,0 0 14px rgba(255,160,40,.6);margin:2px 0 8px}
-.resCard.minus .rt{color:#cfe2ff;text-shadow:0 3px 0 #1f3f86}
-.resCard table{width:100%;border-collapse:collapse;font-weight:800;font-size:14px;color:#ffe9d6}
-.resCard td{padding:4px 6px;border-bottom:1px solid rgba(255,210,63,.15)}
-.resCard td:last-child{text-align:right;font-family:"Dela Gothic One";font-weight:400;font-size:16px}
-.resCard tr.df td:last-child{font-size:20px;color:var(--gold)}
-.resCard.minus tr.df td:last-child{color:#ff9db0}
-.resCard .tip{margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07);font-weight:800;font-size:12px;line-height:1.6;color:#ffe9b0;text-align:left}
-.resCard .rb{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.resCard .rb .pill{flex:none;height:44px}
-.resCard .rb .pill.dark{height:38px;font-size:14px}
-.resCard .rb>div{display:flex;gap:8px}
+/* 終わったときの演出 */
+.endBlock{position:absolute;inset:0;z-index:30}
+.endFx{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;border-radius:inherit;pointer-events:none;animation:endIn .15s}
+.endFx.lose{background:rgba(10,4,20,.35)}
+.endFx b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(44px,15vw,72px);color:var(--gold);-webkit-text-stroke:3px #6d0a1e;paint-order:stroke fill;animation:pop .35s}
+.endFx img{width:34%;max-width:130px;animation:pop .35s}
+@keyframes endIn{from{opacity:0}}
 
 /* 銀行 */
 .dlg.bank .bk{display:flex;gap:8px;margin:4px 0 12px}

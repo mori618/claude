@@ -64,7 +64,7 @@ smallMachine({id:'S02',no:'S02',name:'くるりん',img:'t11',sec:9,kind:'luck',
     ctx.msg('くるりん…'); Snd.roll(); spin(wh,N,hit);
     let tk=0; await ctx.frame(t=>{ if(t-tk>.12){ tk=t; Snd.tick(); } if(t>=3.4) return 1; });
     if(!ctx.alive()) return {};
-    if(!ok){ ctx.msg('はずれ'); Snd.lose(); await ctx.wait(700); return {ok:false,face:'t13',tip:'あんこを多く入れるほど、選べる絵が増えます。'}; }
+    if(!ok){ ctx.msg('はずれ'); Snd.lose(); await ctx.wait(700); return {ok:false}; }
     ctx.msg('当たり！',true); Snd.win(); if(!await ctx.wait(800)) return {};
     // 報酬ルーレット
     const gold=Math.random()<RW.goldP, t=gold?RW.gold:RW.normal, i=draw(t), pay=t.vals[i];
@@ -80,7 +80,7 @@ smallMachine({id:'S02',no:'S02',name:'くるりん',img:'t11',sec:9,kind:'luck',
     ctx.pop(`${fmt(pay)} あんこ`,true,box);
     if(pay>=1000) party(1500);
     if(!await ctx.wait(1300)) return {};
-    return {ok:true,pay,face:pay>=1000?'t08':'t11'};
+    return {ok:true,pay};
   },
 });
 })();

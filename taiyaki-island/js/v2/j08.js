@@ -111,7 +111,7 @@ async function go(){
   else TI.finish(ID,COST,pay,{});
   busy=false; q('[data-go] span').textContent='スタート 100'; drawJP();
   msg(fin>0?`${title} ${fmt(fin)}`:`${pick+1}番は${myRank+1}着。次のレースへ`,fin>COST);
-  if(r.k==='jp'||r.k==='p1'||r.k==='p2') TI.result(st,{bet:COST,pay:fin,face:'t08',title:r.k==='jp'?'ジャックポット':undefined,tip:'ジャックポットは平均1,000回に1回。表示が大きいほど1回あたりの期待値が上がります。',again:()=>{}});
+  if(r.k==='jp'||r.k==='p1'||r.k==='p2') TI.result(st,{pay:fin,again:()=>{}});
 }
 TI.add({id:ID,no:'J08',area:'J',name:'雲海たい焼きレース',img:'t33',sec:38,kind:'luck',prices:[COST],maxPay:'JP',
   mount(s){ st=s; busy=false; render(); },

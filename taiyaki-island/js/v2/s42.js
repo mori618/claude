@@ -52,7 +52,7 @@ smallMachine({id:'S42',no:'S42',name:'砂浜の潮干狩り',img:'t32',btnImg:'t
     sh.filter(k=>!cs[k].classList.contains('found')).forEach(k=>cs[k].insertAdjacentHTML('beforeend',`<span class="v" style="opacity:.6">${val[k]}</span>`));
     const ok=pay>0;
     if(!await ctx.wait(1000)) return {};
-    return {ok,pay,face:ok?'t32':'t13',tip:ok?'':'大きい泡の場所から覚えると、数の大きい貝を掘りやすくなります。あんこを多く入れるほど、泡が長く見えます。'};
+    return {ok,pay};
   },
 });
 })();

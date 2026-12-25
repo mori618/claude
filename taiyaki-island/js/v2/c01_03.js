@@ -27,7 +27,6 @@ casinoTable({id:'C01',rtp:'還元 95%',
   picks:[{v:'r',cls:'red',html:`赤<small><img src="${IMG('t00')}"><img src="${IMG('t07')}"></small>`},{v:'k',cls:'blk',html:`黒<small><img src="${IMG('t29')}"><img src="${IMG('t23')}"></small>`}],
   scene:()=>`<div class="cardSpot"><div class="shoe"></div><div data-c></div><div class="lbl">めくった色が予想と同じなら <b>1.9倍</b></div></div>`,
   idle(ctx){ ctx.q('[data-c]').replaceWith(cardEl(null,{back:true})); ctx.q('.cardSpot .card')?.setAttribute('data-c',''); },
-  tip:'赤と黒は26枚ずつ。長く遊ぶと還元は95%です。',
   async animate(ctx,c){
     ctx.msg('1枚めくる…'); Snd.drum(6); if(!await ctx.wait(600)) return;
     const el=await flipTo(ctx,ctx.q('[data-c]'),c); el.setAttribute('data-c',''); Snd.stop();
@@ -43,7 +42,6 @@ casinoTable({id:'C02',rtp:'還元 95%',pickCols:4,
   picks:SUITS.map((s,i)=>({v:i,cls:i<2?'red':'blk',html:`<img src="${IMG(s.img)}"><small>${s.name}</small>`})),
   scene:()=>`<div class="cardSpot"><div class="shoe"></div><div data-c></div><div class="lbl">マークが同じなら <b>3.8倍</b></div></div>`,
   idle(ctx){ const b=cardEl(null,{back:true}); b.setAttribute('data-c',''); ctx.q('[data-c]').replaceWith(b); },
-  tip:'どのマークも13枚ずつ。長く遊ぶと還元は95%です。',
   async animate(ctx,c){
     ctx.msg('1枚めくる…'); Snd.drum(8); if(!await ctx.wait(800)) return;
     const el=await flipTo(ctx,ctx.q('[data-c]'),c); el.setAttribute('data-c',''); Snd.stop();
@@ -61,7 +59,6 @@ casinoTable({id:'C03',rtp:'還元 96.9%',pick0:null,
     ctx.q('.env').onclick=e=>{ const b=e.target.closest('[data-e]'); if(!b||ctx.busy()) return; Snd.click(); ctx.pick=+b.dataset.e; }; },
   draw(ctx){ ctx.q('.env')?.querySelectorAll('[data-e]').forEach(b=>b.classList.toggle('on',+b.dataset.e===ctx.pick)); },
   ready:ctx=>ctx.pick===null?'招待状を1通選んでください':'',
-  tip:'52枚のうち絵札は12枚。長く遊ぶと還元は96.9%です。',
   async animate(ctx,c,p){
     const bs=[...ctx.q('.env').children]; bs.forEach((b,i)=>{ if(i!==p) b.classList.add('dim'); });
     ctx.msg('招待状をひらく…'); Snd.drum(8); if(!await ctx.wait(900)) return;

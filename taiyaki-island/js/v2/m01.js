@@ -123,19 +123,16 @@ async function sail(){
     fin=r.pt;
   }
   q('[data-pt]').textContent=fin+'点';
-  const tip=fin>=8?'満点。灯台→朝市→離島は燃料4なので、向かい風でもぎりぎり届きます。':
-    fin>=6?'3港を回ると追加2点。期限の短い箱を先に届ける順を探すと満点に近づきます。':
-    '期限内なら2点、遅れると1点。期限の短い箱を近い港から届け、3港を回ると追加2点です。';
-  await settle(fin,tip);
+  await settle(fin);
 }
-async function settle(pt,tip){
+async function settle(pt){
   const bet=TI.S.pend.bet, pay=V2.mPay(ID,bet,pt);
   setRec(ID,'pt',pt);
   TI.finish(ID,bet,pay,{skill:pt>=5,sec:Math.round((Date.now()-(TI.S.pend.t0||Date.now()))/1000)});
   phase='idle'; busy=false; crs.lock(false); best();
   q('[data-go] span').textContent='受ける'; q('[data-go]').disabled=false;
   if(pay>=bet*1.2) celebrate(pay,bet/3,q('.map'));
-  TI.result(st,{bet,pay,tip,title:`${pt}点`,face:pt>=8?'t08':pt>=5?'t02':'t15',again:()=>render()});
+  TI.result(st,{pay,again:()=>render()});
 }
 TI.add({id:ID,no:'M01',area:'M',name:'夜明けの鮮魚便',img:'t37',sec:60,kind:'skill',prices:V2.MPRICES,maxPay:700,
   mount(s){ st=s; busy=false; render(); },

@@ -70,7 +70,7 @@ smallMachine({id:'S31',no:'S31',name:'どの袋に？',img:'t28',btnImg:'t02',se
     if(!ok) ctx.pop('ちがう袋',false,tb); else Snd.coin();
     if(ok&&prize.pay>=1500) party(1500);
     if(!await ctx.wait(1500)) return {};
-    return {ok,pay:ok?prize.pay:0,face:ok?prize.img:'t11',tip:ok?'':'あんこを多く入れるほど、袋の動きがゆっくりになって追いやすくなります。'};
+    return {ok,pay:ok?prize.pay:0};
   },
 });
 })();

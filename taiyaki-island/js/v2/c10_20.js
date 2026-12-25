@@ -79,7 +79,6 @@ casinoTable({id:'C10',rtp:'還元 97.3%',
   idle(ctx){ ctx.q('[data-res]').textContent='?'; ctx.q('[data-sub]').textContent=''; },
   draw(ctx){ ctx.q('[data-wh]')?.querySelectorAll('path').forEach(p=>{ const n=+p.dataset.seg; p.classList.toggle('lit',n>0&&Math.floor((n-1)/12)===ctx.pick); });
     ctx.q('[data-picks]')?.querySelectorAll('button').forEach((b,i)=>b.style.background=`linear-gradient(180deg,${dz(i*12+1)},#1a0830)`); },
-  tip:'0（緑）が出るとどの帯も負け。長く遊ぶと還元は97.3%です。',
   async animate(ctx,n,p){ ctx.msg('たい焼きが走る…'); await spinWheel(ctx.q('.whBox'),NUM,n); if(!ctx.alive()) return; Snd.drum(6); if(!await ctx.wait(400)) return;
     ctx.q('[data-res]').textContent=n; ctx.q('[data-sub]').textContent=n===0?'緑':`${Math.floor((n-1)/12)*12+1}〜`; return `${n}${n===0?'（緑）':''}`; }});
 
@@ -98,7 +97,6 @@ const c11=casinoTable({id:'C11',rtp:'還元 97.3%',pick0:18,
       d.querySelector('.pill').onclick=()=>a.classList.remove('show'); a.appendChild(d); a.classList.add('show'); }; },
   draw(ctx){ center=ctx.pick; const c=ctx.q('[data-cn]'); if(c) c.textContent=center;
     ctx.q('[data-wh]')?.querySelectorAll('path').forEach(p=>{ const n=+p.dataset.seg; p.setAttribute('fill',nearCol(n)); p.classList.toggle('lit',V2C.near(center,n)); }); },
-  tip:'5/37の区画に当たれば7.2倍。長く遊ぶと還元は97.3%です。',
   async animate(ctx,n){ ctx.msg('たい焼きが走る…'); await spinWheel(ctx.q('.whBox'),NUM,n); if(!ctx.alive()) return; Snd.drum(6); if(!await ctx.wait(400)) return;
     ctx.q('[data-res]').textContent=n; return `${n}`; }});
 
@@ -109,7 +107,6 @@ casinoTable({id:'C12',rtp:'還元 95%',
   scene:()=>`<div class="dice"><div class="bowl" data-bowl></div></div><div class="sumTag" data-sum></div>`,
   goal:'2つの目の合計が <b>7</b> なら 5.7倍',
   idle(ctx){ const b=ctx.q('[data-bowl]'); b.innerHTML=''; b.append(dieEl(3),dieEl(4)); ctx.q('[data-sum]').textContent=''; },
-  tip:'36通りのうち合計7は6通り。長く遊ぶと還元は95%です。',
   async animate(ctx,d){ ctx.msg('サイコロを振る…'); const ds=[...ctx.q('[data-bowl]').children]; if(!await stopDice(ctx,ds,d,420)) return;
     const s=sumOf(d); ctx.q('[data-sum]').textContent=`合計 ${s}`; ds.forEach(x=>x.classList.add(s===7?'hit':'dim')); return `合計 ${s}`; }});
 
@@ -121,7 +118,6 @@ casinoTable({id:'C13',rtp:'還元 97.2%',
   scene:()=>`<div class="dice"><div class="bowl" data-bowl></div></div><div class="sumTag" data-sum></div>`,
   goal:'ゾロ目は親の勝ち　当たりは <b>105/216</b>',
   idle(ctx){ const b=ctx.q('[data-bowl]'); b.innerHTML=''; b.append(dieEl(2),dieEl(5),dieEl(4)); ctx.q('[data-sum]').textContent=''; },
-  tip:'ゾロ目6通りはどちらも外れ。長く遊ぶと還元は97.2%です。',
   async animate(ctx,d,p){ ctx.msg('サイコロを振る…'); const ds=[...ctx.q('[data-bowl]').children]; if(!await stopDice(ctx,ds,d,300)) return;
     const s=sumOf(d), tr=V2C.triple(d), win=!tr&&(p==='s'?s<=10:s>=11);
     ctx.q('[data-sum]').textContent=tr?'ゾロ目':`合計 ${s}`; ds.forEach(x=>x.classList.add(win?'hit':'dim')); return tr?`ゾロ目（${d[0]}）`:`合計 ${s}　${s<=10?'小':'大'}`; }});
@@ -133,7 +129,6 @@ casinoTable({id:'C14',rtp:'還元 95.8%',
   scene:()=>`<div class="dice" data-row></div>`,
   goal:'3つとも同じ目なら <b>34.5倍</b>　1/36',
   idle(ctx){ const r=ctx.q('[data-row]'); r.innerHTML=''; [1,1,1].forEach(()=>{ const s=h('<div class="cupSlot"></div>'); s.append(dieEl(6),h('<div class="cup up"></div>')); r.appendChild(s); }); },
-  tip:'2つ目までそろうのは1/6、そこから3つ目がそろうのも1/6。長く遊ぶと還元は95.8%です。',
   async animate(ctx,d){ const slots=[...ctx.q('[data-row]').children], ds=slots.map(s=>s.querySelector('.die')), cups=slots.map(s=>s.querySelector('.cup'));
     ctx.msg('親が振って伏せる…'); cups.forEach(c=>c.classList.remove('up')); const stop=rollDice(ds); if(!await ctx.wait(800)){ stop(); return; } stop(); ds.forEach((x,i)=>setDie(x,d[i]));
     for(let i=0;i<3;i++){ if(!await ctx.wait(i?900:500)) return; cups[i].classList.add('up'); Snd.stop();
@@ -147,7 +142,6 @@ casinoTable({id:'C15',rtp:'還元 97.2%',
   scene:()=>`<div class="stairs">${[1,2,3,4,5,6].map(n=>`<i style="height:${n*16}%">${n}</i>`).join('')}</div><div class="dice up"><div class="bowl" data-bowl></div></div>`,
   goal:'差が1の2つの目で <b>3.5倍</b>　10/36',
   idle(ctx){ const b=ctx.q('[data-bowl]'); b.innerHTML=''; b.append(dieEl(2),dieEl(3)); ctx.q('.stairs').querySelectorAll('i').forEach(i=>i.classList.remove('on')); },
-  tip:'36通りのうち続いた2つの数は10通り。長く遊ぶと還元は97.2%です。',
   async animate(ctx,d){ ctx.msg('サイコロを振る…'); const ds=[...ctx.q('[data-bowl]').children]; if(!await stopDice(ctx,ds,d,500)) return;
     const ok=Math.abs(d[0]-d[1])===1, st=[...ctx.q('.stairs').children]; d.forEach(v=>st[v-1].classList.add('on')); ds.forEach(x=>x.classList.add(ok?'hit':'dim'));
     return ok?`${Math.min(...d)}と${Math.max(...d)}　階段がつながった`:`${d[0]}と${d[1]}`; }});
@@ -160,7 +154,6 @@ casinoTable({id:'C16',rtp:'還元 92.1%',pickCols:6,
   scene:()=>`<div class="dice"><div class="bowl" data-bowl></div></div><div class="sumTag" data-sum></div>`,
   idle(ctx){ const b=ctx.q('[data-bowl]'); b.innerHTML=''; b.append(dieEl(1),dieEl(3),dieEl(5)); ctx.q('[data-sum]').textContent=''; },
   draw(ctx){ ctx.q('[data-picks]')?.querySelectorAll('button').forEach(b=>{ if(!b.querySelector('.die')){ b.textContent=''; b.appendChild(dieEl(+b.dataset.p,{cls:'mini'})); } }); },
-  tip:'1個以上出るのは91/216。長く遊ぶと還元は92.1%です。',
   async animate(ctx,d,p){ ctx.msg('サイコロを振る…'); const ds=[...ctx.q('[data-bowl]').children]; if(!await stopDice(ctx,ds,d,350)) return;
     const k=d.filter(v=>v===p).length; ds.forEach((x,i)=>x.classList.add(d[i]===p?'hit':'dim')); ctx.q('[data-sum]').textContent=k?`${k}個！`:''; return k?`${p}が${k}個`:`${p}は出ず`; }});
 
@@ -171,7 +164,6 @@ casinoTable({id:'C17',rtp:'還元 95%',
   scene:()=>`<div class="coins" data-coins></div>`,
   goal:'4枚とも同じ面で <b>7.6倍</b>　2/16',
   idle(ctx){ const c=ctx.q('[data-coins]'); c.innerHTML=''; [0,1,0,1].forEach(v=>c.appendChild(coinEl(v))); },
-  tip:'表裏16通りのうち、そろうのは2通り。長く遊ぶと還元は95%です。',
   async animate(ctx,v){ const cs=[...ctx.q('[data-coins]').children]; ctx.msg('硬貨を投げる…'); cs.forEach(c=>{ c.classList.remove('ura'); c.classList.add('spin'); }); Snd.roll&&Snd.roll();
     if(!await ctx.wait(800)) return;
     for(let i=0;i<4;i++){ cs[i].classList.remove('spin'); cs[i].classList.toggle('ura',!!v[i]); Snd.stop();
@@ -190,7 +182,6 @@ casinoTable({id:'C18',rtp:'還元 95.3%',pick0:[],
       if(p.includes(i)) p.splice(p.indexOf(i),1); else { p.push(i); if(p.length>2) p.shift(); } ctx.pick=p; }; },
   draw(ctx){ ctx.q('[data-g]')?.querySelectorAll('button').forEach(b=>b.classList.toggle('on',ctx.pick.includes(+b.dataset.i))); },
   ready:ctx=>ctx.pick.length<2?'招待客を2人選んでください':'',
-  tip:'金2人は3/45、金1人は21/45。長く遊ぶと還元は95.3%です。',
   async animate(ctx,g,p){ const bs=[...ctx.q('[data-g]').children]; ctx.msg('仮面をとる…');
     for(const i of p){ if(!await ctx.wait(700)) return; Snd.drum(4); if(!await ctx.wait(350)) return; bs[i].classList.add('open',g.includes(i)?'gold':'plain'); g.includes(i)?Snd.reach():Snd.stop(); }
     if(!await ctx.wait(600)) return; g.forEach(i=>{ if(!p.includes(i)) bs[i].classList.add('open','gold'); }); bs.forEach((b,i)=>{ if(!b.classList.contains('open')) b.classList.add('open','plain'); });
@@ -206,7 +197,6 @@ casinoTable({id:'C19',rtp:'還元 95%',pick0:[],
       if(p.includes(n)) p.splice(p.indexOf(n),1); else { p.push(n); if(p.length>3) p.shift(); } ctx.pick=p; }; },
   draw(ctx){ ctx.q('[data-b]')?.querySelectorAll('.ball').forEach(b=>b.classList.toggle('on',ctx.pick.includes(+b.dataset.n))); },
   ready:ctx=>ctx.pick.length<3?'玉を3つ選んでください':'',
-  tip:'120通りの組のうち3つ一致は1組、2つ一致は21組。長く遊ぶと還元は95%です。',
   async animate(ctx,b,p){ const d=ctx.q('[data-d]'); d.innerHTML=''; ctx.msg('抽選機がまわる…'); let k=0;
     for(let i=0;i<3;i++){ Snd.drum(6); if(!await ctx.wait(800)) return; const n=b[i], hit=p.includes(n); if(hit) k++;
       d.appendChild(h(`<div class="ball out" style="--bc:${BCOL[n-1]}">${n}</div>`)); if(hit){ ctx.q(`[data-b] [data-n="${n}"]`).classList.add('hit'); Snd.reach(); } else Snd.stop();
@@ -223,7 +213,6 @@ casinoTable({id:'C20',rtp:'還元 96%',pick0:12,
   idle(ctx){ const r=ctx.q('[data-r]'); r.innerHTML='<div class="dg">?</div><div class="dg">?</div>'; r.querySelectorAll('.dg').forEach(x=>x.style.cssText='width:min(10cqw,26px);height:min(13cqw,26cqh);font-size:min(7cqw,15cqh)');
     ctx.q('.vault').onclick=e=>{ const b=e.target.closest('[data-u],[data-dn]'); if(!b||ctx.busy()) return; Snd.tick(); const k=+(b.dataset.u??b.dataset.dn); code[k]=(code[k]+(b.dataset.u!==undefined?1:9))%10; ctx.pick=code[0]*10+code[1]; }; },
   draw(ctx){ code=[Math.floor(ctx.pick/10),ctx.pick%10]; ctx.q('[data-dg="0"]')&&(ctx.q('[data-dg="0"]').textContent=code[0],ctx.q('[data-dg="1"]').textContent=code[1]); },
-  tip:'完全一致は1/100、片方の桁だけ一致は18/100。長く遊ぶと還元は96%です。',
   async animate(ctx,n,p){ const k=ctx.q('[data-k]'), rd=[...ctx.q('[data-r]').children], ds=[n/10|0,n%10], my=[p/10|0,p%10];
     ctx.msg('金庫のダイヤルがまわる…'); k.style.transform=`rotate(${(+(k.dataset.r||0))+720+n*36}deg)`; k.dataset.r=(+(k.dataset.r||0))+720+n*36;
     for(let i=0;i<2;i++){ Snd.drum(6); if(!await ctx.wait(900)) return; rd[i].textContent=ds[i]; const hit=ds[i]===my[i]; if(hit){ rd[i].classList.add('hit'); ctx.q(`[data-dg="${i}"]`).classList.add('hit'); Snd.reach(); } else Snd.stop();

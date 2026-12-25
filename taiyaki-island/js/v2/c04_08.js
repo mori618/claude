@@ -75,7 +75,6 @@ casinoCustom({id:'C04',name:'たい焼きハイ＆ロー',cap:100,sec:15,rtp:'1�
   how:'1〜13の札が1枚出ます。次の札がそれより<b>上</b>か<b>下</b>かを当てます。同じ数は引き直し。<br>当たると、いまの額が「0.99×12÷その方向の札の数」倍に増え、出た札を新しい基準に続けるか受け取るかを選べます。外れると0。<br>最大10勝まで。成功したときの額が最初の掛け金の100倍をこえる方向は選べません。両方選べなくなったらその場で受け取りです。<br>続けること自体が延長なので、ほかの卓の「勝ち分だけで延長」はありません。',
   maxNote:'受け取る額は最後に1あんこ未満を切り捨てます。',
   odds:'1回の当たり 1/12〜11/12　当たれば 約1.1倍〜11.9倍　最大 100倍',
-  tip:'どの基準札でも、1回ごとの期待値は99%です。早めに受け取っても続けても損得は同じなので、どきどきの量で選べます。',
   scene:()=>`<div class="hl"><div class="ladder" data-l>${'<i></i>'.repeat(10)}</div><div class="two"><div data-b></div><span class="arrow" data-ar>?</span><div data-n></div></div><div class="now" data-now>上か下か、当てるほど増える</div></div>`,
   idle(ctx){ ctx.q('[data-b]').replaceChildren(cardEl(null,{back:true})); ctx.q('[data-n]').replaceChildren(cardEl(null,{back:true})); ctx.q('[data-ar]').textContent='?';
     ctx.q('[data-l]').querySelectorAll('i').forEach(i=>i.classList.remove('on')); ctx.q('[data-now]').textContent='上か下か、当てるほど増える'; },
@@ -113,7 +112,6 @@ casinoCustom({id:'C05',name:'大将のブラックジャック',cap:100,sec:20,d
   idleMsg:'掛け金を決めて 配る',
   how:'カードの合計を21に近づけて大将と勝負します。21をこえたら負け。J・Q・Kは10、Aは1か11の都合のいいほう。<br><b>ヒット</b>でもう1枚、<b>スタンド</b>で止める、<b>ダブル</b>は最初の2枚のときだけ掛け金を同じ額だけ足して1枚だけ引きます。<br>大将はソフト17を含めて17以上で止まります。最初の2枚で21（ブラックジャック）なら2.5倍、ふつうの勝ちは2倍、同点は戻ります。毎回新しい52枚、分割はありません。',
   odds:'ブラックジャック 2.5倍　勝ち 2倍　同点は戻る',
-  tip:'光っているボタンは基本戦略のおすすめです。迷ったらおすすめ通りに。',
   scene:()=>`<div class="bjT"><div class="who">大将 <span class="tot" data-dt>-</span></div><div class="hand" data-dh></div><div class="midLine">大将は17で止まる</div><div class="hand" data-ph></div><div class="who">あなた <span class="tot" data-pt>-</span></div></div>`,
   idle(ctx){ ['[data-dh]','[data-ph]'].forEach(s=>ctx.q(s).innerHTML=''); ctx.q('[data-dt]').textContent='-'; ctx.q('[data-pt]').textContent='-'; ctx.q('[data-pt]').className='tot'; ctx.q('[data-dt]').className='tot'; },
   async run(ctx,bet){
@@ -155,7 +153,6 @@ casinoCustom({id:'C06',name:'たい焼きポーカー',cap:100,sec:15,ext:'card'
   idleMsg:'掛け金を決めて 配る',
   how:'5枚配られます。残したい札をタップして選び、残りを1回だけ交換します。交換した札は山に戻しません。<br>役は一番上のものだけ。払出（総払出）はロイヤル250倍、ストレートフラッシュ50倍、フォーカード25倍、フルハウス9倍、フラッシュ6倍、ストレート4倍、スリーカード3倍、ツーペア2倍、J以上のペア1倍（戻る）。<br>最初は、よく知られたかんたん戦略のおすすめが選ばれています。タップで変えられます。',
   odds:'J以上のペアで戻る　ツーペア 2倍　ロイヤル 250倍',
-  tip:'おすすめはジャックス・オア・ベターのかんたん戦略です。',
   scene:()=>`<div class="pkT"><div class="pay" data-pay>${PK.PAY.map((p,i)=>`<span data-i="${i}">${V2C.PKNAME[i]}<b>${p[1]}</b></span>`).join('')}</div><div class="hand-name" data-hn></div><div class="five" data-f></div><div class="tapHint" data-th></div></div>`,
   idle(ctx){ const f=ctx.q('[data-f]'); f.innerHTML=''; for(let i=0;i<5;i++) f.appendChild(cardEl(null,{back:true})); ctx.q('[data-hn]').textContent=''; ctx.q('[data-th]').textContent=''; ctx.q('[data-pay]').querySelectorAll('span').forEach(s=>s.classList.remove('hit')); },
   async run(ctx,bet){
@@ -195,7 +192,6 @@ casinoCustom({id:'C07',name:'たい焼きバカラ',cap:100,sec:12,ext:'card',rt
   idleMsg:'プレイヤー・バンカー・同点から選んで 配る',
   how:'プレイヤー（P）とバンカー（B）に札が配られ、合計の下1けたが9に近いほうが勝ち。Aは1、10と絵札は0。<br>3枚目はきまりで自動です。どちらが勝つか、同点かを1つ選びます。<br>払出はPが2倍、Bが1.95倍、同点が10倍。同点のときP・Bに賭けた分は戻ります。毎回8組の山を混ぜます。<br>最後の1枚は、ボタンを長押ししてめくります。',
   odds:'P 2倍　B 1.95倍　同点 10倍',
-  tip:'Pは約44.6%、Bは約45.9%、同点は約9.5%で起きます。',
   scene:()=>`<div class="bcT"><div class="sides"><div class="side p"><h4>プレイヤー <span class="tot" data-ps>-</span></h4><div class="hand" data-p></div></div><div class="side b"><h4>バンカー <span class="tot" data-bs>-</span></h4><div class="hand" data-b></div></div></div>
     <div class="bpick" data-bp><button class="p" data-s="p">P<small>2倍</small></button><button class="b" data-s="b">B<small>1.95倍</small></button><button class="t" data-s="t">同点<small>10倍</small></button></div></div>`,
   idle(ctx){ ctx.q('[data-p]').innerHTML=''; ctx.q('[data-b]').innerHTML=''; ['[data-ps]','[data-bs]'].forEach(s=>ctx.q(s).textContent='-'); ctx.q('.side.p').classList.remove('win'); ctx.q('.side.b').classList.remove('win');
@@ -235,7 +231,6 @@ casinoCustom({id:'C08',name:'大将のチンチロ',cap:100,sec:15,dealer:'t03',
   idleMsg:'掛け金を決めて 勝負',goLabel:'勝負',
   how:'大将とあなたが、それぞれ丼にサイコロを3つ振ります。役が出なければ3回まで振れます。<br>強い順に ピンゾロ（1・1・1）、ほかのゾロ目（高いほど強い）、シゴロ（4・5・6）、ペアの残りの目（6〜1）、目なし、ヒフミ（1・2・3）。<br>大将より強ければ1.9倍、同じなら戻る、弱ければ0。振るボタンの長さは演出だけで、結果には関係しません。',
   odds:'勝ち 1.9倍　同じ役は戻る',
-  tip:'大将が先に振ります。目の出方は親子で同じ確率です。',
   scene:()=>`<div class="ccT"><div class="vs"><div data-bo>大将<b>-</b></div><i>VS</i><div data-me>あなた<b>-</b></div></div><div class="don" data-don></div><div class="tries" data-tr>3回まで振れる</div></div>`,
   idle(ctx){ const d=ctx.q('[data-don]'); d.innerHTML=''; d.append(dieEl(1),dieEl(2),dieEl(3)); ctx.q('[data-tr]').textContent='3回まで振れる';
     ctx.q('[data-bo]').innerHTML='大将<b>-</b>'; ctx.q('[data-me]').innerHTML='あなた<b>-</b>'; ctx.q('[data-bo]').className=''; ctx.q('[data-me]').className=''; },

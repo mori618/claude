@@ -65,7 +65,7 @@ smallMachine({id:'S24',no:'S24',name:'焼きたて空中配達',img:'t37',btnImg
     if(!ok) ty.style.opacity=0;
     ctx.pop(ok?'お届け！':'落ちた…',ok);
     if(!await ctx.wait(900)) return {};
-    return {ok,pay:ok?PAY:0,face:ok?'t02':'t14',tip:ok?'':'あんこを多く入れるほど、フックと紙袋の動きがゆっくりになります。揺れの端（いちばん遅いところ）ではなすと読みやすいです。'};
+    return {ok,pay:ok?PAY:0};
   },
 });
 function place(ctx,hxr,pxr){ const S=ctx.stage, W=S.clientWidth||300, H=S.clientHeight||400, tw=W*TW, pw=tw*BW;
