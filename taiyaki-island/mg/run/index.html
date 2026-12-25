@@ -914,7 +914,8 @@ function reset(){
   st={seg:segs[0],d:0,lane:0,laneX:0,y:0,vy:0,slide:0,speed:11,dist:0,anko:0,alive:true,queued:0,camYaw:0,t:0,roll:0,power:0,grounded:true,camH:0,fevA:0,fever:false,spin:0,spinT:0,wob:0};
   setFever(false);$('fevfx').className='';updateHUD();
 }
-function updateHUD(){$('dist').textContent=Math.floor(st.dist);$('ak').textContent=st.anko;
+let sentAnko=0; // 遊んでいる途中で島が閉じられても、そこまでのあんこが残るように島へ知らせる
+function updateHUD(){$('dist').textContent=Math.floor(st.dist);$('ak').textContent=st.anko;if(ISLAND&&state==='play'&&st.anko!==sentAnko){sentAnko=st.anko;parent.TI_mg.progress(GAME_ID,st.anko);}
   $('fvbar').style.width=(st.fever?100:Math.min(100,st.fevA/FEVER_NEED*100))+'%';}
 function setFever(on){$('stage').classList.toggle('fever',on);}
 let msgT=0;
@@ -922,7 +923,7 @@ function flash(t,small){const m=$('msg');m.textContent=t;m.className=small?'smal
 function bump(id){const e=$(id);e.style.animation='none';void e.offsetWidth;e.style.animation='bump .25s';}
 let cd=0;
 function showCnt(n){const c=$('cnt');c.textContent=n;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');}
-function go(){Bgm.setOn(SOUND_ON());if(ISLAND)parent.TI_mg.busy(GAME_ID,true);reset();state='count';cd=3;showCnt('3');snd('count');Bgm.play('main');$('pauseBtn').classList.remove('hide');}
+function go(){Bgm.setOn(SOUND_ON());if(ISLAND)parent.TI_mg.busy(GAME_ID,true);sentAnko=0;reset();state='count';cd=3;showCnt('3');snd('count');Bgm.play('main');$('pauseBtn').classList.remove('hide');}
 // フィーバー: 光ったすきに、この先の道をお祭りの道に作り直す
 function startFever(){
   st.fever=true;st.fevA=0;const cur=st.seg,i=segs.indexOf(cur);

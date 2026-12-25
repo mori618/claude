@@ -6,7 +6,9 @@
   let cur=null; // 開いている台 {id,st,frame,busy,t0}
   window.TI_mg={
     sound(){ return !!Snd.on; },
-    busy(id,on){ if(!cur||cur.id!==id) return; cur.busy=!!on; if(on) cur.t0=Date.now(); },
+    // 遊びはじめ。入れるあんこは0。精算待ちにしておき、途中で閉じられても取った分は次に開いたとき手持ちに入る
+    busy(id,on){ if(!cur||cur.id!==id||!on||cur.busy) return; if(!TI.begin(id,0)) return; cur.busy=true; cur.t0=Date.now(); },
+    progress(id,anko){ if(!cur||cur.id!==id||!cur.busy||TI.S.pend?.id!==id) return; TI.S.pend.res={pay:Math.max(0,Math.floor(+anko||0))}; TI.save(); },
     // 遊び終わり。1回の遊びにつき1回だけ受けつける
     end(id,anko){
       if(!cur||cur.id!==id||!cur.busy) return;
@@ -16,7 +18,7 @@
       TI.result(c.st,{pay:n,again:()=>{ if(cur===c) c.frame.contentWindow?.TI_again?.(); }});
     },
   };
-  for(const [id,no,name,dir,img,sec] of [['G01','G01','たい焼きならべ','match','t04',90],['G02','G02','たい焼きラン','run','t37',0]]){
+  for(const [id,no,name,dir,img,sec] of [['G01','G01','たい焼きならべ','match','t04',0],['G02','G02','たい焼きラン','run','t37',0]]){
     TI.add({id,no,area:'G',name,img,sec,kind:'skill',prices:[],maxPay:'変動',desc:'公開中のゲームの島用コピー。取ったあんこがもらえる',
       mount(st){ const f=h(`<iframe src="mg/${dir}/index.html" title="${name}" allow="autoplay"></iframe>`); st.appendChild(f); cur={id,st,frame:f,busy:false,t0:0}; },
       unmount(){ cur=null; },

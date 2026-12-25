@@ -46,8 +46,6 @@ body.onTitle #app{visibility:hidden}
 .box{background:linear-gradient(180deg,#3a1428,#1c0814);border:2px solid #8a4b0f;border-radius:10px;padding:3px 8px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
 .box .lb{font-size:10px;color:#ffb27a;font-weight:800;letter-spacing:1px}
 .box .v{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:20px;color:var(--gold);text-align:right;line-height:1.15;text-shadow:0 0 8px rgba(255,200,60,.5)}
-#movesBox.low .v{color:#ff6b8b;animation:blink .6s steps(2) infinite}
-@keyframes blink{50%{opacity:.4}}
 .box.pop{animation:pop .3s}
 @keyframes pop{50%{transform:scale(1.1)}}
 
@@ -168,14 +166,14 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 <div id="app">
   <div id="info">
     <div class="box" id="scoreBox"><div class="lb">あんこ</div><div class="v" id="score">0</div></div>
-    <div class="box" id="movesBox"><div class="lb" id="movesLb">のこり</div><div class="v" id="moves">1:30</div></div>
+    <div class="box" id="movesBox"><div class="lb">けした</div><div class="v" id="moves">0</div></div>
   </div>
   <div id="boardWrap"><div id="board"></div><div id="combo"></div><div id="count"></div></div>
   <div id="comboBar"><b></b><span></span></div>
   <div id="msg">となりと入れかえて、3つ以上そろえよう</div>
   <div id="powers"></div>
   <div id="foot">
-    <button class="btn" id="quitBtn">やめる</button>
+    <button class="btn" id="quitBtn">おわる</button>
   </div>
 </div>
 
@@ -193,6 +191,7 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
   <div class="howText">
     <p>同じたい焼きを縦か横に3つ以上ならべると消えます。となりどうしをスワイプするか、2つタップすると入れかえられます。</p>
     <p>消すたびにあんこがもらえます。消えたあと、下のゲージが残っているうちに次をそろえると、れんさがつながってもらえるあんこがふえます。</p>
+    <p>時間の制限はありません。「おわる」を押すと、そこまでにもらったあんこが手持ちに入ります。</p>
     <p>同じたい焼きを<span id="needTxt">30</span>こ消すと下のボタンが使えるようになり、押すと盤にあるそのたい焼きがぜんぶ消えます。</p>
   </div>
   <button class="btn wide" id="howClose">もどる</button>
@@ -201,13 +200,12 @@ button{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;border:none;cu
 <script>
 'use strict';
 /* たい焼きアイランド「あそび場」用のコピー（12-25 森さん「あんこ0で遊べる台をついか」）。公開中の taiyaki-match/index.html 1.2.0 をもとにした。
-   じかん90秒・5種類だけ。消すたびにあんこがもらえ、れんさが続くほど増える。終わると島に取ったあんこを渡す。
+   時間の制限なし（12-25 森さん「時間制限なしにする」）・5種類だけ。消すたびにあんこがもらえ、れんさが続くほど増える。終わると島に取ったあんこを渡す。
    公開中のならべの記録・ランキング・保存データにはさわらない。 */
 /* ===== 設定 ===== */
 const QS = new URLSearchParams(location.search);
 const ROWS = Math.min(9, Math.max(5, +QS.get('rows') || 8)); // 盤の縦の数
 const COLS = Math.min(9, Math.max(5, +QS.get('cols') || 7)); // 盤の横の数（8→7にして、たい焼きを大きく）
-const TIME_LIMIT = Math.max(5, +QS.get('time') || 90); // 「じかん」モードの秒数（確認用に ?time=秒 で変えられる）
 const COMBO_KEEP = 1500; // 消えて落ち終わってから、この時間（ミリ秒）のうちに次をそろえると、れんさがつながる
 const SWAP_MS = 170, POP_MS = 260;
 const COMBO_MAX = 10;   // 点数のかけ算は10れんさまで（それより先は×10のまま）
@@ -263,8 +261,8 @@ const Snd = (() => {
 let K = KINDS.length;                // 種類の数
 const TYPES = KINDS;                 // 5種類
 let grid = [];                       // grid[r][c] = {t, el}
-let score = 0, cleared = 0, playing = false, locked = true, ending = false, sel = null;
-let combo = 0, comboUntil = 0, pendings = [], startT = 0, lastAct = 0, hinted = false, loopT = 0;
+let score = 0, cleared = 0, playing = false, locked = true, sel = null, sentScore = 0;
+let combo = 0, comboUntil = 0, pendings = [], lastAct = 0, hinted = false, loopT = 0;
 const now = () => performance.now();
 const settled = p => !!p && !p.popping && now() >= p.busyUntil; // 止まっていて、消えている途中でもない
 let charge = [];                     // charge[t] = その種類を消した数（ボタンを使うと0にもどる）
@@ -389,12 +387,9 @@ function showCombo(n){
 function bump(id){ const el = $(id); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function updateInfo(){
   $('#score').textContent = score.toLocaleString();
-  {
-    const left = startT ? Math.max(0, Math.ceil(timeLeft()/1000)) : TIME_LIMIT;
-    $('#movesLb').textContent = 'のこり';
-    $('#moves').textContent = Math.floor(left/60) + ':' + String(left%60).padStart(2,'0');
-    $('#movesBox').classList.toggle('low', left <= 10 && playing);
-  }
+  $('#moves').textContent = cleared.toLocaleString();
+  // 遊んでいる途中で島が閉じられても、そこまでのあんこが残るように島へ知らせる
+  if(playing && score !== sentScore){ sentScore = score; parent.TI_mg && parent.TI_mg.progress(GAME_ID, score); }
 }
 function clearHint(){ document.querySelectorAll('.p.hint').forEach(e=>e.classList.remove('hint')); }
 function select(p){
@@ -406,7 +401,6 @@ function posOf(p){
   return null;
 }
 function move(p, r, c, dur){ place(p, r, c, true, dur); p.busyUntil = now() + dur; }
-const timeLeft = () => TIME_LIMIT*1000 - (now() - startT);
 // 盤が止まっている（消えている途中・落ちている途中・入れかえ中のたい焼きがない）
 function isIdle(){
   if(locked || pendings.length) return false;
@@ -417,7 +411,7 @@ function isIdle(){
 /* ===== 入れかえ ===== */
 // となりどうしで、どちらも止まっているたい焼きなら入れかえる。落ちている間や、れんさの最中でもよい
 function trySwap(r1,c1,r2,c2){
-  if(!playing || locked || ending) return;
+  if(!playing || locked) return;
   if(r2<0||r2>=ROWS||c2<0||c2>=COLS) return;
   if(Math.abs(r1-r2) + Math.abs(c1-c2) !== 1) return;
   const a = grid[r1][c1], b = grid[r2][c2];
@@ -525,16 +519,9 @@ function tick(){
     bar.firstElementChild.style.width = (f*100) + '%';
     bar.lastElementChild.textContent = combo >= 2 ? combo + 'れんさ中' : 'れんさのチャンス';
   } else bar.classList.remove('on');
-  // 5) 時間
-  if(true && !ending && timeLeft() <= 0){
-    ending = true; select(null); clearHint();
-    const el = $('#combo'); el.textContent = 'そこまで！'; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-    $('#msg').textContent = 'そこまで！';
-  }
   updateInfo();
   // 6) 盤が止まっているとき：終わり、まぜなおし、ヒント
   if(!active && !locked){
-    if(ending){ playing = false; setTimeout(endGame, 500); return; }
     for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) grid[r][c].noCharge = false;
     if(!findMove()){ shuffle(); }
     else if(!hinted && t - lastAct > 6000){ hinted = true; findMove().forEach(([r,c]) => grid[r][c].el.classList.add('hint')); }
@@ -570,7 +557,7 @@ function renderPowers(){
   });
 }
 function usePower(t){
-  if(!playing || locked || ending || (charge[t]||0) < POWER_NEED) return;
+  if(!playing || locked || (charge[t]||0) < POWER_NEED) return;
   const list = [];
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const p = grid[r][c]; if(p && p.t === t && !p.popping) list.push([r,c]); }
   if(!list.length){ $('#msg').textContent = `いまは盤に${TYPES[t].name}がないよ`; return; }
@@ -610,7 +597,7 @@ function cellAt(e){
   if(r<0||r>=ROWS||c<0||c>=COLS) return null;
   return [r,c];
 }
-const canTouch = () => playing && !locked && !ending;
+const canTouch = () => playing && !locked;
 // 盤の上の指の動きは、ページのスクロールやブラウザの操作に使わせない（入れかえはpointerで読む）
 board.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
 board.addEventListener('touchmove', e => e.preventDefault(), {passive:false});
@@ -668,8 +655,8 @@ function renderTitle(){
 function startGame(){
   Snd.unlock();
   clearTimeout(loopT);
-  score = 0; cleared = 0; playing = true; locked = false; ending = false; sel = null; charge = [];
-  combo = 0; comboUntil = 0; pendings = []; hinted = false; startT = 0; lastAct = now();
+  score = 0; cleared = 0; sentScore = 0; playing = true; locked = false; sel = null; charge = [];
+  combo = 0; comboUntil = 0; pendings = []; hinted = false; lastAct = now();
   locked = true; // 3・2・1のカウントのあいだは盤にさわれない。時間もまだ減らない
   $('#powers').innerHTML = '';
   document.body.classList.remove('onTitle');
@@ -689,7 +676,7 @@ function countdown(){
     if(id !== cdId || !playing) return;
     if(n > 0){ show(n); Snd.swap(); setTimeout(() => step(n-1), 900); return; }
     show('スタート！', true); Snd.shuffle();
-    startT = now(); lastAct = startT; locked = false; updateInfo(); tick();
+    lastAct = now(); locked = false; updateInfo(); tick();
     setTimeout(() => { if(id === cdId) el.classList.remove('on'); }, 550);
   };
   step(3);
@@ -716,7 +703,7 @@ $('#startBtn').onclick = startGame;
 const backToTitle = id => () => { $(id).classList.add('hide'); $('#titleScreen').classList.remove('hide'); };
 $('#howOpen').onclick = () => { $('#titleScreen').classList.add('hide'); $('#howScreen').classList.remove('hide'); };
 $('#howClose').onclick = backToTitle('#howScreen');
-// 遊んでいる途中の「やめる」は、そこまでに取ったあんこをもらって終える
+// 「おわる」で、そこまでに取ったあんこをもらって終える
 $('#quitBtn').onclick = () => { if(playing && !locked) endGame(); };
 addEventListener('resize', layout);
 $('#needTxt').textContent = POWER_NEED;
