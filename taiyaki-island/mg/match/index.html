@@ -208,7 +208,6 @@ const ROWS = Math.min(9, Math.max(5, +QS.get('rows') || 8)); // 盤の縦の数
 const COLS = Math.min(9, Math.max(5, +QS.get('cols') || 7)); // 盤の横の数（8→7にして、たい焼きを大きく）
 const COMBO_KEEP = 1500; // 消えて落ち終わってから、この時間（ミリ秒）のうちに次をそろえると、れんさがつながる
 const SWAP_MS = 170, POP_MS = 260;
-const COMBO_MAX = 10;   // 点数のかけ算は10れんさまで（それより先は×10のまま）
 // たい焼きの種類。本人がえらんだ5種類（2026-12-17）が標準
 const KINDS = [
   {img:'t04', name:'にっこり'},
@@ -219,10 +218,16 @@ const KINDS = [
 ];
 // たい焼きボタン：同じたい焼きを POWER_NEED こ消すと使える（確認用に ?need=数 で変えられる）。消した1こにつき POWER_POINT 点
 const POWER_NEED = Math.max(1, +(new URLSearchParams(location.search).get('need')) || 30); // 20から30へ（本人「1.5倍にして溜まりにくく」12-20）
-// もらえるあんこ（公開中の点数の10分の1）。3つで3、4つで6、5つで10、6つ以上は＋2ずつ。れんさの数をかける（10れんさまで）
-const POWER_POINT = 2;
-const RUN_POINT = {3:3, 4:6, 5:10};
-const runPoint = len => RUN_POINT[len] ?? (10 + (len-5)*2);
+// もらえるあんこ。たい焼きランの1分あたりに合わせた（12-25 森さん「ランと並べで、あんこ取得の効率が違いすぎるな」）
+// 1列そろえて 3つで0.5、4つで1、5つで1.5、6つ以上は＋0.5ずつ。れんさが続くと COMBO_STEP ずつ増え、COMBO_CAP 倍まで。
+// 1より小さい分はためておき、1になったら手持ちの数に足す（earn）
+const POWER_POINT = 0.25;
+const RUN_POINT = {3:0.5, 4:1, 5:1.5};
+const COMBO_STEP = 0.5, COMBO_CAP = 3;
+const comboMult = n => Math.min(1 + (n-1)*COMBO_STEP, COMBO_CAP);
+const runPoint = len => RUN_POINT[len] ?? (1.5 + (len-5)*0.5);
+let frac = 0;
+function earn(x){ frac += x; const w = Math.floor(frac + 1e-9); frac -= w; score += w; return w; }
 
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -446,12 +451,12 @@ function popRuns(runs, cells){
   let gained = 0;
   const chargeCells = new Set();
   for(const run of runs){
-    const pts = runPoint(run.len) * Math.min(combo, COMBO_MAX); gained += pts;
+    const pts = earn(runPoint(run.len) * comboMult(combo)); gained += pts;
     const [r,c] = run.list[Math.floor(run.list.length/2)];
-    gainText(r, c, '+'+pts);
+    if(pts) gainText(r, c, '+'+pts);
     if(!run.list.some(([r,c]) => grid[r][c].noCharge)) run.list.forEach(([r,c]) => chargeCells.add(r*COLS+c));
   }
-  score += gained; cleared += cells.size; bump('#scoreBox');
+  cleared += cells.size; if(gained) bump('#scoreBox');
   for(const k of cells){
     const r = Math.floor(k/COLS), c = k%COLS, p = grid[r][c];
     if(chargeCells.has(k)) charge[p.t] = (charge[p.t]||0) + 1; else p.noCharge = true;
@@ -460,7 +465,8 @@ function popRuns(runs, cells){
   }
   comboUntil = Math.max(comboUntil, t + POP_MS + COMBO_KEEP);
   if(combo >= 2) showCombo(combo);
-  $('#msg').textContent = combo>=2 ? `${combo}れんさ　+${gained}` : (runs.some(x=>x.len>=4) ? `${Math.max(...runs.map(x=>x.len))}つそろった！　+${gained}` : `+${gained}`);
+  const plus = gained ? `+${gained}` : '';
+  $('#msg').textContent = combo>=2 ? `${combo}れんさ　${plus}` : (runs.some(x=>x.len>=4) ? `${Math.max(...runs.map(x=>x.len))}つそろった！　${plus}` : plus);
   Snd.pop(combo);
   renderPowers(); updateInfo();
   lastAct = t; hinted = false; clearHint();
@@ -563,13 +569,13 @@ function usePower(t){
   if(!list.length){ $('#msg').textContent = `いまは盤に${TYPES[t].name}がないよ`; return; }
   select(null); clearHint(); lastAct = now(); hinted = false;
   charge[t] = 0; renderPowers();
-  const gained = list.length * POWER_POINT;
-  score += gained; cleared += list.length; updateInfo(); bump('#scoreBox');
-  $('#msg').textContent = `${TYPES[t].name}を${list.length}こ消した！　+${gained}`;
+  const gained = earn(list.length * POWER_POINT);
+  cleared += list.length; updateInfo(); bump('#scoreBox');
+  $('#msg').textContent = `${TYPES[t].name}を${list.length}こ消した！${gained ? '　+'+gained : ''}`;
   Snd.pop(3);
   const end = now() + 300;
   list.forEach(([r,c]) => { const p = grid[r][c]; p.popping = true; p.popEnd = end; p.noCharge = true; p.el.classList.add('pop'); sparks(r,c); });
-  gainText(ROWS/2-.5, COLS/2-.5, '+'+gained);
+  if(gained) gainText(ROWS/2-.5, COLS/2-.5, '+'+gained);
 }
 
 async function shuffle(){
@@ -655,7 +661,7 @@ function renderTitle(){
 function startGame(){
   Snd.unlock();
   clearTimeout(loopT);
-  score = 0; cleared = 0; sentScore = 0; playing = true; locked = false; sel = null; charge = [];
+  score = 0; frac = 0; cleared = 0; sentScore = 0; playing = true; locked = false; sel = null; charge = [];
   combo = 0; comboUntil = 0; pendings = []; hinted = false; lastAct = now();
   locked = true; // 3・2・1のカウントのあいだは盤にさわれない。時間もまだ減らない
   $('#powers').innerHTML = '';
