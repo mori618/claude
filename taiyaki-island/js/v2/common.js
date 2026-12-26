@@ -93,6 +93,8 @@ function creditCtl(o){
   }
   ctl2.querySelector('[data-how]').onclick=()=>o.onHow&&o.onHow();
   ctl.querySelector('[data-go]').onpointerdown=e=>{ e.preventDefault(); Snd.init(); o.onGo&&o.onGo(e); };
+  // 開店準備や銀行で手持ちが増えたとき、開いている台の「あんこを入れる」を押せるように描き直す（setAnko から呼ぶ）
+  TI.creditDraw=()=>{ if(credit.isConnected) draw(); };
   return {credit,ctl,ctl2,get,draw,
     lock(b){ locked=!!b; if(!b) playing=0; draw(); },
     go(label,dis){ const g=ctl.querySelector('[data-go]'); if(label!=null) g.querySelector('span').textContent=label; if(dis!=null) g.disabled=!!dis; },

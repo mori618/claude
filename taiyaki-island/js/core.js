@@ -58,7 +58,7 @@ const TI={
 function anko(){ return TI.S.hand; }
 function setAnko(v,anim=true){
   const before=TI.S.hand; TI.S.hand=Math.max(0,Math.floor(v)); TI.save();
-  const box=$('#ankoBox'), el=$('#ankoV'); if(!el) return;
+  const box=$('#ankoBox'), el=$('#ankoV'); TI.creditDraw&&TI.creditDraw(); if(!el) return;
   if(!anim){ el.textContent=fmt(TI.S.hand); return; }
   box.classList.remove('up','down','pop'); void box.offsetWidth;
   box.classList.add(TI.S.hand>=before?'up':'down','pop');

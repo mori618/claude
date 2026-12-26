@@ -236,7 +236,7 @@ function openShop(){
   const SIGNS=[['t00','たい焼き'],['t02','焼きたて'],['t08','あまあま']];
   const order=[0,1,2], shown=[0,1,2].sort(()=>Math.random()-.5); let got=[];
   const a=$('#ask'); a.innerHTML='';
-  const d=h(`<div class="dlg shop"><h2>開店準備</h2><p>見本と同じ順に看板を並べると、500あんこで屋台を開けます</p>
+  const d=h(`<div class="dlg shop"><h2>開店準備</h2><p><span class="nw">見本と同じ順に看板を並べると、</span><span class="nw">500あんこで屋台を開けます</span></p>
     <div class="smp">${order.map(i=>`<div><img src="${IMG(SIGNS[i][0])}"><span>${SIGNS[i][1]}</span></div>`).join('')}</div>
     <div class="slots">${order.map(()=>`<div></div>`).join('')}</div>
     <div class="pool">${shown.map(i=>`<button data-k="${i}"><img src="${IMG(SIGNS[i][0])}"><span>${SIGNS[i][1]}</span></button>`).join('')}</div>

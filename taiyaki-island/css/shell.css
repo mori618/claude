@@ -96,6 +96,7 @@ body[data-view=game] #bottom{display:none}
 .dlg .bn{font-size:12px!important;color:#e8c9b0!important;margin:10px 0!important}
 
 /* 開店準備 */
+.dlg.shop p .nw{display:inline-block}
 .dlg.shop .smp,.dlg.shop .slots,.dlg.shop .pool{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
 .dlg.shop .smp div,.dlg.shop .slots div,.dlg.shop .pool button{width:30%;max-width:96px;aspect-ratio:1/1.15;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:11px;color:#5a1e00}
 .dlg.shop .smp div{background:#fff1d6;box-shadow:0 0 0 2px #e8890c}
