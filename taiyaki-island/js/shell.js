@@ -203,7 +203,8 @@ function showLedger(){
   const life=k=>TI.S.life[k]||{n:0,in:0,out:0,sec:0,ok:0,tries:0};
   const rate=x=>x.in?(x.out/x.in*100).toFixed(1)+'%':'未計測';
   const name=id=>TI.machines.find(m=>m.id===id)?.name||id;
-  const rows=TI.S.ledger.filter(e=>ledScope==='all'||e.a===ledScope);
+  // なくした台（12-23に削除した小型台など）の行は出さない。番号だけが並んでしまうため
+  const rows=TI.S.ledger.filter(e=>(ledScope==='all'||e.a===ledScope)&&TI.machines.some(m=>m.id===e.id));
   const L=life(ledScope==='all'?'all':'a:'+ledScope);
   const played=Object.keys(TI.S.played).filter(id=>TI.machines.some(m=>m.id===id)).length;
   // 島の主は全部の台。ほかは台の数に合わせた割合（台を減らしても届かない段ができないように）
