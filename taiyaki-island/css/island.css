@@ -234,6 +234,8 @@ body.party #bgPattern{opacity:.35;animation:bgScroll 4s linear infinite,hue 2s l
   font-family:"Dela Gothic One";font-size:12px;color:#ffe9d6;text-shadow:0 1px 0 #5a0412;pointer-events:none;letter-spacing:1px}
 .t-mini .paper .nHud b{font-weight:400;font-size:17px;color:var(--gold);margin-left:4px}
 .t-mini .paper .nHud.c{justify-content:center}
+/* 説明の文字の後ろだけ、のれんの仕切りと丸い模様を隠す（文字が模様にかぶって読みにくいため） */
+.t-mini .paper .nHud [data-hud]:not(:empty){align-self:stretch;display:flex;align-items:center;margin-left:-10px;padding:0 12px 0 10px;background:#c41a35;border-radius:0 0 10px 0}
 /* カジノのラシャに、金の飾り線とたい焼きの紋 */
 .felt{isolation:isolate}
 .felt::after{content:"";position:absolute;z-index:-1;left:50%;top:42%;width:46cqmin;height:46cqmin;transform:translate(-50%,-50%);pointer-events:none;
