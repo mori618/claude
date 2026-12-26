@@ -44,7 +44,8 @@ smallMachine({id:'S01',no:'S01',name:'じゃんけん横丁',img:'t03',sec:5,kin
   idle(ctx){
     const hs=ctx.q('.hands'); if(!hs.onclick) hs.onclick=e=>{ const b=e.target.closest('[data-h]'); if(!b||ctx.data.lock) return; const k=+b.dataset.h, n=need(ctx); Snd.click();
       if(pick.includes(k)) pick=pick.filter(x=>x!==k); else { pick.push(k); while(pick.length>n) pick.shift(); } draw(ctx); };
-    if(!ctx.data.dealt){ vals=[...VALS].sort(()=>Math.random()-.5); ctx.data.dealt=1; }
+    // 報酬を配り直したら、前の回に選んだ手も外す（数字が変わったのに選んだままにならないように）
+    if(!ctx.data.dealt){ vals=[...VALS].sort(()=>Math.random()-.5); ctx.data.dealt=1; pick=[]; }
     ctx.q('[data-opp]').innerHTML='?'; ctx.data.lock=false; draw(ctx);
   },
   ready:ctx=>pick.length===need(ctx)?null:`手をあと${need(ctx)-pick.length}つ選んでね`,
