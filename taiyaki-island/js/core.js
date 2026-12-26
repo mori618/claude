@@ -8,6 +8,8 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 const ri=n=>Math.floor(Math.random()*n);
 const fmt=n=>Math.floor(n).toLocaleString('ja-JP');
 const IMG=k=>`img/${k}.png`;
+// 島のバージョン。公開するたびに上げる。記録帳のいちばん下に出る
+const VERSION='1.0.0';
 // 確認用：URLに ?slow=N をつけると、動く台の時間がN分の1の速さになる（画面を見て確かめるため。ふだんは1）
 const SLOW=Math.max(1,+new URLSearchParams(location.search).get('slow')||1);
 // 確認用：?debug=1 でエラーを画面の下に出す（ふだんは出ない）
@@ -69,7 +71,8 @@ function gain(n){ if(n>0) setAnko(TI.S.hand+n); }
 
 /* ===== 音（ファイルを使わず、その場で鳴らす） ===== */
 const Snd={ctx:null,on:true,
-  init(){ if(this.ctx) return; try{ this.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} },
+  // 裏で流している YouTube などを止めないよう、ほかの音と混ざる種類にする
+  init(){ try{ if(navigator.audioSession) navigator.audioSession.type='ambient'; }catch(e){} if(this.ctx) return; try{ this.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} },
   tone(f,d=.1,type='square',vol=.06,when=0,slide=0){
     if(!this.on||!this.ctx) return; const c=this.ctx,t=c.currentTime+when,o=c.createOscillator(),g=c.createGain();
     o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);

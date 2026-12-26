@@ -206,7 +206,8 @@ function showLedger(){
   const rows=TI.S.ledger.filter(e=>ledScope==='all'||e.a===ledScope);
   const L=life(ledScope==='all'?'all':'a:'+ledScope);
   const played=Object.keys(TI.S.played).filter(id=>TI.machines.some(m=>m.id===id)).length;
-  const LV=[[58,'島の主'],[45,'親方'],[30,'名人'],[15,'案内人'],[5,'常連'],[0,'見習い']];
+  // 島の主は全部の台。ほかは台の数に合わせた割合（台を減らしても届かない段ができないように）
+  const N=TI.machines.length, LV=[[N,'島の主'],[Math.round(N*.75),'親方'],[Math.round(N*.5),'名人'],[Math.round(N*.25),'案内人'],[5,'常連'],[0,'見習い']];
   const lv=LV.find(([n])=>played>=n)[1];
   const w=h(`<div id="island" class="ledger"><div class="isTitle small">記録帳</div>
     <div class="lvRow">島レベル <b>${lv}</b>　遊んだ台 ${played} / ${TI.machines.length}</div>
@@ -215,6 +216,7 @@ function showLedger(){
     <div class="sec">直近の${rows.length}件（最大100件）</div>
     <div class="led">${rows.map(e=>{ const d=e.pay-e.bet; return `<div><span>${name(e.id)}</span><span>${fmt(e.bet)} → ${fmt(e.pay)}</span><b class="${d>=0?'p':'m'}">${d>0?'＋':d<0?'−':''}${fmt(Math.abs(d))}</b></div>`; }).join('')||'<p class="empty">まだ記録がありません</p>'}</div>
     <p class="bn">銀行への出し入れと開店準備は収支に入りません${TI.S.gift?`（開店準備で受け取った合計 ${fmt(TI.S.gift)}）`:''}</p>
+    <p class="bn">バージョン ${VERSION}</p>
   </div>`);
   w.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ Snd.click(); ledScope=b.dataset.s; showLedger(); });
   st.appendChild(w);
