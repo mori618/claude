@@ -53,16 +53,22 @@ TI.silverGold=(r=ri(100))=>r>=99?'gold':r>=95?'silver':'normal';
 /* ===== 終わったときの演出（12-25 森さん「演出でカバーできるでしょ 文字あんな出さなくても」） =====
    台の画面の上に、当たりはもらったあんこの数、外れはしょんぼりのたい焼きを短く出し、そのまま次を遊べる状態に戻す。
    出ている間は台を押せない（again で盤面を戻すので、その前に次のゲームが始まらないように）。タップで飛ばせる。 */
-TI.result=function(st,{pay,again}){
-  const win=pay>0, scr=st.querySelector('.screen')||st;
+// 札（当たり）やしょんぼりのたい焼き（外れ）を、scr と同じ位置・大きさでページのいちばん上の層に出す。
+// 札は紙吹雪（#fx）や「あたり！」の帯より必ず手前に出す（12-25 札の「あ」に飛ぶたい焼きが重なった）
+function endFx(scr,pay){
+  const win=pay>0;
   // 当たりは明るい札に王冠のたい焼きと「あんこ +数」（12-25 森さん「数字だけだと味気ない」→「案3 たい焼きと「あんこ」の札」）
   const fx=h(`<div class="endFx ${win?'win':'lose'}">${win?`<div class="endCard"><img src="${IMG('t03')}"><b><small>あんこ</small>+${fmt(pay)}</b></div>`:`<img src="${IMG('t15')}">`}</div>`);
-  const block=h(`<div class="endBlock"></div>`);
-  // 札は紙吹雪（#fx）や「あたり！」の帯より必ず手前に出す（12-25 札の「あ」に飛ぶたい焼きが重なった）。
-  // 台の画面と同じ位置・大きさで、ページのいちばん上の層に置く
   const r=scr.getBoundingClientRect();
   Object.assign(fx.style,{position:'fixed',inset:'auto',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(scr).borderRadius});
-  document.body.appendChild(fx); st.appendChild(block);
+  document.body.appendChild(fx);
+  return fx;
+}
+TI.result=function(st,{pay,again}){
+  const win=pay>0, scr=st.querySelector('.screen')||st;
+  const fx=endFx(scr,pay);
+  const block=h(`<div class="endBlock"></div>`);
+  st.appendChild(block);
   if(win){ const p=centerOf(fx.querySelector('b')); burst(p.x,p.y,pay>=1000?14:8); }
   let done=false;
   const end=()=>{ if(done) return; done=true; fx.remove(); block.remove(); if(st.isConnected) again&&again(); };
@@ -247,7 +253,10 @@ function openShop(){
     if(got.length===3){
       if(got.every((k,i)=>k===order[i])){
         if(W.total()>=10||TI.S.pend){ a.classList.remove('show'); return; } // 二重受取を防ぐ
-        a.classList.remove('show'); TI.S.gift=(TI.S.gift||0)+500; gain(500); Snd.win(); banner('開店！　＋500','gold small');
+        a.classList.remove('show'); TI.S.gift=(TI.S.gift||0)+500; gain(500); Snd.win();
+        // もらった500は、台の結果と同じ札で見せる（文字だけの帯は絵に重なって読みにくかった）
+        const fx=endFx($('#stage .screen')||$('#stage'),500), p=centerOf(fx.querySelector('b')); burst(p.x,p.y,8);
+        setTimeout(()=>fx.remove(),1600);
       } else { Snd.lose(); d.querySelector('p').textContent='順番がちがいます。やり直してください'; }
     } });
   d.querySelector('[data-r]').onclick=()=>{ Snd.click(); got=[]; slots.forEach(s=>s.innerHTML=''); d.querySelectorAll('[data-k]').forEach(b=>b.disabled=false); };
