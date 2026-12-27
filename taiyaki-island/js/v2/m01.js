@@ -23,7 +23,7 @@ v2css('m01Css',`
 .m01 .boat{position:absolute;transform:translate(-50%,-60%);z-index:4;width:clamp(40px,12cqw,56px);height:clamp(26px,8cqw,36px);transition:left .9s ease-in-out,top .9s ease-in-out}
 .m01 .boat::before{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;border-radius:0 0 40% 40%;background:#c8102e;box-shadow:inset 0 3px 0 #fff}
 .m01 .boat img{position:absolute;left:18%;bottom:30%;width:64%}
-.m01 .pop{position:absolute;transform:translate(-50%,-120%);font-family:"Dela Gothic One";font-size:16px;color:var(--gold);-webkit-text-stroke:2px #0b2552;z-index:6;animation:pop .3s}
+.m01 .pop{position:absolute;transform:translate(-50%,-120%);white-space:nowrap;font-family:"Dela Gothic One";font-size:16px;color:var(--gold);-webkit-text-stroke:2px #0b2552;z-index:6;animation:pop .3s}
 .m01 .tray{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:4px 6px 6px;background:linear-gradient(180deg,#8a5a2a,#5a3a1a);box-shadow:inset 0 3px 0 #b07a40}
 .m01 .box{position:relative;height:clamp(46px,13cqh,60px);border:none;border-radius:10px;display:flex;align-items:center;gap:3px;padding:0 4px;background:linear-gradient(180deg,#fff8ea,#f0d6a8);box-shadow:0 3px 0 #3a2a10;text-align:left}
 .m01 .box img{width:clamp(26px,8cqw,36px);flex:none}
@@ -99,7 +99,7 @@ async function timeUp(){
   phase='done'; msg('時間切れ。荷が決まらなかった'); Snd.lose(); await settle(0,'60秒のうちに3箱を選んで出港します。灯台→朝市→離島の順なら燃料4で3港を回れます。');
 }
 async function boatTo(p){ const [x,y]=at(p); const b=q('[data-boat]'); b.style.left=x+'%'; b.style.top=y+'%'; Snd.tone(200,.4,'triangle',.05,0,1.3); await sleep(1000); }
-function popAt(p,t){ const [x,y]=at(p); q('.map').insertAdjacentHTML('beforeend',`<div class="pop" style="left:${x}%;top:${y}%">${t}</div>`); setTimeout(()=>q('.pop')?.remove(),1200); }
+function popAt(p,t){ const [x0,y]=at(p), x=Math.max(22,Math.min(78,x0)); q('.map').insertAdjacentHTML('beforeend',`<div class="pop" style="left:${x}%;top:${y}%">${t}</div>`); setTimeout(()=>q('.pop')?.remove(),1200); }
 async function sail(){
   if(phase!=='pick'||!M.canSail(pick)) return;
   clearInterval(timer); phase='sail'; q('[data-go]').disabled=true; q('[data-redo]').disabled=true; Snd.click();

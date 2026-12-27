@@ -32,7 +32,7 @@ v2css('m04Css',`
 .m04 .site.took{background:linear-gradient(180deg,#ffe58a,#e0a020);color:#4a2a02}.m04 .site.took b{color:#6d0a1e}.m04 .site.took small{color:#6a4a10}
 .m04 .site.fos b::after{content:" 化石";font-size:.7em;color:#ffd9c2}
 .m04 .diver{position:absolute;z-index:4;width:clamp(34px,10cqw,46px);transform:translate(-50%,-50%);transition:left .5s ease-in-out,top .5s ease-in-out;filter:drop-shadow(0 0 6px #7fe8ff)}
-.m04 .pop{position:absolute;z-index:6;transform:translate(-50%,-120%);font-family:"Dela Gothic One";font-size:17px;color:var(--gold);-webkit-text-stroke:2px #0b2552;animation:pop .3s;pointer-events:none}
+.m04 .pop{position:absolute;z-index:6;white-space:nowrap;transform:translate(-50%,-120%);font-family:"Dela Gothic One";font-size:17px;color:var(--gold);-webkit-text-stroke:2px #0b2552;animation:pop .3s;pointer-events:none}
 .m04 .plan{flex:none;display:flex;gap:4px 10px;justify-content:center;flex-wrap:wrap;padding:4px 6px;background:#050f2a;font-weight:800;font-size:clamp(10px,3cqw,12px);min-height:24px}
 .m04 .plan span{white-space:nowrap}.m04 .plan .k{color:#7fe0a6}.m04 .plan .n{color:#ffd23f}.m04 .plan .x{color:#ff9db0}
 @container (max-height:300px){.m04 .site small{font-size:8px}.m04 .site b{font-size:12px}}
@@ -54,7 +54,7 @@ function render(){
     <div class="plan" data-plan>潜って試料を取り、酸素が尽きる前に帰る</div>
   </div></div>`));
   m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>${IDLE}</div>
-    <div class="ctl"><button class="add" data-nx disabled><b>次の段</b><span data-nx2>消費＋帰り</span></button><button class="go" data-go><span>潜る</span></button></div>
+    <div class="ctl one"><button class="go" data-go><span>潜る</span></button></div>
     <div class="ctl2"><button data-how>あそびかた</button></div>`);
   st.appendChild(m);
   let t0=0; q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle'){ t0=Date.now(); begin(); } else if(phase==='dive'&&Date.now()-t0>900) surface('return'); };
@@ -91,11 +91,9 @@ function drawSites(){
 function plan(){
   const bet=TI.S.pend.bet, y=p=>fmt(PAY(bet,p));
   const opts=s.depth<5?M.next(s.col).filter(c=>M.canMove(map,s,c)):[];
-  const nx=s.depth<5?M.next(s.col).map(c=>map[s.depth][c]):[];
   let h=`<span class="k">今帰ると ${s.pt}点 ${y(s.pt)}</span>`;
   if(s.depth<5){ if(opts.length) h+=`<span class="n">次の段 消費${Math.min(...opts.map(c=>map[s.depth][c].cost))}〜＋帰り${s.depth+1}</span>`; else h+=`<span class="x">これ以上潜ると帰れない</span>`; }
   q('[data-plan]').innerHTML=h;
-  q('[data-nx2]').textContent=s.depth<5&&nx.length?`帰りに酸素${s.depth+1}要る`:'最下段';
 }
 function begin(){
   const bet=crs.get(); if(!TI.begin(ID,bet)){ msg('あんこが足りないよ'); return; }
