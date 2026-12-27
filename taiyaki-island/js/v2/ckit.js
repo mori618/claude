@@ -82,6 +82,20 @@ async function spinWheel(box,order,v,ms=3200){
     if(run) run.style.transform=`translate(${Math.cos(a*Math.PI/180)*R}px,${Math.sin(a*Math.PI/180)*R}px) rotate(${a+90}deg)`; if(t<1&&box.isConnected) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); });
 }
 
+
+/* 直近の結果の並び（2026-12-27 森さん「今までの傾向がみえたらいいかも」）。
+   実際に出た結果だけを新しい順に並べる。抽選と払い方は変えない。台を離れても読み直しても TI.S.last に残す */
+const HIST_MAX=60;
+function histGet(id){ const a=TI.S.last&&TI.S.last['hist_'+id]; return Array.isArray(a)?a:[]; }
+function histPush(id,v){ TI.S.last['hist_'+id]=[v,...histGet(id)].slice(0,HIST_MAX); TI.save(); }
+v2css('ckHistCss',`
+.hist{position:relative;width:100%;flex:none;height:26px;display:flex;gap:4px;align-items:center;overflow:hidden;padding:0 calc(clamp(34px,11cqw,50px) + 6px) 0 2px;box-sizing:border-box}
+.hist i{flex:none;height:22px;min-width:22px;padding:0 5px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:3px;font-style:normal;font-family:"Dela Gothic One";font-size:12px;line-height:1;color:#fff;background:#3a2a4a;box-sizing:border-box}
+.hist i:first-child{outline:2px solid var(--gold);outline-offset:1px}
+.hist i.r{background:#c8102e}.hist i.k{background:#16161e;box-shadow:inset 0 0 0 1px #8a8a9a}.hist i.g{background:#2fa86c}.hist i.s{background:#1a6ad8}
+.hist i img{width:18px;height:18px;object-fit:contain}
+.hist i.tri{gap:2px;padding:0 3px;background:#3a2a4a}.hist i.tri u{text-decoration:none;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#fff8ea;color:#3a1a00}
+`);
 function casinoTable(o){
   const ID=o.id, T=V2C.T[ID], CAP=T.cap*10, EX=V2C.EXT[T.ext];
   let st,cc,busy=false,pick=o.pick0!==undefined?o.pick0:(Array.isArray(T.picks)?T.picks[0]:null);
@@ -98,6 +112,7 @@ function casinoTable(o){
     const m=h(`<div class="machine ck ${ID.toLowerCase()}">
       ${cabinet('t-casino',`<div class="screen"><div class="felt"><div class="ring"></div>
         <img class="dealer" src="${IMG(o.dealer||'t30')}">
+        ${o.hist?'<div class="hist" data-hist></div>':''}
         <div class="scene" data-scene>${o.scene(ctx)}</div>
         ${o.picks?`<div class="picks" data-picks style="grid-template-columns:repeat(${o.pickCols||o.picks.length},1fr)">${o.picks.map(p=>`<button class="${p.cls||''}" data-p="${p.v}">${p.html}</button>`).join('')}</div>`:''}
         ${o.goal?`<div class="goal">${o.goal}</div>`:''}
@@ -112,8 +127,10 @@ function casinoTable(o){
     if(pk) pk.onclick=e=>{ const b=e.target.closest('[data-p]'); if(!b||busy) return; Snd.click(); const v=b.dataset.p; pick=isNaN(+v)?v:+v; draw(); o.onPick&&o.onPick(ctx,pick); };
     const howText=()=>`${o.how}<br><br>掛け金は100あんこ（10枚）単位で、上限は${fmt(CAP)}あんこ（${T.cap}枚）。1回に1口だけです。<br>払出は元手込みで、<b>10枚あたり</b> ${T.rows(pick).map(r=>`${r[0]} ${r[1]}/${r[2]}で${r[3]}枚`).join('、')}。<br>勝って増えた回だけ、<b>勝ち分だけで延長</b>を1回選べます（${EX.labels.join('か')}、当たりは1/2）。当たれば勝ち分が2倍、外れれば勝ち分は0で元の掛け金は戻ります。<br>上限で一番大きい賞に当たり、延長も当てたときの最大は <b>${fmt(V2C.maxWithExt(CAP,maxRow))}</b> あんこです。`;
     o.idle&&o.idle(ctx);
+    drawHist();
     cc.draw();
   }
+  function drawHist(){ const e=st&&q('[data-hist]'); if(e) e.innerHTML=histGet(ID).map(o.hist).join(''); }
   function draw(){
     if(!st||!cc) return;
     const pk=q('[data-picks]'); if(pk) pk.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',String(pick)===b.dataset.p));
@@ -128,10 +145,11 @@ function casinoTable(o){
     busy=true; cc.settle(); cc.lock(true); cc.go(null,true);
     // 先に結果を決めて保存（演出を飛ばしても同じ結果で精算）
     const out=T.draw(), p10=T.pay10(pk,out), payout=V2C.payOf(bet,p10);
-    TI.S.pend.res={pay:payout}; TI.save();
+    TI.S.pend.res={pay:payout}; if(o.hist) histPush(ID,out); TI.save();
     ctx.talk();
     const said=await o.animate(ctx,out,pk,p10);
     if(!ctx.alive()) return;
+    drawHist();
     TI.finish(ID,bet,payout,{});
     let fin=payout;
     if(payout>bet){ celebrate(payout,bet,q('[data-scene]')); ctx.msg(`${said||'当たり！'}　総払出 ${fmt(payout)}`,true); await sleep(900); if(!ctx.alive()) return; fin=await extend(bet,payout); }
@@ -183,6 +201,35 @@ v2css('ckActsCss',`
 .ck.playing .amt,.ck.playing .odds{display:none}
 .ck:not(.playing) .acts{display:none}
 `);
+
+/* バカラの出目の表（大路）。P は青、B は赤の輪、同点は直前の輪に緑の斜線。
+   同じ側が続くと下へ、6段目まで来たら右へ伸ばす。側が変わると、前の列の始まりの右どなりの列の上から */
+function bigRoad(el,hist){
+  const seq=[...hist].reverse(), cells=new Map(), key=(c,r)=>c+','+r;
+  let col=-1,row=0,startCol=-1,last=null,lastCell=null,lead=0;
+  for(const v of seq){
+    if(v==='t'){ if(lastCell) lastCell.t++; else lead++; continue; }
+    if(v===last){ if(row<5&&!cells.has(key(col,row+1))) row++; else col++; }
+    else { startCol++; while(cells.has(key(startCol,0))) startCol++; col=startCol; row=0; }
+    last=v; lastCell={v,t:0}; cells.set(key(col,row),lastCell);
+    if(lead){ lastCell.t+=lead; lead=0; }
+  }
+  const COLS=18, maxCol=Math.max(-1,...[...cells.keys()].map(k=>+k.split(',')[0])), c0=Math.max(0,maxCol-COLS+1);
+  let html='';
+  for(let r=0;r<6;r++) for(let c=c0;c<c0+COLS;c++){ const x=cells.get(key(c,r));
+    html+=`<i class="${x?x.v:''}${x&&x.t?' t':''}">${x&&x.t>1?`<b>${x.t}</b>`:''}</i>`; }
+  // 同点だけで始まったとき（まだ輪がない）は、左上に緑の斜線だけを出す
+  if(!cells.size&&lead) html=html.replace('<i class="">','<i class="t">');
+  el.innerHTML=html;
+}
+v2css('ckRoadCss',`
+.road{width:calc(100% - clamp(34px,11cqw,50px) - 6px);align-self:flex-start;flex:none;display:grid;grid-template-columns:repeat(18,1fr);grid-auto-rows:auto;gap:0;background:#fff8ea;border-radius:6px;padding:2px;box-sizing:border-box}
+.road i{position:relative;aspect-ratio:1;box-shadow:inset -1px -1px 0 #d8c8a8;display:block}
+.road i.p::before,.road i.b::before{content:"";position:absolute;inset:14%;border-radius:50%;border:2.5px solid}
+.road i.p::before{border-color:#1a5ad8}.road i.b::before{border-color:#c8102e}
+.road i.t::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:2px;background:#1f9a5a;transform:rotate(-45deg)}
+.road i b{position:absolute;right:0;bottom:-1px;font-family:"Dela Gothic One";font-weight:400;font-size:8px;color:#1f9a5a;line-height:1}
+`);
 function casinoCustom(o){
   const ID=o.id, CAP=o.cap*10, EX=o.ext?V2C.EXT[o.ext]:null;
   let st,cc,busy=false;
@@ -196,6 +243,7 @@ function casinoCustom(o){
     acts(list){ const a=q('[data-acts]'); a.innerHTML=''; return new Promise(res=>{ list.forEach(b=>{ const e=h(`<button class="${b.cls||''} ${b.rec?'rec':''}" ${b.off?'disabled':''}>${b.label}${b.sub?`<small>${b.sub}</small>`:''}</button>`);
       e.onclick=()=>{ if(e.disabled) return; Snd.click(); a.querySelectorAll('button').forEach(x=>x.disabled=true); res(b.v); }; a.appendChild(e); }); }); },
     clearActs(){ const a=q('[data-acts]'); if(a) a.innerHTML=''; },
+    histPush(v){ histPush(ID,v); },
     hold(p){ if(TI.S.pend){ TI.S.pend.res={pay:Math.floor(p)}; TI.save(); } },
     // 追加の掛け金（ダブル）。足りなければ false
     more(n){ if(!TI.S.pend||!pay(n)) return false; TI.S.pend.bet+=n; TI.save(); return true; },
@@ -205,6 +253,7 @@ function casinoCustom(o){
     const m=h(`<div class="machine ck ${ID.toLowerCase()}">
       ${cabinet('t-casino',`<div class="screen"><div class="felt"><div class="ring"></div>
         <img class="dealer" src="${IMG(o.dealer||'t30')}">
+        ${o.hist?'<div class="road" data-hist></div>':''}
         <div class="scene" data-scene>${o.scene(ctx)}</div>
         <div class="extShow" data-ext></div>
       </div></div>`)}
@@ -216,8 +265,10 @@ function casinoCustom(o){
     st.appendChild(m);
     const howText=()=>`${o.how}<br><br>掛け金は100あんこ（10枚）単位で、上限は${fmt(CAP)}あんこ（${o.cap}枚）。${EX?`<br>勝って増えた回だけ、<b>勝ち分だけで延長</b>を1回選べます（${EX.labels.join('か')}、当たりは1/2）。当たれば勝ち分が2倍、外れれば勝ち分は0で元の掛け金は戻ります。`:''}${o.maxNote?`<br>${o.maxNote}`:''}`;
     o.idle&&o.idle(ctx);
+    drawHist();
     cc.draw();
   }
+  function drawHist(){ const e=st&&q('[data-hist]'); if(e) o.hist(e,histGet(ID)); }
   function draw(){
     if(!st||!cc) return;
     if(!busy){ const t=(o.idleMsg||'').replace(/掛け金を決めて\s*/,''); const mx=parseFloat(o.maxPay)||0, top=mx?`最高 ${fmt(Math.floor(cc.get()*mx))}`:''; // 入れた直後に案内が空になっていた
@@ -232,6 +283,7 @@ function casinoCustom(o){
     TI.S.pend.res={pay:0}; TI.save();
     const r=await o.run(ctx,bet);
     if(!ctx.alive()||!r) return;
+    drawHist();
     const total=TI.S.pend?TI.S.pend.bet:bet;
     TI.finish(ID,total,r.pay,{});
     ctx.clearActs();

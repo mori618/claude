@@ -189,6 +189,7 @@ casinoCustom({id:'C06',name:'たい焼きポーカー',cap:100,sec:15,ext:'card'
 /* ===== C07 たい焼きバカラ ===== */
 let bside='p';
 casinoCustom({id:'C07',name:'たい焼きバカラ',cap:100,sec:12,ext:'card',rtp:'還元 98.8%前後',maxPay:'10倍',
+  hist:bigRoad,
   idleMsg:'プレイヤー・バンカー・同点から選んで 配る',
   how:'プレイヤー（P）とバンカー（B）に札が配られ、合計の下1けたが9に近いほうが勝ち。Aは1、10と絵札は0。<br>3枚目はきまりで自動です。どちらが勝つか、同点かを1つ選びます。<br>払出はPが2倍、Bが1.95倍、同点が10倍。同点のときP・Bに賭けた分は戻ります。毎回8組の山を混ぜます。<br>最後の1枚は、ボタンを長押ししてめくります。',
   odds:'P 2倍　B 1.95倍　同点 10倍',
@@ -199,7 +200,7 @@ casinoCustom({id:'C07',name:'たい焼きバカラ',cap:100,sec:12,ext:'card',rt
     bp.onclick=e=>{ const b=e.target.closest('[data-s]'); if(!b||ctx.q('.machine').classList.contains('playing')) return; Snd.click(); bside=b.dataset.s; sync(); }; },
   async run(ctx,bet){
     const side=bside, deck=newDeck(8), r=BC.deal(()=>deck.pop()), pay=BC.payout(side,r.res,bet);
-    ctx.hold(pay); // 結果は先に決めて保存
+    ctx.hold(pay); ctx.histPush(r.res); // 結果は先に決めて保存
     const H={p:ctx.q('[data-p]'),b:ctx.q('[data-b]')}, hands={p:[],b:[]};
     const pts=k=>BC.pts(hands[k]);
     const setPts=()=>{ ctx.q('[data-ps]').textContent=hands.p.length?pts('p'):'-'; ctx.q('[data-bs]').textContent=hands.b.length?pts('b'):'-'; };
