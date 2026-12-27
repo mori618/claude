@@ -59,7 +59,7 @@ v2css('pxCss',`
 .p04 .edge div{background:#120814}
 .p04 .bridge{position:relative;flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 8px 6px;margin:0 6px 4px;border-radius:0 0 40% 40%/0 0 100% 100%;
   background:linear-gradient(180deg,#c84a4a,#8a2a2a);box-shadow:inset 0 -3px 0 #5a1414,0 3px 0 #3a0a0a}
-.p04 .bridge div{height:clamp(26px,8cqw,34px);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:9px;color:#ffd8e4}
+.p04 .bridge div{height:clamp(26px,8cqw,34px);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#ffd8e4}
 .p04 .bridge div .f{height:100%}
 .p04 .bridge div.aim{border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff66;animation:blink 1.2s steps(2) infinite}
 `);

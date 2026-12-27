@@ -30,10 +30,10 @@ v2css('p01Css',`
 .p01 .c.new>div{animation:p01in .35s ease-out}
 @keyframes p01in{from{transform:translateY(-120%);opacity:0}}
 .p01 .edge{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:0 8px}
-.p01 .edge div{height:clamp(22px,6.5cqh,30px);border-radius:0 0 10px 10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(9px,2.7cqw,11px);color:#9fd8d0;background:#041a1c;box-shadow:inset 0 -3px 0 #000}
+.p01 .edge div{height:clamp(22px,6.5cqh,30px);border-radius:0 0 10px 10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(11px,3.4cqw,13px);color:#c8f0ea;background:#041a1c;box-shadow:inset 0 -3px 0 #000}
 .p01 .edge .rv{background:linear-gradient(180deg,#7fe0a6,#2fa86c);color:#0b3322;box-shadow:inset 0 -3px 0 #11573a}
 .p01 .edge .kj{background:repeating-linear-gradient(135deg,#ffd23f 0 6px,#2a2a2a 6px 12px);color:#fff;text-shadow:0 1px 2px #000}
-.p01 .next{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:2px 8px 6px;font-weight:800;font-size:9px;color:#9fd8d0;text-align:center}
+.p01 .next{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:2px 8px 6px;font-weight:800;font-size:11px;color:#c8f0ea;text-align:center}
 .p01 .next .on{color:#ffd23f}
 .p01 .fall{position:absolute;z-index:5;width:16%;aspect-ratio:1;transform:translate(-50%,0);pointer-events:none}
 .p01 .gain{position:absolute;z-index:6;transform:translate(-50%,-100%);font-family:"Dela Gothic One";font-size:16px;color:var(--gold);-webkit-text-stroke:2px #06282a;animation:pop .3s;pointer-events:none}

@@ -19,7 +19,7 @@ v2css('m04Css',`
 .m04 .surf .ship{position:relative;width:34%;height:62%;max-height:30px;border-radius:0 0 40% 40%;background:#c8102e;box-shadow:inset 0 3px 0 #fff}
 .m04 .surf .ship b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(9px,2.8cqw,11px);color:#fff}
 .m04 .row{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:2px 0;border-top:1px dashed #ffffff26}
-.m04 .row>em{position:absolute;left:-23px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;font-size:9px;color:#bfe8ff;width:21px;text-align:center}
+.m04 .row>em{position:absolute;left:-23px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;font-size:10px;color:#bfe8ff;width:21px;text-align:center}
 .m04 .site{position:relative;border:none;border-radius:10px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:4px;line-height:1.1;
   background:linear-gradient(180deg,#2a6ab0,#163e78);box-shadow:inset 0 0 0 1px #ffffff30;color:#e8f6ff;min-height:0}
 .m04 .site b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(13px,4cqw,17px);color:#ffd23f}
@@ -27,7 +27,7 @@ v2css('m04Css',`
 .m04 .site.can{background:linear-gradient(180deg,#3fb0e0,#1a6ab0);box-shadow:0 0 0 2px #7fe8ff,0 3px 0 #0b2552;animation:m04p 1s infinite alternate}
 @keyframes m04p{to{box-shadow:0 0 0 2px #fff,0 3px 0 #0b2552}}
 .m04 .site.no{opacity:.55;background:repeating-linear-gradient(135deg,#3a1a2a 0 6px,#2a1020 6px 12px)}
-.m04 .site.no::after{content:"帰れない";position:absolute;left:50%;bottom:1px;transform:translateX(-50%);font-weight:800;font-size:9px;color:#ff9db0;white-space:nowrap}
+.m04 .site.no::after{content:"帰れない";position:absolute;left:50%;bottom:1px;transform:translateX(-50%);font-weight:800;font-size:11px;color:#ff9db0;white-space:nowrap}
 .m04 .site.far{opacity:.35}
 .m04 .site.took{background:linear-gradient(180deg,#ffe58a,#e0a020);color:#4a2a02}.m04 .site.took b{color:#6d0a1e}.m04 .site.took small{color:#6a4a10}
 .m04 .site.fos b::after{content:" 化石";font-size:.7em;color:#ffd9c2}

@@ -17,7 +17,7 @@ v2css('m01Css',`
 .m01 .map .dl{position:absolute;transform:translate(-50%,-50%);font-family:"Dela Gothic One";font-size:11px;color:#fff;background:#0b2552;border-radius:8px;padding:0 5px}
 .m01 .port{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;z-index:2}
 .m01 .port img{width:clamp(34px,11cqw,50px);filter:drop-shadow(0 3px 2px #0005)}
-.m01 .port b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(10px,3cqw,12px);color:#0b2552;background:#fff8ea;border-radius:7px;padding:0 6px;margin-top:-4px;white-space:nowrap}
+.m01 .port b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(12px,3.8cqw,14px);color:#0b2552;background:#fff8ea;border-radius:7px;padding:0 6px;margin-top:-4px;white-space:nowrap}
 .m01 .port.done b{background:#7fe0a6}
 .m01 .home b{background:#ffd23f}
 .m01 .boat{position:absolute;transform:translate(-50%,-60%);z-index:4;width:clamp(40px,12cqw,56px);height:clamp(26px,8cqw,36px);transition:left .9s ease-in-out,top .9s ease-in-out}
