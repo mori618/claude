@@ -310,9 +310,10 @@ function boot(){
   if(q.get('anko')&&/^(preview-|localhost)/.test(location.hostname)){ const n=+q.get('anko'); if(n>=0&&n<=1e7){ TI.S.hand=Math.floor(n); TI.save(); setAnko(TI.S.hand,false); } }
   // 確認用ページだけ：?lk=x100 などで新作スロットの次の結果を決めて演出を試せる
   TI.DEV=/^(preview-|localhost)/.test(location.hostname)?{lk:q.get('lk')}:{};
-  // 確認用ページだけ：?hist=clear で結果の並びを空に、バカラは ?hist=pbbt…（古い順）、数字の台は ?hist=12,0,5（古い順）で並びを試せる
+  // 確認用ページだけ：?hist=clear で結果の並びを空に、バカラは ?hist=pbbt…（古い順）、数字の台は ?hist=12,0,5、ほかは JSON の配列（どれも古い順）で並びを試せる
   if(q.get('hist')!=null&&q.get('m')&&/^(preview-|localhost)/.test(location.hostname)){ const v=q.get('hist'), id=q.get('m');
-    const a=v==='clear'?[]:id==='C07'?v.split('').filter(c=>'pbt'.includes(c)):v.split(',').map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<100);
+    let a=[]; try{ a=v==='clear'?[]:v[0]==='['?JSON.parse(v):id==='C07'?v.split('').filter(c=>'pbt'.includes(c)):v.split(',').map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<100); }catch(e){}
+    if(!Array.isArray(a)) a=[];
     TI.S.last['hist_'+id]=a.reverse().slice(0,60); TI.save(); }
   if(q.get('m')&&TI.machines.some(m=>m.id===q.get('m'))) openMachine(q.get('m'));
   else if(q.get('v')==='led') showLedger(); else if(q.get('v')==='bank'){ renderIsland(); showBank(); } else renderIsland();
