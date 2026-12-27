@@ -108,11 +108,11 @@ function histHtml(list,o){
   }).join('');
 }
 v2css('ckHistCss',`
-.hist{width:100%;flex:none;box-sizing:border-box;display:flex;flex-direction:row-reverse;flex-wrap:wrap;align-content:flex-start;justify-content:flex-start;overflow:hidden;column-gap:5px;row-gap:40px;padding:6px;border-radius:12px;background:#0004}
+.hist{width:100%;flex:none;box-sizing:border-box;display:flex;flex-direction:row-reverse;flex-wrap:wrap-reverse;align-content:flex-start;align-items:flex-end;justify-content:flex-start;overflow:hidden;column-gap:5px;row-gap:300px;padding:6px;border-radius:12px;background:#0004}
 .hist:empty{display:none}
 .hist.runs{height:136px}
 .hist.row{height:40px;column-gap:4px;padding:5px 6px}
-.hrun{height:124px;display:flex;align-items:flex-end;gap:2px;padding:2px;border-radius:9px;box-sizing:border-box}
+.hrun{display:flex;align-items:flex-end;gap:2px;padding:2px;border-radius:9px;box-sizing:border-box}
 .hrun.last{outline:3px solid var(--gold);outline-offset:-1px}
 .hcol{display:flex;flex-direction:column-reverse;align-items:center;gap:2px}
 .hcol i{position:relative;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:"Dela Gothic One";font-size:11px;line-height:1;color:#fff;box-shadow:inset 0 -2px 0 #0004}
