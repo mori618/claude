@@ -21,7 +21,7 @@ v2css('j10Css',`
 .j10 .st{position:absolute;transform:translate(-50%,calc(clamp(20px,6.5cqw,28px) / -2));display:flex;flex-direction:column;align-items:center;gap:1px;z-index:2}
 .j10 .st i{width:clamp(20px,6.5cqw,28px);aspect-ratio:1;border-radius:50%;background:#3a2a10;box-shadow:inset 0 0 0 3px #8a6a3a}
 .j10 .st small{font-weight:800;font-size:clamp(11px,3.6cqw,14px);color:#f3dcb4;white-space:nowrap;line-height:1.2}
-.j10 .st em{font-style:normal;font-family:"Dela Gothic One";font-size:clamp(11px,3.6cqw,14px);color:var(--gold);white-space:nowrap;line-height:1.1}
+.j10 .st em{font-style:normal;font-weight:900;font-size:clamp(11px,3.6cqw,14px);color:var(--gold);white-space:nowrap;line-height:1.1}
 .j10 .st.on i{background:radial-gradient(circle,#fff6c8,#ffd23f);box-shadow:0 0 12px #ffd23f,inset 0 0 0 3px #fff}
 .j10 .st.on small{color:#ffe9b0}
 .j10 .st.f i{box-shadow:inset 0 0 0 3px #f3dcb4}.j10 .st.k i{box-shadow:inset 0 0 0 4px #4a7aff}.j10 .st.t i{box-shadow:inset 0 0 0 4px #ff2b4a}.j10 .st.x i{box-shadow:inset 0 0 0 4px #ffd23f}
@@ -35,7 +35,7 @@ v2css('j10Css',`
 .j10 .dest button{height:40px;border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:11px;color:#ffe9b0;background:#3a2a10;box-shadow:inset 0 0 0 2px #8a6a3a}
 .j10 .dest img{width:22px}
 .j10 .dest button.on{background:linear-gradient(180deg,#fff1b8,#ffc23a);color:#5a1e00;box-shadow:0 0 0 2px #8a4b0f}
-.j10 .board{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;padding:6px 14px;border-radius:10px;background:#0b0b10;box-shadow:0 0 0 3px #e0a020;font-family:"Dela Gothic One";font-size:clamp(18px,6cqw,26px);color:#ffb02a;white-space:nowrap;animation:pop .3s}
+.j10 .board{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:6;padding:6px 14px;border-radius:10px;background:#0b0b10;box-shadow:0 0 0 3px #e0a020;font-family:"Dela Gothic One";font-size:clamp(18px,6cqw,26px);color:#ffb02a;white-space:nowrap;animation:pop .3s}
 .j10 .board.k{color:#9ad0ff}.j10 .board.t{color:#ff6b8b}.j10 .board.jp{color:var(--gold);text-shadow:0 0 12px #ff9e1b}
 `);
 const q=x=>st.querySelector(x);
