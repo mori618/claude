@@ -17,6 +17,8 @@ v2css('s02Css',`
 .s02 .rw text{font-family:"Dela Gothic One";font-weight:400;font-size:11px}
 .s02 .sec.on path{fill:#ffc23a;stroke:#fff;stroke-width:2.6;stroke-linejoin:round}
 .s02 .sec image{pointer-events:none}
+.s02 .sec.land path{stroke:#c8102e;stroke-width:3.2;stroke-linejoin:round}
+.s02 .hub img{width:78%}
 .s02 .hub{position:absolute;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff6dc;box-shadow:0 0 0 3px #6d0a1e;display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:clamp(14px,5cqw,22px);color:#1a0b2e;text-align:center;line-height:1.1}
 .s02 .rwt{position:absolute;left:0;right:0;top:-32px;text-align:center;font-family:"Dela Gothic One";font-size:clamp(15px,5cqw,22px);color:#6d0a1e}
 .s02 .rwt.gold{color:#a8700a}
@@ -55,7 +57,7 @@ smallMachine({id:'S02',no:'S02',name:'くるりん',img:'t11',sec:9,kind:'luck',
     const wh=ctx.q('[data-wh]');
     wh.onclick=e=>{ const g=e.target.closest('[data-s]'); if(!g||ctx.data.lock) return; Snd.click(); const i=+g.dataset.s, k=allow(ctx);
       if(picks.includes(i)) picks=picks.filter(x=>x!==i); else { if(picks.length>=k) picks.shift(); picks.push(i); } mark(ctx); };
-    ctx.data.lock=false; ctx.hud(''); mark(ctx);
+    ctx.data.lock=false; ctx.hud(''); wh.querySelectorAll('.land').forEach(g=>g.classList.remove('land')); mark(ctx);
   },
   async play(ctx){
     ctx.data.lock=true;
@@ -64,7 +66,10 @@ smallMachine({id:'S02',no:'S02',name:'くるりん',img:'t11',sec:9,kind:'luck',
     ctx.msg('くるりん…'); Snd.roll(); spin(wh,N,hit);
     let tk=0; await ctx.frame(t=>{ if(t-tk>.12){ tk=t; Snd.tick(); } if(t>=3.4) return 1; });
     if(!ctx.alive()) return {};
-    if(!ok){ ctx.msg('はずれ'); Snd.lose(); await ctx.wait(700); return {ok:false}; }
+    // 止まった絵を赤い枠と真ん中の絵で見せる（選んだ絵は黄色のまま）
+    const lg=wh.querySelector(`[data-s="${hit}"]`); lg.classList.add('land'); lg.parentNode.appendChild(lg);
+    ctx.q('.hub').innerHTML=`<img src="${IMG(PICS[hit])}">`;
+    if(!ok){ ctx.msg('はずれ'); Snd.lose(); await ctx.wait(1000); return {ok:false}; }
     ctx.msg('当たり！',true); Snd.win(); if(!await ctx.wait(800)) return {};
     // 報酬ルーレット
     const gold=Math.random()<RW.goldP, t=gold?RW.gold:RW.normal, i=draw(t), pay=t.vals[i];
