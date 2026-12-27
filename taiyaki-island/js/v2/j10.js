@@ -18,12 +18,14 @@ v2css('j10Css',`
 .j10 .line svg{position:absolute;inset:0;width:100%;height:100%}
 .j10 .line svg path{fill:none;stroke:#6a4a1a;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 .j10 .line svg path.t{stroke:#c9a46a;stroke-width:2;stroke-dasharray:3 5}
-.j10 .st{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;z-index:2}
-.j10 .st i{width:clamp(16px,5cqw,22px);aspect-ratio:1;border-radius:50%;background:#3a2a10;box-shadow:inset 0 0 0 3px #8a6a3a}
-.j10 .st small{font-weight:800;font-size:clamp(8px,2.6cqw,10px);color:#c9a46a;white-space:nowrap}
+.j10 .st{position:absolute;transform:translate(-50%,calc(clamp(20px,6.5cqw,28px) / -2));display:flex;flex-direction:column;align-items:center;gap:1px;z-index:2}
+.j10 .st i{width:clamp(20px,6.5cqw,28px);aspect-ratio:1;border-radius:50%;background:#3a2a10;box-shadow:inset 0 0 0 3px #8a6a3a}
+.j10 .st small{font-weight:800;font-size:clamp(11px,3.6cqw,14px);color:#f3dcb4;white-space:nowrap;line-height:1.2}
+.j10 .st em{font-style:normal;font-family:"Dela Gothic One";font-size:clamp(11px,3.6cqw,14px);color:var(--gold);white-space:nowrap;line-height:1.1}
 .j10 .st.on i{background:radial-gradient(circle,#fff6c8,#ffd23f);box-shadow:0 0 12px #ffd23f,inset 0 0 0 3px #fff}
 .j10 .st.on small{color:#ffe9b0}
-.j10 .st.k i{box-shadow:inset 0 0 0 3px #4a7aff}.j10 .st.t i{box-shadow:inset 0 0 0 3px #ff2b4a}
+.j10 .st.f i{box-shadow:inset 0 0 0 3px #f3dcb4}.j10 .st.k i{box-shadow:inset 0 0 0 4px #4a7aff}.j10 .st.t i{box-shadow:inset 0 0 0 4px #ff2b4a}.j10 .st.x i{box-shadow:inset 0 0 0 4px #ffd23f}
+.j10 .st.k em{color:#9ad0ff}.j10 .st.t em{color:#ff8aa0}
 .j10 .st.gold i{background:radial-gradient(circle,#fff,#ffd23f);box-shadow:0 0 18px #fff,0 0 30px #ffd23f}
 .j10 .train{position:absolute;z-index:4;width:clamp(44px,13cqw,60px);height:clamp(26px,8cqw,34px);transform:translate(-50%,-90%);transition:left .38s linear,top .38s linear}
 .j10 .train::before{content:"";position:absolute;inset:20% 0 0 0;border-radius:10px 40% 6px 6px;background:linear-gradient(180deg,#2a5ac8,#1a3a86);box-shadow:inset 0 0 0 2px #0b1f5a}
@@ -39,15 +41,17 @@ v2css('j10Css',`
 const q=x=>st.querySelector(x);
 function msg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 // 10駅を2段のS字に並べる
-const SP=Array.from({length:10},(_,i)=>{ const row=Math.floor(i/5), c=i%5; return [row?88-c*19:12+c*19, row?78:30]; });
+const SP=Array.from({length:10},(_,i)=>{ const row=Math.floor(i/5), c=i%5; return [row?88-c*19:12+c*19, row?76:20]; });
+// 止まった駅で払い出しが決まる（普通は3駅目、急行は6駅目、特急は9駅目、ジャックポットは秘密駅まで）
+const PRIZE={2:['f','普通 100'],5:['k','急行 500'],8:['t','特急 5,000'],9:['x','JP']};
 const SN=['始発','一の辻','二番町','三つ橋','四ツ角','五稜','六地蔵','七曲','八重浜','秘密駅'];
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine j10">
     ${cabinet('t-jp',`<div class="screen"><div class="paper">
       <div class="jp"><small>共通ジャックポット</small><b data-jp>0</b><span data-jn></span></div>
-      <div class="line"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M12 30 L88 30 Q98 30 98 54 Q98 78 88 78 L12 78"/><path class="t" d="M12 30 L88 30 Q98 30 98 54 Q98 78 88 78 L12 78"/></svg>
-        ${SP.map(([x,y],i)=>`<div class="st ${i===5?'k':''} ${i===8?'t':''}" data-s="${i}" style="left:${x}%;top:${y}%"><i></i><small>${SN[i]}</small></div>`).join('')}
+      <div class="line"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M12 20 L88 20 Q98 20 98 48 Q98 76 88 76 L12 76"/><path class="t" d="M12 20 L88 20 Q98 20 98 48 Q98 76 88 76 L12 76"/></svg>
+        ${SP.map(([x,y],i)=>`<div class="st ${PRIZE[i]?PRIZE[i][0]:''}" data-s="${i}" style="left:${x}%;top:${y}%"><i></i><small>${SN[i]}</small>${PRIZE[i]?`<em>${PRIZE[i][1]}</em>`:''}</div>`).join('')}
         <div class="train" data-tr style="left:${SP[0][0]}%;top:${SP[0][1]}%"><img src="${IMG('t03')}"></div></div>
       <div class="dest">${DEST.map(([n,k],i)=>`<button data-d="${i}"><img src="${IMG(k)}">${n}</button>`).join('')}</div>
     </div></div>`)}

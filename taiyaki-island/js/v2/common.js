@@ -22,18 +22,6 @@ v2css('v2Common',`
 .grade.gold .gc{color:var(--gold);text-shadow:0 0 24px #ff9e1b,0 4px 0 #3a0a10}
 .grade .gs{font-weight:800;font-size:13px;color:#fff;background:#0008;border-radius:10px;padding:2px 10px}
 `);
-/* 料金コース。prices の各額に「何が楽になるか」を添える。初期は最安（高い額を次の台へ持ち越さない） */
-function courseBar(prices,{note,pays,fail=p=>p}){
-  let i=0, locked=false;
-  const el=h(`<div class="course" style="grid-template-columns:repeat(${prices.length},1fr)">${prices.map((p,k)=>`<button data-k="${k}"><b>${fmt(p)}</b><small>${note(p,k)}</small></button>`).join('')}</div>`);
-  const info=h(`<div class="cInfo"></div>`);
-  if(prices.length===1) el.hidden=true; // 1回の額が決まっている台は選ぶ欄を出さない
-  const draw=()=>{ el.querySelectorAll('button').forEach((b,k)=>{ b.classList.toggle('on',k===i); b.disabled=locked?k!==i:prices[k]>TI.S.hand&&k!==i; }); el.classList.toggle('lock',locked);
-    const p=prices[i], t=pays(p); info.innerHTML=t.length===3?`<span>成功 <b>${fmt(t[0])}</b></span><span class="sv">銀 ${fmt(t[1])}</span><span class="gd">金 ${fmt(t[2])}</span><span class="ls">失敗 −${fmt(fail(p))}</span>`:t; };
-  el.onclick=e=>{ const b=e.target.closest('[data-k]'); if(!b||locked||b.disabled) return; Snd.click(); i=+b.dataset.k; draw(); api.onchange&&api.onchange(); };
-  const api={el,info,get:()=>prices[i],lock(v){ locked=!!v; draw(); },refresh:draw,onchange:null};
-  draw(); return api;
-}
 /* 小型の銀・金の見せ方（台の画面の上に重ねる） */
 async function showGrade(paper,g,label){
   const w=h(`<div class="grade ${['normal','silver','gold'][g]}"><div class="gc">${['成功','銀の刻印','金の刻印'][g]}</div>${label?`<div class="gs">${label}</div>`:''}</div>`);
@@ -77,6 +65,8 @@ function refundCredit(){ const c=TI.S.cr; if(!c||!(c.v>0)) { TI.S.cr=null; retur
 /* o={id,step,max,fixed(1回の額が決まっている台),go:'焼く',onGo(bet),onHow,goal(bet)→文字}
    返り値: {credit,ctl,ctl2,lock(b),go(label,dis),get(),take(),settle(),after(bet)}
    ゲームが終わると入れたあんこは0。毎回入れてから遊ぶ（2026-12-23 森さん） */
+/* 1回の額が決まっている港町の台：上に「1回 N」を出すだけ */
+function fixedCredit(price){ const el=h(`<div class="credit fixed"><small>1回</small><b>${fmt(price)}</b></div>`); return {el,get:()=>price,lock(){}}; }
 function creditCtl(o){
   const step=o.step||100, max=o.max||1000;
   const credit=h(`<div class="credit ${o.fixed?'fixed':''}"><small>${o.fixed?'1回':'入れたあんこ'}</small><b data-cr>0</b></div>`);

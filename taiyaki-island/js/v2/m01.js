@@ -39,14 +39,15 @@ v2css('m01Css',`
 @container (max-height:300px){.m01 .box{height:36px}.m01 .box img{width:22px}.m01 .box small{font-size:9px}.m01 .port img{width:28px}.m01 .port b{font-size:9px;padding:0 4px}.m01 .map .dl{font-size:9px;padding:0 4px}.m01 .tray{gap:4px;padding:3px 5px 4px}}
 .m01 .wind{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:7;font-family:"Dela Gothic One";font-size:clamp(24px,8cqw,36px);color:#fff;-webkit-text-stroke:3px #0b2552;white-space:nowrap;animation:pop .3s}
 `);
+let IDLE='';
 const q=s=>st.querySelector(s);
 function msg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 const at=p=>p<0?HOME:PXY[p];
 function render(){
   st.innerHTML=''; phase='idle'; pick=[]; boxes=[];
   const m=h(`<div class="machine m01"></div>`);
-  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(V2.mPay(ID,p,8)),pays:p=>`<span>1回 <b>${fmt(p)}</b></span><span>5点で元返し</span><span class="gd">8点 ${fmt(V2.mPay(ID,p,8))}</span>`});
-  m.append(crs.el,crs.info);
+  const P0=V2.MPRICE; crs=fixedCredit(P0); IDLE=`5点で元返し、8点で ${fmt(V2.mPay(ID,P0,8))}`;
+  m.append(crs.el);
   const edges=[[-1,0],[-1,1],[-1,2],[0,1],[1,2],[0,2]];
   m.insertAdjacentHTML('beforeend',cabinet('t-port',`<div class="screen"><div class="paper">
     <div class="hud"><span>燃料 <span class="fuel" data-fu>${'<i></i>'.repeat(5)}</span></span><span data-pt>0点</span><span class="tm">残り <b data-tm>60</b>秒</span></div>
@@ -60,8 +61,9 @@ function render(){
     <div class="plan" data-plan>6箱の中から3箱を、届ける順に選ぶ</div>
     <div class="tray" data-tray>${Array.from({length:6},()=>`<button class="box" disabled><img src="${IMG('t01')}"><div><b>鮮魚</b><small>受ける前</small></div></button>`).join('')}</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>仕事を受ける</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>受ける</span></button><button class="sideBtn" data-redo>選び直す<small>箱の順番</small></button></div>`);
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>${IDLE}</div>
+    <div class="ctl"><button class="add" data-redo><b>選び直す</b><span>箱の順番</span></button><button class="go" data-go><span>受ける</span></button></div>
+    <div class="ctl2"><button data-how>あそびかた</button></div>`);
   st.appendChild(m);
   q('[data-redo]').disabled=true;
   q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle') accept(); else if(phase==='pick') sail(); };
@@ -69,7 +71,7 @@ function render(){
   q('[data-how]').onclick=()=>howTo('夜明けの鮮魚便',`港は<b>灯台・朝市・離島</b>。6箱から<b>3箱を届ける順</b>に選んで船に積みます（各港に2箱ずつ）。<br>燃料は<b>5</b>。地図の数字が港どうしの距離で、同じ港へ続けて届けるなら0。帰りの燃料はいりません。<br>箱の「期限」は、それまでに使ってよい燃料の量。期限内なら<b>2点</b>、遅れても<b>1点</b>。3港すべてに届けると<b>追加2点</b>で最大8点。<br>2箱届けたところで、3箱目をその場で売って<b>1点</b>で終えるか、最後まで行くかを選べます。最後の航路だけ風が半々で、向かい風なら燃料が1多くかかります。<br>もらえるあんこは得点で決まります（1回300）。0点0・1点60・2点120・3点180・4点240・<b>5点300</b>・6点330・7点360・<b>8点420</b>。`);
   best();
 }
-function best(){ q('[data-best]').textContent=`さいこう ${rec(ID,'pt')?rec(ID,'pt')+'点':'まだ'}`; }
+function best(){}
 function fuelBar(used,extra=0){ q('[data-fu]').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<used?'u':''}"></i>`).join('')+(used+extra>5?'<i class="x"></i>':''); }
 function accept(){
   const bet=crs.get(); if(!TI.begin(ID,bet)){ msg('あんこが足りないよ'); return; }
@@ -129,7 +131,7 @@ async function settle(pt){
   const bet=TI.S.pend.bet, pay=V2.mPay(ID,bet,pt);
   setRec(ID,'pt',pt);
   TI.finish(ID,bet,pay,{skill:pt>=5,sec:Math.round((Date.now()-(TI.S.pend.t0||Date.now()))/1000)});
-  phase='idle'; busy=false; crs.lock(false); best(); msg('仕事を受ける');
+  phase='idle'; busy=false; crs.lock(false); best(); msg(IDLE);
   q('[data-go] span').textContent='受ける'; q('[data-go]').disabled=false;
   if(pay>=bet*1.2) celebrate(pay,bet/3,q('.map'));
   TI.result(st,{pay,again:()=>render()});

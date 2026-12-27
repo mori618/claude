@@ -37,13 +37,14 @@ v2css('m04Css',`
 .m04 .plan span{white-space:nowrap}.m04 .plan .k{color:#7fe0a6}.m04 .plan .n{color:#ffd23f}.m04 .plan .x{color:#ff9db0}
 @container (max-height:300px){.m04 .site small{font-size:8px}.m04 .site b{font-size:12px}}
 `);
+let IDLE='';
 const q=x=>st.querySelector(x);
 function msg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 function render(){
   st.innerHTML=''; phase='idle'; map=null; s=M.start();
   const m=h(`<div class="machine m04"></div>`);
-  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(PAY(p,11)),pays:p=>`<span>1回 <b>${fmt(p)}</b></span><span>7点で元返し</span><span class="gd">11点 ${fmt(PAY(p,11))}</span>`});
-  m.append(crs.el,crs.info);
+  const P0=V2.MPRICE; crs=fixedCredit(P0); IDLE=`7点で元返し、11点で ${fmt(PAY(P0,11))}`;
+  m.append(crs.el);
   m.insertAdjacentHTML('beforeend',cabinet('t-port',`<div class="screen"><div class="paper">
     <div class="hud"><span>酸素 <b data-o2>12</b></span><span><b data-pt>0</b>点</span><span>残り <b data-tm>45</b>秒</span></div>
     <div class="sea" data-sea><div class="o2 l" data-o2l></div><div class="o2 r" data-o2r></div>
@@ -52,15 +53,16 @@ function render(){
       <img class="diver" data-dv src="${IMG('t05')}"></div>
     <div class="plan" data-plan>潜って試料を取り、酸素が尽きる前に帰る</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>潜る</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>潜る</span></button><button class="sideBtn" data-nx disabled>次の段<small data-nx2>消費＋帰り</small></button></div>`);
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>${IDLE}</div>
+    <div class="ctl"><button class="add" data-nx disabled><b>次の段</b><span data-nx2>消費＋帰り</span></button><button class="go" data-go><span>潜る</span></button></div>
+    <div class="ctl2"><button data-how>あそびかた</button></div>`);
   st.appendChild(m);
   let t0=0; q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle'){ t0=Date.now(); begin(); } else if(phase==='dive'&&Date.now()-t0>900) surface('return'); };
   q('[data-sea]').addEventListener('click',e=>{ const b=e.target.closest('.site'); if(b&&phase==='dive') dive(+b.dataset.d,+b.dataset.c); });
   q('[data-how]').onclick=()=>howTo('深海調査の帰り道',`上から<b>5段</b>、各段に3つの調査地点。<b>真下か斜め下</b>へ1段ずつ潜り、着いた地点の試料を取ります。<br>酸素は<b>12</b>。各地点に「酸素いくつ使うか」と「何点か」が出ています。帰るには<b>今の深さの段の数と同じ酸素</b>が要り、帰れなくなる地点には潜れません。<br><b>浮上</b>でその場で精算。45秒たつと自動で浮上します。いちばん下の段だけ、試料の代わりに<b>化石</b>（半々で0点か5点）を選べます。最大11点。<br>もらえるあんこは得点で決まります（1回300）。0点0・1点30・2点75・3点120・4点165・5点210・6点255・<b>7点300</b>・8点315・9点330・10点360・<b>11点420</b>。`);
   best(); drawO2(); requestAnimationFrame(()=>placeDiver());
 }
-function best(){ q('[data-best]').textContent=`さいこう ${rec(ID,'pt')?rec(ID,'pt')+'点':'まだ'}`; }
+function best(){}
 function drawO2(nextCost){
   const need=s.depth, k=s.o2;
   const segs=Array.from({length:12},(_,i)=>{ if(i>=k) return 'u'; if(i<need) return 'need'; if(nextCost&&i>=k-nextCost) return 'next'; return ''; });

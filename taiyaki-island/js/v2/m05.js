@@ -40,14 +40,15 @@ v2css('m05Css',`
 .m05 .rbn{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:6;font-family:"Dela Gothic One";font-size:clamp(22px,8cqw,32px);color:#fff;-webkit-text-stroke:3px #2a1040;white-space:nowrap;animation:pop .3s;pointer-events:none}
 .m05 .lbl{font-weight:800;font-size:10px;color:#bfb0d0;padding:0 10px;display:flex;justify-content:space-between}
 `);
+let IDLE='';
 const q=x=>st.querySelector(x);
 function msg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 const chip=(f,cls='')=>`<span class="f ${f} ${cls}">${M.NAME[f]}</span>`;
 function render(){
   st.innerHTML=''; phase='idle'; round=0; pt=0; shelf=[]; queue=[]; cook=null; custs=[];
   const m=h(`<div class="machine m05"></div>`);
-  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(PAY(p,11)),pays:p=>`<span>1回 <b>${fmt(p)}</b></span><span>8点で元返し</span><span class="gd">11点 ${fmt(PAY(p,11))}</span>`});
-  m.append(crs.el,crs.info);
+  const P0=V2.MPRICE; crs=fixedCredit(P0); IDLE=`8点で元返し、11点で ${fmt(PAY(P0,11))}`;
+  m.append(crs.el);
   m.insertAdjacentHTML('beforeend',cabinet('t-casino',`<div class="screen"><div class="paper">
     <div class="hud"><span>第 <b data-rd>1</b>/5回</span><span><b data-pt>0</b>点</span><span class="tm">残り <b data-tm>15</b>秒</span></div>
     <div class="nx" data-nx>次の回の注文がここに出る</div>
@@ -56,8 +57,9 @@ function render(){
     <div class="stall"><div class="grill" data-gr><em>火を入れて待つ</em></div><div class="shelf" data-sh><em>まだない</em></div></div>
     <div class="menu" data-mn>${M.FOOD.map(f=>`<button class="${f}" data-f="${f}" disabled><b>${M.NAME[f]}</b><small>${M.T[f]}秒</small></button>`).join('')}</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>店を開く</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>開店</span></button><button class="sideBtn" data-sk disabled>次の回へ<small>残りを飛ばす</small></button></div>`);
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>${IDLE}</div>
+    <div class="ctl"><button class="add" data-sk disabled><b>次の回へ</b><span>残りを飛ばす</span></button><button class="go" data-go><span>開店</span></button></div>
+    <div class="ctl2"><button data-how>あそびかた</button></div>`);
   st.appendChild(m);
   q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle') begin(); };
   q('[data-sk]').onclick=()=>{ if(phase==='round'){ Snd.click(); skip=true; } };
@@ -66,7 +68,7 @@ function render(){
   q('[data-how]').onclick=()=>howTo('百鬼夜市の屋台番',`15秒の回が<b>5回</b>。各回に客が<b>2人</b>来て、1品ずつ注文します。<br>焼き台は<b>1口</b>。下のボタンで焼く品を選ぶと順番に焼きます（<b>串焼き4秒・焼き芋8秒・団子6秒</b>、3品まで予約できます）。焼けた品は「できた品」に並び、<b>客をタップ</b>すると注文の品を渡します。違う品は渡せません。<br>回が終わると客は帰り、焼きかけの品は捨てます。できた品は<b>1つだけ次の回へ持ち越せ</b>ます。上に<b>次の回の注文</b>が出るので、時間が余ったら作り置きできます。<br>渡せた1品1点。最後の回だけ、<b>個別</b>（1品1点）か<b>セット</b>（2品とも渡せば3点、1品なら0点）を選べます。最大11点。<br>もらえるあんこは得点で決まります（1回300）。0点0・1点30・2点60・3点90・4点120・5点165・6点210・7点255・<b>8点300</b>・9点330・10点360・<b>11点420</b>。`);
   best();
 }
-function best(){ q('[data-best]').textContent=`さいこう ${rec(ID,'pt')?rec(ID,'pt')+'点':'まだ'}`; }
+function best(){}
 function drawNext(){
   const n=ords[round+1];
   q('[data-nx]').innerHTML=n?`次の回の注文　${n.map(f=>chip(f)).join(' ')}`:(setMode?'最後の回：セット注文（2品そろえば3点）':'最後の回');

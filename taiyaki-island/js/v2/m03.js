@@ -39,17 +39,18 @@ v2css('m03Css',`
 .m03 .log b{display:block;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(10px,3cqw,12px)}
 .m03 .log .g2{background:#c8f5d8}.m03 .log .g1{background:#fff1b8}.m03 .log .g0{background:#ffd0d8}.m03 .log .now{box-shadow:0 0 0 2px #c8102e}
 .m03 .big{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;font-family:"Dela Gothic One";font-size:clamp(22px,8cqw,34px);color:#fff;-webkit-text-stroke:3px #0a3d40;white-space:nowrap;animation:pop .3s}
-.m03 .sideBtn.exb.on{background:linear-gradient(180deg,#ffb04a,#e8590c);box-shadow:0 2px 0 #8a2a0a}
+.m03 .ctl .exb.on{background:#e8590c}
 @container (max-height:300px){.m03 .log div{min-height:28px}.m03 .read{font-size:16px}}
 `);
+let IDLE='';
 const q=x=>st.querySelector(x);
 function msg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
 const sum=()=>res.reduce((a,b)=>a+b.pt,0);
 function render(){
   st.innerHTML=''; phase='idle'; res=[]; ex=M.EX; hold=false;
   const m=h(`<div class="machine m03"></div>`);
-  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(PAY(p,8)),pays:p=>`<span>1回 <b>${fmt(p)}</b></span><span>5点で元返し</span><span class="gd">8点 ${fmt(PAY(p,8))}</span>`});
-  m.append(crs.el,crs.info);
+  const P0=V2.MPRICE; crs=fixedCredit(P0); IDLE=`5点で元返し、8点で ${fmt(PAY(P0,8))}`;
+  m.append(crs.el);
   m.insertAdjacentHTML('beforeend',cabinet('t-pier',`<div class="screen"><div class="paper">
     <div class="hud"><span>区間 <b data-sc>1</b>/3</span><span><b data-pt>0</b>点</span><span>急行 <span class="exg" data-ex>${'<i></i>'.repeat(8)}</span></span></div>
     <div class="scene"><div class="mt"></div><div class="rail"></div><div class="stopline"></div>
@@ -59,8 +60,9 @@ function render(){
     <div class="zoom"><div class="ok"></div><div class="ln"></div><span style="left:3px">80m</span><span style="right:3px">110m</span><div class="mk" data-mk style="left:0"></div></div>
     <div class="log" data-log>${STN.map((n,i)=>`<div><b>${n}</b>締切${M.DL[i]}秒</div>`).join('')}</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>発車する</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>発車</span></button><button class="sideBtn exb" data-xb disabled>急行<small>長押し</small></button></div>`);
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>${IDLE}</div>
+    <div class="ctl"><button class="add exb" data-xb disabled><b>急行</b><span>長押し</span></button><button class="go" data-go><span>発車</span></button></div>
+    <div class="ctl2"><button data-how>あそびかた</button></div>`);
   st.appendChild(m);
   drawEx();
   q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle') begin(); else if(phase==='run') stopReq=true; };
@@ -71,7 +73,7 @@ function render(){
   q('[data-how]').onclick=()=>howTo('峠の郵便列車',`駅は3つ、駅と駅の間は<b>100m</b>。普通は毎秒5m、<b>急行ボタンを押している間</b>は毎秒10mで走ります。急行は3区間あわせて<b>8秒</b>まで。<br><b>止める</b>を押すとその場で止まります。駅の前後<b>2m以内</b>なら1点、締切（17秒・18秒・18秒）までに止まればさらに1点。普通だけだと20秒かかるので、締切には急行が要ります。<br>各区間の前に<b>自動</b>（1点確実、急行を使わない）か<b>手動</b>（0〜2点）を選びます。3駅とも手動で2m以内に止め、急行を<b>1秒以上残す</b>と追加2点で最大8点。<br>もらえるあんこは得点で決まります（1回300）。0点0・1点60・2点135・3点210・4点255・<b>5点300</b>・6点330・7点360・<b>8点420</b>。`);
   best();
 }
-function best(){ q('[data-best]').textContent=`さいこう ${rec(ID,'pt')?rec(ID,'pt')+'点':'まだ'}`; }
+function best(){}
 function drawEx(){ q('[data-ex]').querySelectorAll('i').forEach((e,k)=>e.style.setProperty('--f',Math.max(0,Math.min(1,ex-k))*100+'%')); }
 const X=p=>31+Math.max(-10,Math.min(112,p))/100*55;
 function place(pos,t,i){
