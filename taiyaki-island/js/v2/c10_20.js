@@ -189,7 +189,7 @@ casinoTable({id:'C18',rtp:'還元 95.3%',pick0:[],
     const k=p.filter(i=>g.includes(i)).length; return `金の客は${k}人`; }});
 
 // C19 宝石ビンゴ
-casinoTable({id:'C19',rtp:'還元 95%',pick0:[],hist:b=>`<i class="tri">${[...b].sort((x,y)=>x-y).map(n=>`<u style="background:${BCOL[n-1]}">${n}</u>`).join('')}</i>`,
+casinoTable({id:'C19',rtp:'還元 95%',pick0:[],hist:b=>`<i class="tri">${[...b].sort((x,y)=>x-y).map(n=>`<u style="background:${BCOL[n-1]};color:#fff;text-shadow:0 1px 1px #000">${n}</u>`).join('')}</i>`,
   how:'1〜10の玉から3つ選びます。抽選機が3つの玉を出し、3つとも一致で総払出30倍、ちょうど2つ一致で4倍。',
   idleMsg:'玉を3つ選んで 決定',
   goal:'3つ一致で <b>30倍</b>　2つ一致で 4倍',
