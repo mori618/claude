@@ -33,6 +33,21 @@ v2css('lsCss',`
 .ls .modeBtn.on{background:linear-gradient(180deg,#4a7aff,#1f3f86);box-shadow:0 4px 0 #0b1f5a}
 
 /* ---- L04 蒸気機関工房 ---- */
+@keyframes l03l{to{stroke-dashoffset:0}}
+.l03 .screen{background:linear-gradient(180deg,#d8b04a,#8a5a12)}
+.l03 .lbox{background:radial-gradient(ellipse at 50% -10%,#5ac8ff55,transparent 60%),linear-gradient(180deg,#0b3a6a,#06204a 55%,#03112a)}
+.l03 .bub{position:absolute;bottom:-10px;width:8px;height:8px;border-radius:50%;border:1px solid #9ad0ff99;animation:l03b 6s linear infinite}
+@keyframes l03b{to{transform:translateY(-110cqh)}}
+.l03 .top{color:#9ad0ff}
+.l03 .reel{border-radius:16px;background:#03112a;box-shadow:inset 0 0 0 3px #b98a2a,inset 0 0 0 6px #5a3a08,0 0 12px #000a}
+.l03 .cell::before{border-radius:50%;background:radial-gradient(circle at 40% 35%,#2a7ac8,#0b3a6a 70%);box-shadow:inset 0 0 0 3px #d8b04a,inset 0 0 0 5px #6a4a10}
+.l03 .cell.hit::before{background:radial-gradient(circle at 40% 35%,#fff6c8,#ffd23f 70%);box-shadow:inset 0 0 0 3px #fff,0 0 18px #ffd23f}
+.l03 .pays{color:#cfe2ff}
+.l03 .ov{background:#03112add}
+.l03 .chest .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.l03 .chest button{width:clamp(52px,16cqw,70px);aspect-ratio:1;border:none;border-radius:12px;background:linear-gradient(180deg,#c98a3e,#6a3a10);box-shadow:inset 0 0 0 3px #ffd23f,0 4px 0 #3a1a00;font-family:"Dela Gothic One";color:#ffd23f;font-size:12px}
+.l03 .chest button.op{background:radial-gradient(circle,#fff6c8,#ffd23f);color:#6d0a1e;animation:pop .3s}
+.l03 .chest small{font-weight:800;color:#cfe2ff}
 .l04 .screen{background:linear-gradient(180deg,#c98a3e,#5a3010)}
 .l04 .lbox{background:repeating-linear-gradient(90deg,transparent 0 46px,#0003 46px 48px),radial-gradient(ellipse at 50% 0,#ffb2603a,transparent 60%),linear-gradient(180deg,#3a2a1e,#221710 60%,#140d08)}
 .l04 .top{color:#ffcf8a}
@@ -143,7 +158,7 @@ function lslot(o){
     bet.ctl2.insertBefore(h(`<button data-mode>設定 <span data-ms></span></button>`),bet.ctl2.lastChild);
     st.appendChild(m);
     q('[data-mode]').onclick=()=>{ if(busy) return; Snd.click(); mode=mode==='std'?'alt':'std'; TI.S.last[ID+'mode']=mode; TI.save(); drawMode(); msg(o.modeNote[mode]); };
-    mode=TI.S.last[ID+'mode']||'std'; drawMode(); free=TI.S.last[ID+'free']||null; drawFree();
+    mode=TI.S.last[ID+'mode']||'std'; if(mode!=='std') mode='alt'; drawMode(); free=TI.S.last[ID+'free']||null; drawFree();
     o.init?.(ctx());
   }
   function drawMode(){ q('[data-ms]').textContent=o.modes[mode][0]; q('[data-md]').textContent=o.modes[mode][1]; }
@@ -156,7 +171,7 @@ function lslot(o){
     const paid=free?0:bet.take(), unit=free?free.bet:paid;
     if(!TI.begin(ID,paid)){ if(paid) bet.after(paid); msg('あんこが足りないよ'); return; }
     bet.settle(); busy=true; skip=false; bet.lock(true); bet.go(null,false);
-    const d=ri(10000), dk=TI.DEV&&TI.DEV.lk, k=(dk&&dk in V2.LMUL)?dk:V2.lDraw(T[mode],d), mult=k?V2.LMUL[k]:0, payout=unit*mult;
+    const d=ri(10000), dk=TI.DEV&&TI.DEV.lk, k=(dk&&dk in V2.LMUL)?dk:V2.lDraw(T[mode==='alt'?(o.altKey||'alt'):'std'],d), mult=k?V2.LMUL[k]:0, payout=unit*mult;
     TI.S.pend.res={pay:payout,d,k}; TI.save();
     const wasFree=!!free; free=null; TI.S.last[ID+'free']=null; q('[data-fr]').classList.remove('on');
     q('[data-ln]').innerHTML=''; q('[data-g]').querySelectorAll('.cell').forEach(c=>c.classList.remove('hit','pullL','pullR'));
@@ -192,6 +207,28 @@ function tapOrWait(btn,ms,c){ return new Promise(res=>{ let done=false; const go
   const t=setTimeout(go,c.skip()?Math.min(ms,500):ms); if(btn) btn.onclick=()=>{ Snd.click(); go(); }; }); }
 const steamAt=(box,x,y,n=4)=>{ const r=box.getBoundingClientRect(); for(let i=0;i<n;i++){ const s=document.createElement('i'); s.className='steam';
   s.style.left=(x-r.left)+'px'; s.style.top=(y-r.top)+'px'; s.style.setProperty('--dx',((i-(n-1)/2)*18)+'px'); s.style.animationDelay=(i*80)+'ms'; box.appendChild(s); setTimeout(()=>s.remove(),1400); } };
+
+/* ===== L03 海底探査艇 =====
+   100倍は頭・胴・しっぽの横一列で、宝箱5つを好きな順に開ける（1箱20倍、まとめて1回で精算）。 */
+lslot({id:'L03',name:'海底探査艇',cls:'l03',img:'t36',altKey:'deep',
+  modes:{std:['標準','海底探査艇'],alt:['深海溝','海底探査艇　深海溝']},
+  modeNote:{std:'標準：ふつう（次無料）が多め',alt:'深海溝：100倍が多く、ふつうは少なめ'},
+  idle:'スタートで潜航',spinMsg:'潜航中…',
+  deco:[8,30,55,78,92].map((x,i)=>`<i class="bub" style="left:${x}%;animation-delay:-${i*1.3}s"></i>`).join(''),
+  async fx(k,unit,cells,c){
+    if(k!=='x100'){ await sleep(300); return; }
+    Snd.big(); flash('#ffd23f'); party(2000);
+    const ov=h(`<div class="ov chest"><h3>宝箱を5つ開ける</h3><div class="row">${[1,2,3,4,5].map(()=>`<button data-c>?</button>`).join('')}</div><small>好きな順に。1箱で${fmt(unit*20)}（20倍）</small></div>`);
+    c.box.appendChild(ov); let n=0;
+    await new Promise(res=>{
+      const open=b=>{ if(b.classList.contains('op')) return; b.classList.add('op'); n++; b.textContent='20倍'; Snd.coin(); burst(centerOf(b).x,centerOf(b).y,8,{img:'t08'});
+        ov.querySelector('small').textContent=`${n}箱目　合計 ${fmt(unit*20*n)}`; if(n===5) setTimeout(res,900); };
+      ov.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>open(b));
+      // 3秒さわらなければ自動で開く
+      const auto=setInterval(()=>{ if(!c.alive()||n>=5){ clearInterval(auto); if(!c.alive()) res(); return; } const b=ov.querySelector('[data-c]:not(.op)'); if(b) open(b); },c.skip()?400:3000);
+    });
+    ov.remove();
+  }});
 
 /* ===== L04 蒸気機関工房 ===== */
 lslot({id:'L04',name:'蒸気機関工房',cls:'l04',img:'t37',order:[0,2,1],reach:true,btnImg:'t28',
