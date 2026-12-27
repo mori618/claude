@@ -7,7 +7,7 @@ let st,busy=false,cc=null,pick='r';
 v2css('c09Css',`
 .c09 .felt{display:flex;flex-direction:column;align-items:center;padding:6px 8px 8px;gap:6px}
 .c09 .dealer{position:absolute;right:6px;top:6px;width:clamp(36px,12cqw,52px);z-index:2;filter:drop-shadow(0 3px 2px #0008)}
-.c09 .wheelBox{position:relative;width:min(82cqw,calc(100cqh - 292px));min-width:120px;aspect-ratio:1;flex:none}
+.c09 .wheelBox{position:relative;width:min(82cqw,calc(100cqh - 200px));min-width:120px;aspect-ratio:1;flex:none}
 .c09 .wheelBox::before{content:"";position:absolute;left:50%;top:-4px;z-index:4;width:0;height:0;margin-left:-8px;border:8px solid transparent;border-top:12px solid #ffd23f;filter:drop-shadow(0 2px 1px #000a)}
 .c09 svg.wh{width:100%;height:100%;transition:transform 3.2s cubic-bezier(.15,.6,.2,1)}
 .c09 svg.wh text{font-family:"Dela Gothic One";font-size:5.4px;fill:#fff;text-anchor:middle}
@@ -15,6 +15,7 @@ v2css('c09Css',`
 .c09 .hub{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffd23f,#8a5a08);box-shadow:0 0 0 3px #3a1a00;display:flex;align-items:center;justify-content:center;z-index:2}
 .c09 .hub b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(18px,7cqw,28px);color:#fff;-webkit-text-stroke:2px #3a1a00}
 .c09 .hub b.r{color:#ff6b7b}.c09 .hub b.g{color:#7fe0a6}
+.c09 .hist{margin-top:auto}.c09 .hist:empty+.picks{margin-top:auto}
 .c09 .picks{width:100%;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px}
 .c09 .picks button{height:44px;border:none;border-radius:12px;font-family:"Dela Gothic One";font-size:15px;color:#fff;box-shadow:0 3px 0 #0008;opacity:.6}
 .c09 .picks button small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:10px;opacity:.9}
