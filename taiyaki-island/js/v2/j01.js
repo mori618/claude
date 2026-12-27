@@ -104,7 +104,7 @@ async function go(){
   TI.finish(ID,COST,pay,{});
   let fin=pay;
   if(r.k==='unkai'&&st.isConnected){
-    const v=await Promise.race([ask({title:'雲海の上に出た',face:'t29',body:`このまま ${fmt(400)} を受け取るか、雲の上へ進むかを選べます。\n雲の上へ：半々で ${fmt(600)} か ${fmt(200)}（どちらも元手以上）\n8秒たつと受け取ります`,buttons:[{label:`受け取る ${fmt(400)}`,value:0,cls:'mint'},{label:'雲の上へ進む',value:1}]}),sleep(8000).then(()=>{ $('#ask').classList.remove('show'); return 0; })]);
+    const v=await Promise.race([ask({title:'雲海の上に出た',face:'t29',body:`雲の上へ進めば 半々で ${fmt(600)} か ${fmt(200)}\n受け取れば ${fmt(400)}\n8秒で受け取ります`,buttons:[{label:`受け取る ${fmt(400)}`,value:0,cls:'mint'},{label:'雲の上へ進む',value:1}]}),sleep(8000).then(()=>{ $('#ask').classList.remove('show'); return 0; })]);
     if(v===1){ msg('雲の上へ…'); sky('hoshi'); await sleep(900);
       const win=Math.random()<.5; fin=J.J01ex(win)*10; TI.adjust(ID,fin-pay);
       if(win){ celebrate(fin,COST,q('.view')); msg(`雲の上の景色 ${fmt(fin)}`,true); } else { Snd.coin(); sky('unkai'); msg(`雲の切れ間 ${fmt(fin)}`); }

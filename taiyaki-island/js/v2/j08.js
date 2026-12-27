@@ -85,7 +85,7 @@ async function go(){
     // 最後の直線（先頭が8割）で止めて聞く
     const tp=Math.min(...T)*.8; t=await run(fx,0,tp); if(!st.isConnected) return;
     TI.finish(ID,COST,pay,{});
-    const v=await Promise.race([ask({title:'最後の直線、3番手',face:RUN[pick][0],body:`このまま3位で ${fmt(200)} を受け取るか、追い抜きに挑むかを選べます。\n追い抜き：1/4で ${fmt(500)}、3/4で ${fmt(100)}\n8秒たつと受け取ります`,buttons:[{label:`受け取る ${fmt(200)}`,value:0,cls:'mint'},{label:'追い抜きに挑む',value:1}]}),sleep(8000).then(()=>{ $('#ask').classList.remove('show'); return 0; })]);
+    const v=await Promise.race([ask({title:'最後の直線、3番手',face:RUN[pick][0],body:`追い抜けば ${fmt(500)}（4回に1回）\n抜けなければ ${fmt(100)}\n受け取れば ${fmt(200)}\n8秒で受け取ります`,buttons:[{label:`受け取る ${fmt(200)}`,value:0,cls:'mint'},{label:'追い抜きに挑む',value:1}]}),sleep(8000).then(()=>{ $('#ask').classList.remove('show'); return 0; })]);
     if(!st.isConnected) return;
     const x0=RUN.map((_,i)=>wob(i,t/T[i]));
     if(v===1){ chal=true; const win=Math.random()<.25; fin=J.J08ex(win)*10;

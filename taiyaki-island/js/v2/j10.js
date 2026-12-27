@@ -82,7 +82,7 @@ async function go(){
   TI.finish(ID,COST,pay,{});
   let fin=pay;
   if(r.k==='kyuko'&&st.isConnected){
-    const v=await Promise.race([ask({title:'急行が終点に着いた',face:'t03',body:`このまま ${fmt(500)} を受け取るか、終点を通過して秘密駅に挑戦するかを選べます。\n挑戦：1/5で ${fmt(2500)}、4/5で 0\n8秒たつと受け取ります`,buttons:[{label:`受け取る ${fmt(500)}`,value:0,cls:'mint'},{label:'秘密駅に挑戦',value:1}]}),sleep(8000).then(()=>{ $('#ask').classList.remove('show'); return 0; })]);
+    const v=await Promise.race([ask({title:'急行が終点に着いた',face:'t03',body:`秘密駅に着けば ${fmt(2500)}（5回に1回）\n着かなければ 0\n受け取れば ${fmt(500)}\n8秒で受け取ります`,buttons:[{label:`受け取る ${fmt(500)}`,value:0,cls:'mint'},{label:'秘密駅に挑戦',value:1}]}),sleep(8000).then(()=>{ $('#ask').classList.remove('show'); return 0; })]);
     if(v===1){ msg('終点を通過… 秘密駅へ'); for(let i=7;i<=9&&st.isConnected;i++) await trainTo(i);
       const win=Math.random()<.2; fin=J.J10ex(win)*10; TI.adjust(ID,fin-pay);
       if(win){ celebrate(fin,COST,q('.line')); msg(`秘密駅に到着 ${fmt(fin)}`,true); } else { Snd.lose(); msg('秘密駅は見つからなかった。0'); }
