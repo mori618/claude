@@ -42,7 +42,7 @@ function msg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle
 function render(){
   st.innerHTML=''; phase='idle'; map=null; s=M.start();
   const m=h(`<div class="machine m04"></div>`);
-  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(PAY(p,11)),pays:p=>`<span>7点で元返し <b>${fmt(p)}</b></span><span class="gd">11点 ${fmt(PAY(p,11))}</span><span class="ls">0点 0</span>`});
+  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(PAY(p,11)),pays:p=>`<span>1回 <b>${fmt(p)}</b></span><span>7点で元返し</span><span class="gd">11点 ${fmt(PAY(p,11))}</span>`});
   m.append(crs.el,crs.info);
   m.insertAdjacentHTML('beforeend',cabinet('t-port',`<div class="screen"><div class="paper">
     <div class="hud"><span>酸素 <b data-o2>12</b></span><span><b data-pt>0</b>点</span><span>残り <b data-tm>45</b>秒</span></div>
@@ -52,7 +52,7 @@ function render(){
       <img class="diver" data-dv src="${IMG('t05')}"></div>
     <div class="plan" data-plan>潜って試料を取り、酸素が尽きる前に帰る</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg><潜る</div>
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>潜る</div>
     <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>潜る</span></button><button class="sideBtn" data-nx disabled>次の段<small data-nx2>消費＋帰り</small></button></div>`);
   st.appendChild(m);
   let t0=0; q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle'){ t0=Date.now(); begin(); } else if(phase==='dive'&&Date.now()-t0>900) surface('return'); };

@@ -28,10 +28,6 @@ v2css('s01Css',`
 .s01 .hands button.on{background:linear-gradient(180deg,#fff1b8,#ffc23a);box-shadow:0 0 0 3px #c8102e,0 4px 0 #6d0a1e,0 0 14px #ffb02a;transform:translateY(-3px)}
 .s01 .hands button.win{animation:pop .4s ease-in-out 2;box-shadow:0 0 0 4px var(--gold),0 0 22px #ffd23f}
 .s01 .hands button.dim{opacity:.45}
-.s01 .tend{position:absolute;z-index:3;left:9%;bottom:13%;display:flex;gap:4px}
-.s01 .tend span{display:flex;flex-direction:column;align-items:center;width:clamp(30px,10cqw,42px);border-radius:8px;background:#fff8ea;box-shadow:0 2px 0 #3a1a00;padding:2px 0 1px}
-.s01 .tend svg{width:70%}
-.s01 .tend b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(10px,3cqw,12px);color:#6d0a1e;line-height:1.1}
 .s01 .hands button i{position:static;line-height:1.1;font-style:normal;font-family:"Dela Gothic One";font-size:clamp(12px,4cqw,16px);color:#c8102e}
 `);
 let pick=[], vals=[100,180,280];
@@ -39,21 +35,22 @@ const VALS=[100,180,280], ODDS=[40,35,25];
 let odds=[40,35,25];
 function draw(ctx){
   
-  ctx.q('.hands').querySelectorAll('button').forEach((b,k)=>{ b.classList.toggle('on',pick.includes(k)); b.classList.remove('win','dim'); b.querySelector('i').textContent=vals[k]; });
+  ctx.q('.hands').querySelectorAll('button').forEach((b,k)=>{ b.classList.toggle('on',pick.includes(k)); b.classList.remove('win','dim'); b.querySelector('i').textContent=vals[k]; b.querySelector('b').textContent=`勝ち ${winP(ctx,k)}%`; });
   ctx.hud(pick.length?'':'手を1つ選ぶ');
 }
-function drawTend(ctx){ ctx.q('[data-tend]').innerHTML=odds.map((p,k)=>`<span>${HAND_SVG[k]}<b>${p}%</b></span>`).join(''); }
+// その手で当たりになる確率（大将のくせから。200ならあいこも当たり）
+const winP=(ctx,k)=>odds[(k+1)%3]+(ctx.idx>=1?odds[k]:0);
 smallMachine({id:'S01',no:'S01',name:'じゃんけん横丁',img:'t03',sec:5,kind:'luck',prices:[100,200],maxPay:280,
   note:(p,k)=>k?'あいこも勝ち':'勝てば当たり',go:'じゃんけん',
-  how:`看板のたい焼き大将とじゃんけん。手を<b>1つ</b>選んで出します。<br>手のボタンの数字が、その手で勝ったときにもらえるあんこです。看板の左下は<b>大将のくせ</b>で、大将がその手を出しやすさです。数字もくせも毎回変わります。<br>勝ちやすい手にするか、報酬の高い手にするか。200入れると、<b>あいこでも勝ち</b>になります。`,
-  scene:()=>`<div class="sign"><div class="board"></div><img class="boss" src="${IMG('t03')}"><div class="opp" data-opp>?</div><div class="tend" data-tend></div></div>
+  how:`看板のたい焼き大将とじゃんけん。手を<b>1つ</b>選んで出します。<br>手のボタンの上の数字が、その手で勝ったときにもらえるあんこ。下の%が、その手で勝てる見こみです（大将には出しやすい手のくせがあります）。数字も見こみも毎回変わります。<br>勝ちやすい手にするか、報酬の高い手にするか。200入れると、<b>あいこでも勝ち</b>になります。`,
+  scene:()=>`<div class="sign"><div class="board"></div><img class="boss" src="${IMG('t03')}"><div class="opp" data-opp>?</div></div>
     <div class="hands">${HANDS.map((n,k)=>`<button data-h="${k}"><i></i>${HAND_SVG[k]}<b>${n}</b></button>`).join('')}</div>`,
   idle(ctx){
     const hs=ctx.q('.hands'); if(!hs.onclick) hs.onclick=e=>{ const b=e.target.closest('[data-h]'); if(!b||ctx.data.lock) return; const k=+b.dataset.h; Snd.click();
       pick=pick[0]===k?[]:[k]; draw(ctx); };
     // 報酬とくせを配り直したら、前の回に選んだ手も外す
     if(!ctx.data.dealt){ vals=shuffle([...VALS]); odds=shuffle([...ODDS]); ctx.data.dealt=1; pick=[]; }
-    ctx.q('[data-opp]').innerHTML='?'; ctx.data.lock=false; drawTend(ctx); draw(ctx);
+    ctx.q('[data-opp]').innerHTML='?'; ctx.data.lock=false; draw(ctx);
   },
   ready:ctx=>pick.length?null:'手を1つ選んでね',
   async play(ctx){

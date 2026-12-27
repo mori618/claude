@@ -48,7 +48,7 @@ const sum=()=>res.reduce((a,b)=>a+b.pt,0);
 function render(){
   st.innerHTML=''; phase='idle'; res=[]; ex=M.EX; hold=false;
   const m=h(`<div class="machine m03"></div>`);
-  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(PAY(p,8)),pays:p=>`<span>5点で元返し <b>${fmt(p)}</b></span><span class="gd">8点 ${fmt(PAY(p,8))}</span><span class="ls">0点 0</span>`});
+  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(PAY(p,8)),pays:p=>`<span>1回 <b>${fmt(p)}</b></span><span>5点で元返し</span><span class="gd">8点 ${fmt(PAY(p,8))}</span>`});
   m.append(crs.el,crs.info);
   m.insertAdjacentHTML('beforeend',cabinet('t-pier',`<div class="screen"><div class="paper">
     <div class="hud"><span>区間 <b data-sc>1</b>/3</span><span><b data-pt>0</b>点</span><span>急行 <span class="exg" data-ex>${'<i></i>'.repeat(8)}</span></span></div>
@@ -59,7 +59,7 @@ function render(){
     <div class="zoom"><div class="ok"></div><div class="ln"></div><span style="left:3px">80m</span><span style="right:3px">110m</span><div class="mk" data-mk style="left:0"></div></div>
     <div class="log" data-log>${STN.map((n,i)=>`<div><b>${n}</b>締切${M.DL[i]}秒</div>`).join('')}</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg><発車する</div>
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>発車する</div>
     <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>発車</span></button><button class="sideBtn exb" data-xb disabled>急行<small>長押し</small></button></div>`);
   st.appendChild(m);
   drawEx();

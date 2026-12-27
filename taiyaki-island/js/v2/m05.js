@@ -46,7 +46,7 @@ const chip=(f,cls='')=>`<span class="f ${f} ${cls}">${M.NAME[f]}</span>`;
 function render(){
   st.innerHTML=''; phase='idle'; round=0; pt=0; shelf=[]; queue=[]; cook=null; custs=[];
   const m=h(`<div class="machine m05"></div>`);
-  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(PAY(p,11)),pays:p=>`<span>8点で元返し <b>${fmt(p)}</b></span><span class="gd">11点 ${fmt(PAY(p,11))}</span><span class="ls">0点 0</span>`});
+  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(PAY(p,11)),pays:p=>`<span>1回 <b>${fmt(p)}</b></span><span>8点で元返し</span><span class="gd">11点 ${fmt(PAY(p,11))}</span>`});
   m.append(crs.el,crs.info);
   m.insertAdjacentHTML('beforeend',cabinet('t-casino',`<div class="screen"><div class="paper">
     <div class="hud"><span>第 <b data-rd>1</b>/5回</span><span><b data-pt>0</b>点</span><span class="tm">残り <b data-tm>15</b>秒</span></div>
@@ -56,7 +56,7 @@ function render(){
     <div class="stall"><div class="grill" data-gr><em>火を入れて待つ</em></div><div class="shelf" data-sh><em>まだない</em></div></div>
     <div class="menu" data-mn>${M.FOOD.map(f=>`<button class="${f}" data-f="${f}" disabled><b>${M.NAME[f]}</b><small>${M.T[f]}秒</small></button>`).join('')}</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg><店を開く</div>
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>店を開く</div>
     <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>開店</span></button><button class="sideBtn" data-sk disabled>次の回へ<small>残りを飛ばす</small></button></div>`);
   st.appendChild(m);
   q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle') begin(); };

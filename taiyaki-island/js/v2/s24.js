@@ -1,8 +1,8 @@
 /* S24 焼きたて空中配達（2026-12-23 森さん「紙袋に入るかどうか」「あんこ入れるほど横移動のスピードが緩やかになる」）
    横に揺れるフックから離したたい焼きは、揺れの勢いのまま斜めに落ちる。下を走る紙袋の口に入れば成功。
-   1回のゲームで1個。入れたあんこ（100〜400）でフックと袋の横の動きが遅くなる。成功で決まった額。 */
+   1回のゲームで3個（12-27 1個から3個に）。届けた数で決まった額（1個120・2個240・3個440）。入れたあんこ（100〜400）でフックと袋の横の動きが遅くなる。 */
 (function(){
-const SPD=[1,.75,.56,.42], SPN=['ふつう','ゆっくり','もっとゆっくり','いちばんゆっくり'], BW=1.45, TW=.2, PAY=440;
+const SPD=[1,.75,.56,.42], SPN=['ふつう','ゆっくり','もっとゆっくり','いちばんゆっくり'], BW=1.45, TW=.2, PAYS=[0,120,240,440], PAY=PAYS[3];
 v2css('s24Css',`
 .s24 .paper{background:linear-gradient(180deg,#8fd3ff 0%,#cdeeff 55%,#ffe9c2 56%,#f3cf8e 100%)!important}
 .s24 .stage{overflow:hidden;touch-action:none}
@@ -24,48 +24,53 @@ v2css('s24Css',`
 .s24 .left img.used{opacity:.18}
 .s24 .shop{position:absolute;left:6px;bottom:30%;width:22%;opacity:.9;z-index:1}
 `);
-smallMachine({id:'S24',no:'S24',name:'焼きたて空中配達',img:'t37',btnImg:'t04',sec:20,prices:[100,200,300,400],maxPay:PAY,
+smallMachine({id:'S24',no:'S24',name:'焼きたて空中配達',img:'t37',btnImg:'t04',sec:20,rounds:3,prices:[100,200,300,400],maxPay:PAY,
   note:(p,k)=>`動き ${SPN[k]}`,go:'はじめ',
-  how:`フックが左右に揺れながら、焼きたてのたい焼きを運びます。タップ（または下のボタン）で<b>はなす</b>と、揺れの勢いのまま斜めに落ちます。<br>下を走る紙袋の口に入れば配達成功で、${PAY}あんこもらえます。<br>あんこを多く入れるほど、フックと紙袋の横の動きがゆっくりになります。`,
+  how:`フックが左右に揺れながら、焼きたてのたい焼きを運びます。タップ（または下のボタン）で<b>はなす</b>と、揺れの勢いのまま斜めに落ちます。<br>下を走る紙袋の口に入れば配達成功。1回で<b>3個</b>運び、届けた数であんこがもらえます（1個${PAYS[1]}、2個${PAYS[2]}、3個${PAYS[3]}）。<br>あんこを多く入れるほど、フックと紙袋の横の動きがゆっくりになります。`,
   scene:()=>`<div class="rail"></div><div class="hook" data-hk><div class="cart"></div><div class="wire"></div><div class="claw"></div></div>
     <img class="ty" data-ty src="${IMG('t04')}"><div class="road"></div>
     <div class="plate" data-pl><div class="back"></div><div class="front"><img src="${IMG('t02')}"></div></div>`,
   idle(ctx){ ctx.hud(''); place(ctx,.5,.5); requestAnimationFrame(()=>ctx.alive()&&place(ctx,.5,.5)); },
   async play(ctx){
-    const sp=SPD[ctx.idx], S=ctx.stage, ty=ctx.q('[data-ty]'), pl=ctx.q('[data-pl]');
-    const W=S.clientWidth, H=S.clientHeight, tw=W*TW, th=ty.clientHeight||tw*.8, pw=tw*BW;
-    const hookY=H*.09+Math.min(44,Math.max(28,H*.1))+14, bagH=pw*1.2, mouth=H*.84-bagH+bagH*.14;
-    const A=W*rand(.28,.34), wH=6.283/rand(1.5,2.1)*sp, ph=rand(0,6.283), B=W*.5-pw/2-6, wP=6.283/rand(2.2,3.2)*sp*(Math.random()<.5?-1:1), ph2=rand(0,6.283);
-    const hx=t=>W/2+A*Math.sin(wH*t+ph), hv=t=>A*wH*Math.cos(wH*t+ph), px=t=>W/2+B*Math.sin(wP*t+ph2);
-    pl.style.width=pw+'px'; pl.style.height=pw*1.2+'px'; ty.src=IMG('t04'); ty.style.opacity=1; ty.style.zIndex=4;
-    ctx.msg('紙袋の上で はなす'); ctx.btn('はなす');
-    let drop=null, t=0, x0=0, v0=0, land=null; const g=H*2.6;
-    const go=()=>{ if(drop==null){ drop=t; x0=hx(t); v0=hv(t)*.85; Snd.tone(500,.06,'triangle',.05); } };
-    S.onpointerdown=e=>{ e.preventDefault(); go(); }; ctx.onBtn(go);
-    // たい焼きの下の端が袋の口の高さに来たとき、中心が口の中なら入る
-    const fallT=Math.sqrt(2*Math.max(1,mouth-th*.5-hookY)/g);
-    const res=await ctx.frame(tt=>{ t=tt;
-      const hX=hx(t), pX=px(t);
-      ctx.q('[data-hk]').style.transform=`translateX(${hX}px)`;
-      pl.style.transform=`translateX(${pX-pw/2}px)`;
-      if(drop==null){ ty.style.transform=`translate(${hX-tw/2}px,${hookY}px) rotate(${Math.sin(wH*t+ph)*-8}deg)`; if(t>12) go(); return; }
-      const u=t-drop;
-      if(land==null){
-        if(u<fallT){ ty.style.transform=`translate(${x0+v0*u-tw/2}px,${hookY+.5*g*u*u}px) rotate(${v0/W*20*u}deg)`; return; }
-        const tx=x0+v0*fallT, off=tx-pX; land={off,ok:Math.abs(off)<=(pw-tw*.4)/2,t:u};
-        Snd.tone(land.ok?900:200,.08,'square',.05); if(land.ok) ty.style.zIndex=1;
-      }
-      const w=u-land.t;
-      if(land.ok){ ty.style.transform=`translate(${pX+land.off*(1-Math.min(1,w*4))-tw/2}px,${mouth-th*.5+Math.min(w,.25)*bagH*2.4}px)`; if(w>.5) return 'ok'; }
-      else { const dir=Math.sign(land.off)||1; ty.style.transform=`translate(${pX+land.off-tw/2+dir*w*W*.5}px,${mouth-th*.5+w*w*H*3}px) rotate(${dir*w*400}deg)`; if(w>.6) return 'ng'; }
-    });
-    S.onpointerdown=null; ctx.onBtn(null);
-    if(res==null) return {};
-    const ok=res==='ok';
-    if(!ok) ty.style.opacity=0;
-    ctx.pop(ok?'お届け！':'落ちた…',ok);
-    if(!await ctx.wait(900)) return {};
-    return {ok,pay:ok?PAY:0};
+    let okN=0;
+    for(let rd=0;rd<3;rd++){
+      const sp=SPD[ctx.idx], S=ctx.stage, ty=ctx.q('[data-ty]'), pl=ctx.q('[data-pl]');
+      const W=S.clientWidth, H=S.clientHeight, tw=W*TW, th=ty.clientHeight||tw*.8, pw=tw*BW;
+      const hookY=H*.09+Math.min(44,Math.max(28,H*.1))+14, bagH=pw*1.2, mouth=H*.84-bagH+bagH*.14;
+      let A=W*rand(.28,.34), wH=6.283/rand(1.5,2.1)*sp, ph=rand(0,6.283), B=W*.5-pw/2-6, wP=6.283/rand(2.2,3.2)*sp*(Math.random()<.5?-1:1), ph2=rand(0,6.283);
+      const hx=t=>W/2+A*Math.sin(wH*t+ph), hv=t=>A*wH*Math.cos(wH*t+ph), px=t=>W/2+B*Math.sin(wP*t+ph2);
+      pl.style.width=pw+'px'; pl.style.height=pw*1.2+'px'; ty.src=IMG('t04'); ty.style.opacity=1; ty.style.zIndex=4;
+      ctx.msg(`${rd+1}個目　紙袋の上で はなす`); ctx.btn('はなす');
+      let drop=null, t=0, x0=0, v0=0, land=null; const g=H*2.6;
+      const go=()=>{ if(drop==null){ drop=t; x0=hx(t); v0=hv(t)*.85; Snd.tone(500,.06,'triangle',.05); } };
+      S.onpointerdown=e=>{ e.preventDefault(); go(); }; ctx.onBtn(go);
+      // たい焼きの下の端が袋の口の高さに来たとき、中心が口の中なら入る
+      const fallT=Math.sqrt(2*Math.max(1,mouth-th*.5-hookY)/g);
+      const res=await ctx.frame(tt=>{ t=tt;
+        const hX=hx(t), pX=px(t);
+        ctx.q('[data-hk]').style.transform=`translateX(${hX}px)`;
+        pl.style.transform=`translateX(${pX-pw/2}px)`;
+        if(drop==null){ ty.style.transform=`translate(${hX-tw/2}px,${hookY}px) rotate(${Math.sin(wH*t+ph)*-8}deg)`; if(t>12) go(); return; }
+        const u=t-drop;
+        if(land==null){
+          if(u<fallT){ ty.style.transform=`translate(${x0+v0*u-tw/2}px,${hookY+.5*g*u*u}px) rotate(${v0/W*20*u}deg)`; return; }
+          const tx=x0+v0*fallT, off=tx-pX; land={off,ok:Math.abs(off)<=(pw-tw*.4)/2,t:u};
+          Snd.tone(land.ok?900:200,.08,'square',.05); if(land.ok) ty.style.zIndex=1;
+        }
+        const w=u-land.t;
+        if(land.ok){ ty.style.transform=`translate(${pX+land.off*(1-Math.min(1,w*4))-tw/2}px,${mouth-th*.5+Math.min(w,.25)*bagH*2.4}px)`; if(w>.5) return 'ok'; }
+        else { const dir=Math.sign(land.off)||1; ty.style.transform=`translate(${pX+land.off-tw/2+dir*w*W*.5}px,${mouth-th*.5+w*w*H*3}px) rotate(${dir*w*400}deg)`; if(w>.6) return 'ng'; }
+      });
+      S.onpointerdown=null; ctx.onBtn(null);
+      if(res==null) return {};
+      const ok=res==='ok';
+      if(!ok) ty.style.opacity=0;
+      ctx.pop(ok?'お届け！':'落ちた…',ok);
+      if(!await ctx.wait(900)) return {};
+      ok?okN++:0; ctx.chip(rd,ok);
+    }
+    const pay=PAYS[okN];
+    return {ok:pay>0,pay};
   },
 });
 function place(ctx,hxr,pxr){ const S=ctx.stage, W=S.clientWidth||300, H=S.clientHeight||400, tw=W*TW, pw=tw*BW;

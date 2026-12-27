@@ -45,7 +45,7 @@ const at=p=>p<0?HOME:PXY[p];
 function render(){
   st.innerHTML=''; phase='idle'; pick=[]; boxes=[];
   const m=h(`<div class="machine m01"></div>`);
-  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(V2.mPay(ID,p,8)),pays:p=>`<span>5点で元返し <b>${fmt(p)}</b></span><span class="gd">8点 ${fmt(V2.mPay(ID,p,8))}</span><span class="ls">0点 0</span>`});
+  crs=courseBar(V2.MPRICES,{note:p=>'満点'+fmt(V2.mPay(ID,p,8)),pays:p=>`<span>1回 <b>${fmt(p)}</b></span><span>5点で元返し</span><span class="gd">8点 ${fmt(V2.mPay(ID,p,8))}</span>`});
   m.append(crs.el,crs.info);
   const edges=[[-1,0],[-1,1],[-1,2],[0,1],[1,2],[0,2]];
   m.insertAdjacentHTML('beforeend',cabinet('t-port',`<div class="screen"><div class="paper">
@@ -60,7 +60,7 @@ function render(){
     <div class="plan" data-plan>6箱の中から3箱を、届ける順に選ぶ</div>
     <div class="tray" data-tray>${Array.from({length:6},()=>`<button class="box" disabled><img src="${IMG('t01')}"><div><b>鮮魚</b><small>受ける前</small></div></button>`).join('')}</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg><仕事を受ける</div>
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>仕事を受ける</div>
     <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>受ける</span></button><button class="sideBtn" data-redo>選び直す<small>箱の順番</small></button></div>`);
   st.appendChild(m);
   q('[data-redo]').disabled=true;

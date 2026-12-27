@@ -2,7 +2,7 @@
 'use strict';
 function v2css(id,text){ if(document.getElementById(id)) return; document.head.appendChild(h(`<style id="${id}">${text}</style>`)); }
 v2css('v2Common',`
-.course{width:100%;display:grid;gap:5px;flex:none}
+.course{width:100%;display:grid;gap:5px;flex:none}.course[hidden]{display:none}
 .course button{position:relative;height:46px;border:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;
   background:linear-gradient(180deg,#4a2a5a,#2a1033);box-shadow:0 3px 0 #120616,inset 0 0 0 2px #5a3a6a;color:#ffd9c2}
 .course button b{font-family:"Dela Gothic One";font-weight:400;font-size:16px;color:#fff}
@@ -27,6 +27,7 @@ function courseBar(prices,{note,pays,fail=p=>p}){
   let i=0, locked=false;
   const el=h(`<div class="course" style="grid-template-columns:repeat(${prices.length},1fr)">${prices.map((p,k)=>`<button data-k="${k}"><b>${fmt(p)}</b><small>${note(p,k)}</small></button>`).join('')}</div>`);
   const info=h(`<div class="cInfo"></div>`);
+  if(prices.length===1) el.hidden=true; // 1回の額が決まっている台は選ぶ欄を出さない
   const draw=()=>{ el.querySelectorAll('button').forEach((b,k)=>{ b.classList.toggle('on',k===i); b.disabled=locked?k!==i:prices[k]>TI.S.hand&&k!==i; }); el.classList.toggle('lock',locked);
     const p=prices[i], t=pays(p); info.innerHTML=t.length===3?`<span>成功 <b>${fmt(t[0])}</b></span><span class="sv">銀 ${fmt(t[1])}</span><span class="gd">金 ${fmt(t[2])}</span><span class="ls">失敗 −${fmt(fail(p))}</span>`:t; };
   el.onclick=e=>{ const b=e.target.closest('[data-k]'); if(!b||locked||b.disabled) return; Snd.click(); i=+b.dataset.k; draw(); api.onchange&&api.onchange(); };
