@@ -19,7 +19,7 @@ v2css('kitCss',`
 .sm .say{position:absolute;z-index:7;padding:3px 10px;border-radius:12px;background:#fff;box-shadow:0 0 0 2px #6d0a1e,0 3px 0 #6d0a1e;font-weight:800;font-size:clamp(11px,3.4cqw,14px);color:#6d0a1e;white-space:nowrap;pointer-events:none;animation:pop .25s}
 `);
 function smallMachine(o){
-  const ID=o.id; let st,crs,busy=false,ending=false,dead=false,press=null,rafs=new Set();
+  const ID=o.id; let st,crs,busy=false,ending=false,starting=false,dead=false,press=null,rafs=new Set();
   const q=s=>st.querySelector(s);
   const ctx={
     get st(){ return st; }, q, get paper(){ return q('.paper'); }, get stage(){ return q('.stage'); },
@@ -51,7 +51,7 @@ function smallMachine(o){
     const m=h(`<div class="machine sm ${ID.toLowerCase()} ${o.cls||''}"></div>`);
     crs=creditCtl({id:ID,step:100,max:100*LV,go:o.go||'スタート',onHow:()=>howTo(o.name,howText()),
       onGo:e=>{ if(!busy) start(); else if(press) press(e); },
-      onDraw:v=>{ if(busy||ending) return; const k=lvOf(v); if(k!==ctx.idx){ setLv(k); o.idle&&o.idle(ctx); }
+      onDraw:v=>{ if(busy||ending||starting) return; // 始める途中（入れたあんこを掛け金に移す間）は段を変えない const k=lvOf(v); if(k!==ctx.idx){ setLv(k); o.idle&&o.idle(ctx); }
         ctx.msg(v>0?(o.note?o.note(o.prices[k],k):''):'あんこを入れて '+(o.go||'スタート')); }});
     m.append(crs.credit);
     m.insertAdjacentHTML('beforeend',cabinet('t-mini',`<div class="screen"><div class="paper">
@@ -72,10 +72,10 @@ function smallMachine(o){
     const v=crs.get(); if(!(v>0)) return;
     setLv(lvOf(v));
     if(o.ready){ const e=o.ready(ctx); if(e){ ctx.msg(e,true); Snd.lose(); return; } }
-    const bet=crs.take();
-    if(!TI.begin(ID,bet)){ crs.after(bet); ctx.msg('あんこが足りないよ'); return; }
+    starting=true; const bet=crs.take();
+    if(!TI.begin(ID,bet)){ starting=false; crs.after(bet); ctx.msg('あんこが足りないよ'); return; }
     crs.settle();
-    busy=true; crs.lock(true); press=null; ctx.data={}; const t0=Date.now();
+    busy=true; starting=false; crs.lock(true); press=null; ctx.data={}; const t0=Date.now();
     if(o.rounds) ctx.chips(o.rounds);
     let r;
     try{ r=await o.play(ctx); }catch(err){ console.error(err); r={ok:false}; }
