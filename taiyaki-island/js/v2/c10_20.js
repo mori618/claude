@@ -151,6 +151,7 @@ casinoTable({id:'C16',rtp:'還元 92.1%',pickCols:6,
   how:'1〜6の目を1つ選び、サイコロを3つ振ります。選んだ目が1個出たら1.9倍、2個で3.8倍、3個で5.7倍（総払出）。',
   idleMsg:'目を1つ選んで 決定',
   picks:[1,2,3,4,5,6].map(n=>({v:n,cls:'',html:`${n}`})),
+  goal:'選んだ目が 1個 <b>1.9倍</b>　2個 <b>3.8倍</b>　3個 <b>5.7倍</b>',
   scene:()=>`<div class="dice"><div class="bowl" data-bowl></div></div><div class="sumTag" data-sum></div>`,
   idle(ctx){ const b=ctx.q('[data-bowl]'); b.innerHTML=''; b.append(dieEl(1),dieEl(3),dieEl(5)); ctx.q('[data-sum]').textContent=''; },
   draw(ctx){ ctx.q('[data-picks]')?.querySelectorAll('button').forEach(b=>{ if(!b.querySelector('.die')){ b.textContent=''; b.appendChild(dieEl(+b.dataset.p,{cls:'mini'})); } }); },
@@ -175,7 +176,7 @@ const GUEST=['t00','t07','t29','t23','t02','t15','t32','t37','t12','t05'];
 casinoTable({id:'C18',rtp:'還元 95.3%',pick0:[],
   how:'仮面をつけた10人の招待客のうち、3人が金の客です。2人を招いて仮面をとり、金が2人なら総払出7.4倍、1人なら1倍（掛け金が戻る）。',
   idleMsg:'招待客を2人選んで 決定',
-  goal:'10人のうち 金の客は <b>3人</b>　2人を招いて仮面をとる',
+  goal:'金の客を2人当てて <b>7.4倍</b>　1人なら 元返し',
   scene:()=>`<div class="guests" data-g>${GUEST.map((g,i)=>`<button data-i="${i}"><img src="${IMG(g)}"></button>`).join('')}</div>`,
   idle(ctx){ ctx.q('[data-g]').querySelectorAll('button').forEach(b=>b.className=''); ctx.pick=[];
     ctx.q('[data-g]').onclick=e=>{ const b=e.target.closest('[data-i]'); if(!b||ctx.busy()) return; Snd.click(); const i=+b.dataset.i, p=[...ctx.pick];
@@ -191,6 +192,7 @@ casinoTable({id:'C18',rtp:'還元 95.3%',pick0:[],
 casinoTable({id:'C19',rtp:'還元 95%',pick0:[],
   how:'1〜10の玉から3つ選びます。抽選機が3つの玉を出し、3つとも一致で総払出30倍、ちょうど2つ一致で4倍。',
   idleMsg:'玉を3つ選んで 決定',
+  goal:'3つ一致で <b>30倍</b>　2つ一致で 4倍',
   scene:()=>`<div style="width:100%"><div class="balls" data-b>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="ball" data-n="${n}" style="--bc:${BCOL[n-1]}">${n}</button>`).join('')}</div><div class="drawn" data-d></div></div>`,
   idle(ctx){ ctx.q('[data-d]').innerHTML=''; ctx.q('[data-b]').querySelectorAll('.ball').forEach(b=>b.classList.remove('hit','on')); ctx.pick=[];
     ctx.q('[data-b]').onclick=e=>{ const b=e.target.closest('[data-n]'); if(!b||ctx.busy()) return; Snd.click(); const n=+b.dataset.n, p=[...ctx.pick];

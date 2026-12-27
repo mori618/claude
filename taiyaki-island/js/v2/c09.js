@@ -20,8 +20,6 @@ v2css('c09Css',`
 .c09 .picks button small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:10px;opacity:.9}
 .c09 .picks .r{background:linear-gradient(180deg,#e8304a,#9a0a1e)}.c09 .picks .k{background:linear-gradient(180deg,#3a3a4a,#111)}.c09 .picks .n{background:linear-gradient(180deg,#2fa86c,#11573a)}
 .c09 .picks button.on{opacity:1;box-shadow:0 0 0 3px var(--gold),0 3px 0 #0008}
-.c09 .odds{font-weight:800;font-size:12px;color:#ffe9d6;text-align:center}
-.c09 .odds b{font-family:"Dela Gothic One";font-weight:400;color:var(--gold)}
 .c09 .nums{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:10px}
 .c09 .nums button{height:34px;border:none;border-radius:8px;font-family:"Dela Gothic One";font-size:13px;color:#fff}
 .c09 .nums .r{background:#c8102e}.c09 .nums .k{background:#222}.c09 .nums .g{background:#2fa86c;grid-column:span 6}
@@ -45,7 +43,6 @@ function render(){
       <img class="dealer" src="${IMG('t30')}">
       <div class="wheelBox">${wheelSVG()}<div class="hub"><b data-res>?</b></div><img class="runner" data-run src="${IMG('t00')}"></div>
       <div class="picks"><button class="r" data-p="r">赤<small>18/37で2倍</small></button><button class="k" data-p="k">黒<small>18/37で2倍</small></button><button class="n" data-p="n">番号 <span data-nv></span><small>1/37で36倍</small></button></div>
-      <div class="odds" data-odds></div>
     </div></div>`)}
     <div class="msg" data-msg></div>
   </div>`);
@@ -69,8 +66,7 @@ function draw(){
   if(!st||!cc) return; const amt=cc.get();
   q('.picks').querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===pick)); q('[data-nv]').textContent=num;
   const col=pick!=='n';
-  q('[data-odds]').innerHTML=`${col?(pick==='r'?'赤':'黒'):num+'番'}　的中率 <b>${col?'18/37':'1/37'}</b>${amt>0?`　当たれば総払出 <b>${fmt(col?amt*2:amt*36)}</b>`:''}`;
-  if(!busy) msg(amt>0?'':'あんこを入れて 決定');
+  if(!busy) msg(amt>0?`${col?(pick==='r'?'赤':'黒'):num+'番'}が当たれば ${fmt(col?amt*2:amt*36)}`:'あんこを入れて 決定');
 }
 async function play(){
   if(!(cc.get()>0)) return;
