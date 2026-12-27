@@ -51,7 +51,7 @@ function smallMachine(o){
     const m=h(`<div class="machine sm ${ID.toLowerCase()} ${o.cls||''}"></div>`);
     crs=creditCtl({id:ID,step:100,max:100*LV,go:o.go||'スタート',onHow:()=>howTo(o.name,howText()),
       onGo:e=>{ if(!busy) start(); else if(press) press(e); },
-      onDraw:v=>{ if(busy||ending||starting) return; // 始める途中（入れたあんこを掛け金に移す間）は段を変えない const k=lvOf(v); if(k!==ctx.idx){ setLv(k); o.idle&&o.idle(ctx); }
+      onDraw:v=>{ if(busy||ending||starting) return; /* 始める途中（入れたあんこを掛け金に移す間）は段を変えない */ const k=lvOf(v); if(k!==ctx.idx){ setLv(k); o.idle&&o.idle(ctx); }
         ctx.msg(v>0?(o.note?o.note(o.prices[k],k):''):'あんこを入れて '+(o.go||'スタート')); }});
     m.append(crs.credit);
     m.insertAdjacentHTML('beforeend',cabinet('t-mini',`<div class="screen"><div class="paper">
