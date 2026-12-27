@@ -71,7 +71,9 @@ TI.result=function(st,{pay,again}){
   st.appendChild(block);
   if(win){ const p=centerOf(fx.querySelector('b')); burst(p.x,p.y,pay>=1000?14:8); }
   let done=false;
-  const end=()=>{ if(done) return; done=true; fx.remove(); block.remove(); if(st.isConnected) again&&again(); };
+  // 札が出ている間にほかの台へ移ると、同じ #stage に次の台が入る。前の台の again を次の台に当てない（12-27）
+  const root=st.firstElementChild;
+  const end=()=>{ if(done) return; done=true; fx.remove(); block.remove(); if(st.isConnected&&(!root||root.isConnected)) again&&again(); };
   block.onpointerdown=e=>{ e.preventDefault(); end(); };
   setTimeout(end,win?1600:1000);
 };
@@ -172,6 +174,7 @@ function openMachine(id,dir=0){
   $('#nav').style.display=''; $('#homeBtn').style.visibility='';
   $('#mTitle').textContent=m.name; fitTitle(); $('#mSub').textContent=`${TI.AREAS[m.area].name}　${m.no||''}　${idx+1} / ${ms.length}`;
   $('#dots').innerHTML=ms.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('');
+  document.querySelectorAll('.endFx').forEach(e=>e.remove()); // 前の台の札を次の台に残さない
   const st=$('#stage'); st.innerHTML=''; st.scrollTop=0; st.classList.remove('slideL','slideR'); void st.offsetWidth; if(dir) st.classList.add(dir>0?'slideL':'slideR');
   m.mount(st);
   if(minPrice(m)>0) checkBroke(); // あそび場の台はあんこ0でも遊べるので、開店準備を出さない

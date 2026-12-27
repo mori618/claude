@@ -125,7 +125,7 @@ function casinoTable(o){
     if(o.ready){ const why=o.ready(ctx); if(why){ ctx.msg(why,true); Snd.lose(); return; } }
     const pk=Array.isArray(pick)?[...pick]:pick, bet=cc.take();
     if(!TI.begin(ID,bet)){ cc.after(bet); ctx.msg('あんこが足りないよ'); return; }
-    cc.settle(); busy=true; cc.lock(true); cc.go(null,true);
+    busy=true; cc.settle(); cc.lock(true); cc.go(null,true);
     // 先に結果を決めて保存（演出を飛ばしても同じ結果で精算）
     const out=T.draw(), p10=T.pay10(pk,out), payout=V2C.payOf(bet,p10);
     TI.S.pend.res={pay:payout}; TI.save();
@@ -143,7 +143,7 @@ function casinoTable(o){
   }
   async function extend(bet,payout){
     const net=payout-bet;
-    const v=await ask({title:'勝ち分だけで延長',face:o.dealer||'t30',body:`元の${fmt(bet)}は手元に残し、勝ち分${fmt(net)}だけを使います。\n${o.extText||''}${EX.labels[0]}か${EX.labels[1]}を当てれば ${fmt(bet+net*2)}、外れれば ${fmt(bet)}。\n見送れば ${fmt(payout)} で確定`,
+    const v=await ask({title:'勝ち分だけで延長',face:o.dealer||'t30',body:`${o.extText||''}${EX.labels[0]}か${EX.labels[1]}を当てれば ${fmt(bet+net*2)}\n外れれば ${fmt(bet)}\n見送れば ${fmt(payout)}`,
       buttons:[{label:`${EX.labels[0]}で延長`,value:0},{label:`${EX.labels[1]}で延長`,value:1},{label:`見送る ${fmt(payout)}`,value:-1,cls:'dark'}]});
     if(v===-1||!ctx.alive()) return payout;
     const r=EX.draw(), win=EX.win(v,r), fin=V2C.extend(bet,payout,win);
@@ -228,7 +228,7 @@ function casinoCustom(o){
     if(!(cc.get()>0)) return;
     const bet=cc.take();
     if(!TI.begin(ID,bet)){ cc.after(bet); ctx.msg('あんこが足りないよ'); return; }
-    cc.settle(); busy=true; cc.lock(true); cc.go(null,true); q('.machine').classList.add('playing');
+    busy=true; cc.settle(); cc.lock(true); cc.go(null,true); ctx.msg(''); q('.machine').classList.add('playing'); // 先に busy にしないと、配っている間「あんこを入れて 配る」が出ていた
     TI.S.pend.res={pay:0}; TI.save();
     const r=await o.run(ctx,bet);
     if(!ctx.alive()||!r) return;
@@ -245,7 +245,7 @@ function casinoCustom(o){
   }
   async function extend(bet,payout){
     const net=payout-bet;
-    const v=await ask({title:'勝ち分だけで延長',face:o.dealer||'t30',body:`元の${fmt(bet)}は手元に残し、勝ち分${fmt(net)}だけを使います。\n新しい山から1枚、${EX.labels[0]}か${EX.labels[1]}を当てれば ${fmt(bet+net*2)}、外れれば ${fmt(bet)}。\n見送れば ${fmt(payout)} で確定`,
+    const v=await ask({title:'勝ち分だけで延長',face:o.dealer||'t30',body:`${EX.labels[0]}か${EX.labels[1]}を当てれば ${fmt(bet+net*2)}\n外れれば ${fmt(bet)}\n見送れば ${fmt(payout)}`,
       buttons:[{label:`${EX.labels[0]}で延長`,value:0},{label:`${EX.labels[1]}で延長`,value:1},{label:`見送る ${fmt(payout)}`,value:-1,cls:'dark'}]});
     if(v===-1||!ctx.alive()) return payout;
     const r=EX.draw(), win=EX.win(v,r), fin=V2C.extend(bet,payout,win);

@@ -3,7 +3,7 @@
    掛け金は100あんこ（10枚）単位、上限5,000あんこ（500枚）。勝ったら、勝ち分だけを1/2で倍にする延長を1回選べる。 */
 (function(){
 const C=V2.C09, ID='C09', CAP=C.CAP*10;
-let st,busy=false,amt=100,pick='r';
+let st,busy=false,cc=null,pick='r';
 v2css('c09Css',`
 .c09 .felt{display:flex;flex-direction:column;align-items:center;padding:6px 8px 8px;gap:6px}
 .c09 .dealer{position:absolute;right:6px;top:6px;width:clamp(36px,12cqw,52px);z-index:2;filter:drop-shadow(0 3px 2px #0008)}
@@ -20,11 +20,6 @@ v2css('c09Css',`
 .c09 .picks button small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:10px;opacity:.9}
 .c09 .picks .r{background:linear-gradient(180deg,#e8304a,#9a0a1e)}.c09 .picks .k{background:linear-gradient(180deg,#3a3a4a,#111)}.c09 .picks .n{background:linear-gradient(180deg,#2fa86c,#11573a)}
 .c09 .picks button.on{opacity:1;box-shadow:0 0 0 3px var(--gold),0 3px 0 #0008}
-.c09 .amt{width:100%;display:flex;align-items:center;gap:5px}
-.c09 .amt button{flex:none;height:38px;padding:0 10px;border:none;border-radius:10px;font-weight:800;font-size:12px;color:#ffd9c2;background:#2a1033;box-shadow:inset 0 0 0 2px #7a4a8a}
-.c09 .amt div{flex:1;text-align:center;line-height:1.1}
-.c09 .amt b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(18px,6cqw,24px);color:var(--gold)}
-.c09 .amt small{display:block;font-weight:800;font-size:10px;color:#e8c9b0}
 .c09 .odds{font-weight:800;font-size:12px;color:#ffe9d6;text-align:center}
 .c09 .odds b{font-family:"Dela Gothic One";font-weight:400;color:var(--gold)}
 .c09 .nums{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:10px}
@@ -46,24 +41,21 @@ function wheelSVG(){
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine c09">
-    <div class="cInfo"><span>1口だけ　100あんこ単位</span><span>上限 <b>${fmt(CAP)}</b></span><span class="sv">勝ち分だけで延長あり</span></div>
     ${cabinet('t-casino',`<div class="screen"><div class="felt"><div class="ring"></div>
       <img class="dealer" src="${IMG('t30')}">
       <div class="wheelBox">${wheelSVG()}<div class="hub"><b data-res>?</b></div><img class="runner" data-run src="${IMG('t00')}"></div>
       <div class="picks"><button class="r" data-p="r">赤<small>18/37で2倍</small></button><button class="k" data-p="k">黒<small>18/37で2倍</small></button><button class="n" data-p="n">番号 <span data-nv></span><small>1/37で36倍</small></button></div>
-      <div class="amt"><button data-a="-100">−100</button><div><b data-amt>100</b><small data-mai>10枚</small></div><button data-a="100">＋100</button><button data-a="1000">＋1000</button></div>
       <div class="odds" data-odds></div>
     </div></div>`)}
-    <div class="msg" data-msg>赤・黒・番号から1つ選んで 決定</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small>還元 97.3%</small></button><button class="bigBtn" data-go><img src="${IMG('t30')}"><span>決定</span></button><button class="sideBtn" data-map>マップ<small>ほかの台へ</small></button></div>
+    <div class="msg" data-msg></div>
   </div>`);
+  // ほかのカジノ台と同じく、入れたあんこを掛け金にして、終わったら0に戻す（12-23 森さん「毎回あんこ入れて遊ぶ」）
+  cc=creditCtl({id:ID,step:100,max:CAP,go:'決定',onHow:()=>{},onGo:()=>{ if(!busy) play(); },onDraw:()=>draw()});
+  m.prepend(cc.credit); m.append(cc.ctl,cc.ctl2);
   st.appendChild(m);
   q('.picks').onclick=e=>{ const b=e.target.closest('[data-p]'); if(!b||busy) return; Snd.click(); if(b.dataset.p==='n') return numPick(); pick=b.dataset.p; draw(); };
-  q('.amt').onclick=e=>{ const b=e.target.closest('[data-a]'); if(!b||busy) return; Snd.click(); amt=Math.max(100,Math.min(CAP,amt+ +b.dataset.a)); draw(); };
-  q('[data-go]').onclick=()=>{ Snd.init(); if(!busy) play(); };
-  q('[data-map]').onclick=()=>{ if(!busy) renderIsland(); };
   q('[data-how]').onclick=()=>howTo('緑のゼロ',`0〜36の円盤をたい焼きが走り、止まった区画で決まります。0は緑。<br>賭けは1回に<b>1口だけ</b>。<b>赤か黒</b>なら18/37で総払出2倍、<b>番号1つ</b>なら1/37で36倍（0も選べます）。<br>掛け金は100あんこ（10枚）単位で、上限は5,000あんこ。<br>勝った回だけ、<b>勝ち分だけで延長</b>を1回選べます。0を除く36区画の奇数か偶数を当てれば勝ち分が2倍、外れれば勝ち分は0で元の掛け金は戻ります。`);
-  draw();
+  cc.draw();
 }
 let num=17;
 function numPick(){
@@ -74,17 +66,17 @@ function numPick(){
   a.appendChild(d); a.classList.add('show');
 }
 function draw(){
-  amt=Math.min(amt,Math.max(100,Math.floor(TI.S.hand/100)*100));
-  q('[data-amt]').textContent=fmt(amt); q('[data-mai]').textContent=`${amt/10}枚`;
+  if(!st||!cc) return; const amt=cc.get();
   q('.picks').querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===pick)); q('[data-nv]').textContent=num;
-  const col=pick!=='n', win=col?amt*2:amt*36;
-  q('[data-odds]').innerHTML=`${col?(pick==='r'?'赤':'黒'):num+'番'}　的中率 <b>${col?'18/37':'1/37'}</b>　当たれば総払出 <b>${fmt(win)}</b>`;
+  const col=pick!=='n';
+  q('[data-odds]').innerHTML=`${col?(pick==='r'?'赤':'黒'):num+'番'}　的中率 <b>${col?'18/37':'1/37'}</b>${amt>0?`　当たれば総払出 <b>${fmt(col?amt*2:amt*36)}</b>`:''}`;
+  if(!busy) msg(amt>0?'':'あんこを入れて 決定');
 }
 async function play(){
-  if(TI.S.hand<100){ msg('100あんこから賭けられます'); return; }
-  const bet=amt, pk=pick==='n'?num:pick;
-  if(!TI.begin(ID,bet)){ msg('あんこが足りないよ'); return; }
-  busy=true; q('[data-go]').disabled=true;
+  if(!(cc.get()>0)) return;
+  const pk=pick==='n'?num:pick, bet=cc.take();
+  if(!TI.begin(ID,bet)){ cc.after(bet); msg('あんこが足りないよ'); return; }
+  busy=true; cc.settle(); cc.lock(true); cc.go(null,true);
   const n=C.spin(), payout=C.pay(bet,pk,n); TI.S.pend.res={pay:payout,n}; TI.save();
   msg('たい焼きが走る…'); q('[data-res]').textContent='?'; q('[data-res]').className='';
   // 円盤を回し、たい焼きが止まった区画の上に来るように
@@ -100,12 +92,15 @@ async function play(){
   let fin=payout;
   if(payout>bet){ celebrate(payout,bet,q('.wheelBox')); msg(`${n}　当たり！ 総払出 ${fmt(payout)}`,true); await sleep(900); fin=await extend(bet,payout); }
   else { Snd.lose(); msg(`${n}${n===0?'（緑）':''}　はずれ`); await sleep(1300); }
-  busy=false; q('[data-go]').disabled=false; amt=100; draw();
-  TI.result(st,{pay:fin,again:()=>{}});
+  if(!st.isConnected) return;
+  busy=false; cc.lock(false);
+  TI.result(st,{pay:fin,again:()=>{ cc.draw(); }});
 }
 async function extend(bet,payout){
   const net=payout-bet;
-  const v=await ask({title:'勝ち分だけで延長',face:'t30',body:`元の${fmt(bet)}は手元に残し、勝ち分${fmt(net)}だけを使います。\n0を除く1〜36の奇数か偶数を当てれば ${fmt(bet+net*2)}、外れれば ${fmt(bet)}。\n見送れば ${fmt(payout)} で確定`,
+  const v=await ask({title:'勝ち分だけで延長',face:'t30',body:`1〜36の奇数か偶数を当てれば ${fmt(bet+net*2)}
+外れれば ${fmt(bet)}
+見送れば ${fmt(payout)}`,
     buttons:[{label:'奇数に延長',value:1},{label:'偶数に延長',value:0},{label:`見送る ${fmt(payout)}`,value:-1,cls:'dark'}]});
   if(v===-1||!st.isConnected) return payout;
   const r=1+ri(36), win=(r%2)===v; const fin=V2.extend(bet,payout,win);
