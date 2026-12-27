@@ -1,6 +1,8 @@
-/* S01 じゃんけん横丁（2026-12-23 作り直し）
-   100で1手、200で2手出せる。手のボタンには毎回ちがう報酬（100・240・280）が出ていて、勝った手の報酬がもらえる。
-   入れた額で報酬は変わらない。1手で最高の手を選ぶと還元率は約93%、2手で上の2つを選ぶと約87%。 */
+/* S01 じゃんけん横丁（2026-12-23 作り直し、12-27 大将のくせを足す）
+   毎回、手のボタンに報酬（100・180・280）と、看板に大将のくせ（どの手を出しやすいか 40・35・25%）が出る。
+   1手だけ選び、勝てばその手の報酬。勝ちやすい手と報酬の高い手のどちらを取るかを選ぶ。
+   200入れると、あいこでも勝ちになる。入れた額で報酬は変わらない。
+   くせを読んで選ぶと還元率は約94%（100）・約93%（200）、でたらめだと約62%。 */
 (function(){
 const HANDS=['グー','チョキ','パー'];
 // 手の形は線と面で描く（絵文字は使わない）
@@ -26,42 +28,47 @@ v2css('s01Css',`
 .s01 .hands button.on{background:linear-gradient(180deg,#fff1b8,#ffc23a);box-shadow:0 0 0 3px #c8102e,0 4px 0 #6d0a1e,0 0 14px #ffb02a;transform:translateY(-3px)}
 .s01 .hands button.win{animation:pop .4s ease-in-out 2;box-shadow:0 0 0 4px var(--gold),0 0 22px #ffd23f}
 .s01 .hands button.dim{opacity:.45}
+.s01 .tend{position:absolute;z-index:3;left:9%;bottom:13%;display:flex;gap:4px}
+.s01 .tend span{display:flex;flex-direction:column;align-items:center;width:clamp(30px,10cqw,42px);border-radius:8px;background:#fff8ea;box-shadow:0 2px 0 #3a1a00;padding:2px 0 1px}
+.s01 .tend svg{width:70%}
+.s01 .tend b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(10px,3cqw,12px);color:#6d0a1e;line-height:1.1}
 .s01 .hands button i{position:static;line-height:1.1;font-style:normal;font-family:"Dela Gothic One";font-size:clamp(12px,4cqw,16px);color:#c8102e}
 `);
 let pick=[], vals=[100,180,280];
-const VALS=[100,240,280];
-const need=ctx=>ctx.idx+1;
+const VALS=[100,180,280], ODDS=[40,35,25];
+let odds=[40,35,25];
 function draw(ctx){
-  const n=need(ctx); while(pick.length>n) pick.shift();
+  
   ctx.q('.hands').querySelectorAll('button').forEach((b,k)=>{ b.classList.toggle('on',pick.includes(k)); b.classList.remove('win','dim'); b.querySelector('i').textContent=vals[k]; });
-  ctx.hud(`手を${n}つ選ぶ　${pick.length} / ${n}`);
+  ctx.hud(pick.length?'':'手を1つ選ぶ');
 }
+function drawTend(ctx){ ctx.q('[data-tend]').innerHTML=odds.map((p,k)=>`<span>${HAND_SVG[k]}<b>${p}%</b></span>`).join(''); }
 smallMachine({id:'S01',no:'S01',name:'じゃんけん横丁',img:'t03',sec:5,kind:'luck',prices:[100,200],maxPay:280,
-  note:(p,k)=>`${k+1}手出せる`,go:'じゃんけん',
-  how:`看板のたい焼き大将とじゃんけん。100で1手、200で2手出せます（同じ手は1回まで）。<br>出した手の中に<b>勝つ手</b>があれば当たり。手のボタンの数字が、その手で勝ったときにもらえるあんこです。数字は毎回入れ替わります。`,
-  scene:()=>`<div class="sign"><div class="board"></div><img class="boss" src="${IMG('t03')}"><div class="opp" data-opp>?</div></div>
+  note:(p,k)=>k?'あいこも勝ち':'勝てば当たり',go:'じゃんけん',
+  how:`看板のたい焼き大将とじゃんけん。手を<b>1つ</b>選んで出します。<br>手のボタンの数字が、その手で勝ったときにもらえるあんこです。看板の左下は<b>大将のくせ</b>で、大将がその手を出しやすさです。数字もくせも毎回変わります。<br>勝ちやすい手にするか、報酬の高い手にするか。200入れると、<b>あいこでも勝ち</b>になります。`,
+  scene:()=>`<div class="sign"><div class="board"></div><img class="boss" src="${IMG('t03')}"><div class="opp" data-opp>?</div><div class="tend" data-tend></div></div>
     <div class="hands">${HANDS.map((n,k)=>`<button data-h="${k}"><i></i>${HAND_SVG[k]}<b>${n}</b></button>`).join('')}</div>`,
   idle(ctx){
-    const hs=ctx.q('.hands'); if(!hs.onclick) hs.onclick=e=>{ const b=e.target.closest('[data-h]'); if(!b||ctx.data.lock) return; const k=+b.dataset.h, n=need(ctx); Snd.click();
-      if(pick.includes(k)) pick=pick.filter(x=>x!==k); else { pick.push(k); while(pick.length>n) pick.shift(); } draw(ctx); };
-    // 報酬を配り直したら、前の回に選んだ手も外す（数字が変わったのに選んだままにならないように）
-    if(!ctx.data.dealt){ vals=[...VALS].sort(()=>Math.random()-.5); ctx.data.dealt=1; pick=[]; }
-    ctx.q('[data-opp]').innerHTML='?'; ctx.data.lock=false; draw(ctx);
+    const hs=ctx.q('.hands'); if(!hs.onclick) hs.onclick=e=>{ const b=e.target.closest('[data-h]'); if(!b||ctx.data.lock) return; const k=+b.dataset.h; Snd.click();
+      pick=pick[0]===k?[]:[k]; draw(ctx); };
+    // 報酬とくせを配り直したら、前の回に選んだ手も外す
+    if(!ctx.data.dealt){ vals=shuffle([...VALS]); odds=shuffle([...ODDS]); ctx.data.dealt=1; pick=[]; }
+    ctx.q('[data-opp]').innerHTML='?'; ctx.data.lock=false; drawTend(ctx); draw(ctx);
   },
-  ready:ctx=>pick.length===need(ctx)?null:`手をあと${need(ctx)-pick.length}つ選んでね`,
+  ready:ctx=>pick.length?null:'手を1つ選んでね',
   async play(ctx){
-    ctx.data.lock=true; const mine=[...pick].sort();
-    const opp=ri(3); // 0グー 1チョキ 2パー。勝つ手は (opp+2)%3
-    const win=(opp+2)%3, ok=mine.includes(win);
+    ctx.data.lock=true; const me=pick[0], draws=ctx.idx>=1;
+    let r=Math.random()*100, opp=0; while(opp<2&&r>=odds[opp]){ r-=odds[opp]; opp++; } // くせのとおりに出す。0グー 1チョキ 2パー
+    const beat=(me+1)%3===opp, tie=me===opp, ok=beat||(draws&&tie);
     const boss=ctx.q('.boss'), o=ctx.q('[data-opp]');
     for(const w of ['じゃん','けん']){ ctx.msg(w,true); o.innerHTML='?'; boss.classList.remove('shake'); void boss.offsetWidth; boss.classList.add('shake'); Snd.tone(520,.08,'square',.05); if(!await ctx.wait(450)) return {}; }
     ctx.msg('ぽん！',true); o.innerHTML=HAND_SVG[opp]; o.classList.remove('show'); void o.offsetWidth; o.classList.add('show'); Snd.stop();
     const bs=ctx.q('.hands').querySelectorAll('button');
-    bs.forEach((b,k)=>{ if(k===win&&mine.includes(k)) b.classList.add('win'); else if(!mine.includes(k)) b.classList.add('dim'); });
+    bs.forEach((b,k)=>{ if(k===me&&ok) b.classList.add('win'); else if(k!==me) b.classList.add('dim'); });
     boss.src=IMG(ok?'t15':'t04');
-    if(ok) ctx.pop(`${vals[win]} あんこ`,true);
+    if(ok) ctx.pop(`${tie?'あいこで勝ち ':''}${vals[me]} あんこ`,true);
     if(!await ctx.wait(1100)) return {};
-    boss.src=IMG('t03'); const pay=ok?vals[win]:0; ctx.data.dealt=0;
+    boss.src=IMG('t03'); const pay=ok?vals[me]:0; ctx.data.dealt=0;
     return {ok,pay};
   },
 });

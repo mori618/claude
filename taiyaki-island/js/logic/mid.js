@@ -1,5 +1,5 @@
 /* 中型 M02〜M05 の数字ときまり（統合仕様書2.3 第04章）。画面を持たない。node でテストする。
-   得点を BET に対する総払出率で精算する。率は仕様書の表のまま。 */
+   1回300で遊び、得点ごとに決まった数を払う（300に仕様書の率を掛けた数。2026-12-27 入れた額で配当を変えない決まりに合わせた）。 */
 (function(root){
 const R=Math.random, ri=(n,rnd=R)=>Math.floor(rnd()*n);
 const RATE={
@@ -7,7 +7,8 @@ const RATE={
   M03:[0,20,45,70,85,100,110,120,140],
   M04:[0,10,25,40,55,70,85,100,105,110,120,140],
   M05:[0,10,20,30,40,55,70,85,100,110,120,140]};
-function pay(id,bet,pt){ const r=RATE[id]; return Math.floor(bet*r[Math.max(0,Math.min(r.length-1,pt))]/100); }
+const PRICE=300;
+function pay(id,bet,pt){ const r=RATE[id]; return Math.floor(PRICE*r[Math.max(0,Math.min(r.length-1,pt))]/100); }
 
 /* ===== M02 地下街の停電を救え =====
    向きはビット N1 E2 S4 W8。タップで時計回りに90度。中央は四方向固定の電源、四隅は店（電気を先へ流さない） */

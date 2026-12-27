@@ -38,8 +38,9 @@ const S41={PRICES:[50,100,150,200],BAIT:['ミミズ','エビ','練り餌','特�
 
 /* ===== 中型（第04章） ===== */
 const MRATE={M01:[0,20,40,60,80,100,110,120,140]};
-const MPRICES=[100,150,200,300,500];
-function mPay(id,bet,pt){ const r=MRATE[id]; return Math.floor(bet*r[Math.max(0,Math.min(r.length-1,pt))]/100); }
+// 港町の台は1回300で遊ぶ（2026-12-27）。ミニゲーム台は入れた額で配当を変えない（12-23 森さん）ので、得点ごとの払い出しは決まった数（300に率を掛けた数）にする
+const MPRICE=300, MPRICES=[MPRICE];
+function mPay(id,bet,pt){ const r=MRATE[id]; return Math.floor(MPRICE*r[Math.max(0,Math.min(r.length-1,pt))]/100); }
 
 /* M01 夜明けの鮮魚便。港は灯台(0)・朝市(1)・離島(2)。燃料5、帰りは不要 */
 const M01={PORTS:['灯台','朝市','離島'],FUEL:5,
@@ -176,6 +177,6 @@ const J={COST:10,JP0:500,
   J10ex(win){ return win?250:0; },
 };
 
-const api={SPAY,grade,GRADE,sPay,S11,S41,MRATE,MPRICES,mPay,M01,P01,LSYM,LKEYS,LMUL,LTABLE,LPRICES,LINES,lDraw,lGrid,C09,extend,J};
+const api={SPAY,grade,GRADE,sPay,S11,S41,MRATE,MPRICE,MPRICES,mPay,M01,P01,LSYM,LKEYS,LMUL,LTABLE,LPRICES,LINES,lDraw,lGrid,C09,extend,J};
 if(typeof module!=='undefined') module.exports=api; else root.V2=api;
 })(this);

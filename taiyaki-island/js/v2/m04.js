@@ -52,12 +52,12 @@ function render(){
       <img class="diver" data-dv src="${IMG('t05')}"></div>
     <div class="plan" data-plan>潜って試料を取り、酸素が尽きる前に帰る</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>BETを選んで 潜る</div>
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg><潜る</div>
     <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>潜る</span></button><button class="sideBtn" data-nx disabled>次の段<small data-nx2>消費＋帰り</small></button></div>`);
   st.appendChild(m);
   let t0=0; q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle'){ t0=Date.now(); begin(); } else if(phase==='dive'&&Date.now()-t0>900) surface('return'); };
   q('[data-sea]').addEventListener('click',e=>{ const b=e.target.closest('.site'); if(b&&phase==='dive') dive(+b.dataset.d,+b.dataset.c); });
-  q('[data-how]').onclick=()=>howTo('深海調査の帰り道',`上から<b>5段</b>、各段に3つの調査地点。<b>真下か斜め下</b>へ1段ずつ潜り、着いた地点の試料を取ります。<br>酸素は<b>12</b>。各地点に「酸素いくつ使うか」と「何点か」が出ています。帰るには<b>今の深さの段の数と同じ酸素</b>が要り、帰れなくなる地点には潜れません。<br><b>浮上</b>でその場で精算。45秒たつと自動で浮上します。いちばん下の段だけ、試料の代わりに<b>化石</b>（半々で0点か3点）を選べます。最大11点。<br>得点は、0点0%・1点10%・2点25%・3点40%・4点55%・5点70%・6点85%・<b>7点100%</b>・8点105%・9点110%・10点120%・<b>11点140%</b>の率でBETにかけて払い戻し。`);
+  q('[data-how]').onclick=()=>howTo('深海調査の帰り道',`上から<b>5段</b>、各段に3つの調査地点。<b>真下か斜め下</b>へ1段ずつ潜り、着いた地点の試料を取ります。<br>酸素は<b>12</b>。各地点に「酸素いくつ使うか」と「何点か」が出ています。帰るには<b>今の深さの段の数と同じ酸素</b>が要り、帰れなくなる地点には潜れません。<br><b>浮上</b>でその場で精算。45秒たつと自動で浮上します。いちばん下の段だけ、試料の代わりに<b>化石</b>（半々で0点か3点）を選べます。最大11点。<br>もらえるあんこは得点で決まります（1回300）。0点0・1点30・2点75・3点120・4点165・5点210・6点255・<b>7点300</b>・8点315・9点330・10点360・<b>11点420</b>。`);
   best(); drawO2(); requestAnimationFrame(()=>placeDiver());
 }
 function best(){ q('[data-best]').textContent=`さいこう ${rec(ID,'pt')?rec(ID,'pt')+'点':'まだ'}`; }
@@ -145,7 +145,7 @@ function settle(pt){
   const b=M.best(map);
   TI.result(st,{pay,again:()=>render()});
 }
-TI.add({id:ID,no:'M04',area:'M',name:'深海調査の帰り道',img:'t05',sec:45,kind:'skill',prices:V2.MPRICES,maxPay:700,
+TI.add({id:ID,no:'M04',area:'M',name:'深海調査の帰り道',img:'t05',sec:45,kind:'skill',prices:V2.MPRICES,maxPay:420,
   mount(x){ st=x; busy=false; render(); },
   unmount(){ clearInterval(timer); busy=false; },
   busy:()=>busy,

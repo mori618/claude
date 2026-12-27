@@ -1,6 +1,6 @@
 /* M02 地下街の停電を救え（統合仕様書2.3 第04章）
    楽しさ：崩れた配線を回して電気を四隅の店へ通す。回すたびに電気の流れが変わり、通っていた店が消えることもある。
-   3軒点いたら「6点で終えるか、4軒目を狙うか」。8手以内に全店で9点。得点を BET に対する率で精算。 */
+   3軒点いたら「6点で終えるか、4軒目を狙うか」。8手以内に全店で9点。得点ごとに決まった数を払う（1回300）。 */
 (function(){
 const M=V2M.M02, ID='M02', PAY=(b,p)=>V2M.pay(ID,b,p);
 const NAMES=['たい焼き','甘味処','古本','花屋'], SLEEP='t13', AWAKE=['t11','t04','t12','t02'];
@@ -44,9 +44,9 @@ function render(){
   st.innerHTML=''; phase='idle'; s=null; asked3=false;
   const m=h(`<div class="machine m02"></div>`);
   let t0=0;
-  crs=creditCtl({id:ID,step:100,max:500,go:'はじめる',onHow:()=>q('[data-how2]').click(),
+  crs=creditCtl({id:ID,fixed:V2.MPRICE,go:'はじめる',onHow:()=>q('[data-how2]').click(),
     onGo:()=>{ if(phase==='idle'){ t0=Date.now(); begin(); } else if(phase==='play'&&Date.now()-t0>900) finishNow(); },
-    onDraw:v=>{ if(phase==='idle') msg(v>0?`6点で元返し、満点で ${fmt(PAY(v,9))}`:'あんこを入れて はじめる'); }});
+    onDraw:v=>{ if(phase==='idle') msg(`6点で元返し、満点で ${fmt(PAY(v,9))}`); }});
   m.append(crs.credit);
   m.insertAdjacentHTML('beforeend',cabinet('t-jp',`<div class="screen"><div class="paper">
     <div class="hud"><span>回転 <b data-tp>0</b>/12</span><span><b data-pt>0</b>点</span><span class="tm">残り <b data-tm>60</b>秒</span></div>
@@ -57,7 +57,7 @@ function render(){
   m.append(crs.ctl,crs.ctl2);
   st.appendChild(m);
   drawIdle(); crs.draw();
-  q('[data-how2]').onclick=()=>howTo('地下街の停電を救え',`まん中の<b>電源</b>から、四隅の<b>4軒の店</b>まで電気を通します。配線のマスを<b>タップすると90度</b>回ります（まん中は動きません）。<br>回せるのは<b>12回まで</b>、時間は60秒。電気が通っている道を回すと、その先の店も消えます。赤い点は、電気がそこで途切れている場所です。<br>点いた店1軒<b>2点</b>、<b>8手以内</b>に4軒とも点けると<b>追加1点</b>で最大9点。<b>確定</b>ボタンでいつでも終えられます。<br>得点は、0点0%・1点10%・2点30%・3点45%・4点65%・5点80%・<b>6点100%</b>・7点110%・8点120%・<b>9点140%</b>の割合で、入れたあんこに合わせて払い戻し。`);
+  q('[data-how2]').onclick=()=>howTo('地下街の停電を救え',`まん中の<b>電源</b>から、四隅の<b>4軒の店</b>まで電気を通します。配線のマスを<b>タップすると90度</b>回ります（まん中は動きません）。<br>回せるのは<b>12回まで</b>、時間は60秒。電気が通っている道を回すと、その先の店も消えます。赤い点は、電気がそこで途切れている場所です。<br>点いた店1軒<b>2点</b>、<b>8手以内</b>に4軒とも点けると<b>追加1点</b>で最大9点。<b>確定</b>ボタンでいつでも終えられます。<br>もらえるあんこは得点で決まります（1回300）。0点0・1点30・2点90・3点135・4点195・5点240・<b>6点300</b>・7点330・8点360・<b>9点420</b>。`);
   best();
 }
 function best(){}
@@ -133,7 +133,7 @@ async function settle(){
   if(pay>=bet*1.2) celebrate(pay,bet/3,q('.board'));
   TI.result(st,{pay,again:()=>render()});
 }
-TI.add({id:ID,no:'M02',area:'M',name:'地下街の停電を救え',img:'t13',sec:60,kind:'skill',prices:V2.MPRICES,maxPay:700,
+TI.add({id:ID,no:'M02',area:'M',name:'地下街の停電を救え',img:'t13',sec:60,kind:'skill',prices:V2.MPRICES,maxPay:420,
   mount(x){ st=x; busy=false; render(); },
   unmount(){ clearInterval(timer); busy=false; },
   busy:()=>busy,

@@ -56,14 +56,14 @@ function render(){
     <div class="stall"><div class="grill" data-gr><em>火を入れて待つ</em></div><div class="shelf" data-sh><em>まだない</em></div></div>
     <div class="menu" data-mn>${M.FOOD.map(f=>`<button class="${f}" data-f="${f}" disabled><b>${M.NAME[f]}</b><small>${M.T[f]}秒</small></button>`).join('')}</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>BETを選んで 店を開く</div>
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg><店を開く</div>
     <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>開店</span></button><button class="sideBtn" data-sk disabled>次の回へ<small>残りを飛ばす</small></button></div>`);
   st.appendChild(m);
   q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle') begin(); };
   q('[data-sk]').onclick=()=>{ if(phase==='round'){ Snd.click(); skip=true; } };
   q('[data-mn]').onclick=e=>{ const b=e.target.closest('[data-f]'); if(b&&phase==='round') order(b.dataset.f); };
   q('[data-cs]').onclick=e=>{ const b=e.target.closest('[data-cu]'); if(b&&phase==='round') hand(+b.dataset.cu,b); };
-  q('[data-how]').onclick=()=>howTo('百鬼夜市の屋台番',`15秒の回が<b>5回</b>。各回に客が<b>2人</b>来て、1品ずつ注文します。<br>焼き台は<b>1口</b>。下のボタンで焼く品を選ぶと順番に焼きます（<b>串焼き4秒・焼き芋8秒・団子6秒</b>、3品まで予約できます）。焼けた品は「できた品」に並び、<b>客をタップ</b>すると注文の品を渡します。違う品は渡せません。<br>回が終わると客は帰り、焼きかけの品は捨てます。できた品は<b>1つだけ次の回へ持ち越せ</b>ます。上に<b>次の回の注文</b>が出るので、時間が余ったら作り置きできます。<br>渡せた1品1点。最後の回だけ、<b>個別</b>（1品1点）か<b>セット</b>（2品とも渡せば3点、1品なら0点）を選べます。最大11点。<br>得点は、0点0%・1点10%・2点20%・3点30%・4点40%・5点55%・6点70%・7点85%・<b>8点100%</b>・9点110%・10点120%・<b>11点140%</b>の率でBETにかけて払い戻し。`);
+  q('[data-how]').onclick=()=>howTo('百鬼夜市の屋台番',`15秒の回が<b>5回</b>。各回に客が<b>2人</b>来て、1品ずつ注文します。<br>焼き台は<b>1口</b>。下のボタンで焼く品を選ぶと順番に焼きます（<b>串焼き4秒・焼き芋8秒・団子6秒</b>、3品まで予約できます）。焼けた品は「できた品」に並び、<b>客をタップ</b>すると注文の品を渡します。違う品は渡せません。<br>回が終わると客は帰り、焼きかけの品は捨てます。できた品は<b>1つだけ次の回へ持ち越せ</b>ます。上に<b>次の回の注文</b>が出るので、時間が余ったら作り置きできます。<br>渡せた1品1点。最後の回だけ、<b>個別</b>（1品1点）か<b>セット</b>（2品とも渡せば3点、1品なら0点）を選べます。最大11点。<br>もらえるあんこは得点で決まります（1回300）。0点0・1点30・2点60・3点90・4点120・5点165・6点210・7点255・<b>8点300</b>・9点330・10点360・<b>11点420</b>。`);
   best();
 }
 function best(){ q('[data-best]').textContent=`さいこう ${rec(ID,'pt')?rec(ID,'pt')+'点':'まだ'}`; }
@@ -146,7 +146,7 @@ function settle(p){
   if(pay>=bet*1.2) celebrate(pay,bet/3,q('[data-cs]'));
   TI.result(st,{pay,again:()=>render()});
 }
-TI.add({id:ID,no:'M05',area:'M',name:'百鬼夜市の屋台番',img:'t24',sec:80,kind:'skill',prices:V2.MPRICES,maxPay:700,
+TI.add({id:ID,no:'M05',area:'M',name:'百鬼夜市の屋台番',img:'t24',sec:80,kind:'skill',prices:V2.MPRICES,maxPay:420,
   mount(x){ st=x; busy=false; render(); },
   unmount(){ cancelAnimationFrame(raf); busy=false; },
   busy:()=>busy,

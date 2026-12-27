@@ -13,7 +13,7 @@ eq(V.S11.err(4,3.5+0.025),10); // 初速4で25ミリ秒遅れると10cm行きす
 eq(V.S41.tension(50,true,1),80); eq(V.S41.tension(50,false,1),30); eq(V.S41.tension(95,true,1),100);
 assert(V.S41.inZone(35)&&V.S41.inZone(65)&&!V.S41.inZone(66));
 // 中型の率
-eq(V.mPay('M01',500,8),700); eq(V.mPay('M01',500,5),500); eq(V.mPay('M01',500,4),400); eq(V.mPay('M01',150,3),90);
+eq(V.mPay('M01',500,8),420); eq(V.mPay('M01',100,5),300); eq(V.mPay('M01',500,4),240); eq(V.mPay('M01',150,3),180);
 // M01：全港めぐりは灯台→朝市→離島の燃料4だけ。追い風で全港期限内の組合せが必ずある
 for(let k=0;k<200;k++){ const b=V.M01.boxes(rnd); eq(b.length,6); for(let p=0;p<3;p++) eq(b.filter(x=>x.port===p).length,2);
   const L=b.filter(x=>x.port===0&&x.dl>=1), A=b.filter(x=>x.port===1&&x.dl>=2), Rr=b.filter(x=>x.port===2&&x.dl>=4);

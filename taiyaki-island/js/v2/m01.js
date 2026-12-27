@@ -1,6 +1,6 @@
 /* M01 夜明けの鮮魚便（統合仕様書2.3 第04章）
    楽しさ：燃料5で3つの港を回る航路を組み、期限に間に合わせる。2箱届けたあと「3箱目を売って終えるか、風に賭けて最後まで行くか」を決める。
-   得点0〜8を、BETに対する総払出率 0・20・40・60・80・100・110・120・140% で精算。 */
+   得点0〜8で、0・60・120・180・240・300・330・360・420あんこ（1回300、2026-12-27に決まった数に）。 */
 (function(){
 const M=V2.M01, ID='M01';
 const FACE=['t03','t02','t37'], PXY=[[30,26],[58,66],[88,24]], HOME=[8,78];
@@ -60,13 +60,13 @@ function render(){
     <div class="plan" data-plan>6箱の中から3箱を、届ける順に選ぶ</div>
     <div class="tray" data-tray>${Array.from({length:6},()=>`<button class="box" disabled><img src="${IMG('t01')}"><div><b>鮮魚</b><small>受ける前</small></div></button>`).join('')}</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>BETを選んで 仕事を受ける</div>
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg><仕事を受ける</div>
     <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>受ける</span></button><button class="sideBtn" data-redo>選び直す<small>箱の順番</small></button></div>`);
   st.appendChild(m);
   q('[data-redo]').disabled=true;
   q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle') accept(); else if(phase==='pick') sail(); };
   q('[data-redo]').onclick=()=>{ if(phase!=='pick') return; Snd.click(); pick=[]; drawPick(); };
-  q('[data-how]').onclick=()=>howTo('夜明けの鮮魚便',`港は<b>灯台・朝市・離島</b>。6箱から<b>3箱を届ける順</b>に選んで船に積みます（各港に2箱ずつ）。<br>燃料は<b>5</b>。地図の数字が港どうしの距離で、同じ港へ続けて届けるなら0。帰りの燃料はいりません。<br>箱の「期限」は、それまでに使ってよい燃料の量。期限内なら<b>2点</b>、遅れても<b>1点</b>。3港すべてに届けると<b>追加2点</b>で最大8点。<br>2箱届けたところで、3箱目をその場で売って<b>1点</b>で終えるか、最後まで行くかを選べます。最後の航路だけ風が半々で、向かい風なら燃料が1多くかかります。<br>得点は、0点0%・1点20%・2点40%・3点60%・4点80%・<b>5点100%</b>・6点110%・7点120%・<b>8点140%</b>の率でBETにかけて払い戻し。`);
+  q('[data-how]').onclick=()=>howTo('夜明けの鮮魚便',`港は<b>灯台・朝市・離島</b>。6箱から<b>3箱を届ける順</b>に選んで船に積みます（各港に2箱ずつ）。<br>燃料は<b>5</b>。地図の数字が港どうしの距離で、同じ港へ続けて届けるなら0。帰りの燃料はいりません。<br>箱の「期限」は、それまでに使ってよい燃料の量。期限内なら<b>2点</b>、遅れても<b>1点</b>。3港すべてに届けると<b>追加2点</b>で最大8点。<br>2箱届けたところで、3箱目をその場で売って<b>1点</b>で終えるか、最後まで行くかを選べます。最後の航路だけ風が半々で、向かい風なら燃料が1多くかかります。<br>もらえるあんこは得点で決まります（1回300）。0点0・1点60・2点120・3点180・4点240・<b>5点300</b>・6点330・7点360・<b>8点420</b>。`);
   best();
 }
 function best(){ q('[data-best]').textContent=`さいこう ${rec(ID,'pt')?rec(ID,'pt')+'点':'まだ'}`; }
@@ -134,7 +134,7 @@ async function settle(pt){
   if(pay>=bet*1.2) celebrate(pay,bet/3,q('.map'));
   TI.result(st,{pay,again:()=>render()});
 }
-TI.add({id:ID,no:'M01',area:'M',name:'夜明けの鮮魚便',img:'t37',sec:60,kind:'skill',prices:V2.MPRICES,maxPay:700,
+TI.add({id:ID,no:'M01',area:'M',name:'夜明けの鮮魚便',img:'t37',sec:60,kind:'skill',prices:V2.MPRICES,maxPay:420,
   mount(s){ st=s; busy=false; render(); },
   unmount(){ clearInterval(timer); busy=false; },
   busy:()=>busy,

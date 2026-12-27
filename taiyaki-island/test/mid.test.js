@@ -2,9 +2,9 @@ const V=require('../js/logic/mid.js');
 let seed=7; const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
 const assert=(c,m)=>{ if(!c) throw new Error(m||'assert'); }, eq=(a,b,m)=>assert(a===b,`${m||''} ${a}!==${b}`);
 // 率：仕様書の表
-eq(V.pay('M02',500,9),700); eq(V.pay('M02',500,6),500); eq(V.pay('M02',150,1),15);
-eq(V.pay('M03',500,5),500); eq(V.pay('M03',500,8),700); eq(V.pay('M04',500,7),500); eq(V.pay('M04',500,11),700);
-eq(V.pay('M05',500,8),500); eq(V.pay('M05',500,11),700); eq(V.pay('M05',150,1),15); eq(V.pay('M04',100,99),140);
+eq(V.pay('M02',500,9),420); eq(V.pay('M02',100,6),300); eq(V.pay('M02',150,1),30);
+eq(V.pay('M03',500,5),300); eq(V.pay('M03',500,8),420); eq(V.pay('M04',500,7),300); eq(V.pay('M04',500,11),420);
+eq(V.pay('M05',500,8),300); eq(V.pay('M05',500,11),420); eq(V.pay('M05',150,1),30); eq(V.pay('M04',100,99),420);
 // M02：8回以内で直せるように崩してあり、正解に戻すと4軒とも点く
 for(let k=0;k<300;k++){ const s=V.M02.fresh(rnd); const f=V.M02.fixLeft(s); assert(f>=6&&f<=8,'fix '+f); assert(s.lit.length<=1);
   let taps=0; s.g.forEach((row,r)=>row.forEach((c,cc)=>{ if(c.k==='p'&&c.sol>=0) while(c.r%V.PER[c.t]!==c.sol){ V.M02.tap(s,r,cc); taps++; } }));

@@ -59,7 +59,7 @@ function render(){
     <div class="zoom"><div class="ok"></div><div class="ln"></div><span style="left:3px">80m</span><span style="right:3px">110m</span><div class="mk" data-mk style="left:0"></div></div>
     <div class="log" data-log>${STN.map((n,i)=>`<div><b>${n}</b>締切${M.DL[i]}秒</div>`).join('')}</div>
   </div></div>`));
-  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg>BETを選んで 発車する</div>
+  m.insertAdjacentHTML('beforeend',`<div class="msg" data-msg><発車する</div>
     <div class="controls"><button class="sideBtn" data-how>あそびかた<small data-best></small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>発車</span></button><button class="sideBtn exb" data-xb disabled>急行<small>長押し</small></button></div>`);
   st.appendChild(m);
   drawEx();
@@ -68,7 +68,7 @@ function render(){
   const on=e=>{ e.preventDefault(); if(phase!=='run') return; hold=true; xb.classList.add('on'); }, off=()=>{ hold=false; xb.classList.remove('on'); };
   xb.addEventListener('pointerdown',on); ['pointerup','pointerleave','pointercancel'].forEach(k=>xb.addEventListener(k,off));
   xb.oncontextmenu=e=>e.preventDefault();
-  q('[data-how]').onclick=()=>howTo('峠の郵便列車',`駅は3つ、駅と駅の間は<b>100m</b>。普通は毎秒5m、<b>急行ボタンを押している間</b>は毎秒10mで走ります。急行は3区間あわせて<b>8秒</b>まで。<br><b>止める</b>を押すとその場で止まります。駅の前後<b>2m以内</b>なら1点、締切（17秒・18秒・18秒）までに止まればさらに1点。普通だけだと20秒かかるので、締切には急行が要ります。<br>各区間の前に<b>自動</b>（1点確実、急行を使わない）か<b>手動</b>（0〜2点）を選びます。3駅とも手動で2m以内に止め、急行を<b>1秒以上残す</b>と追加2点で最大8点。<br>得点は、0点0%・1点20%・2点45%・3点70%・4点85%・<b>5点100%</b>・6点110%・7点120%・<b>8点140%</b>の率でBETにかけて払い戻し。`);
+  q('[data-how]').onclick=()=>howTo('峠の郵便列車',`駅は3つ、駅と駅の間は<b>100m</b>。普通は毎秒5m、<b>急行ボタンを押している間</b>は毎秒10mで走ります。急行は3区間あわせて<b>8秒</b>まで。<br><b>止める</b>を押すとその場で止まります。駅の前後<b>2m以内</b>なら1点、締切（17秒・18秒・18秒）までに止まればさらに1点。普通だけだと20秒かかるので、締切には急行が要ります。<br>各区間の前に<b>自動</b>（1点確実、急行を使わない）か<b>手動</b>（0〜2点）を選びます。3駅とも手動で2m以内に止め、急行を<b>1秒以上残す</b>と追加2点で最大8点。<br>もらえるあんこは得点で決まります（1回300）。0点0・1点60・2点135・3点210・4点255・<b>5点300</b>・6点330・7点360・<b>8点420</b>。`);
   best();
 }
 function best(){ q('[data-best]').textContent=`さいこう ${rec(ID,'pt')?rec(ID,'pt')+'点':'まだ'}`; }
@@ -166,7 +166,7 @@ function settle(pt){
   if(pay>=bet*1.2) celebrate(pay,bet/3,q('.scene'));
   TI.result(st,{pay,again:()=>render()});
 }
-TI.add({id:ID,no:'M03',area:'M',name:'峠の郵便列車',img:'t03',sec:70,kind:'skill',prices:V2.MPRICES,maxPay:700,
+TI.add({id:ID,no:'M03',area:'M',name:'峠の郵便列車',img:'t03',sec:70,kind:'skill',prices:V2.MPRICES,maxPay:420,
   mount(x){ st=x; busy=false; render(); },
   unmount(){ cancelAnimationFrame(raf); busy=false; },
   busy:()=>busy,
