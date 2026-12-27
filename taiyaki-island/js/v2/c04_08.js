@@ -13,10 +13,10 @@ v2css('c0408Css',`
 .ck .slow{animation:ckSlow .8s ease-in-out}
 @keyframes ckSlow{0%{transform:rotateY(90deg) scale(1.15)}60%{transform:rotateY(0) scale(1.15)}100%{transform:none}}
 /* C04 */
-.c04 .hl{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;height:100%;justify-content:center;--cw:min(24cqw,40cqh)}
-.c04 .hl .two{display:flex;align-items:center;gap:5cqw}
-.c04 .hl .two .card{--w:var(--cw)}
-.c04 .hl .arrow{font-family:"Dela Gothic One";font-size:20px;color:#ffd23f}
+.c04 .hilo{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;height:100%;justify-content:center;--cw:min(24cqw,40cqh)}
+.c04 .hilo .two{display:flex;align-items:center;gap:5cqw}
+.c04 .hilo .two .card{--w:var(--cw)}
+.c04 .hilo .arrow{font-family:"Dela Gothic One";font-size:20px;color:#ffd23f}
 .c04 .ladder{display:flex;gap:3px}
 .c04 .ladder i{width:min(6.5cqw,22px);height:10px;border-radius:3px;background:#ffffff22}
 .c04 .ladder i.on{background:linear-gradient(90deg,#ffd23f,#ff9e1b);box-shadow:0 0 6px #ffd23f}
@@ -75,7 +75,7 @@ casinoCustom({id:'C04',name:'たい焼きハイ＆ロー',cap:100,sec:15,rtp:'1�
   how:'1〜13の札が1枚出ます。次の札がそれより<b>上</b>か<b>下</b>かを当てます。同じ数は引き直し。<br>当たると、いまの額が「0.99×12÷その方向の札の数」倍に増え、出た札を新しい基準に続けるか受け取るかを選べます。外れると0。<br>最大10勝まで。成功したときの額が最初の掛け金の100倍をこえる方向は選べません。両方選べなくなったらその場で受け取りです。<br>続けること自体が延長なので、ほかの卓の「勝ち分だけで延長」はありません。',
   maxNote:'受け取る額は最後に1あんこ未満を切り捨てます。',
   odds:'1回の当たり 1/12〜11/12　当たれば 約1.1倍〜11.9倍　最大 100倍',
-  scene:()=>`<div class="hl"><div class="ladder" data-l>${'<i></i>'.repeat(10)}</div><div class="two"><div data-b></div><span class="arrow" data-ar>?</span><div data-n></div></div><div class="now" data-now>上か下か、当てるほど増える</div></div>`,
+  scene:()=>`<div class="hilo"><div class="ladder" data-l>${'<i></i>'.repeat(10)}</div><div class="two"><div data-b></div><span class="arrow" data-ar>?</span><div data-n></div></div><div class="now" data-now>上か下か、当てるほど増える</div></div>`,
   idle(ctx){ ctx.q('[data-b]').replaceChildren(cardEl(null,{back:true})); ctx.q('[data-n]').replaceChildren(cardEl(null,{back:true})); ctx.q('[data-ar]').textContent='?';
     ctx.q('[data-l]').querySelectorAll('i').forEach(i=>i.classList.remove('on')); ctx.q('[data-now]').textContent='上か下か、当てるほど増える'; },
   async run(ctx,bet){

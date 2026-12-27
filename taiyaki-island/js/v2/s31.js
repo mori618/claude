@@ -65,7 +65,7 @@ smallMachine({id:'S31',no:'S31',name:'どの袋に？',img:'t28',btnImg:'t02',se
     const ok=sel===real;
     bags[real].classList.add('up','open'); ty.classList.toggle('sil',!ok); ty.src=IMG(ok?prize.img:'t02');
     ty.style.left=X(pos[real])+'%'; ty.style.opacity='1'; ty.style.bottom='60%';
-    ctx.q('[data-host]').style.opacity=ok?'0':'1'; ctx.q('[data-host]').src=IMG(ok?'t15':'t12');
+    ctx.q('[data-host]').style.opacity='0'; // 外れのとき、まん中の袋から出たたい焼きが大将の絵に重なって見えなかった
     if(ok){ tb.insertAdjacentHTML('beforeend',`<div class="prize">${prize.name}　${fmt(prize.pay)} あんこ</div>`); }
     if(!ok) ctx.pop('ちがう袋',false,tb); else Snd.coin();
     if(ok&&prize.pay>=1500) party(1500);

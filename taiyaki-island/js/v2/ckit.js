@@ -220,7 +220,8 @@ function casinoCustom(o){
   }
   function draw(){
     if(!st||!cc) return;
-    if(!busy){ const t=(o.idleMsg||'').replace(/掛け金を決めて\s*/,''); ctx.msg(cc.get()>0?(t===(o.goLabel||'配る')?'':t):'あんこを入れて '+(o.goLabel||'配る')); }
+    if(!busy){ const t=(o.idleMsg||'').replace(/掛け金を決めて\s*/,''); const mx=parseFloat(o.maxPay)||0, top=mx?`最高 ${fmt(Math.floor(cc.get()*mx))}`:''; // 入れた直後に案内が空になっていた
+      ctx.msg(cc.get()>0?(t===(o.goLabel||'配る')?top:t):'あんこを入れて '+(o.goLabel||'配る')); }
     o.draw&&o.draw(ctx,cc.get()||100);
   }
   async function play(){

@@ -53,7 +53,7 @@ function render(){
   const m=h(`<div class="machine s41"></div>`);
   crs=creditCtl({id:ID,step:100,max:400,go:'投げる',onHow:how,
     onGo:()=>{ held=true; onPress(); },
-    onDraw:v=>{ if(busy) return; const k=lv(v); q('[data-hud]')&&(q('[data-hud]').textContent=v>0?`${S.BAIT[k]}で1投`:''); msg(v>0?`${S.BAIT[k]}　食いつき ${S.BITE[k]*100}%`:'あんこを入れて 投げる'); }});
+    onDraw:v=>{ if(busy) return; const k=lv(v); msg(v>0?`${S.BAIT[k]}　食いつき ${S.BITE[k]*100}%`:'あんこを入れて 投げる'); }});
   m.append(crs.credit);
   m.insertAdjacentHTML('beforeend',cabinet('t-mini',`<div class="screen"><div class="paper">
     <div class="hud"><span data-hud></span><span data-z>図鑑 0 / 6</span></div>
@@ -118,7 +118,7 @@ async function cast(){
     TI.S.zukan=TI.S.zukan||{}; const z=TI.S.zukan.S41=TI.S.zukan.S41||{}; const first=!z[fish[0]]; z[fish[0]]=(z[fish[0]]||0)+1; setRec(ID,'n',rec(ID,'n')+1);
     q('.pond').insertAdjacentHTML('beforeend',`<div class="card ${['','silver','gold'][g]}"><img src="${IMG(fish[1])}"><b>${fish[0]}　${fmt(pay)}</b><small>${first?'図鑑に新しく登録':'図鑑 '+z[fish[0]]+'匹目'}</small></div>`);
     Snd.win(); if(pay>=800) party(1500); await sleep(1500);
-  } else { Snd.lose(); msg(why); await sleep(700); }
+  } else { Snd.lose(); msg(why); await sleep(1600); } // 0.7秒だと逃げた理由が読めないうちに消えた
   TI.finish(ID,price,pay,{skill:ok,sec:Math.round((Date.now()-t0)/1000)});
   busy=false; crs.lock(false); zukan(); btn('投げる'); q('[data-t]').textContent=''; q('[data-zt]').textContent='';
   TI.result(st,{pay,again:()=>{ q('.card')?.remove(); crs.draw(); }});
