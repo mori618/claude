@@ -151,7 +151,7 @@ function lslot(o){
       </div></div>`)}
       <div class="msg" data-msg>${o.idle}</div>
     </div>`);
-    bet=creditCtl({id:ID,step:100,max:Math.max(...V2.LPRICES),go:'スタート',onHow:()=>howTo(o.name,`<b>+100</b>であんこを入れて、スタートで回します。同じ絵がそろうと、入れたあんこに倍率をかけた分をもらえます。<br>設定は下の「設定」で切り替えます。<br>${o.modeNote.std}<br>${o.modeNote.alt}`),
+    bet=creditCtl({id:ID,step:100,max:Math.max(...V2.LPRICES),go:'スタート',onHow:()=>howTo(o.name,`<b>+100</b>であんこを入れて、スタートで回します。同じ絵がそろうと、入れたあんこに倍率をかけた分をもらえます。<br>${o.howNote?o.howNote+'<br>':''}設定は下の「設定」で切り替えます。<br>${o.modeNote.std}<br>${o.modeNote.alt}`),
       onGo:()=>{ if(busy){ skip=true; return; } spin(); },
       onDraw:v=>{ if(v>0) shown=false; if(!busy&&!free&&!shown) msg(v>0?o.idle:'あんこを入れて スタート'); if(free) bet.go(null,false); }});
     m.prepend(bet.credit); m.append(bet.ctl,bet.ctl2);
@@ -213,6 +213,7 @@ const steamAt=(box,x,y,n=4)=>{ const r=box.getBoundingClientRect(); for(let i=0;
 lslot({id:'L03',name:'海底探査艇',cls:'l03',img:'t36',altKey:'deep',
   modes:{std:['標準','海底探査艇'],alt:['深海溝','海底探査艇　深海溝']},
   modeNote:{std:'標準：ふつう（次無料）が多め',alt:'深海溝：100倍が多く、ふつうは少なめ'},
+  howNote:'100倍がそろうと宝箱を5つ開けます（1箱20倍）。',
   idle:'スタートで潜航',spinMsg:'潜航中…',
   deco:[8,30,55,78,92].map((x,i)=>`<i class="bub" style="left:${x}%;animation-delay:-${i*1.3}s"></i>`).join(''),
   async fx(k,unit,cells,c){
@@ -234,7 +235,8 @@ lslot({id:'L03',name:'海底探査艇',cls:'l03',img:'t36',altKey:'deep',
 lslot({id:'L04',name:'蒸気機関工房',cls:'l04',img:'t37',order:[0,2,1],reach:true,btnImg:'t28',
   modes:{std:['標準','蒸気機関工房'],alt:['低速','蒸気機関工房　低速運転']},
   modeNote:{std:'標準：100倍が少し多い',alt:'低速運転：配当のある停止が多く、100倍は少なめ'},
-  idle:'スタートで汽笛。中央のリールが最後に止まって連結',spinMsg:'圧力上昇…',
+  howNote:'中央のリールが最後に止まり、そろうと左右のたい焼きが連結します。',
+  idle:'スタートで汽笛',spinMsg:'圧力上昇…',
   deco:'<i class="pipe a"></i><i class="pipe b"></i><i class="gear r"></i><i class="gear l"></i>',
   async fx(k,unit,cells,c){
     // 左右のたい焼きが中央に向き合う
@@ -266,7 +268,8 @@ function launch(sky,x,y,{img,size,color,n=10}){
 lslot({id:'L05',name:'花火百景',cls:'l05',img:'t07',reach:true,btnImg:'t07',
   modes:{std:['標準','花火百景'],alt:['祭り','花火百景　祭りの一夜']},
   modeNote:{std:'標準：ふつう（次無料）が多め',alt:'祭りの一夜：100倍が多く、ふつうは少なめ'},
-  idle:'スタートで打ち上げ。当たるたびに空にたい焼きが咲く',spinMsg:'ひゅるるる…',
+  howNote:'当たるたびに空にたい焼きの花火が上がります。40倍は5連発、100倍は10連発。',
+  idle:'スタートで打ち上げ',spinMsg:'ひゅるるる…',
   deco:'<div class="lant">'+'<i></i>'.repeat(7)+'</div><div class="town"></div><div class="sky" data-sky></div>',
   async fx(k,unit,cells,c){
     const sky=c.q('[data-sky]');
@@ -293,7 +296,8 @@ const drawCrew=c=>{ const w=c.q('[data-crew]'); w.innerHTML=`<span class="lab">�
 lslot({id:'L06',name:'銀河終着駅',cls:'l06',img:'t32',btnImg:'t32',
   modes:{std:['標準','銀河終着駅'],alt:['各駅','銀河終着駅　各駅停車']},
   modeNote:{std:'標準：100倍（10駅）が多め',alt:'各駅停車：100倍は少なく、小さな当たりが多い'},
-  idle:'スタートで発車。当たるたびに車窓に仲間が乗る',spinMsg:'ガタン ゴトン…',
+  howNote:'当たるたびに車窓に仲間が乗ってきます。100倍は10駅を順に回ります。',
+  idle:'スタートで発車',spinMsg:'ガタン ゴトン…',
   above:'<div class="win6" data-crew></div>',
   init(c){ crew=TI.S.last.L06crew||[]; drawCrew(c); },
   async fx(k,unit,cells,c){
