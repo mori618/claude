@@ -1,6 +1,6 @@
 /* S01 じゃんけん横丁（2026-12-23 作り直し）
-   100で1手、200で2手出せる。手のボタンには毎回ちがう報酬（100・180・280）が出ていて、勝った手の報酬がもらえる。
-   入れた額で報酬は変わらない。1手で最高の手を選ぶと還元率は約93%。 */
+   100で1手、200で2手出せる。手のボタンには毎回ちがう報酬（100・240・280）が出ていて、勝った手の報酬がもらえる。
+   入れた額で報酬は変わらない。1手で最高の手を選ぶと還元率は約93%、2手で上の2つを選ぶと約87%。 */
 (function(){
 const HANDS=['グー','チョキ','パー'];
 // 手の形は線と面で描く（絵文字は使わない）
@@ -29,7 +29,7 @@ v2css('s01Css',`
 .s01 .hands button i{position:static;line-height:1.1;font-style:normal;font-family:"Dela Gothic One";font-size:clamp(12px,4cqw,16px);color:#c8102e}
 `);
 let pick=[], vals=[100,180,280];
-const VALS=[100,180,280];
+const VALS=[100,240,280];
 const need=ctx=>ctx.idx+1;
 function draw(ctx){
   const n=need(ctx); while(pick.length>n) pick.shift();

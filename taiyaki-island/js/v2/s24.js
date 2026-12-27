@@ -2,7 +2,7 @@
    横に揺れるフックから離したたい焼きは、揺れの勢いのまま斜めに落ちる。下を走る紙袋の口に入れば成功。
    1回のゲームで1個。入れたあんこ（100〜400）でフックと袋の横の動きが遅くなる。成功で決まった額。 */
 (function(){
-const SPD=[1,.75,.56,.42], SPN=['ふつう','ゆっくり','もっとゆっくり','いちばんゆっくり'], BW=1.45, TW=.2, PAY=350;
+const SPD=[1,.75,.56,.42], SPN=['ふつう','ゆっくり','もっとゆっくり','いちばんゆっくり'], BW=1.45, TW=.2, PAY=440;
 v2css('s24Css',`
 .s24 .paper{background:linear-gradient(180deg,#8fd3ff 0%,#cdeeff 55%,#ffe9c2 56%,#f3cf8e 100%)!important}
 .s24 .stage{overflow:hidden;touch-action:none}

@@ -1,8 +1,8 @@
 /* S42 砂浜の潮干狩り（2026-12-23 作り直し）
    12区画のうち5か所に貝が隠れている。はじめに泡が上がり、大きい貝ほど泡が大きい。泡が消えたら3回掘る。
-   見つけた貝の数を合計してもらえる（10・20・30・40・80）。入れたあんこ（100〜400）で泡が見える時間が0.4・0.8・1.5・3秒になる。 */
+   見つけた貝の数を合計してもらえる（20・40・70・140・230、3つとも大きい貝なら440）。入れたあんこ（100〜400）で泡が見える時間が0.4・0.8・1.5・3秒になる。 */
 (function(){
-const SHOW=[.4,.8,1.5,3], VAL=[10,20,30,40,80], BUB=v=>v>=80?1.9:v>=30?1.2:.6;
+const SHOW=[.4,.8,1.5,3], VAL=[20,40,70,140,230], BUB=v=>v>=230?1.9:v>=140?1.45:v>=40?1.05:.6;
 v2css('s42Css',`
 .s42 .paper{background:linear-gradient(180deg,#7ec8e8 0%,#a8dcf0 14%,#f6e2b0 15%,#ecd096 100%)!important}
 .s42 .stage{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px 12px}
@@ -27,9 +27,9 @@ v2css('s42Css',`
 .s42 .cell .v{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:3;font-family:"Dela Gothic One";font-size:clamp(12px,4cqw,16px);color:#fff;-webkit-text-stroke:2px #6d0a1e;paint-order:stroke fill}
 .s42 .bucket img{width:clamp(18px,6cqw,26px);opacity:.25}.s42 .bucket img.on{opacity:1}
 `);
-smallMachine({id:'S42',no:'S42',name:'砂浜の潮干狩り',img:'t32',btnImg:'t02',sec:20,prices:[100,200,300,400],rounds:3,maxPay:150,
+smallMachine({id:'S42',no:'S42',name:'砂浜の潮干狩り',img:'t32',btnImg:'t02',sec:20,prices:[100,200,300,400],rounds:3,maxPay:440,
   note:(p,k)=>`泡 ${SHOW[k]}秒`,go:'はじめ',
-  how:`砂浜の12区画のうち5か所に貝が隠れています。はじめに貝の上で<b>泡</b>が上がります。大きい貝ほど泡も大きくなります。<br>泡が消えたら<b>3回</b>掘れます。見つけた貝の数（10・20・30・40・80）を合計してもらえます。<br>あんこを多く入れるほど、泡が長く見えます（100で0.4秒、200で0.8秒、300で1.5秒、400で3秒）。`,
+  how:`砂浜の12区画のうち5か所に貝が隠れています。はじめに貝の上で<b>泡</b>が上がります。大きい貝ほど泡も大きくなります。<br>泡が消えたら<b>3回</b>掘れます。見つけた貝の数（20・40・70・140・230）を合計してもらえます。<br>あんこを多く入れるほど、泡が長く見えます（100で0.4秒、200で0.8秒、300で1.5秒、400で3秒）。`,
   scene:()=>`<div class="sea"></div><div class="bucket" data-bk>${[0,1,2].map(()=>`<img src="${IMG('t02')}">`).join('')}</div>
     <div class="grid">${Array.from({length:12},(_,k)=>`<button class="cell" data-c="${k}"><div class="shell"><img src="${IMG(['t02','t07','t11'][k%3])}"></div></button>`).join('')}</div>`,
   idle(ctx){ ctx.hud(''); ctx.q('.grid').querySelectorAll('.cell').forEach(c=>{ c.className='cell'; c.querySelector('.bub')?.remove(); c.querySelector('.x')?.remove(); c.querySelector('.v')?.remove(); }); ctx.q('[data-bk]').querySelectorAll('img').forEach(i=>i.className=''); },
