@@ -6,7 +6,7 @@
 const J=V2.J, ID='J08', COST=J.COST*10;
 const RUN=[['t02','あんこ号'],['t29','ずんだ丸'],['t33','さくら姫'],['t30','くろべえ'],['t09','まめ太']];
 const KNAME={none:'入賞ならず',p3:'3位',p2:'2位',p1:'優勝',jp:'ジャックポット'};
-let st,busy=false,pick=0,raf=0,fast=false;
+let cc,st,busy=false,pick=0,raf=0,fast=false;
 v2css('j08Css',`
 .j08 .paper{display:flex;flex-direction:column;background:linear-gradient(180deg,#5ab0f0 0%,#9ad4ff 45%,#e8f6ff 100%)}
 .j08 .jp{margin:8px 8px 0;padding:6px 8px;border-radius:12px;text-align:center;background:linear-gradient(180deg,#5a2a05,#1e0f05);box-shadow:inset 0 0 0 2px #e0a020,0 0 18px #ffb02a55}
@@ -40,20 +40,18 @@ function msg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine j08">
-    <div class="cInfo"><span>1回 <b>100</b> あんこ固定</span><span>うち10をジャックポットへ</span><span class="gd">当選 1/1,000</span></div>
     ${cabinet('t-jp',`<div class="screen"><div class="paper">
-      <div class="jp"><small>共通ジャックポット（中央広場の3台で共通）</small><b data-jp>0</b><span data-jn></span></div>
+      <div class="jp"><small>共通ジャックポット</small><b data-jp>0</b><span data-jn></span></div>
       <div class="course" data-cr><div class="goal"></div><div class="rb" data-rb></div>
         ${RUN.map(([k],i)=>`<div class="lane" data-l="${i}"><div class="rn" data-r="${i}"><img src="${IMG(k)}"><i>${i+1}</i></div></div>`).join('')}</div>
       <div class="pk">${RUN.map(([k,n],i)=>`<button data-p="${i}"><img src="${IMG(k)}">${i+1} ${n}</button>`).join('')}</div>
     </div></div>`)}
-    <div class="msg" data-msg>応援するたい焼きを選んで スタート（選手選びは演出だけ）</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small>獲得率 27.1%</small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>スタート 100</span></button><button class="sideBtn" data-map>マップ<small>ほかの台へ</small></button></div>
+    <div class="msg" data-msg>応援するたい焼きを選んで スタート</div>
   </div>`);
+  cc=creditCtl({id:ID,fixed:COST,go:'スタート',onHow:()=>{},onGo:()=>{ if(!busy) go(); else fast=true; }});
+  m.prepend(cc.credit); m.append(cc.ctl,cc.ctl2); cc.draw();
   st.appendChild(m);
   q('.pk').onclick=e=>{ const b=e.target.closest('[data-p]'); if(!b||busy) return; Snd.click(); pick=+b.dataset.p; drawPick(); };
-  q('[data-go]').onclick=()=>{ Snd.init(); if(!busy) go(); else fast=true; };
-  q('[data-map]').onclick=()=>{ if(!busy) renderIsland(); };
   q('[data-how]').onclick=()=>howTo('雲海たい焼きレース',`1回<b>100あんこ</b>固定。うち10あんこが共通ジャックポットに積み立てられます。<br>スタート前に結果は決まっていて、選手選びは演出だけです。自分の選手のゼッケンは二重の線です。<table class="payTbl"><tr><td>3位</td><td>20%　200</td></tr><tr><td>2位</td><td>6%　500</td></tr><tr><td>優勝</td><td>1%　1,000</td></tr><tr><td>虹の門（ジャックポット）</td><td>0.1%　表示額＋10</td></tr><tr><td>入賞ならず</td><td>72.9%　0</td></tr></table>3位で最後の直線に入ったときだけ、200を受け取るか、<b>追い抜きに挑む</b>（1/4で500、3/4で100）かを選べます。<br>レース中に<b>スタート</b>ボタンを押すと早送りします。`);
   drawPick(); drawJP(); place(()=>0);
 }
@@ -69,7 +67,7 @@ function run(fx,from,to){ return new Promise(ok=>{ let last=performance.now(), t
   raf=requestAnimationFrame(f); }); }
 async function go(){
   if(!TI.begin(ID,COST)){ msg('あんこが足りないよ'); return; }
-  busy=true; fast=false; q('[data-go] span').textContent='早送り';
+  busy=true; fast=false; cc.go('早送り');
   st.querySelectorAll('.rn').forEach(r=>{ r.classList.remove('gold'); r.querySelector('b')?.remove(); }); q('[data-rb]').classList.remove('on');
   const d=ri(10000), r=J.play(ID,TI.S.jp,d), pay=r.m*10;
   TI.S.jp=r.jpAfter; TI.S.pend.res={pay,d,k:r.k,jpAfter:r.jpAfter}; TI.save();
@@ -109,7 +107,7 @@ async function go(){
   await sleep(1400); q('.board')?.remove();
   if(r.k==='p3'){ if(chal) TI.adjust(ID,fin-pay); }
   else TI.finish(ID,COST,pay,{});
-  busy=false; q('[data-go] span').textContent='スタート 100'; drawJP();
+  busy=false; cc.go('スタート'); drawJP();
   msg(fin>0?`${title} ${fmt(fin)}`:`${pick+1}番は${myRank+1}着。次のレースへ`,fin>COST);
   if(r.k==='jp'||r.k==='p1'||r.k==='p2') TI.result(st,{pay:fin,again:()=>{}});
 }

@@ -81,7 +81,7 @@ function pusher(o){
         <div class="hud"><span>投入 <b data-in>0</b></span><span>回収 <b data-out>0</b></span><span data-sp></span></div>
         ${o.top||''}
         <div class="chutes" data-ch>${[1,2,3,4,5].map(i=>`<button data-l="${i-1}">${i}</button>`).join('')}</div>
-        <div class="sweep"><i data-sw></i><span style="left:2px">前半：選んだ列</span><span style="right:2px">後半：右どなり</span></div>
+        <div class="sweep"><i data-sw></i></div>
         ${o.mid||''}
         <div class="board" data-bd></div>
         <div class="edge" data-ed></div>

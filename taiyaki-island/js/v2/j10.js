@@ -7,7 +7,7 @@ const J=V2.J, ID='J10', COST=J.COST*10;
 const DEST=[['海辺','t37'],['山の湯','t36'],['港町','t28'],['島の奥','t29']];
 const STOP={none:1,futsu:3,kyuko:6,tokkyu:9,jp:10};
 const KNAME={none:'回送',futsu:'普通',kyuko:'急行',tokkyu:'特急',jp:'ジャックポット'};
-let st,busy=false,dest=0;
+let cc,st,busy=false,dest=0;
 v2css('j10Css',`
 .j10 .paper{display:flex;flex-direction:column;background:linear-gradient(180deg,#2a1a05,#4a2a05 40%,#1e0f05)}
 .j10 .jp{margin:8px 8px 0;padding:6px 8px;border-radius:12px;text-align:center;background:linear-gradient(180deg,#5a2a05,#1e0f05);box-shadow:inset 0 0 0 2px #e0a020,0 0 18px #ffb02a55}
@@ -44,21 +44,19 @@ const SN=['始発','一の辻','二番町','三つ橋','四ツ角','五稜','六
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine j10">
-    <div class="cInfo"><span>1回 <b>100</b> あんこ固定</span><span>うち10をジャックポットへ</span><span class="gd">当選 1/1,000</span></div>
     ${cabinet('t-jp',`<div class="screen"><div class="paper">
-      <div class="jp"><small>共通ジャックポット（中央広場の3台で共通）</small><b data-jp>0</b><span data-jn></span></div>
+      <div class="jp"><small>共通ジャックポット</small><b data-jp>0</b><span data-jn></span></div>
       <div class="line"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M12 30 L88 30 Q98 30 98 54 Q98 78 88 78 L12 78"/><path class="t" d="M12 30 L88 30 Q98 30 98 54 Q98 78 88 78 L12 78"/></svg>
         ${SP.map(([x,y],i)=>`<div class="st ${i===5?'k':''} ${i===8?'t':''}" data-s="${i}" style="left:${x}%;top:${y}%"><i></i><small>${SN[i]}</small></div>`).join('')}
         <div class="train" data-tr style="left:${SP[0][0]}%;top:${SP[0][1]}%"><img src="${IMG('t03')}"></div></div>
       <div class="dest">${DEST.map(([n,k],i)=>`<button data-d="${i}"><img src="${IMG(k)}">${n}</button>`).join('')}</div>
     </div></div>`)}
-    <div class="msg" data-msg>行き先を選んで 発車（行き先は演出だけ）</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small>獲得率 54.3%</small></button><button class="bigBtn" data-go><img src="${IMG('t03')}"><span>発車 100</span></button><button class="sideBtn" data-map>マップ<small>ほかの台へ</small></button></div>
+    <div class="msg" data-msg>行き先を選んで 発車</div>
   </div>`);
+  cc=creditCtl({id:ID,fixed:COST,go:'発車',onHow:()=>{},onGo:()=>{ if(!busy) go(); }});
+  m.prepend(cc.credit); m.append(cc.ctl,cc.ctl2); cc.draw();
   st.appendChild(m);
   q('.dest').onclick=e=>{ const b=e.target.closest('[data-d]'); if(!b||busy) return; Snd.click(); dest=+b.dataset.d; drawDest(); };
-  q('[data-go]').onclick=()=>{ Snd.init(); if(!busy) go(); };
-  q('[data-map]').onclick=()=>{ if(!busy) renderIsland(); };
   q('[data-how]').onclick=()=>howTo('メダル中央駅',`1回<b>100あんこ</b>固定。うち10あんこが共通ジャックポットに積み立てられます。<br>発車前に結果は決まっていて、行き先やタップは演出だけです。<table class="payTbl"><tr><td>普通（3駅目）</td><td>50%　100</td></tr><tr><td>急行（6駅目）</td><td>4%　500</td></tr><tr><td>特急（9駅目）</td><td>0.2%　5,000</td></tr><tr><td>ジャックポット（秘密駅）</td><td>0.1%　表示額＋10</td></tr></table>急行のときだけ、500を受け取るか、終点を通過して<b>秘密駅に挑戦</b>（1/5で2,500、4/5で0）するかを選べます。<br>ジャックポットは当たると全額をもらえ、表示は5,000に戻ります。`);
   drawDest(); drawJP();
 }
@@ -67,7 +65,7 @@ function drawJP(){ q('[data-jp]').textContent=fmt(TI.S.jp*10); q('[data-jn]').te
 async function trainTo(i){ const [x,y]=SP[i]; const t=q('[data-tr]'); t.style.left=x+'%'; t.style.top=y+'%'; q(`[data-s="${i}"]`).classList.add('on'); Snd.tone(440+i*40,.08,'square',.04); await sleep(400); }
 async function go(){
   if(!TI.begin(ID,COST)){ msg('あんこが足りないよ'); return; }
-  busy=true; q('[data-go]').disabled=true;
+  busy=true; cc.lock(true); cc.go(null,true);
   const d=ri(10000), r=J.play(ID,TI.S.jp,d), pay=r.m*10;
   TI.S.jp=r.jpAfter; TI.S.pend.res={pay,d,k:r.k,jpAfter:r.jpAfter}; TI.save();
   if(r.k!=='jp') drawJP(); else { q('[data-jp]').textContent=fmt(pay); }
@@ -90,7 +88,7 @@ async function go(){
       if(win){ celebrate(fin,COST,q('.line')); msg(`秘密駅に到着 ${fmt(fin)}`,true); } else { Snd.lose(); msg('秘密駅は見つからなかった。0'); }
       await sleep(900); }
   }
-  busy=false; q('[data-go]').disabled=false; drawJP();
+  busy=false; cc.lock(false); cc.go(null,false); drawJP();
   msg(fin>0?`${KNAME[r.k]} ${fmt(fin)}`:'はずれ。次の発車へ',fin>COST);
   if(r.k==='jp'||r.k==='tokkyu'||(r.k==='kyuko')) TI.result(st,{pay:fin,again:()=>{}});
 }

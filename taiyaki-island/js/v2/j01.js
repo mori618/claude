@@ -49,7 +49,7 @@ function render(){
   st.innerHTML='';
   const m=h(`<div class="machine j01">
     ${cabinet('t-jp',`<div class="screen"><div class="paper">
-      <div class="jp"><small>共通ジャックポット（中央広場の3台で共通）</small><b data-jp>0</b><span data-jn></span></div>
+      <div class="jp"><small>共通ジャックポット</small><b data-jp>0</b><span data-jn></span></div>
       <div class="view" data-v>
         <div class="sky dusk"></div><div class="sky machi" data-sk="machi"></div><div class="sky unkai" data-sk="unkai"></div><div class="sky hoshi" data-sk="hoshi"></div><div class="sky fog" data-sk="fog"></div>
         <div class="wheel" data-w><div class="leg" style="transform:rotate(28deg)"></div><div class="leg" style="transform:rotate(-28deg)"></div>

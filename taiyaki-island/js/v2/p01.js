@@ -46,22 +46,20 @@ function landing(){ const ph=((clock()/1000)%2)/2; return {lane:ph<.5?sel:(sel+1
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine p01">
-    <div class="cInfo"><span>1投 <b>10</b> あんこ</span><span>正面に落ちたメダル1枚で <b>10</b></span><span class="sv">真珠3つで大技</span></div>
     ${cabinet('t-pier',`<div class="screen"><div class="felt">
       <div class="hud"><span>投入 <b data-in>0</b></span><span>回収 <b data-out>0</b></span><span>真珠 <span class="pr" data-pr><i></i><i></i><i></i></span></span></div>
       <div class="chutes" data-ch>${[1,2,3,4,5].map(i=>`<button data-l="${i-1}">${i}</button>`).join('')}</div>
-      <div class="sweep"><i data-sw></i><span style="left:2px">前半：選んだ列</span><span style="right:2px">後半：右どなり</span></div>
+      <div class="sweep"><i data-sw></i></div>
       <div class="board" data-bd></div>
       <div class="edge" data-ed></div>
       <div class="next" data-nx></div>
     </div></div>`)}
     <div class="msg" data-msg>列を選んで 投入</div>
-    <div class="controls"><button class="sideBtn" data-how>あそびかた<small>図鑑 真珠</small></button><button class="bigBtn" data-go><img src="${IMG('t28')}"><span>投入 10</span></button><button class="sideBtn" data-map>マップ<small>盤面は保存</small></button></div>
   </div>`);
+  const cc=creditCtl({id:ID,fixed:P.COST,go:'投入',onHow:()=>{},onGo:()=>throwIt()});
+  m.prepend(cc.credit); m.append(cc.ctl,cc.ctl2); cc.draw();
   st.appendChild(m);
   q('[data-ch]').onclick=e=>{ const b=e.target.closest('[data-l]'); if(!b) return; Snd.click(); sel=+b.dataset.l; TI.S.last.P01sel=sel; chutes(); };
-  q('[data-go]').onpointerdown=e=>{ e.preventDefault(); Snd.init(); throwIt(); };
-  q('[data-map]').onclick=()=>{ if(!busy){ TI.closeTally(ID); renderIsland(); } };
   q('[data-how]').onclick=()=>howTo('真珠の入り江',`1投<b>10あんこ</b>。上の1〜5から列を選んで投入します。投入は2秒周期で、<b>前半なら選んだ列、後半なら右どなりの列</b>に入ります（白く光る列が今入る列）。<br>各列は奥から詰まっていて、<b>9個目が入ると一番手前が落ちます</b>。<br>落ちた先が<b>緑の受け口</b>（連続3列）ならメダル1枚＝10あんこ。ほかは横穴で何ももらえません。受け口は投ごとに 1→2→3→2 列目と動き、下の矢印が次の位置です。<br>受け口のうち1列は、その投だけ<b>工事中</b>で横穴扱い。<br><b>6投ごとに真珠</b>が出ます。真珠を正面に3つ落とすと、メダル3枚（30）を受け取るか、左岸（1・2列）か右岸（4・5列）を2回ずつ押すかを選べます。押した2列はその押しだけ正面扱いです。`);
   chutes(); board(); cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
 }
