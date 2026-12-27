@@ -23,7 +23,7 @@ v2css('m02Css',`
 .m02 .cell.c b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(11px,3.4cqw,15px);color:#6d0a1e;z-index:2}
 .m02 .cell.s{background:linear-gradient(180deg,#2a2438,#1a1626);box-shadow:inset 0 0 0 2px #4a3a6a}
 .m02 .cell.s img{position:absolute;left:8%;top:4%;width:84%;filter:grayscale(.7) brightness(.55);transition:filter .3s,transform .3s;z-index:2}
-.m02 .cell.s small{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-weight:800;font-size:clamp(8px,2.4cqw,10px);color:#bfb0d0;z-index:3;white-space:nowrap}
+.m02 .cell.s small{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-weight:800;font-size:clamp(10px,3.2cqw,12px);color:#e6dcf2;z-index:3;white-space:nowrap}
 .m02 .cell.s.on{background:radial-gradient(circle at 50% 45%,#fff4b8 0 30%,#ffc23a 60%,#c8102e);box-shadow:0 0 12px #ffd23f}
 .m02 .cell.s.on img{filter:none;transform:scale(1.08)}.m02 .cell.s.on small{color:#6d0a1e}
 .m02 .cell.s i{position:absolute;right:-3px;top:-3px;z-index:4;min-width:17px;height:17px;border-radius:9px;background:#c8102e;color:#fff;font-style:normal;font-family:"Dela Gothic One";font-size:10px;display:flex;align-items:center;justify-content:center;padding:0 3px}
