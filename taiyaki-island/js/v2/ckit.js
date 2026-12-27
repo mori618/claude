@@ -119,9 +119,9 @@ v2css('ckHistCss',`
 .hcol i img{width:18px;height:18px;object-fit:contain}
 .hcol i u{position:absolute;right:-4px;top:-4px;min-width:12px;height:12px;border-radius:6px;background:#2fa86c;box-shadow:0 0 0 2px #0a3a22;text-decoration:none;font-size:8px;display:flex;align-items:center;justify-content:center}
 .hcol em{font-style:normal;font-family:"Dela Gothic One";font-size:17px;line-height:1;color:#fff;margin-bottom:2px}
-.hr{flex:none;height:28px;min-width:28px;padding:0 6px;box-sizing:border-box;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:2px;font-family:"Dela Gothic One";font-size:13px;line-height:1;color:#fff;background:#3a2a4a}
+.hr{flex:none;height:28px;min-width:28px;padding:0 5px;box-sizing:border-box;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:2px;font-family:"Dela Gothic One";font-size:13px;line-height:1;color:#fff;background:#3a2a4a}
 .hr.last{outline:3px solid var(--gold);outline-offset:1px}
-.hr u{text-decoration:none;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;background:#fff8ea;color:#3a1a00}
+.hr u{text-decoration:none;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;background:#fff8ea;color:#3a1a00}
 .hist .p{background:#2a7ad8}.hist .b,.hist .r{background:#e8304a}.hist .t,.hist .g{background:#2fa86c}.hist .k{background:#16161e;box-shadow:inset 0 0 0 1.5px #8a8a9a}.hist .s{background:#3a2a4a}.hist .d0{background:#8a2a6a}.hist .d1{background:#2a4a8a}.hist .d2{background:#8a6a1a}
 `);
 function casinoTable(o){

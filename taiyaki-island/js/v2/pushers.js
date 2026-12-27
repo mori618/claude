@@ -190,7 +190,7 @@ pusher({id:'P03',name:'鉱山の連結トロッコ',cls:'p03',spImg:'t37',spName
 pusher({id:'P04',name:'満開さくら橋',cls:'p04',spImg:'t07',spName:'花びら',sub:'3列に咲かせて満開',howSub:'花びらで満開',
   how:'<b>5投ごとに花びら</b>が出ます（最初から3列目の手前にも1枚）。花びらを正面に落とすと、その列の橋に<b>たい焼きが咲きます</b>。もう咲いている列ならメダル1枚（10）。<br><b>違う3列が咲いたら</b>、メダル3枚（30）を受け取るか、<b>全5列を1回ずつ押す</b>かを選べます。押すときは工事なしの受け口3列で判定し、さらに<b>満開祝い＋10</b>。橋の上の点滅は、まだ咲いていない列です。',
   mid:'<div class="bridge" data-br></div>',
-  draw(s,q){ q('[data-br]').innerHTML=[0,1,2,3,4].map(c=>s.marks.includes(c)?`<div><div class="f"><img src="${IMG('t07')}"></div></div>`:`<div class="aim">${c+1}</div>`).join(''); },
+  draw(s,q){ q('[data-br]').innerHTML=[0,1,2,3,4].map(c=>s.marks.includes(c)?`<div><div class="f"><img src="${IMG('t07')}"></div></div>`:`<div class="aim"></div>`).join(''); },
   say(r,s){ if(!r.fell) return `${r.lane+1}列目に入った（あと${8-s.cols[r.lane].length+1}個で手前が落ちる）`;
     if(r.sp) return `${r.lane+1}列目に花が咲いた（${s.marks.length}/3）`; if(r.dup) return 'もう咲いている列 ＋10'; return r.front?'正面に落ちた ＋10':'横穴に落ちた'; },
   ask:s=>({title:'3列に花が咲いた',body:`メダル3枚を受け取るか、全5列を1回ずつ押すかを選んでください。\n押すときは工事なしの受け口3列で判定し、満開祝い＋10。\n満杯の列：${[0,1,2,3,4].filter(c=>s.cols[c].length>=8).map(c=>c+1).join('・')||'なし'}（受け口は${(s.last||s.next).left+1}〜${(s.last||s.next).left+3}列目）`,
