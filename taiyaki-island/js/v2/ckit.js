@@ -89,7 +89,7 @@ const HIST_MAX=60;
 function histGet(id){ const a=TI.S.last&&TI.S.last['hist_'+id]; return Array.isArray(a)?a:[]; }
 function histPush(id,v){ TI.S.last['hist_'+id]=[v,...histGet(id)].slice(0,HIST_MAX); TI.save(); }
 v2css('ckHistCss',`
-.hist{position:relative;width:100%;flex:none;height:26px;display:flex;gap:4px;align-items:center;overflow:hidden;padding:0 calc(clamp(34px,11cqw,50px) + 6px) 0 2px;box-sizing:border-box}
+.hist{position:relative;width:calc(100% - clamp(34px,11cqw,50px) - 6px);align-self:flex-start;flex:none;height:26px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px 4px;overflow:hidden;padding:2px 0 0 2px;box-sizing:border-box}
 .hist i{flex:none;height:22px;min-width:22px;padding:0 5px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:3px;font-style:normal;font-family:"Dela Gothic One";font-size:12px;line-height:1;color:#fff;background:#3a2a4a;box-sizing:border-box}
 .hist i:first-child{outline:2px solid var(--gold);outline-offset:1px}
 .hist i.r{background:#c8102e}.hist i.k{background:#16161e;box-shadow:inset 0 0 0 1px #8a8a9a}.hist i.g{background:#2fa86c}.hist i.s{background:#1a6ad8}
@@ -219,7 +219,7 @@ function bigRoad(el,hist){
   for(let r=0;r<6;r++) for(let c=c0;c<c0+COLS;c++){ const x=cells.get(key(c,r));
     html+=`<i class="${x?x.v:''}${x&&x.t?' t':''}">${x&&x.t>1?`<b>${x.t}</b>`:''}</i>`; }
   // 同点だけで始まったとき（まだ輪がない）は、左上に緑の斜線だけを出す
-  if(!cells.size&&lead) html=html.replace('<i class="">','<i class="t">');
+  if(!cells.size&&lead) html=html.replace('<i class=""></i>',`<i class="t">${lead>1?`<b>${lead}</b>`:''}</i>`);
   el.innerHTML=html;
 }
 v2css('ckRoadCss',`
