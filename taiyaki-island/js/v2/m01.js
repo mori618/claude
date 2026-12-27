@@ -129,7 +129,7 @@ async function settle(pt){
   const bet=TI.S.pend.bet, pay=V2.mPay(ID,bet,pt);
   setRec(ID,'pt',pt);
   TI.finish(ID,bet,pay,{skill:pt>=5,sec:Math.round((Date.now()-(TI.S.pend.t0||Date.now()))/1000)});
-  phase='idle'; busy=false; crs.lock(false); best();
+  phase='idle'; busy=false; crs.lock(false); best(); msg('仕事を受ける');
   q('[data-go] span').textContent='受ける'; q('[data-go]').disabled=false;
   if(pay>=bet*1.2) celebrate(pay,bet/3,q('.map'));
   TI.result(st,{pay,again:()=>render()});

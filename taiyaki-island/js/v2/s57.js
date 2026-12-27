@@ -63,11 +63,11 @@ smallMachine({id:'S57',no:'S57',name:'こげたいの宝箱',img:'t23',btnImg:'t
     }
     // もう1箱：残りの箱をタップで開ける（宝なら上乗せ、からっぽなら半分こげる）か、持ち帰る
     const rest=[0,1,2,3,4,5].filter(k=>!order.includes(k)), left=[sh[0],sh[1]].filter(k=>!order.includes(k)).length;
-    if(pay>0&&rest.length){
+    if(pay>0&&left>0){ // 宝が残っているときだけ聞く
       TI.S.pend.res={pay}; TI.save(); // 途中で閉じたら持っている分で精算
       const bx=ctx.q('.boxes'); bx.classList.add('dare');
       kp.style.transform=''; kp.src=IMG('t23');
-      ctx.msg(`もう1箱？ 残り${rest.length}箱に宝${left}つ　からっぽなら半分こげる`,true); ctx.btn('持ち帰る');
+      ctx.msg(`もう1箱？ 残り${rest.length}箱に宝${left}つ　外れると半分こげる`,true); ctx.btn('持ち帰る');
       let ch=null; ctx.onBtn(()=>{ if(ch==null) ch=-1; });
       const tap=e=>{ const b=e.target.closest('[data-c]'); if(!b||ch!=null) return; const k=+b.dataset.c; if(rest.includes(k)) ch=k; };
       bx.addEventListener('click',tap);
