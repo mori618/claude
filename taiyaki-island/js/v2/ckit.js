@@ -10,7 +10,7 @@ v2css('ckitCss',`
 .ck .scene{position:relative;width:100%;flex:1;min-height:90px;display:flex;align-items:center;justify-content:center;container-type:size}
 .ck .scene.hs{flex-direction:column;justify-content:flex-end;gap:10px}
 .ck .picks{width:100%;display:grid;gap:5px;flex:none}
-.ck .picks button{position:relative;min-height:40px;padding:2px 2px;border:none;border-radius:12px;font-family:"Dela Gothic One";font-size:clamp(13px,4.2cqw,16px);line-height:1.1;color:#fff;background:linear-gradient(180deg,#5a3a8a,#2c164e);box-shadow:0 3px 0 #0008;opacity:.6}
+.ck .picks button{position:relative;min-height:40px;padding:2px 2px;border:none;border-radius:12px;font-family:"Dela Gothic One";font-size:clamp(13px,4.2cqw,16px);line-height:1.1;color:#fff;background:linear-gradient(180deg,#5a3a8a,#2c164e);box-shadow:0 3px 0 #0008;opacity:.8}
 .ck .picks button small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:10px;opacity:.9}
 .ck .picks button img{height:22px;vertical-align:middle}
 .ck .picks button.on{opacity:1;box-shadow:0 0 0 3px var(--gold),0 3px 0 #0008}
