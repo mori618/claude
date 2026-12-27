@@ -8,6 +8,7 @@ v2css('ckitCss',`
 .ck .dealer{position:absolute;right:6px;top:4px;width:clamp(34px,11cqw,50px);z-index:3;filter:drop-shadow(0 3px 2px #0008);pointer-events:none}
 .ck .dealer.talk{animation:pop .5s ease-in-out 2}
 .ck .scene{position:relative;width:100%;flex:1;min-height:90px;display:flex;align-items:center;justify-content:center;container-type:size}
+.ck .scene.hs{flex-direction:column;justify-content:flex-end;gap:10px}
 .ck .picks{width:100%;display:grid;gap:5px;flex:none}
 .ck .picks button{position:relative;min-height:40px;padding:2px 2px;border:none;border-radius:12px;font-family:"Dela Gothic One";font-size:clamp(13px,4.2cqw,16px);line-height:1.1;color:#fff;background:linear-gradient(180deg,#5a3a8a,#2c164e);box-shadow:0 3px 0 #0008;opacity:.6}
 .ck .picks button small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:10px;opacity:.9}
@@ -88,13 +89,40 @@ async function spinWheel(box,order,v,ms=3200){
 const HIST_MAX=60;
 function histGet(id){ const a=TI.S.last&&TI.S.last['hist_'+id]; return Array.isArray(a)?a:[]; }
 function histPush(id,v){ TI.S.last['hist_'+id]=[v,...histGet(id)].slice(0,HIST_MAX); TI.save(); }
+/* 今までの結果（新しいものが右。古いものは左から順に見えなくなる）
+   runs: 同じ側が続くと上に積む柱。今の柱だけ金の枠と回数。4段を超えたら右に次の段
+   row : 1回ずつ丸を横に並べる（賭け先が数字の台） */
+const HIST=o=>`<div class="hist ${o.row?'row':'runs'}" data-hist></div>`;
+function histHtml(list,o){
+  if(!list.length) return '';
+  if(o.row) return list.map((v,i)=>`<div class="hr ${o.rowCls?o.rowCls(v):''}${i===0?' last':''}">${o.row(v)}</div>`).join('');
+  const seq=[...list].reverse(), runs=[]; let lead=0;
+  for(const v of seq){
+    if(o.tie&&o.tie(v)){ const r=runs[runs.length-1]; if(r) r.c[r.c.length-1].t++; else lead++; continue; }
+    const k=o.key(v), r=runs[runs.length-1], c={v,t:lead}; lead=0;
+    if(r&&r.k===k) r.c.push(c); else runs.push({k,c:[c]});
+  }
+  return runs.reverse().map((r,j)=>{
+    const cols=[]; for(let i=0;i<r.c.length;i+=4) cols.push(r.c.slice(i,i+4));
+    return `<div class="hrun${j===0?' last':''}">${cols.map((cs,ci)=>`<div class="hcol">${cs.map(c=>`<i class="${o.cls(c.v)}">${o.cell?o.cell(c.v):''}${c.t?`<u>${c.t>1?c.t:''}</u>`:''}</i>`).join('')}${j===0&&ci===cols.length-1?`<em>${r.c.length}</em>`:''}</div>`).join('')}</div>`;
+  }).join('');
+}
 v2css('ckHistCss',`
-.hist{position:relative;width:calc(100% - clamp(34px,11cqw,50px) - 6px);align-self:flex-start;flex:none;height:26px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px 4px;overflow:hidden;padding:2px 0 0 2px;box-sizing:border-box}
-.hist i{flex:none;height:22px;min-width:22px;padding:0 5px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:3px;font-style:normal;font-family:"Dela Gothic One";font-size:12px;line-height:1;color:#fff;background:#3a2a4a;box-sizing:border-box}
-.hist i:first-child{outline:2px solid var(--gold);outline-offset:1px}
-.hist i.r{background:#c8102e}.hist i.k{background:#16161e;box-shadow:inset 0 0 0 1px #8a8a9a}.hist i.g{background:#2fa86c}.hist i.s{background:#1a6ad8}
-.hist i img{width:18px;height:18px;object-fit:contain}
-.hist i.tri{gap:2px;padding:0 3px;background:#3a2a4a}.hist i.tri u{text-decoration:none;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#fff8ea;color:#3a1a00}
+.hist{width:100%;flex:none;box-sizing:border-box;display:flex;flex-direction:row-reverse;flex-wrap:wrap;align-content:flex-start;justify-content:flex-start;overflow:hidden;column-gap:5px;row-gap:40px;padding:6px;border-radius:12px;background:#0004}
+.hist:empty{display:none}
+.hist.runs{height:136px}
+.hist.row{height:40px;column-gap:4px;padding:5px 6px}
+.hrun{height:124px;display:flex;align-items:flex-end;gap:2px;padding:2px;border-radius:9px;box-sizing:border-box}
+.hrun.last{outline:3px solid var(--gold);outline-offset:-1px}
+.hcol{display:flex;flex-direction:column-reverse;align-items:center;gap:2px}
+.hcol i{position:relative;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:"Dela Gothic One";font-size:11px;line-height:1;color:#fff;box-shadow:inset 0 -2px 0 #0004}
+.hcol i img{width:18px;height:18px;object-fit:contain}
+.hcol i u{position:absolute;right:-4px;top:-4px;min-width:12px;height:12px;border-radius:6px;background:#2fa86c;box-shadow:0 0 0 2px #0a3a22;text-decoration:none;font-size:8px;display:flex;align-items:center;justify-content:center}
+.hcol em{font-style:normal;font-family:"Dela Gothic One";font-size:17px;line-height:1;color:#fff;margin-bottom:2px}
+.hr{flex:none;height:28px;min-width:28px;padding:0 6px;box-sizing:border-box;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:2px;font-family:"Dela Gothic One";font-size:13px;line-height:1;color:#fff;background:#3a2a4a}
+.hr.last{outline:3px solid var(--gold);outline-offset:1px}
+.hr u{text-decoration:none;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;background:#fff8ea;color:#3a1a00}
+.hist .p{background:#2a7ad8}.hist .b,.hist .r{background:#e8304a}.hist .t,.hist .g{background:#2fa86c}.hist .k{background:#16161e;box-shadow:inset 0 0 0 1.5px #8a8a9a}.hist .s{background:#3a2a4a}.hist .d0{background:#8a2a6a}.hist .d1{background:#2a4a8a}.hist .d2{background:#8a6a1a}
 `);
 function casinoTable(o){
   const ID=o.id, T=V2C.T[ID], CAP=T.cap*10, EX=V2C.EXT[T.ext];
@@ -112,9 +140,10 @@ function casinoTable(o){
     const m=h(`<div class="machine ck ${ID.toLowerCase()}">
       ${cabinet('t-casino',`<div class="screen"><div class="felt"><div class="ring"></div>
         <img class="dealer" src="${IMG(o.dealer||'t30')}">
-        ${o.hist?'<div class="hist" data-hist></div>':''}
-        <div class="scene" data-scene>${o.scene(ctx)}</div>
+        <div class="scene${o.hist&&o.hist.at==='scene'?' hs':''}" data-scene>${o.hist&&o.hist.at==='scene'?HIST(o.hist):''}${o.scene(ctx)}</div>
+        ${o.hist&&o.hist.at!=='scene'&&o.picks?HIST(o.hist):''}
         ${o.picks?`<div class="picks" data-picks style="grid-template-columns:repeat(${o.pickCols||o.picks.length},1fr)">${o.picks.map(p=>`<button class="${p.cls||''}" data-p="${p.v}">${p.html}</button>`).join('')}</div>`:''}
+        ${o.hist&&o.hist.at!=='scene'&&!o.picks?HIST(o.hist):''}
         ${o.goal?`<div class="goal">${o.goal}</div>`:''}
         <div class="extShow" data-ext></div>
       </div></div>`)}
@@ -130,7 +159,7 @@ function casinoTable(o){
     drawHist();
     cc.draw();
   }
-  function drawHist(){ const e=st&&q('[data-hist]'); if(e) e.innerHTML=histGet(ID).map(o.hist).join(''); }
+  function drawHist(){ const e=st&&q('[data-hist]'); if(e) e.innerHTML=histHtml(histGet(ID),o.hist); }
   function draw(){
     if(!st||!cc) return;
     const pk=q('[data-picks]'); if(pk) pk.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',String(pick)===b.dataset.p));
@@ -202,34 +231,6 @@ v2css('ckActsCss',`
 .ck:not(.playing) .acts{display:none}
 `);
 
-/* バカラの出目の表（大路）。P は青、B は赤の輪、同点は直前の輪に緑の斜線。
-   同じ側が続くと下へ、6段目まで来たら右へ伸ばす。側が変わると、前の列の始まりの右どなりの列の上から */
-function bigRoad(el,hist){
-  const seq=[...hist].reverse(), cells=new Map(), key=(c,r)=>c+','+r;
-  let col=-1,row=0,startCol=-1,last=null,lastCell=null,lead=0;
-  for(const v of seq){
-    if(v==='t'){ if(lastCell) lastCell.t++; else lead++; continue; }
-    if(v===last){ if(row<5&&!cells.has(key(col,row+1))) row++; else col++; }
-    else { startCol++; while(cells.has(key(startCol,0))) startCol++; col=startCol; row=0; }
-    last=v; lastCell={v,t:0}; cells.set(key(col,row),lastCell);
-    if(lead){ lastCell.t+=lead; lead=0; }
-  }
-  const COLS=18, maxCol=Math.max(-1,...[...cells.keys()].map(k=>+k.split(',')[0])), c0=Math.max(0,maxCol-COLS+1);
-  let html='';
-  for(let r=0;r<6;r++) for(let c=c0;c<c0+COLS;c++){ const x=cells.get(key(c,r));
-    html+=`<i class="${x?x.v:''}${x&&x.t?' t':''}">${x&&x.t>1?`<b>${x.t}</b>`:''}</i>`; }
-  // 同点だけで始まったとき（まだ輪がない）は、左上に緑の斜線だけを出す
-  if(!cells.size&&lead) html=html.replace('<i class=""></i>',`<i class="t">${lead>1?`<b>${lead}</b>`:''}</i>`);
-  el.innerHTML=html;
-}
-v2css('ckRoadCss',`
-.road{width:calc(100% - clamp(34px,11cqw,50px) - 6px);align-self:flex-start;flex:none;display:grid;grid-template-columns:repeat(18,1fr);grid-auto-rows:auto;gap:0;background:#fff8ea;border-radius:6px;padding:2px;box-sizing:border-box}
-.road i{position:relative;aspect-ratio:1;box-shadow:inset -1px -1px 0 #d8c8a8;display:block}
-.road i.p::before,.road i.b::before{content:"";position:absolute;inset:14%;border-radius:50%;border:2.5px solid}
-.road i.p::before{border-color:#1a5ad8}.road i.b::before{border-color:#c8102e}
-.road i.t::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:2px;background:#1f9a5a;transform:rotate(-45deg)}
-.road i b{position:absolute;right:0;bottom:-1px;font-family:"Dela Gothic One";font-weight:400;font-size:8px;color:#1f9a5a;line-height:1}
-`);
 function casinoCustom(o){
   const ID=o.id, CAP=o.cap*10, EX=o.ext?V2C.EXT[o.ext]:null;
   let st,cc,busy=false;
@@ -253,7 +254,7 @@ function casinoCustom(o){
     const m=h(`<div class="machine ck ${ID.toLowerCase()}">
       ${cabinet('t-casino',`<div class="screen"><div class="felt"><div class="ring"></div>
         <img class="dealer" src="${IMG(o.dealer||'t30')}">
-        ${o.hist?'<div class="road" data-hist></div>':''}
+
         <div class="scene" data-scene>${o.scene(ctx)}</div>
         <div class="extShow" data-ext></div>
       </div></div>`)}
@@ -268,7 +269,7 @@ function casinoCustom(o){
     drawHist();
     cc.draw();
   }
-  function drawHist(){ const e=st&&q('[data-hist]'); if(e) o.hist(e,histGet(ID)); }
+  function drawHist(){ const e=st&&q('[data-hist]'); if(e) e.innerHTML=histHtml(histGet(ID),o.hist); }
   function draw(){
     if(!st||!cc) return;
     if(!busy){ const t=(o.idleMsg||'').replace(/掛け金を決めて\s*/,''); const mx=parseFloat(o.maxPay)||0, top=mx?`最高 ${fmt(Math.floor(cc.get()*mx))}`:''; // 入れた直後に案内が空になっていた

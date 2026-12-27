@@ -71,7 +71,7 @@ const sumOf=a=>a.reduce((x,y)=>x+y,0);
 
 // C10 十二宮ホイール
 const dz=n=>n===0?'#2fa86c':['#8a2a6a','#2a4a8a','#8a6a1a'][Math.floor((n-1)/12)];
-casinoTable({id:'C10',rtp:'還元 97.3%',hist:n=>`<i style="background:${dz(n)}">${n}</i>`,
+casinoTable({id:'C10',rtp:'還元 97.3%',hist:{key:n=>n===0?'g':'d'+Math.floor((n-1)/12),cls:n=>n===0?'g':'d'+Math.floor((n-1)/12),cell:n=>n},
   how:'0〜36の円盤をたい焼きが走ります。1〜12・13〜24・25〜36の3つの帯から1つ選び、止まった区画がその帯なら総払出3倍。0（緑）はどの帯でもありません。',
   idleMsg:'帯を1つ選んで 決定',
   picks:[0,1,2].map(i=>({v:i,cls:'',html:`${i*12+1}〜${i*12+12}<small>12/37で3倍</small>`})),
@@ -85,7 +85,7 @@ casinoTable({id:'C10',rtp:'還元 97.3%',hist:n=>`<i style="background:${dz(n)}"
 // C11 隣人のリング
 let center=18;
 const nearCol=n=>V2C.near(center,n)?'#c8102e':n===0?'#2fa86c':'#1a1a2a';
-const c11=casinoTable({id:'C11',rtp:'還元 97.3%',pick0:18,hist:n=>`<i class="${n===0?'g':''}">${n}</i>`,
+const c11=casinoTable({id:'C11',rtp:'還元 97.3%',pick0:18,hist:{row:n=>n,rowCls:n=>n===0?'g':''},
   how:'0〜36を数字の順に並べた円盤です（36の次は0）。中心の番号を1つ選ぶと、その左右2つずつを合わせた5区画が当たり。たい焼きが止まった区画が5区画のどれかなら総払出7.2倍。',
   idleMsg:'中心の番号を選んで 決定',
   scene:()=>whScene(nearCol),
@@ -111,7 +111,7 @@ casinoTable({id:'C12',rtp:'還元 95%',
     const s=sumOf(d); ctx.q('[data-sum]').textContent=`合計 ${s}`; ds.forEach(x=>x.classList.add(s===7?'hit':'dim')); return `合計 ${s}`; }});
 
 // C13 大小の門
-casinoTable({id:'C13',rtp:'還元 97.2%',hist:d=>{ const t=sumOf(d); return d.every(v=>v===d[0])?`<i class="g">${t}</i>`:`<i class="${t>=11?'r':''}">${t}</i>`; },
+casinoTable({id:'C13',rtp:'還元 97.2%',hist:{key:d=>d.every(v=>v===d[0])?'g':sumOf(d)>=11?'r':'s',cls:d=>d.every(v=>v===d[0])?'g':sumOf(d)>=11?'r':'s',cell:d=>sumOf(d)},
   how:'サイコロを3つ振ります。合計4〜10が「小」、11〜17が「大」。当たれば総払出2倍。ただし3つとも同じ目（ゾロ目）はどちらも外れです。',
   idleMsg:'小か大を選んで 決定',
   picks:[{v:'s',cls:'',html:'小<small>合計 4〜10</small>'},{v:'b',cls:'red',html:'大<small>合計 11〜17</small>'}],
@@ -147,7 +147,7 @@ casinoTable({id:'C15',rtp:'還元 97.2%',
     return ok?`${Math.min(...d)}と${Math.max(...d)}　階段がつながった`:`${d[0]}と${d[1]}`; }});
 
 // C16 ナンバーコール
-casinoTable({id:'C16',rtp:'還元 92.1%',pickCols:6,hist:d=>`<i class="tri">${d.map(v=>`<u>${v}</u>`).join('')}</i>`,
+casinoTable({id:'C16',rtp:'還元 92.1%',pickCols:6,hist:{row:d=>d.map(v=>`<u>${v}</u>`).join('')},
   how:'1〜6の目を1つ選び、サイコロを3つ振ります。選んだ目が1個出たら1.9倍、2個で3.8倍、3個で5.7倍（総払出）。',
   idleMsg:'目を1つ選んで 決定',
   picks:[1,2,3,4,5,6].map(n=>({v:n,cls:'',html:`${n}`})),
@@ -189,7 +189,7 @@ casinoTable({id:'C18',rtp:'還元 95.3%',pick0:[],
     const k=p.filter(i=>g.includes(i)).length; return `金の客は${k}人`; }});
 
 // C19 宝石ビンゴ
-casinoTable({id:'C19',rtp:'還元 95%',pick0:[],hist:b=>`<i class="tri">${[...b].sort((x,y)=>x-y).map(n=>`<u style="background:${BCOL[n-1]};color:#fff;text-shadow:0 1px 1px #000">${n}</u>`).join('')}</i>`,
+casinoTable({id:'C19',rtp:'還元 95%',pick0:[],hist:{at:'scene',row:b=>[...b].sort((x,y)=>x-y).map(n=>`<u style="background:${BCOL[n-1]};color:#fff;text-shadow:0 1px 1px #000">${n}</u>`).join('')},
   how:'1〜10の玉から3つ選びます。抽選機が3つの玉を出し、3つとも一致で総払出30倍、ちょうど2つ一致で4倍。',
   idleMsg:'玉を3つ選んで 決定',
   goal:'3つ一致で <b>30倍</b>　2つ一致で 4倍',
@@ -207,7 +207,7 @@ casinoTable({id:'C19',rtp:'還元 95%',pick0:[],hist:b=>`<i class="tri">${[...b]
 
 // C20 王冠の金庫
 let code=[1,2];
-casinoTable({id:'C20',rtp:'還元 96%',pick0:12,hist:n=>`<i>${String(n).padStart(2,'0')}</i>`,
+casinoTable({id:'C20',rtp:'還元 96%',pick0:12,hist:{at:'scene',row:n=>String(n).padStart(2,'0')},
   how:'金庫の番号は00〜99のどれか。2つのダイヤルで番号を決めます。完全に一致すれば総払出60倍。十の位か一の位の片方だけ一致なら2倍。',
   idleMsg:'ダイヤルで番号を決めて 決定',
   scene:()=>`<div class="vault">${[0,1].map(k=>`<div class="dial"><button data-u="${k}">▲</button><div class="dg" data-dg="${k}">0</div><button data-dn="${k}">▼</button></div>`).join('')}<div class="door"><div class="wheelK" data-k></div><div class="res" data-r><div class="dg">?</div><div class="dg">?</div></div><small>金庫の番号</small></div></div>`,

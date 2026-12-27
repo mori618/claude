@@ -45,8 +45,9 @@ v2css('c0408Css',`
 .c07 .side .hand{min-height:calc(var(--cw)*1.42)}
 .c07 .side .hand .card{margin-left:calc(var(--cw)*-.18)}
 .c07 .side .hand .card.third{transform:rotate(90deg);margin-left:calc(var(--cw)*.12)}
+.c07 .hist{margin-top:auto}
 .c07 .bpick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;width:100%}
-.c07 .bpick button{min-height:42px;border:none;border-radius:12px;font-family:"Dela Gothic One";font-size:15px;color:#fff;box-shadow:0 3px 0 #0008;opacity:.55;line-height:1.1}
+.c07 .bpick button{min-height:42px;border:none;border-radius:12px;font-family:"Dela Gothic One";font-size:13px;color:#fff;box-shadow:0 3px 0 #0008;opacity:.55;line-height:1.1}
 .c07 .bpick button small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:10px}
 .c07 .bpick .p{background:linear-gradient(180deg,#2a7ad8,#0a3a7a)}.c07 .bpick .b{background:linear-gradient(180deg,#e8304a,#9a0a1e)}.c07 .bpick .t{background:linear-gradient(180deg,#2fa86c,#11573a)}
 .c07 .bpick button.on{opacity:1;box-shadow:0 0 0 3px var(--gold),0 3px 0 #0008}
@@ -189,12 +190,12 @@ casinoCustom({id:'C06',name:'たい焼きポーカー',cap:100,sec:15,ext:'card'
 /* ===== C07 たい焼きバカラ ===== */
 let bside='p';
 casinoCustom({id:'C07',name:'たい焼きバカラ',cap:100,sec:12,ext:'card',rtp:'還元 98.8%前後',maxPay:'10倍',
-  hist:bigRoad,
+  hist:{key:v=>v,cls:v=>v,tie:v=>v==='t'},
   idleMsg:'プレイヤー・バンカー・同点から選んで 配る',
   how:'プレイヤー（P）とバンカー（B）に札が配られ、合計の下1けたが9に近いほうが勝ち。Aは1、10と絵札は0。<br>3枚目はきまりで自動です。どちらが勝つか、同点かを1つ選びます。<br>払出はPが2倍、Bが1.95倍、同点が10倍。同点のときP・Bに賭けた分は戻ります。毎回8組の山を混ぜます。<br>最後の1枚は、ボタンを長押ししてめくります。',
-  odds:'P 2倍　B 1.95倍　同点 10倍',
+  odds:'プレイヤー 2倍　バンカー 1.95倍　同点 10倍',
   scene:()=>`<div class="bcT"><div class="sides"><div class="side p"><h4>プレイヤー <span class="tot" data-ps>-</span></h4><div class="hand" data-p></div></div><div class="side b"><h4>バンカー <span class="tot" data-bs>-</span></h4><div class="hand" data-b></div></div></div>
-    <div class="bpick" data-bp><button class="p" data-s="p">P<small>2倍</small></button><button class="b" data-s="b">B<small>1.95倍</small></button><button class="t" data-s="t">同点<small>10倍</small></button></div></div>`,
+    <div class="hist runs" data-hist></div><div class="bpick" data-bp><button class="p" data-s="p">プレイヤー<small>2倍</small></button><button class="b" data-s="b">バンカー<small>1.95倍</small></button><button class="t" data-s="t">同点<small>10倍</small></button></div></div>`,
   idle(ctx){ ctx.q('[data-p]').innerHTML=''; ctx.q('[data-b]').innerHTML=''; ['[data-ps]','[data-bs]'].forEach(s=>ctx.q(s).textContent='-'); ctx.q('.side.p').classList.remove('win'); ctx.q('.side.b').classList.remove('win');
     const bp=ctx.q('[data-bp]'); const sync=()=>bp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===bside)); sync();
     bp.onclick=e=>{ const b=e.target.closest('[data-s]'); if(!b||ctx.q('.machine').classList.contains('playing')) return; Snd.click(); bside=b.dataset.s; sync(); }; },

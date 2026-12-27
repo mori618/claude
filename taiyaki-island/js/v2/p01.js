@@ -10,7 +10,7 @@ v2css('p01Css',`
 .p01 .hud b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(12px,3.8cqw,15px);color:var(--gold)}
 .p01 .pr{display:inline-flex;gap:3px;vertical-align:-2px}.p01 .pr i{width:13px;height:13px;border-radius:50%;background:#ffffff22;box-shadow:inset 0 0 0 1px #ffffff55}.p01 .pr i.on{background:radial-gradient(circle at 35% 35%,#fff,#e8e0ff 50%,#b9a8e8);box-shadow:0 0 6px #fff}
 .p01 .chutes{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:2px 8px}
-.p01 .chutes button{height:clamp(30px,8.5cqh,40px);border:none;border-radius:8px 8px 14px 14px;background:linear-gradient(180deg,#2a6a6a,#174444);box-shadow:inset 0 0 0 2px #3fa8a0;color:#cff7f2;font-family:"Dela Gothic One";font-size:12px}
+.p01 .chutes button{height:clamp(30px,8.5cqh,40px);border:none;border-radius:10px;background:linear-gradient(180deg,#2a6a6a,#174444);box-shadow:inset 0 0 0 2px #3fa8a0;color:#cff7f2;font-family:"Dela Gothic One";font-size:12px}
 .p01 .chutes button.sel{background:linear-gradient(180deg,#fff1b8,#ffc23a);color:#5a1e00;box-shadow:0 0 0 2px #8a4b0f}
 .p01 .chutes button.land{box-shadow:inset 0 0 0 2px #3fa8a0,0 0 0 3px #fff,0 0 14px #fff}
 .p01 .chutes button.sel.land{box-shadow:0 0 0 3px #fff,0 0 14px #fff}
@@ -48,10 +48,10 @@ function render(){
   const m=h(`<div class="machine p01">
     ${cabinet('t-pier',`<div class="screen"><div class="felt">
       <div class="hud"><span>投入 <b data-in>0</b></span><span>回収 <b data-out>0</b></span><span>真珠 <span class="pr" data-pr><i></i><i></i><i></i></span></span></div>
-      <div class="chutes" data-ch>${[1,2,3,4,5].map(i=>`<button data-l="${i-1}">${i}</button>`).join('')}</div>
       <div class="sweep"><i data-sw></i></div>
       <div class="board" data-bd></div>
       <div class="edge" data-ed></div>
+      <div class="chutes" data-ch>${[1,2,3,4,5].map(i=>`<button data-l="${i-1}">${i}</button>`).join('')}</div>
       <div class="next" data-nx></div>
     </div></div>`)}
     <div class="msg" data-msg>列を選んで 投入</div>

@@ -21,7 +21,7 @@ const flipTo=async(ctx,spot,c)=>{ const el=cardEl(c,{cls:'flipIn'}); spot.replac
 const cname=c=>`${SUITS[c.s].name}の${RANKS[c.r-1]}`;
 
 // C01
-casinoTable({id:'C01',rtp:'還元 95%',hist:c=>`<i class="${c.s<2?'r':'k'}"><img src="${IMG(SUITS[c.s].img)}"></i>`,
+casinoTable({id:'C01',rtp:'還元 95%',hist:{key:c=>c.s<2?'r':'k',cls:c=>c.s<2?'r':'k',cell:c=>`<img src="${IMG(SUITS[c.s].img)}">`},
   how:'赤か黒を選んで、ディーラーが山から1枚めくります。ふつう・ときめきは赤、抹茶きらり・こげは黒。当たれば総払出1.9倍。',
   idleMsg:'赤か黒を選んで 決定',
   picks:[{v:'r',cls:'red',html:`赤<small><img src="${IMG('t00')}"><img src="${IMG('t07')}"></small>`},{v:'k',cls:'blk',html:`黒<small><img src="${IMG('t29')}"><img src="${IMG('t23')}"></small>`}],
@@ -36,7 +36,7 @@ casinoTable({id:'C01',rtp:'還元 95%',hist:c=>`<i class="${c.s<2?'r':'k'}"><img
   }});
 
 // C02
-casinoTable({id:'C02',rtp:'還元 95%',pickCols:4,hist:c=>`<i class="${c.s<2?'r':'k'}"><img src="${IMG(SUITS[c.s].img)}"></i>`,
+casinoTable({id:'C02',rtp:'還元 95%',pickCols:4,hist:{key:c=>c.s,cls:c=>c.s<2?'r':'k',cell:c=>`<img src="${IMG(SUITS[c.s].img)}">`},
   how:'4つのマーク（ふつう・ときめき・抹茶きらり・こげ）から1つ選んで、ディーラーが1枚めくります。同じマークなら総払出3.8倍。',
   idleMsg:'マークを選んで 決定',
   picks:SUITS.map((s,i)=>({v:i,cls:i<2?'red':'blk',html:`<img src="${IMG(s.img)}"><small>${s.name}</small>`})),

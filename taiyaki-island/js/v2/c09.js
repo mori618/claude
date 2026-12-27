@@ -7,7 +7,7 @@ let st,busy=false,cc=null,pick='r';
 v2css('c09Css',`
 .c09 .felt{display:flex;flex-direction:column;align-items:center;padding:6px 8px 8px;gap:6px}
 .c09 .dealer{position:absolute;right:6px;top:6px;width:clamp(36px,12cqw,52px);z-index:2;filter:drop-shadow(0 3px 2px #0008)}
-.c09 .wheelBox{position:relative;width:min(82cqw,calc(100cqh - 182px));min-width:120px;aspect-ratio:1;flex:none}
+.c09 .wheelBox{position:relative;width:min(82cqw,calc(100cqh - 292px));min-width:120px;aspect-ratio:1;flex:none}
 .c09 .wheelBox::before{content:"";position:absolute;left:50%;top:-4px;z-index:4;width:0;height:0;margin-left:-8px;border:8px solid transparent;border-top:12px solid #ffd23f;filter:drop-shadow(0 2px 1px #000a)}
 .c09 svg.wh{width:100%;height:100%;transition:transform 3.2s cubic-bezier(.15,.6,.2,1)}
 .c09 svg.wh text{font-family:"Dela Gothic One";font-size:5.4px;fill:#fff;text-anchor:middle}
@@ -41,8 +41,8 @@ function render(){
   const m=h(`<div class="machine c09">
     ${cabinet('t-casino',`<div class="screen"><div class="felt"><div class="ring"></div>
       <img class="dealer" src="${IMG('t30')}">
-      <div class="hist" data-hist></div>
       <div class="wheelBox">${wheelSVG()}<div class="hub"><b data-res>?</b></div><img class="runner" data-run src="${IMG('t00')}"></div>
+      <div class="hist runs" data-hist></div>
       <div class="picks"><button class="r" data-p="r">赤<small>18/37で2倍</small></button><button class="k" data-p="k">黒<small>18/37で2倍</small></button><button class="n" data-p="n">番号 <span data-nv></span><small>1/37で36倍</small></button></div>
     </div></div>`)}
     <div class="msg" data-msg></div>
@@ -55,7 +55,7 @@ function render(){
   q('[data-how]').onclick=()=>howTo('緑のゼロ',`0〜36の円盤をたい焼きが走り、止まった区画で決まります。0は緑。<br>賭けは1回に<b>1口だけ</b>。<b>赤か黒</b>なら18/37で総払出2倍、<b>番号1つ</b>なら1/37で36倍（0も選べます）。<br>掛け金は100あんこ（10枚）単位で、上限は5,000あんこ。<br>勝った回だけ、<b>勝ち分だけで延長</b>を1回選べます。0を除く36区画の奇数か偶数を当てれば勝ち分が2倍、外れれば勝ち分は0で元の掛け金は戻ります。`);
   drawHist(); cc.draw();
 }
-function drawHist(){ const e=q('[data-hist]'); if(e) e.innerHTML=histGet(ID).map(n=>`<i class="${C.col(n)}">${n}</i>`).join(''); }
+function drawHist(){ const e=q('[data-hist]'); if(e) e.innerHTML=histHtml(histGet(ID),{key:n=>C.col(n),cls:n=>C.col(n),cell:n=>n}); }
 let num=17;
 function numPick(){
   const a=$('#ask'); a.innerHTML='';

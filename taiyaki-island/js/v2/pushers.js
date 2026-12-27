@@ -80,11 +80,11 @@ function pusher(o){
       ${cabinet('t-pier',`<div class="screen"><div class="felt">
         <div class="hud"><span>投入 <b data-in>0</b></span><span>回収 <b data-out>0</b></span><span data-sp></span></div>
         ${o.top||''}
-        <div class="chutes" data-ch>${[1,2,3,4,5].map(i=>`<button data-l="${i-1}">${i}</button>`).join('')}</div>
         <div class="sweep"><i data-sw></i></div>
         ${o.mid||''}
         <div class="board" data-bd></div>
         <div class="edge" data-ed></div>
+        <div class="chutes" data-ch>${[1,2,3,4,5].map(i=>`<button data-l="${i-1}">${i}</button>`).join('')}</div>
         <div class="next" data-nx></div>
       </div></div>`)}
       <div class="msg" data-msg>列を選んで 投入</div>
