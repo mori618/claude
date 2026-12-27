@@ -34,8 +34,8 @@ const M02={SIZE:5,MAXT:12,BONUST:8,SEC:60,SHOPS,
         const t=n===3?'T':(m===5||m===10)?'I':'L';
         let rr=0; while(rot(BASE[t],rr)!==m) rr++;
         cell.t=t; cell.r=rr; cell.sol=rr; path.push(cell); }
-      // 崩す：直すのに要る回転の合計を6〜8にする
-      const goal=6+ri(3,rnd); let sum=0, guard=0;
+      // 崩す：直すのに要る回転の合計を8〜10にする（6〜8だと最短4〜8手で、いつも追加点まで届いた。2026-12-27）
+      const goal=8+ri(3,rnd); let sum=0, guard=0;
       while(sum<goal&&guard++<100){ const cell=path[ri(path.length,rnd)]; const off=(cell.sol-cell.r+PER[cell.t]*4)%PER[cell.t];
         if(off+1>=PER[cell.t]) continue; cell.r=(cell.r+PER[cell.t]-1)%PER[cell.t]; sum++; }
       if(sum!==goal) continue;
@@ -100,7 +100,7 @@ const M04={LV:5,COL:3,O2:12,SEC:45,
   canMove(map,st,c){ const d=st.depth, s=map[d]?.[c]; if(!s||!this.next(st.col).includes(c)) return false; return st.o2-s.cost>=d+1; },
   move(map,st,c){ const s=map[st.depth][c]; st.o2-=s.cost; st.depth++; st.col=c; st.pt+=s.val; st.path.push(c); return st; },
   start(){ return {o2:this.O2,depth:0,col:-1,pt:0,path:[]}; },
-  fossil(win){ return win?3:0; },
+  fossil(win){ return win?5:0; }, // 3だと試料を取るより期待値が低く、賭ける意味がなかった（2026-12-27）
 };
 
 /* ===== M05 百鬼夜市の屋台番 ===== */

@@ -100,7 +100,6 @@ async function section(i){
   const bet=TI.S.pend.bet, pt=sum(), y=p=>fmt(PAY(bet,p));
   const allMan=res.every(r=>r.mode==='man'&&r.ok);
   const v=await askRisk(`${STN[i]}まで、止め方は？`,[
-    ['今確保できる額',`${pt}点 ${y(pt)}`],
     ['自動で止める',`${pt+1}点 ${y(pt+1)}（急行を使わない）`],
     ['手動で締切内',`${pt+2}点 ${y(pt+2)}`],
     ['手動で失敗',`${pt}点 ${y(pt)}`],

@@ -98,7 +98,7 @@ async function playRound(){
   q('[data-rd]').textContent=round+1;
   if(round===M.ROUNDS-1){ phase='ask';
     const bet=TI.S.pend.bet, y=p=>fmt(PAY(bet,p));
-    const v=await askRisk('最後の2人の売り方は？',[['今確保できる額',`${pt}点 ${y(pt)}`],['個別で2品とも',`${pt+2}点 ${y(pt+2)}`],['セットで2品とも',`${pt+3}点 ${y(pt+3)}`],['セットで1品だけ',`${pt}点 ${y(pt)}（個別なら${pt+1}点）`],['注文',ords[round].map(f=>M.NAME[f]).join('と')]],
+    const v=await askRisk('最後の2人の売り方は？',[['個別で2品とも',`${pt+2}点 ${y(pt+2)}`],['セットで2品とも',`${pt+3}点 ${y(pt+3)}`],['セットで1品だけ',`${pt}点 ${y(pt)}（個別なら${pt+1}点）`],['注文',ords[round].map(f=>M.NAME[f]).join('と')]],
       [{label:'個別 1品1点',value:false,cls:'mint'},{label:'セット 3点',value:true}]);
     if(!st.isConnected) return; setMode=v; }
   custs=ords[round].map((f,i)=>({f,face:GUEST[(round*2+i)%GUEST.length],done:false,left:false}));

@@ -6,9 +6,9 @@ eq(V.pay('M02',500,9),420); eq(V.pay('M02',100,6),300); eq(V.pay('M02',150,1),30
 eq(V.pay('M03',500,5),300); eq(V.pay('M03',500,8),420); eq(V.pay('M04',500,7),300); eq(V.pay('M04',500,11),420);
 eq(V.pay('M05',500,8),300); eq(V.pay('M05',500,11),420); eq(V.pay('M05',150,1),30); eq(V.pay('M04',100,99),420);
 // M02：8回以内で直せるように崩してあり、正解に戻すと4軒とも点く
-for(let k=0;k<300;k++){ const s=V.M02.fresh(rnd); const f=V.M02.fixLeft(s); assert(f>=6&&f<=8,'fix '+f); assert(s.lit.length<=1);
+for(let k=0;k<300;k++){ const s=V.M02.fresh(rnd); const f=V.M02.fixLeft(s); assert(f>=8&&f<=10,'fix '+f); assert(s.lit.length<=1);
   let taps=0; s.g.forEach((row,r)=>row.forEach((c,cc)=>{ if(c.k==='p'&&c.sol>=0) while(c.r%V.PER[c.t]!==c.sol){ V.M02.tap(s,r,cc); taps++; } }));
-  eq(taps,f); eq(s.lit.length,4,'all lit'); eq(V.M02.score(s),9); eq(s.br.length>=0,true); }
+  eq(taps,f); eq(s.lit.length,4,'all lit'); eq(V.M02.score(s),taps<=8?9:8); eq(s.br.length>=0,true); }
 // 12回まで。全灯でも9手以上なら8点
 { const s=V.M02.fresh(rnd); for(let i=0;i<12;i++) assert(V.M02.tap(s,0,1)||s.g[0][1].k!=='p'); eq(V.M02.tap(s,0,1),null); }
 // M03：期限に間に合う急行は3・2・2秒で合計7、残り1秒で全駅ボーナス

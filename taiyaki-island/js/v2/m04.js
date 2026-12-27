@@ -57,7 +57,7 @@ function render(){
   st.appendChild(m);
   let t0=0; q('[data-go]').onclick=()=>{ Snd.init(); if(phase==='idle'){ t0=Date.now(); begin(); } else if(phase==='dive'&&Date.now()-t0>900) surface('return'); };
   q('[data-sea]').addEventListener('click',e=>{ const b=e.target.closest('.site'); if(b&&phase==='dive') dive(+b.dataset.d,+b.dataset.c); });
-  q('[data-how]').onclick=()=>howTo('深海調査の帰り道',`上から<b>5段</b>、各段に3つの調査地点。<b>真下か斜め下</b>へ1段ずつ潜り、着いた地点の試料を取ります。<br>酸素は<b>12</b>。各地点に「酸素いくつ使うか」と「何点か」が出ています。帰るには<b>今の深さの段の数と同じ酸素</b>が要り、帰れなくなる地点には潜れません。<br><b>浮上</b>でその場で精算。45秒たつと自動で浮上します。いちばん下の段だけ、試料の代わりに<b>化石</b>（半々で0点か3点）を選べます。最大11点。<br>もらえるあんこは得点で決まります（1回300）。0点0・1点30・2点75・3点120・4点165・5点210・6点255・<b>7点300</b>・8点315・9点330・10点360・<b>11点420</b>。`);
+  q('[data-how]').onclick=()=>howTo('深海調査の帰り道',`上から<b>5段</b>、各段に3つの調査地点。<b>真下か斜め下</b>へ1段ずつ潜り、着いた地点の試料を取ります。<br>酸素は<b>12</b>。各地点に「酸素いくつ使うか」と「何点か」が出ています。帰るには<b>今の深さの段の数と同じ酸素</b>が要り、帰れなくなる地点には潜れません。<br><b>浮上</b>でその場で精算。45秒たつと自動で浮上します。いちばん下の段だけ、試料の代わりに<b>化石</b>（半々で0点か5点）を選べます。最大11点。<br>もらえるあんこは得点で決まります（1回300）。0点0・1点30・2点75・3点120・4点165・5点210・6点255・<b>7点300</b>・8点315・9点330・10点360・<b>11点420</b>。`);
   best(); drawO2(); requestAnimationFrame(()=>placeDiver());
 }
 function best(){ q('[data-best]').textContent=`さいこう ${rec(ID,'pt')?rec(ID,'pt')+'点':'まだ'}`; }
@@ -113,12 +113,12 @@ async function dive(d,c){
   const el=q(`[data-d="${d}"][data-c="${c}"]`);
   if(d===4){ // 最下段：試料か化石か
     phase='ask'; const bet=TI.S.pend.bet, base=s.pt-x.val, y=p=>fmt(PAY(bet,p));
-    const v=await askRisk('いちばん下の段に着いた',[['試料を取る',`${base+x.val}点 ${y(base+x.val)}`],['化石が当たり（半々）',`${base+3}点 ${y(base+3)}`],['化石がはずれ（半々）',`${base}点 ${y(base)}`]],
+    const v=await askRisk('いちばん下の段に着いた',[['試料を取る',`${base+x.val}点 ${y(base+x.val)}`],['化石が当たり（半々）',`${base+5}点 ${y(base+5)}`],['化石がはずれ（半々）',`${base}点 ${y(base)}`]],
       [{label:`試料 ${x.val}点`,value:'s',cls:'mint'},{label:'化石に賭ける',value:'f'}]);
     if(!st.isConnected) return;
     if(v==='f'){ s.pt=base; s.fos=true; drawSites(); msg('化石を鑑定中…',true); Snd.tick(); await sleep(900); if(!st.isConnected) return;
       const win=Math.random()<.5, g=M.fossil(win); s.pt+=g;
-      if(win){ Snd.win(); pop(el,'化石 ＋3'); const p=centerOf(el); burst(p.x,p.y,14); el.querySelector('img')?.remove(); el.insertAdjacentHTML('beforeend',`<img src="${IMG('t42')}" style="width:30%">`); msg('めずらしい化石だった！ ＋3点',true); }
+      if(win){ Snd.win(); pop(el,'化石 ＋5'); const p=centerOf(el); burst(p.x,p.y,14); el.querySelector('img')?.remove(); el.insertAdjacentHTML('beforeend',`<img src="${IMG('t42')}" style="width:30%">`); msg('めずらしい化石だった！ ＋5点',true); }
       else { Snd.lose(); pop(el,'ただの石'); msg('ただの石だった。0点'); }
       q('[data-pt]').textContent=s.pt; await sleep(1100); }
     else { Snd.coin(); pop(el,'＋'+x.val); drawSites(); await sleep(700); }
