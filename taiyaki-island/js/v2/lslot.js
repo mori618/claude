@@ -137,7 +137,7 @@ v2css('lsCss',`
 
 function lslot(o){
   const ID=o.id, T=V2.LTABLE[ID];
-  let st,bet,busy=false,free=null,mode='std',skip=false;
+  let st,bet,busy=false,free=null,mode='std',skip=false,shown=false; // shown: 結果の文を次に入れるまで残す
   const q=x=>st.querySelector(x);
   const msg=(t,hl)=>{ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); };
   function render(){
@@ -153,7 +153,7 @@ function lslot(o){
     </div>`);
     bet=creditCtl({id:ID,step:100,max:Math.max(...V2.LPRICES),go:'スタート',onHow:()=>howTo(o.name,`<b>+100</b>であんこを入れて、スタートで回します。同じ絵がそろうと、入れたあんこに倍率をかけた分をもらえます。<br>設定は下の「設定」で切り替えます。<br>${o.modeNote.std}<br>${o.modeNote.alt}`),
       onGo:()=>{ if(busy){ skip=true; return; } spin(); },
-      onDraw:v=>{ if(!busy&&!free) msg(v>0?o.idle:'あんこを入れて スタート'); if(free) bet.go(null,false); }});
+      onDraw:v=>{ if(v>0) shown=false; if(!busy&&!free&&!shown) msg(v>0?o.idle:'あんこを入れて スタート'); if(free) bet.go(null,false); }});
     m.prepend(bet.credit); m.append(bet.ctl,bet.ctl2);
     bet.ctl2.insertBefore(h(`<button data-mode>設定 <span data-ms></span></button>`),bet.ctl2.lastChild);
     st.appendChild(m);
@@ -195,10 +195,10 @@ function lslot(o){
     if(payout>0){ q('[data-win]').textContent=fmt(payout); celebrate(payout,unit,q('[data-g]')); msg(`${NAME[k]}そろい ${V2.LMUL[k]}倍 ＋${fmt(payout)}`,true); setRec(ID,'max',V2.LMUL[k]); }
     else if(k==='rep'){ free={bet:unit}; TI.S.last[ID+'free']=free; TI.save(); Snd.reach(); banner('次は無料','blue'); msg('ふつうがそろった。次の1回は同じ額で無料',true); }
     else { msg(wasFree?'無料の1回は はずれ':'はずれ'); }
-    busy=false; bet.lock(false); drawFree();
+    busy=false; shown=true; bet.lock(false); drawFree();
   }
   TI.add({id:ID,no:ID,area:'L',name:o.name,img:o.img,sec:4,kind:'luck',prices:V2.LPRICES,maxPay:100000,
-    mount(s){ st=s; busy=false; render(); },
+    mount(s){ st=s; busy=false; shown=false; render(); },
     unmount(){ busy=false; },
     busy:()=>busy });
 }
