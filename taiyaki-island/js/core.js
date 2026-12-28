@@ -9,7 +9,7 @@ const ri=n=>Math.floor(Math.random()*n);
 const fmt=n=>Math.floor(n).toLocaleString('ja-JP');
 const IMG=k=>`img/${k}.png`;
 // 島のバージョン。公開するたびに上げる。記録帳のいちばん下に出る
-const VERSION='1.5.1';
+const VERSION='1.6.0';
 // 確認用：URLに ?slow=N をつけると、動く台の時間がN分の1の速さになる（画面を見て確かめるため。ふだんは1）
 const SLOW=Math.max(1,+new URLSearchParams(location.search).get('slow')||1);
 // 確認用：?debug=1 でエラーを画面の下に出す（ふだんは出ない）
@@ -33,7 +33,7 @@ const TI={
     S:{name:'焼きたて通り',sub:'小型',img:'t02',theme:'t-mini',desc:'あんこを多く入れるほど遊びやすくなる'},
     G:{name:'あそび場',sub:'あんこ0で遊べる',img:'t04',theme:'',desc:'あんこを入れずに遊べる。遊んで取ったあんこがもらえる'},
     P:{name:'波止場',sub:'プッシャー',img:'t28',theme:'t-pier',desc:'1投10あんこ。盤面を見て落としどころを読む'},
-    L:{name:'スロット',sub:'いつもの台',img:'t00',theme:'',desc:'無印と2、それに新作4台'},
+    L:{name:'スロット',sub:'いつもの台',img:'t00',theme:'',desc:'無印と2、自分で止める目押し、それに新作4台'},
     C:{name:'夜市',sub:'カジノ',img:'t30',theme:'t-casino',desc:'自分で決めて大きく賭ける。勝ち分だけで延長も'},
     J:{name:'中央広場',sub:'ジャックポット',img:'t03',theme:'t-jp',desc:'3台で共通の賞金をねらう'},
   },

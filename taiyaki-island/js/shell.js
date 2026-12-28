@@ -300,7 +300,9 @@ function boot(){
   document.addEventListener('pointerdown',()=>Snd.init(),{once:true});
   fxInit();
   // 精算前に閉じた台：結果を先に保存した台はその結果で、腕試しの途中なら不成功で1回だけ精算する
-  if(TI.S.pend){ const p=TI.S.pend, m=TI.machines.find(x=>x.id===p.id);
+  // 目押しスロットのように続きから遊べる台（resume）は、結果が決まる前なら精算せず、その台を開いて続ける
+  const cont=TI.S.pend&&!TI.S.pend.res&&TI.machines.find(x=>x.id===TI.S.pend.id&&x.resume);
+  if(TI.S.pend&&!cont){ const p=TI.S.pend, m=TI.machines.find(x=>x.id===p.id);
     const r=p.res; if(r&&r.jpAfter!=null) TI.S.jp=r.jpAfter;
     TI.finish(p.id,p.bet,r?r.pay:0,{skill:r?undefined:false});
     // あんこ0で遊べる台で、もらえるあんこもなかったときは知らせない（失うものがないので）
@@ -315,7 +317,8 @@ function boot(){
     let a=[]; try{ a=v==='clear'?[]:v[0]==='['?JSON.parse(v):id==='C07'?v.split('').filter(c=>'pbt'.includes(c)):v.split(',').map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<100); }catch(e){}
     if(!Array.isArray(a)) a=[];
     TI.S.last['hist_'+id]=a.reverse().slice(0,60); TI.save(); }
-  if(q.get('m')&&TI.machines.some(m=>m.id===q.get('m'))) openMachine(q.get('m'));
+  if(cont) openMachine(cont.id);
+  else if(q.get('m')&&TI.machines.some(m=>m.id===q.get('m'))) openMachine(q.get('m'));
   else if(q.get('v')==='led') showLedger(); else if(q.get('v')==='bank'){ renderIsland(); showBank(); } else renderIsland();
 }
 
