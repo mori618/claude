@@ -4,7 +4,7 @@
 (function(){
 const M=L07, ID='L07', SPEED=17, RAMP=.22; // 1秒17コマ。回り始めてから RAMP 秒で最高速
 const BETS=V2.LPRICES;
-const LINE_COL=['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b']; // 無印と同じ
+const LINE_COL=['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#b86bff']; // 無印の線の色。右上がりだけ、オレンジの絵に重なっても見える紫
 v2css('l07Css',`
 .m7{justify-content:flex-end;gap:0}
 .m7>.cab{flex:none;margin:auto 0 14px;padding:14px 10px 14px}
