@@ -33,7 +33,7 @@ v2css('c07Css',`
 .c07 .spot:active{transform:translateY(2px)}
 .c07 .spot .on1{display:flex;align-items:flex-end;justify-content:center;gap:5px;position:absolute;left:0;right:0;bottom:6px;pointer-events:none}
 .c07 .spot .on1 b{font-weight:400;font-size:clamp(13px,4.7cqw,17px);color:#fff;line-height:1.6}
-.c07 .spot .on1.long{gap:2px}.c07 .spot .on1.long b{font-size:clamp(11px,3.9cqw,14px);line-height:2}
+.c07 .spot .on1.long{gap:2px}.c07 .spot .on1.long b{letter-spacing:-.5px;font-size:clamp(11px,3.8cqw,14px);line-height:2}
 .c07 .spot.t .on1{gap:2px}.c07 .spot.t .on1 b{font-size:clamp(11px,3.8cqw,13px);line-height:2}
 .c07.busy .bcCtl{opacity:.35;pointer-events:none}
 /* 大きい札をめくる面 */
