@@ -1,5 +1,5 @@
 /* たい焼きアイランド 統合仕様書2.3 の数字ときまり（画面を持たない。node でテストする）
-   S11 ぴたり駅長 / S41 夕なぎ釣り堀 / P01 真珠の入り江 / L03 海底探査艇 / C09 緑のゼロ / J10 メダル中央駅 */
+   S11 ぴたり駅長 / S41 夕なぎ釣り堀 / L03 海底探査艇 / C09 緑のゼロ / J10 メダル中央駅 */
 (function(root){
 const R=Math.random;
 const ri=(n,rnd=R)=>Math.floor(rnd()*n);
@@ -33,48 +33,6 @@ const S41={PAY:[250,500,1250],
   // 張力を dt 秒すすめる
   tension(x,held,dt){ return Math.max(0,Math.min(100,x+(held?this.UP:-this.DOWN)*dt)); },
   inZone(x){ return x>=this.LO&&x<=this.HI; },
-};
-
-/* ===== プッシャー（第05章） ===== */
-const P01={COST:10,COLS:5,DEPTH:8,START:[6,7,6,7,6],RECV:[1,2,3,2],EVERY:6,
-  fresh(rnd=R){
-    const cols=this.START.map(n=>Array(n).fill('m'));
-    cols[2][0]='p'; // 中央列の先頭は真珠
-    const s={cols,throws:0,pearls:0,phase:0,gotP:0,out:0,in:0,choice:false};
-    s.next=this.nextTurn(s,rnd); return s;
-  },
-  // 次の投の受け口（左端の列番号1〜3）と工事列（受け口3列のうち1列。初回3投は中央以外）
-  nextTurn(s,rnd=R){
-    const left=this.RECV[s.phase%4]-1, cand=[left,left+1,left+2];
-    const pool=s.throws<3?cand.filter(c=>c!==2):cand;
-    return {left,kouji:pool[ri(pool.length,rnd)]};
-  },
-  front(s,c,force){ const t=s.next; if(force) return true; return c>=t.left&&c<=t.left+2&&c!==t.kouji; },
-  // 列 c に1つ入れる。9個目で手前の1つが落ちる。戻り値は落ちた物と正面かどうか
-  push(s,c,item,force){
-    const col=s.cols[c]; col.push(item);
-    if(col.length>this.DEPTH){ const f=col.shift(); return {fell:f,front:this.front(s,c,force)}; }
-    return null;
-  },
-  // 有料の1投。lane は着地した列（0〜4）
-  throwAt(s,lane,rnd=R){
-    s.throws++; s.in+=this.COST;
-    const item=s.throws%this.EVERY===0?'p':'m';
-    const r=this.push(s,lane,item); const res={lane,item,fell:r?.fell||null,front:!!r?.front,pay:0,pearl:false};
-    if(r&&r.front){ if(r.fell==='m'){ res.pay=this.COST; s.out+=this.COST; } else { s.pearls++; s.gotP++; res.pearl=true; } }
-    if(s.pearls>=3) s.choice=true;
-    s.phase++; s.next=this.nextTurn(s,rnd);
-    return res;
-  },
-  // 真珠3個の選択。take: 通常メダル3枚。left/right: 片岸2列を各2回押す（この押しだけ正面扱い）
-  choose(s,how){
-    const out=[]; s.choice=false; s.pearls-=3;
-    if(how==='take'){ s.out+=30; return {pay:30,falls:[]}; }
-    const cs=how==='left'?[0,1]:[3,4]; let pay=0;
-    for(let k=0;k<2;k++) for(const c of cs){ const r=this.push(s,c,'m',true); if(r){ out.push({c,fell:r.fell}); if(r.fell==='m'){ pay+=this.COST; } else { s.pearls++; s.gotP++; } } }
-    s.out+=pay; if(s.pearls>=3) s.choice=true;
-    return {pay,falls:out};
-  },
 };
 
 /* ===== スロット新作（第06章） L03 ===== */
@@ -136,6 +94,6 @@ const J={COST:10,JP0:500,
   J10ex(win){ return win?250:0; },
 };
 
-const api={SPAY,grade,GRADE,sPay,S11,S41,P01,LSYM,LKEYS,LMUL,LTABLE,LPRICES,LINES,lDraw,lGrid,C09,extend,J};
+const api={SPAY,grade,GRADE,sPay,S11,S41,LSYM,LKEYS,LMUL,LTABLE,LPRICES,LINES,lDraw,lGrid,C09,extend,J};
 if(typeof module!=='undefined') module.exports=api; else root.V2=api;
 })(this);
