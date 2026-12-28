@@ -18,6 +18,25 @@ function deal(draw){
   return {P,B,order,natural,res,p,b};
 }
 function payout(side,res,bet){ if(res===side) return Math.floor(bet*MULT[side]); if(res==='t') return bet; return 0; }
-const api={MULT,val,pts,bankerDraws,deal,payout};
+/* めくっていない札 1枚が数 v（0〜9、0は10と絵札）だったら勝負はどうなるか。決まるなら 'p'・'b'・'t'、まだ続くなら null
+   P・B は見えている札だけ。4枚がそろう前に呼ぶときは null */
+function after(P,B,who,v){
+  const c={r:v||10}, p=who==='p'?[...P,c]:P, b=who==='b'?[...B,c]:B;
+  if(p.length<2||b.length<2) return null;
+  const pp=pts(p), bb=pts(b), end=pp>bb?'p':bb>pp?'b':'t';
+  if(p.length===2&&b.length===2){ if(pp>=8||bb>=8) return end; return pp<=5||bankerDraws(bb,null)?null:end; }
+  if(b.length===2) return bankerDraws(bb,p[2].r>=10?0:p[2].r)?null:end;
+  return end;
+}
+/* めくる札の絵の位置（たい焼きの数＝札の数）。x・y は札の幅・高さに対する割合。上から順に見えていく */
+const PIP={1:[[.5,.5]],2:[[.5,.17],[.5,.83]],3:[[.5,.17],[.5,.5],[.5,.83]],4:[[.27,.17],[.73,.17],[.27,.83],[.73,.83]]};
+PIP[5]=[...PIP[4],[.5,.5]]; PIP[6]=[...PIP[4],[.27,.5],[.73,.5]]; PIP[7]=[...PIP[6],[.5,.335]]; PIP[8]=[...PIP[7],[.5,.665]];
+PIP[9]=[[.27,.17],[.73,.17],[.27,.39],[.73,.39],[.27,.61],[.73,.61],[.27,.83],[.73,.83],[.5,.5]];
+PIP[10]=[...PIP[9].slice(0,8),[.5,.28],[.5,.72]];
+// 札 r（1〜13）を上から k（0〜1）まで見たときに見える物。同じ文字列なら見分けがつかない
+function look(r,k){ if(r>10) return k>.05?'絵':''; return PIP[r].filter(q=>q[1]-.03<k).map(q=>q.join()).sort().join(' '); }
+// 上から k まで見えたとき、まだありえる数（0〜9）
+function rest(r,k){ const me=look(r,k), s=new Set(); for(let x=1;x<=13;x++) if(look(x,k)===me) s.add(x>=10?0:x); return s; }
+const api={MULT,val,pts,bankerDraws,deal,payout,after,PIP,look,rest};
 if(typeof module!=='undefined') module.exports=api; else root.BC=api;
 })(this);

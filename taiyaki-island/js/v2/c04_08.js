@@ -1,5 +1,5 @@
-/* C04 ハイ＆ロー・C05 大将のブラックジャック・C06 ポーカー・C07 バカラ・C08 大将のチンチロ（統合仕様書2.3 第07章）
-   手順のある5卓。枠は ckit.js の casinoCustom、数字は logic/v2c.js と BJ・PK・BC */
+/* C04 ハイ＆ロー・C05 大将のブラックジャック・C06 ポーカー・C08 大将のチンチロ（統合仕様書2.3 第07章）
+   手順のある4卓（C07 バカラは c07.js）。枠は ckit.js の casinoCustom、数字は logic/v2c.js と BJ・PK */
 (function(){
 v2css('c0408Css',`
 .ck .row{display:flex;justify-content:center;align-items:center}
@@ -35,25 +35,6 @@ v2css('c0408Css',`
 .c06 .five{display:flex;gap:1.5cqw;justify-content:center;padding-bottom:16px}
 .c06 .five .card{--w:var(--cw);cursor:pointer}
 .c06 .hand-name{font-family:"Dela Gothic One";font-size:clamp(14px,5cqw,19px);color:#fff;min-height:1.3em;-webkit-text-stroke:1px #3a1a00}
-/* C07 */
-.c07 .bcT{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;height:100%;gap:4px;--cw:min(14cqw,24cqh)}
-.c07 .sides{display:grid;grid-template-columns:1fr 1fr;gap:4cqw;width:100%;margin-top:clamp(30px,10cqw,46px)}
-.c07 .side{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:12px;background:#0003;box-shadow:inset 0 0 0 2px #ffffff22}
-.c07 .side.win{box-shadow:inset 0 0 0 3px var(--gold),0 0 14px #ffd23f}
-.c07 .side h4{margin:0;font-family:"Dela Gothic One";font-weight:400;font-size:13px;color:#fff}
-.c07 .side.p h4{color:#8ac8ff}.c07 .side.b h4{color:#ff8a9a}
-.c07 .side .hand{min-height:calc(var(--cw)*1.42)}
-.c07 .side .hand .card{margin-left:calc(var(--cw)*-.18)}
-.c07 .side .hand .card.third{transform:rotate(90deg);margin-left:calc(var(--cw)*.12)}
-.c07 .hist{margin-top:auto}
-.c07 .bpick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;width:100%}
-.c07 .bpick button{min-height:42px;border:none;border-radius:12px;font-family:"Dela Gothic One";font-size:13px;color:#fff;box-shadow:0 3px 0 #0008;opacity:.55;line-height:1.1}
-.c07 .bpick button small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:10px}
-.c07 .bpick .p{background:linear-gradient(180deg,#2a7ad8,#0a3a7a)}.c07 .bpick .b{background:linear-gradient(180deg,#e8304a,#9a0a1e)}.c07 .bpick .t{background:linear-gradient(180deg,#2fa86c,#11573a)}
-.c07 .bpick button.on{opacity:1;box-shadow:0 0 0 3px var(--gold),0 3px 0 #0008}
-.c07 .press{position:relative;overflow:hidden}
-.c07 .press i{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffd23f66}
-.c07 .peek{transition:transform .2s}
 /* C08 */
 .c08 .ccT{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;width:100%;height:100%;gap:4px}
 .c08 .don{position:relative;display:flex;align-items:center;justify-content:center;gap:3cqw;width:min(78cqw,64cqh*1.7);aspect-ratio:2.2;border-radius:50%;
@@ -185,46 +166,6 @@ casinoCustom({id:'C06',name:'たい焼きポーカー',cap:100,sec:15,ext:'card'
     if(r>=0) [...F.children].forEach(el=>el.classList.add('glow'));
     ctx.hold(pay); if(!await ctx.wait(400)) return;
     return {pay,said:name(r)};
-  }});
-
-/* ===== C07 たい焼きバカラ ===== */
-let bside='p';
-casinoCustom({id:'C07',name:'たい焼きバカラ',cap:100,sec:12,ext:'card',rtp:'還元 98.8%前後',maxPay:'10倍',
-  hist:{key:v=>v,cls:v=>v,tie:v=>v==='t'},
-  idleMsg:'プレイヤー・バンカー・同点から選んで 配る',
-  how:'プレイヤー（P）とバンカー（B）に札が配られ、合計の下1けたが9に近いほうが勝ち。Aは1、10と絵札は0。<br>3枚目はきまりで自動です。どちらが勝つか、同点かを1つ選びます。<br>払出はPが2倍、Bが1.95倍、同点が10倍。同点のときP・Bに賭けた分は戻ります。毎回8組の山を混ぜます。<br>最後の1枚は、ボタンを長押ししてめくります。',
-  odds:'プレイヤー 2倍　バンカー 1.95倍　同点 10倍',
-  scene:()=>`<div class="bcT"><div class="sides"><div class="side p"><h4>プレイヤー <span class="tot" data-ps>-</span></h4><div class="hand" data-p></div></div><div class="side b"><h4>バンカー <span class="tot" data-bs>-</span></h4><div class="hand" data-b></div></div></div>
-    <div class="hist runs" data-hist></div><div class="bpick" data-bp><button class="p" data-s="p">プレイヤー<small>2倍</small></button><button class="b" data-s="b">バンカー<small>1.95倍</small></button><button class="t" data-s="t">同点<small>10倍</small></button></div></div>`,
-  idle(ctx){ ctx.q('[data-p]').innerHTML=''; ctx.q('[data-b]').innerHTML=''; ['[data-ps]','[data-bs]'].forEach(s=>ctx.q(s).textContent='-'); ctx.q('.side.p').classList.remove('win'); ctx.q('.side.b').classList.remove('win');
-    const bp=ctx.q('[data-bp]'); const sync=()=>bp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===bside)); sync();
-    bp.onclick=e=>{ const b=e.target.closest('[data-s]'); if(!b||ctx.q('.machine').classList.contains('playing')) return; Snd.click(); bside=b.dataset.s; sync(); }; },
-  async run(ctx,bet){
-    const side=bside, deck=newDeck(8), r=BC.deal(()=>deck.pop()), pay=BC.payout(side,r.res,bet);
-    ctx.hold(pay); ctx.histPush(r.res); // 結果は先に決めて保存
-    const H={p:ctx.q('[data-p]'),b:ctx.q('[data-b]')}, hands={p:[],b:[]};
-    const pts=k=>BC.pts(hands[k]);
-    const setPts=()=>{ ctx.q('[data-ps]').textContent=hands.p.length?pts('p'):'-'; ctx.q('[data-bs]').textContent=hands.b.length?pts('b'):'-'; };
-    ctx.msg(`${side==='p'?'プレイヤー':side==='b'?'バンカー':'同点'}に ${fmt(bet)}`);
-    const last=r.order.length-1;
-    for(let i=0;i<r.order.length;i++){
-      const [k,j]=r.order[i], c=k==='p'?r.P[j]:r.B[j];
-      if(i<last){ hands[k].push(c); H[k].appendChild(cardEl(c,{cls:'deal'+(j===2?' third':'')})); Snd.tick(); setPts(); if(!await ctx.wait(j===2?700:420)) return; continue; }
-      // 最後の1枚は長押しでめくる
-      const back=cardEl(null,{back:true,cls:'deal'+(j===2?' third':'')}); H[k].appendChild(back);
-      ctx.msg(`最後の1枚（${k==='p'?'プレイヤー':'バンカー'}）`,true);
-      const a=ctx.q('[data-acts]'); a.innerHTML=''; const btn=h(`<button class="press gold"><i></i>長押しでめくる<small>指をはなさずに</small></button>`); a.appendChild(btn);
-      await new Promise(res=>{ let t=null,t0=0; const fill=btn.querySelector('i');
-        const step=()=>{ const p=Math.min(1,(performance.now()-t0)/900); fill.style.width=p*100+'%'; back.style.transform=`${j===2?'rotate(90deg) ':''}rotateY(${p*60}deg)`; if(p>=1){ t=null; res(); } else t=requestAnimationFrame(step); };
-        btn.onpointerdown=e=>{ e.preventDefault(); Snd.drum(4); t0=performance.now(); t=requestAnimationFrame(step); };
-        const stop=()=>{ if(t){ cancelAnimationFrame(t); t=null; fill.style.width='0'; back.style.transform=j===2?'rotate(90deg)':''; } };
-        btn.onpointerup=btn.onpointerleave=btn.onpointercancel=stop; });
-      if(!ctx.alive()) return; a.innerHTML='';
-      hands[k].push(c); back.replaceWith(cardEl(c,{cls:'slow'+(j===2?' third':'')})); Snd.stop(); setPts(); if(!await ctx.wait(700)) return;
-    }
-    if(r.res!=='t') ctx.q(`.side.${r.res}`).classList.add('win'); else { ctx.q('.side.p').classList.add('win'); ctx.q('.side.b').classList.add('win'); }
-    const said=r.res==='t'?`${r.p}対${r.b}で同点`:`${r.p}対${r.b}で${r.res==='p'?'プレイヤー':'バンカー'}の勝ち${r.natural?'（ナチュラル）':''}`;
-    return {pay,said};
   }});
 
 /* ===== C08 大将のチンチロ ===== */
