@@ -124,7 +124,7 @@ async function cast(){
   if(!(crs.get()>0)) return;
   const bet=crs.take();
   if(!TI.begin(ID,bet)){ crs.after(bet); msg('あんこが足りないよ'); return; }
-  crs.settle(); busy=true; crs.lock(true); drawZone(bet); // 0に戻った表示で緑が狭くならないように const t0=Date.now(); q('.card')?.remove();
+  crs.settle(); busy=true; crs.lock(true); drawZone(bet); /* 0に戻った表示で緑が狭くならないように */ const t0=Date.now(); q('.card')?.remove();
   const kb=Math.max(0,Math.min(3,bet/100-1));
   ukiPos={x:aim.x,y:aim.y-7};
   const u=q('[data-u]'); u.className='uki'; u.style.left=ukiPos.x+'%'; u.style.top=ukiPos.y+'%'; line(ukiPos.x,ukiPos.y);
