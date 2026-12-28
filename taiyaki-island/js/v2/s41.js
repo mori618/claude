@@ -9,7 +9,7 @@ const S=V2.S41, ID='S41';
 const BAIT=['ミミズ','エビ','練り餌','特製餌'];
 // 数字（もらえるあんこ）・大きさ（cqmin）・池に出てくる多さ
 const FISH=[{n:'アジ',img:'t00',pay:50,sz:11,w:34},{n:'スズキ',img:'t29',pay:100,sz:12,w:26},{n:'ヒラメ',img:'t13',pay:200,sz:14,w:18},{n:'タイ',img:'t07',pay:400,sz:16,w:11},{n:'ブリ',img:'t30',pay:800,sz:19,w:7},{n:'マグロ',img:'t03',pay:2000,sz:24,w:4}];
-const LANES=[40,60,80];
+const LANES=[40,60,80], LSPD=[8,6.5,9.5]; // 列ごとに同じ速さ（追いこして重ならないように）
 function pickKind(){ let x=Math.random()*FISH.reduce((a,f)=>a+f.w,0), i=0; while(x>=FISH[i].w){ x-=FISH[i].w; i++; } return FISH[i]; }
 let st,crs,busy=false,raf=0,held=false;
 v2css('s41Css',`
@@ -61,8 +61,9 @@ function msg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle
 function btn(t,dis){ crs.go(t,dis); }
 let fishes=[], aim={x:50,y:LANES[1]}, k=0;
 // 池のたい焼き。各列に2匹、列ごとに向きが逆
-function spawn(lane,dir,x){ const f=pickKind(); const e=h(`<div class="tf ${dir>0?'r':''}"><img src="${IMG(f.img)}" style="width:${f.sz}cqmin"><b>${f.pay}</b></div>`);
-  q('[data-p]').appendChild(e); return {f,e,lane,y:LANES[lane],x:x!=null?x:(dir>0?-12:112),v:dir*(6+Math.random()*6),busy:false}; }
+function spawn(lane,dir,x){ const f=pickKind();
+  if(x==null){ const xs=fishes.filter(o=>o.lane===lane).map(o=>o.x); x=dir>0?Math.min(-12,...xs.map(v=>v-30)):Math.max(112,...xs.map(v=>v+30)); } const e=h(`<div class="tf ${dir>0?'r':''}"><img src="${IMG(f.img)}" style="width:${f.sz}cqmin"><b>${f.pay}</b></div>`);
+  q('[data-p]').appendChild(e); return {f,e,lane,y:LANES[lane],x,v:dir*LSPD[lane],busy:false}; }
 function chanceTag(){ fishes.forEach(o=>o.e.style.setProperty('--p',Math.round(S.chance(price(),o.f.pay)*100))); }
 const price=()=>Math.max(100,crs?crs.get():100);
 function render(){
@@ -87,7 +88,7 @@ function render(){
   st.appendChild(m); zukan();
   const go=crs.ctl.querySelector('[data-go]');
   const up=()=>{ held=false; }; go.onpointerup=up; go.onpointerleave=up; go.onpointercancel=up;
-  fishes=[]; LANES.forEach((l,i)=>{ const d=i%2?-1:1; fishes.push(spawn(i,d,10+Math.random()*30),spawn(i,d,55+Math.random()*35)); });
+  fishes=[]; LANES.forEach((l,i)=>{ const d=i%2?-1:1, x0=5+Math.random()*20; fishes.push(spawn(i,d,x0)); fishes.push(spawn(i,d,x0+45+Math.random()*10)); });
   const pond=q('[data-p]');
   pond.onpointerdown=e=>{ if(busy) return; const r=pond.getBoundingClientRect(); if(!r.width) return;
     const x=(e.clientX-r.left)/r.width*100, y=(e.clientY-r.top)/r.height*100;
@@ -101,7 +102,7 @@ function how(){ howTo('夕なぎ釣り堀',`池を<b>数字の書かれたたい
 let lastT=0;
 function idle(){ if(!st.isConnected) return; const now=clock(); const dt=lastT?Math.min(.05,(now-lastT)/1000):0; lastT=now;
   fishes.forEach(o=>{ if(o.goto){ const dx=o.goto.x-o.x, dy=o.goto.y-o.y, d=Math.hypot(dx,dy), sp=o.goto.sp*dt; if(d<=sp){ o.x=o.goto.x; o.y=o.goto.y; const cb=o.goto.done; o.goto=null; cb&&cb(); } else { o.x+=dx/d*sp; o.y+=dy/d*sp; } o.e.classList.toggle('r',dx>0); }
-    else if(!o.busy){ o.x+=o.v*dt; }
+    else if(!o.busy){ o.x+=o.v*dt; const ly=LANES[o.lane]; if(Math.abs(o.y-ly)>.3) o.y+=Math.sign(ly-o.y)*Math.min(Math.abs(ly-o.y),15*dt); o.e.classList.toggle('r',o.v>0); }
     o.e.style.left=o.x+'%'; o.e.style.top=o.y+'%'; });
   // 流れきったたい焼きは、反対側から新しいたい焼きと入れかえる
   fishes.forEach((o,i)=>{ if(!o.busy&&!o.goto&&(o.x<-14||o.x>114)){ o.e.remove(); fishes[i]=spawn(o.lane,Math.sign(o.v)); chanceTag(); } });
@@ -138,7 +139,7 @@ async function cast(){
   if(!bite){
     // 食いつかない：大物は餌を見てそっぽを向き、横からアジが食う
     msg(`${tgt.f.pay}は見ただけ…`); await sleep(500);
-    tgt.e.classList.remove('go'); tgt.busy=false; tgt.v=-tgt.v;
+    tgt.e.classList.remove('go'); tgt.busy=false;
     const side=aim.x<50?-12:112, aji=spawn(LANES.indexOf(aim.y),side<0?1:-1,side); aji.f=FISH[0]; aji.e.querySelector('img').src=IMG(FISH[0].img); aji.e.querySelector('img').style.width=FISH[0].sz+'cqmin'; aji.e.querySelector('b').textContent=FISH[0].pay;
     aji.busy=true; fishes.push(aji); chanceTag();
     await swim(aji,aim.x-(side<0?6:-6),aim.y,40); fc=aji;
