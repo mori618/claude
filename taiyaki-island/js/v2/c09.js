@@ -31,7 +31,7 @@ v2css('c09Css',`
 .c09 .cols .on1{position:absolute;right:10px;top:0;bottom:4px;display:flex;align-items:flex-end;gap:5px}.c09 .cols .on1 b{font-weight:400;font-size:15px;line-height:28px}
 .c09 .dealer{display:none}
 .c09 .rwh .dl{fill:#0a3a22}
-@media (min-height:720px){.c09 .hist.runs{height:116px}.c09 .mat{grid-auto-rows:36px}.c09 .cols button{height:46px}}
+@media (min-height:720px){.c09 .hist.runs{height:118px}.c09 .hist .hcol i{width:22px;height:22px;font-size:11px}.c09 .hist .hcol em{font-size:15px}.c09 .mat{grid-auto-rows:36px}.c09 .cols button{height:46px}}
 @media (max-height:600px){.c09 .hist.runs{height:66px;padding:4px}.c09 .hist .hcol{gap:1px}.c09 .hist .hcol i{width:13px;height:13px;font-size:7px}.c09 .hist .hcol em{font-size:11px;margin:0}.c09 .mat{grid-auto-rows:25px}.c09 .mat button{font-size:12px}.c09 .cols button{height:34px}.c09 .cols .on1{bottom:1px}.c09 .rl{gap:4px}.c09 .wbox{min-height:74px}}
 `);
 function wheel(){ const c=RW, R=RW-6, r=RW-86; let p='';
