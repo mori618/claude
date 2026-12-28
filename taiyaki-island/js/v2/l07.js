@@ -109,6 +109,7 @@ function layout(){
   const lampRoom=14, used=q('.cab').offsetHeight+14+lampRoom+q('.deck').offsetHeight, room=root.clientHeight-used;
   H=Math.max(44,Math.min(full,full+Math.floor(room/3))); root.style.setProperty('--h',H+'px');
   if(room>0) root.style.setProperty('--sh',Math.min(92,66+Math.floor(room*.5))+'px');
+  else if(H<70){ root.style.setProperty('--sh','56px'); H+=3; root.style.setProperty('--h',H+'px'); } // 背の低い画面はリールを優先
   draw();
 }
 const draw=()=>reels.forEach(r=>{ r.el.style.transform=`translate3d(0,${-M.mod(r.pos)*H}px,0)`; });

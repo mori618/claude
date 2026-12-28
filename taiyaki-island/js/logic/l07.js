@@ -24,7 +24,9 @@ function lines(tops){ const out=[]; LINES.forEach((L,i)=>{ let k=null;
 function stop(tops,c,base,flag){
   let best=null, bs=-1e9;
   for(let s=0;s<=SLIP;s++){ const t=mod(base-s), T=tops.slice(); T[c]=t;
-    const w=lines(T), hit=w.filter(x=>x.k===flag).length; let sc=hit*100-s;
+    const w=lines(T), own=w.filter(x=>x.k===flag), hit=own.length; let sc=hit*100-s;
+    // ねらう絵が決まっているときは、できるだけ下の段まで引きこむ。下の段はあとのリールが一番そろえやすく、窓に見えた絵をそのまま押せばそろう
+    if(hit&&'MHG'.includes(flag)) sc+=10*Math.max(...own.map(x=>LINES[x.i][c]));
     if(T.every(x=>x!=null)&&w.length>hit) sc-=1000;
     if(sc>bs){ bs=sc; best=t; } }
   return best;

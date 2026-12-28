@@ -19,7 +19,7 @@ if(q.get('auto')) f.addEventListener('load',()=>{ const w=f.contentWindow, d=f.c
       for(let c=0;c<3;c++){ const b=d.querySelectorAll('.m7 .stop')[c]; while(!b.classList.contains('on')) await raf();
         const until=performance.now()+(aim?4000:120+Math.random()*500); last=performance.now();
         while(performance.now()<until){ await raf(); const n=performance.now(); r.maxFrame=Math.max(r.maxFrame,n-last); r.frames++; last=n;
-          if(aim){ const p=y(c)/H(), gp=M.STRIPS[c].indexOf('G'), k=((p-gp)%21+21)%21; if(k>1.2&&k<2.4) break; } }
+          if(aim){ const p=y(c)/H(), gp=M.STRIPS[c].indexOf('G'), k=((p-gp)%21+21)%21; if(k>20.3||k<.9) break; } }
         const t=performance.now(); tap(b); let py=null; while(true){ await raf(); const v=y(c); if(v===py) break; py=v; } r.landMax=Math.max(r.landMax,performance.now()-t); }
       while(S().pend) await raf(); await wait(260);
       const h=H(), tp=[0,1,2].map(c=>{ const v=y(c)/h; if(Math.abs(v-Math.round(v))>.01) r.off++; return Math.round(v)%21; });
