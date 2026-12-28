@@ -26,15 +26,23 @@ const S11={PRICES:[50,100,150,200],TOL:[10,30,60,100],V:[4,5,6],DEC:2,DIST:18,NE
   pos(v,t,tb){ if(tb==null||t<=tb) return v*t; const dt=Math.min(t-tb,v/this.DEC); return v*tb+v*dt-this.DEC*dt*dt/2; },
 };
 
-/* S41 夕なぎ釣り堀。狙ったたい焼きが食いつく見こみ、0.8秒以内に合わせ、5秒中3秒以上35〜65で釣獲 */
+/* S41 夕なぎ釣り堀。狙ったたい焼きは必ず食いつく。1秒以内に合わせ、6秒のうちに糸の張りを緑の中に決まった秒数保つと釣り上げ。
+   大きい数字ほど引きが強く（張りを大きく揺らす）、緑の中に長く保つ。入れたあんこが多いほど緑が広い。張りが端まで行くと糸が切れる */
 const S41={PAY:[250,500,1250],
-  // 食いつく見こみ：入れたあんこが多いほど、数字が小さいほど高い。どの数字を狙っても、食いつけばその数字、食いつかなければアジの50
-  chance(bet,pay){ return Math.max(0,Math.min(1,(1.25*bet-50)/pay)); },
-  HOOK:.8,START:50,UP:30,DOWN:20,LO:35,HI:65,FIGHT:5,NEED:3,
-  FISH:[['アジ','t00'],['タイ','t07'],['スズキ','t29'],['ブリ','t30'],['ヒラメ','t13'],['マグロ','t03']],
-  // 張力を dt 秒すすめる
-  tension(x,held,dt){ return Math.max(0,Math.min(100,x+(held?this.UP:-this.DOWN)*dt)); },
-  inZone(x){ return x>=this.LO&&x<=this.HI; },
+  FISH:[50,100,200,400,800,2000],
+  PULL:[17,38,54,62,69,79],      // 引きの強さ（張りを1秒に動かす量のいちばん大きいところ）
+  NEED:[2,2.5,3,3.5,4,4.5],      // 緑の中に保つ秒数
+  ZONE:[9,11,13,15],             // 緑の帯の半分の幅（100・200・300・400）
+  HOOK:1,START:50,UP:40,DOWN:30,FIGHT:6,
+  FISHN:[['アジ','t00'],['スズキ','t29'],['ヒラメ','t13'],['タイ','t07'],['ブリ','t30'],['マグロ','t03']],
+  zone(bet){ const w=this.ZONE[Math.max(0,Math.min(3,Math.round(bet/100)-1))]; return [50-w,50+w]; },
+  need(pay){ return this.NEED[Math.max(0,this.FISH.indexOf(pay))]; },
+  // この回の引き。回ごとに強さ（0.45〜1.35倍）と揺れの速さが変わる。張りに足す量（1秒あたり）を返す
+  puller(pay,rnd=Math.random){ const A=this.PULL[Math.max(0,this.FISH.indexOf(pay))]*(.45+.9*rnd()), w1=1.6+rnd(), w2=3.2+1.4*rnd(), p1=rnd()*6.3, p2=rnd()*6.3;
+    return t=>A*(.6*Math.sin(w1*t+p1)+.4*Math.sin(w2*t+p2)); },
+  // 張力を dt 秒すすめる（pull は魚の引き）
+  tension(x,held,dt,pull=0){ return Math.max(0,Math.min(100,x+((held?this.UP:-this.DOWN)+pull)*dt)); },
+  inZone(x,z){ return x>=z[0]&&x<=z[1]; },
 };
 
 /* ===== スロット新作（第06章） L03 ===== */

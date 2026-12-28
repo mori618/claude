@@ -1,9 +1,8 @@
-/* S41 夕なぎ釣り堀（2026-12-28 作り直し、森さん）
+/* S41 夕なぎ釣り堀（2026-12-28 作り直し、森さん「食いつかないはなしにしよ」「大きい数字ほど釣れにくい あんこをいっぱい入れるほど、つれやすくなる 100でも釣れる可能性はある」）
    数字の書かれたたい焼きが池を横に流れている。池を押して狙う場所を決め、「落とす」で餌を落とす。
-   いちばん近づいてくるたい焼きが餌に向かう。もらえるあんこは、釣れたたい焼きに書かれた数字だけ（入れた額で変わらない）。
-   大きい数字ほど食いつきにくく、食いつかなければ近くのアジが横から食う（何も起きない回はない）。
-   入れたあんこ（100〜400）が多いほど食いつきやすい。食いつく見こみは数字のまわりの輪で見せる。
-   食いついたら、ウキが沈んだ瞬間に合わせ、糸の張りを緑の帯に保って釣り上げる（前のまま）。 */
+   いちばん近づいてくるたい焼きが餌に向かい、必ず食いつく。もらえるあんこは、釣れたたい焼きに書かれた数字だけ（入れた額で変わらない）。
+   ウキが沈んだら1秒以内に合わせ、6秒のうちに糸の張りを緑の中に保つ。大きい数字ほど引きが強く、保つ秒数も長い。
+   入れたあんこ（100〜400）が多いほど緑の帯が広い。張りが右の端まで行くと糸が切れる。逃げるのはこの2つと合わせの遅れだけ。 */
 (function(){
 const S=V2.S41, ID='S41';
 const BAIT=['ミミズ','エビ','練り餌','特製餌'];
@@ -50,9 +49,9 @@ v2css('s41Css',`
 .s41 .tf{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);pointer-events:none}
 .s41 .tf img{display:block;filter:drop-shadow(0 3px 3px #0005)}
 .s41 .tf.r img{transform:scaleX(-1)}
-.s41 .tf b{margin-top:-3px;padding:0 7px;border:3px solid transparent;border-radius:999px;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(11px,3.4cqw,14px);line-height:1.35;color:#fff;
-  background:linear-gradient(#123a73,#123a73) padding-box,conic-gradient(#ffd23f calc(var(--p)*1%),#ffffff38 0) border-box}
-.s41 .tf.go b{background:linear-gradient(#123a73,#123a73) padding-box,conic-gradient(#ffd23f calc(var(--p)*1%),#ffffff38 0) border-box;box-shadow:0 0 0 2px #fff}
+.s41 .tf b{margin-top:-3px;padding:0 7px;border:2px solid #ffffff55;border-radius:999px;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(11px,3.4cqw,14px);line-height:1.35;color:#fff;
+  background:#123a73}
+.s41 .tf.go b{border-color:#fff}
 .s41 .aim{position:absolute;z-index:1;width:12cqmin;height:5cqmin;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #ffffffcc;pointer-events:none}
 .s41 .bait{position:absolute;z-index:3;width:3cqmin;height:3cqmin;min-width:10px;min-height:10px;transform:translate(-50%,-50%);border-radius:50%;background:#e8a060;box-shadow:0 0 0 2px #6d0a1e;pointer-events:none}
 `);
@@ -64,14 +63,15 @@ let fishes=[], aim={x:50,y:LANES[1]}, k=0;
 function spawn(lane,dir,x){ const f=pickKind();
   if(x==null){ const xs=fishes.filter(o=>o.lane===lane).map(o=>o.x); x=dir>0?Math.min(-12,...xs.map(v=>v-30)):Math.max(112,...xs.map(v=>v+30)); } const e=h(`<div class="tf ${dir>0?'r':''}"><img src="${IMG(f.img)}" style="width:${f.sz}cqmin"><b>${f.pay}</b></div>`);
   q('[data-p]').appendChild(e); return {f,e,lane,y:LANES[lane],x,v:dir*LSPD[lane],busy:false}; }
-function chanceTag(){ fishes.forEach(o=>o.e.style.setProperty('--p',Math.round(S.chance(price(),o.f.pay)*100))); }
+// 緑の帯の幅は入れたあんこで決まる。入れる前から見せる
+function drawZone(bet){ const z=S.zone(bet), e=q('.gauge .zone'); if(e){ e.style.left=z[0]+'%'; e.style.width=(z[1]-z[0])+'%'; } }
 const price=()=>Math.max(100,crs?crs.get():100);
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine s41"></div>`);
   crs=creditCtl({id:ID,step:100,max:400,go:'落とす',onHow:how,
     onGo:()=>{ held=true; onPress(); },
-    onDraw:v=>{ if(busy) return; k=Math.max(0,Math.min(3,v/100-1)); chanceTag(); msg(v>0?`${BAIT[k]}　池を押して狙い、落とす`:'あんこを入れて 狙うたい焼きの前に落とす'); }});
+    onDraw:v=>{ if(busy) return; k=Math.max(0,Math.min(3,v/100-1)); drawZone(price()); msg(v>0?`${BAIT[k]}　池を押して狙い、落とす`:'あんこを入れて 狙うたい焼きの前に落とす'); }});
   m.append(crs.credit);
   m.insertAdjacentHTML('beforeend',cabinet('t-mini',`<div class="screen"><div class="paper">
     <div class="hud"><span data-z>図鑑 0 / 6</span></div>
@@ -98,14 +98,14 @@ function render(){
 }
 function drawAim(){ const a=q('[data-aim]'); a.style.left=aim.x+'%'; a.style.top=aim.y+'%'; }
 function zukan(){ const z=TI.S.zukan?.S41||{}; q('[data-z]').textContent=`図鑑 ${Object.keys(z).length} / 6`; }
-function how(){ howTo('夕なぎ釣り堀',`池を<b>数字の書かれたたい焼き</b>が流れています。池を押して狙う場所を決め、<b>落とす</b>で餌を落とすと、近づいてきたたい焼きが餌に向かいます。<br>釣れたら、<b>書かれた数字の分</b>だけあんこがもらえます。入れた額では変わりません。<br><b>大きい数字ほど食いつきにくく</b>、食いつかないときは近くのアジが横から食います。<b>あんこを多く入れるほど</b>食いつきやすくなり、数字のまわりの金の輪が増えます。<br>食いついたら、ウキが<b>沈んだら0.8秒以内</b>に押して合わせます。かかったら5秒間のやりとり。<b>押している間は糸が張り</b>、<b>離すとゆるみます</b>。張りを緑の帯の中に3秒保つと釣り上げます。`); }
+function how(){ howTo('夕なぎ釣り堀',`池を<b>数字の書かれたたい焼き</b>が流れています。池を押して狙う場所を決め、<b>落とす</b>で餌を落とすと、近づいてきたたい焼きが餌に向かいます。<br>釣れたら、<b>書かれた数字の分</b>だけあんこがもらえます。入れた額では変わりません。<br>餌に来たたい焼きは必ず食いつきます。ウキが<b>沈んだら1秒以内</b>に押して合わせます。<br>かかったら6秒間のやりとり。<b>押している間は糸が張り</b>、<b>離すとゆるみます</b>。張りを緑の帯の中に決まった秒数保つと釣り上げます。右の端まで張ると糸が切れます。<br><b>大きい数字ほど引きが強く</b>、保つ秒数も長くなります。<b>あんこを多く入れるほど</b>緑の帯が広くなります。`); }
 let lastT=0;
 function idle(){ if(!st.isConnected) return; const now=clock(); const dt=lastT?Math.min(.05,(now-lastT)/1000):0; lastT=now;
   fishes.forEach(o=>{ if(o.goto){ const dx=o.goto.x-o.x, dy=o.goto.y-o.y, d=Math.hypot(dx,dy), sp=o.goto.sp*dt; if(d<=sp){ o.x=o.goto.x; o.y=o.goto.y; const cb=o.goto.done; o.goto=null; cb&&cb(); } else { o.x+=dx/d*sp; o.y+=dy/d*sp; } o.e.classList.toggle('r',dx>0); }
     else if(!o.busy){ o.x+=o.v*dt; const ly=LANES[o.lane]; if(Math.abs(o.y-ly)>.3) o.y+=Math.sign(ly-o.y)*Math.min(Math.abs(ly-o.y),15*dt); o.e.classList.toggle('r',o.v>0); }
     o.e.style.left=o.x+'%'; o.e.style.top=o.y+'%'; });
   // 流れきったたい焼きは、反対側から新しいたい焼きと入れかえる
-  fishes.forEach((o,i)=>{ if(!o.busy&&!o.goto&&(o.x<-14||o.x>114)){ o.e.remove(); fishes[i]=spawn(o.lane,Math.sign(o.v)); chanceTag(); } });
+  fishes.forEach((o,i)=>{ if(!o.busy&&!o.goto&&(o.x<-14||o.x>114)){ o.e.remove(); fishes[i]=spawn(o.lane,Math.sign(o.v)); } });
   raf=requestAnimationFrame(idle); }
 let phase='idle', ukiPos={x:50,y:50};
 function line(x,y){ q('[data-ln]').setAttribute('d',`M50 110 Q ${(50+x)/2} ${y-20} ${x} ${y}`); }
@@ -133,19 +133,10 @@ async function cast(){
   await sleep(300); ring();
   // 狙われたたい焼きが餌に寄る
   const tgt=chooser(); tgt.busy=true; tgt.e.classList.add('go');
-  const p=S.chance(bet,tgt.f.pay), bite=Math.random()<p;
   await swim(tgt,aim.x-(tgt.v>0?6:-6),aim.y,Math.max(14,Math.abs(tgt.v)*1.6));
-  let fc=tgt;
-  if(!bite){
-    // 食いつかない：大物は餌を見てそっぽを向き、横からアジが食う
-    msg(`${tgt.f.pay}は見ただけ…`); await sleep(500);
-    tgt.e.classList.remove('go'); tgt.busy=false;
-    const side=aim.x<50?-12:112, aji=spawn(LANES.indexOf(aim.y),side<0?1:-1,side); aji.f=FISH[0]; aji.e.querySelector('img').src=IMG(FISH[0].img); aji.e.querySelector('img').style.width=FISH[0].sz+'cqmin'; aji.e.querySelector('b').textContent=FISH[0].pay;
-    aji.busy=true; fishes.push(aji); chanceTag();
-    await swim(aji,aim.x-(side<0?6:-6),aim.y,40); fc=aji;
-  }
+  const fc=tgt; // 寄ってきたたい焼きは必ず食いつく
   bait.remove();
-  // ウキが小さく揺れてから沈む：0.8秒以内に押す
+  // ウキが小さく揺れてから沈む：1秒以内に押す
   let ok=false, why='';
   const nibs=1+ri(2);
   for(let i=0;i<nibs;i++){ await sleep(260+Math.random()*420); u.classList.remove('nib'); void u.offsetWidth; u.classList.add('nib'); Snd.tone(900,.03,'square',.02); }
@@ -156,14 +147,14 @@ async function cast(){
   q('.now')?.remove();
   fc.e.style.visibility='hidden';
   if(phase!=='hooked'){ phase='idle'; why='合わせが遅れて逃げられた'; }
-  else { Snd.reach(); ok=await fight(fc.f); why=ok?'':'張りを保てずに逃げられた'; }
+  else { Snd.reach(); const r=await fight(fc.f,bet); ok=r==='ok'; why=r==='snap'?'糸が切れた':ok?'':'張りを保てずに逃げられた'; }
   phase='idle'; held=false;
   const u2=q('[data-u]'); u2.className='uki'; u2.style.top='104%'; line(50,110);
   // 釣ったたい焼きは池からいなくなる。逃げたたい焼きは流れにもどる
   const i=fishes.indexOf(fc);
   if(ok){ fc.e.remove(); fishes.splice(i,1); if(fishes.filter(o=>o.lane===fc.lane).length<2) fishes.push(spawn(fc.lane,fc.lane%2?-1:1)); }
   else { fc.e.style.visibility=''; fc.e.classList.remove('go'); fc.busy=false; }
-  fishes=fishes.filter(o=>o.lane!=null); chanceTag();
+  fishes=fishes.filter(o=>o.lane!=null); 
   let pay=0,g=0,fish=null;
   if(ok){ const f=fc.f; fish=[f.n,f.img]; pay=f.pay; g=pay>=2000?2:pay>=400?1:0;
     TI.S.pend.res={pay}; TI.save();
@@ -176,24 +167,29 @@ async function cast(){
   TI.result(st,{pay,again:()=>{ q('.card')?.remove(); crs.draw(); }});
 }
 function ring(){ q('.pond').insertAdjacentHTML('beforeend',`<div class="ring" style="left:${ukiPos.x}%;top:${ukiPos.y}%"></div>`); setTimeout(()=>q('.ring')?.remove(),1000); }
-function fight(fc){
+function fight(fc,bet){
   return new Promise(res=>{
+    const z=S.zone(bet), need=S.need(fc.pay), pull=S.puller(fc.pay);
     let x=S.START, zt=0, el=0, last=clock(), lastTick=0;
-    btn('巻く（押す・離す）',false); msg('押すと張る、離すとゆるむ。緑の中に3秒',true);
+    drawZone(bet);
+    btn('巻く（押す・離す）',false); msg(`押すと張る、離すとゆるむ。緑の中に${need}秒`,true);
     const u=q('[data-u]'); u.className='uki';
     const f=h(`<img class="catch pull" src="${IMG('t14')}" style="left:${ukiPos.x}%;top:${ukiPos.y+8}%;width:${fc.sz+8}cqmin">`); q('.pond').appendChild(f);
     const step=()=>{
-      if(!st.isConnected){ res(false); return; }
+      if(!st.isConnected){ res('gone'); return; }
       const now=clock(), dt=Math.min(.05,(now-last)/1000); last=now; el+=dt;
-      x=S.tension(x,held,dt); if(S.inZone(x)) zt+=dt;
-      const b=q('[data-b]'); b.style.width=x+'%'; b.className='bar'+(x>S.HI?' hi':x<S.LO?' lo':'');
-      q('[data-t]').textContent=Math.max(0,S.FIGHT-el).toFixed(1)+'秒'; q('[data-zt]').textContent=`緑の中 ${Math.min(zt,S.NEED).toFixed(1)} / ${S.NEED.toFixed(1)}秒`;
-      // 魚は張りが強いほど手前に寄ってくる
-      const ty=ukiPos.y+8+(100-ukiPos.y)*Math.min(1,zt/S.NEED)*.6; f.style.top=ty+'%'; line(ukiPos.x,ty-6);
-      q('[data-ln]').setAttribute('stroke',x>S.HI?'#ff6b8b':x<S.LO?'#9ad0ff':'#fff');
-      if(el-lastTick>.2){ lastTick=el; Snd.tone(S.inZone(x)?660:330,.04,'square',.02); }
-      if(zt>=S.NEED){ f.remove(); res(true); return; }
-      if(el>=S.FIGHT){ f.classList.remove('pull'); f.animate([{opacity:1},{opacity:0,transform:'translate(-50%,0)'}],{duration:500,fill:'forwards'}); setTimeout(()=>f.remove(),500); res(false); return; }
+      const pw=pull(el);
+      x=S.tension(x,held,dt,pw); if(S.inZone(x,z)) zt+=dt;
+      const b=q('[data-b]'); b.style.width=x+'%'; b.className='bar'+(x>z[1]?' hi':x<z[0]?' lo':'');
+      q('[data-t]').textContent=Math.max(0,S.FIGHT-el).toFixed(1)+'秒'; q('[data-zt]').textContent=`緑の中 ${Math.min(zt,need).toFixed(1)} / ${need.toFixed(1)}秒`;
+      // 魚は張りを保った分だけ手前に寄り、引くほうへ横に振れる
+      const ty=ukiPos.y+8+(100-ukiPos.y)*Math.min(1,zt/need)*.6, tx=Math.max(8,Math.min(92,ukiPos.x+pw*.12));
+      f.style.top=ty+'%'; f.style.left=tx+'%'; line(tx,ty-6);
+      q('[data-ln]').setAttribute('stroke',x>z[1]?'#ff6b8b':x<z[0]?'#9ad0ff':'#fff');
+      if(el-lastTick>.2){ lastTick=el; Snd.tone(S.inZone(x,z)?660:330,.04,'square',.02); }
+      if(zt>=need){ f.remove(); res('ok'); return; }
+      const lost=x>=100?'snap':el>=S.FIGHT?'slip':null;
+      if(lost){ f.classList.remove('pull'); f.animate([{opacity:1},{opacity:0,transform:'translate(-50%,0)'}],{duration:500,fill:'forwards'}); setTimeout(()=>f.remove(),500); res(lost); return; }
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);

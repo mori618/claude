@@ -10,8 +10,9 @@ for(const v of V.S11.V){ eq(V.S11.err(v,V.S11.ideal(v)),0); }
 eq(V.S11.tol(50),10); eq(V.S11.tol(200),100); assert(V.S11.ok(-30,100)); assert(!V.S11.ok(31,100));
 eq(V.S11.err(4,3.5+0.025),10); // 初速4で25ミリ秒遅れると10cm行きすぎ
 // S41：張力
-eq(V.S41.tension(50,true,1),80); eq(V.S41.tension(50,false,1),30); eq(V.S41.tension(95,true,1),100);
-assert(V.S41.inZone(35)&&V.S41.inZone(65)&&!V.S41.inZone(66));
+eq(V.S41.tension(50,true,1),90); eq(V.S41.tension(50,false,1),20); eq(V.S41.tension(95,true,1),100); eq(V.S41.tension(50,false,1,40),60);
+{ const z1=V.S41.zone(100), z4=V.S41.zone(400); assert(z1[1]-z1[0]<z4[1]-z4[0]); assert(V.S41.inZone(50,z1)&&!V.S41.inZone(z4[1]+1,z4)); }
+assert(V.S41.need(2000)>V.S41.need(50)); assert(V.S41.PULL.every((v,i,a)=>!i||v>a[i-1]));
 // L03：全設定で還元96%（リプレイ除く）
 for(const id of ['L03','L04','L05','L06']) for(const [k,t] of Object.entries(V.LTABLE[id])){ const m=[0,2,4,8,40,100]; const sum=t.reduce((a,c,i)=>a+c*m[i],0); eq(Math.round(sum/(10000-t[0])*1000)/1000,0.96); }
 eq(V.lDraw(V.LTABLE.L03.std,0),'rep'); eq(V.lDraw(V.LTABLE.L03.std,1499),'rep'); eq(V.lDraw(V.LTABLE.L03.std,1500),'x2'); eq(V.lDraw(V.LTABLE.L03.std,2499),'x100'); eq(V.lDraw(V.LTABLE.L03.std,2500),null);
