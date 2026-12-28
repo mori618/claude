@@ -1,116 +1,71 @@
-/* C09 緑のゼロ（統合仕様書2.3 第07章）
-   0〜36の円盤。赤か黒（18/37で2倍）か、番号1つ（1/37で36倍、0も選べる）に1口だけ賭ける。
-   掛け金は100あんこ（10枚）単位、上限5,000あんこ（500枚）。勝ったら、勝ち分だけを1/2で倍にする延長を1回選べる。 */
+/* C09 緑のゼロ（2026-12-28 作り直し）
+   数字の台にチップを好きなだけ置いて、自分で円盤を回す。円盤は大きく見せ、おそくなってから数字を1つずつ越える所が見どころ。
+   賭けられるもの（赤・黒・番号）と倍率は logic/v2.js の C09 のまま。合計は1回5,000まで */
 (function(){
-const C=V2.C09, ID='C09', CAP=C.CAP*10;
-let st,busy=false,cc=null,pick='r';
+const C=V2.C09, SE=CT.SE, CAP=C.CAP*10, N=37, SEG=360/N, RW=290;
+const isCol=k=>k==='r'||k==='k', COL={r:'#c8102e',k:'#1a1a22',g:'#1f8a56'};
 v2css('c09Css',`
-.c09 .felt{display:flex;flex-direction:column;align-items:center;padding:6px 8px 8px;gap:6px}
-.c09 .dealer{position:absolute;right:6px;top:6px;width:clamp(36px,12cqw,52px);z-index:2;filter:drop-shadow(0 3px 2px #0008)}
-.c09 .wheelBox{position:relative;width:min(82cqw,calc(100cqh - 200px));min-width:120px;aspect-ratio:1;flex:none}
-.c09 .wheelBox::before{content:"";position:absolute;left:50%;top:-4px;z-index:4;width:0;height:0;margin-left:-8px;border:8px solid transparent;border-top:12px solid #ffd23f;filter:drop-shadow(0 2px 1px #000a)}
-.c09 svg.wh{width:100%;height:100%;transition:transform 3.2s cubic-bezier(.15,.6,.2,1)}
-.c09 svg.wh text{font-family:"Dela Gothic One";font-size:5.4px;fill:#fff;text-anchor:middle}
-.c09 .runner{position:absolute;left:50%;top:50%;width:13%;margin:-6.5% 0 0 -6.5%;z-index:3;transform:translateY(-300%);filter:drop-shadow(0 2px 2px #000a)}
-.c09 .hub{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffd23f,#8a5a08);box-shadow:0 0 0 3px #3a1a00;display:flex;align-items:center;justify-content:center;z-index:2}
-.c09 .hub b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(18px,7cqw,28px);color:#fff;-webkit-text-stroke:2px #3a1a00}
-.c09 .hub b.r{color:#ff6b7b}.c09 .hub b.g{color:#7fe0a6}
-.c09 .hist{margin-top:auto}.c09 .hist:empty+.picks{margin-top:auto}
-.c09 .picks{width:100%;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px}
-.c09 .picks button{height:44px;border:none;border-radius:12px;font-family:"Dela Gothic One";font-size:15px;color:#fff;box-shadow:0 3px 0 #0008;opacity:.6}
-.c09 .picks button small{display:block;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:10px;opacity:.9}
-.c09 .picks .r{background:linear-gradient(180deg,#e8304a,#9a0a1e)}.c09 .picks .k{background:linear-gradient(180deg,#3a3a4a,#111)}.c09 .picks .n{background:linear-gradient(180deg,#2fa86c,#11573a)}
-.c09 .picks button.on{opacity:1;box-shadow:0 0 0 3px var(--gold),0 3px 0 #0008}
-.c09 .nums{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:10px}
-.c09 .nums button{height:34px;border:none;border-radius:8px;font-family:"Dela Gothic One";font-size:13px;color:#fff}
-.c09 .nums .r{background:#c8102e}.c09 .nums .k{background:#222}.c09 .nums .g{background:#2fa86c;grid-column:span 6}
+.c09 .rl{position:relative;width:100%;flex:1;min-height:0;display:flex;flex-direction:column;gap:7px}
+.c09 .wbox{position:relative;width:calc(100% + 12px);margin:-8px -6px 0;flex:1;min-height:96px;overflow:hidden;touch-action:none}
+.c09 .rwh{position:absolute;left:50%;top:14px;width:${RW*2}px;height:${RW*2}px;margin-left:${-RW}px;will-change:transform}
+.c09 .rwh text{font-family:"Dela Gothic One";font-size:21px;fill:#fff;text-anchor:middle}
+.c09 .rwh .mk{display:none}.c09 .rwh .mk.on{display:inline}
+.c09 .rwh .hit{stroke:#ffd23f;stroke-width:4}
+.c09 .ball{position:absolute;left:50%;top:52px;width:34px;height:34px;margin-left:-17px;z-index:3;filter:drop-shadow(0 3px 2px #000a)}
+.c09 .ball img{width:100%;display:block}
+.c09 .hist.runs{height:88px;padding:5px}
+.c09 .hist .hcol i{width:17px;height:17px;font-size:9px}.c09 .hist .hcol em{font-size:13px}
+.c09 .hist:empty{display:block;background:none}
+.c09.spin .hist{display:none}
+.c09 .mat{display:grid;grid-template-columns:repeat(10,1fr);grid-auto-rows:32px;gap:3px;width:100%;flex:none}
+.c09 .mat button,.c09 .cols button{position:relative;border:2px solid #ffffff38;border-radius:7px;color:#fff;font-family:"Dela Gothic One";font-size:15px;line-height:1;padding:0;min-width:0}
+.c09 .mat .r,.c09 .cols .r{background:#c8102e}.c09 .mat .k,.c09 .cols .k{background:#1a1a22}.c09 .mat .g{background:#1f8a56;grid-row:span 4}
+.c09 .mat .on,.c09 .cols .on{border-color:var(--gold)}
+.c09 .mat .won,.c09 .cols .won{box-shadow:0 0 0 3px var(--gold);z-index:2}
+.c09 .mat .on1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+.c09 .mat .on1 .bcChip{--c:28px}.c09 .mat .on1 img{display:none}.c09 .mat .on1 .bcChip::before{inset:9%}
+.c09 .mat .on1 b{position:absolute;font-weight:400;font-size:10px;color:#3a1a00;letter-spacing:-.5px}
+.c09 .cols{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;flex:none}
+.c09 .cols button{height:42px;font-size:16px;text-align:left;padding-left:12px}.c09 .cols small{font-size:12px;margin-left:5px}
+.c09 .cols .on small{display:none}
+.c09 .cols .on1{position:absolute;right:10px;top:0;bottom:4px;display:flex;align-items:flex-end;gap:5px}.c09 .cols .on1 b{font-weight:400;font-size:15px;line-height:28px}
+.c09 .dealer{display:none}
+.c09 .rwh .dl{fill:#0a3a22}
+@media (min-height:720px){.c09 .hist.runs{height:116px}.c09 .mat{grid-auto-rows:36px}.c09 .cols button{height:46px}}
+@media (max-height:600px){.c09 .hist.runs{height:66px;padding:4px}.c09 .hist .hcol{gap:1px}.c09 .hist .hcol i{width:13px;height:13px;font-size:7px}.c09 .hist .hcol em{font-size:11px;margin:0}.c09 .mat{grid-auto-rows:25px}.c09 .mat button{font-size:12px}.c09 .cols button{height:34px}.c09 .cols .on1{bottom:1px}.c09 .rl{gap:4px}.c09 .wbox{min-height:74px}}
 `);
-const q=x=>st.querySelector(x);
-function msg(t,hl){ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); }
-function wheelSVG(){
-  const n=37, seg=360/n; let p='';
-  C.ORDER.forEach((v,i)=>{ const a0=(i*seg-90-seg/2)*Math.PI/180, a1=((i+1)*seg-90-seg/2)*Math.PI/180, R=48, r=29;
-    const pt=(a,rr)=>`${50+rr*Math.cos(a)},${50+rr*Math.sin(a)}`;
-    const col=C.col(v)==='g'?'#2fa86c':C.col(v)==='r'?'#c8102e':'#1a1a22';
-    p+=`<path d="M${pt(a0,r)} L${pt(a0,R)} A${R} ${R} 0 0 1 ${pt(a1,R)} L${pt(a1,r)} A${r} ${r} 0 0 0 ${pt(a0,r)}" fill="${col}" stroke="#d8b04a" stroke-width=".4"/>`;
-    // 番号は半径の向きに立てて書く（横に並べると隣とくっつくため）
-    p+=`<text transform="rotate(${i*seg} 50 50) translate(50 ${50-39.5}) rotate(-90)" dominant-baseline="central">${v}</text>`; });
-  return `<svg class="wh" data-wh viewBox="0 0 100 100"><circle cx="50" cy="50" r="49.5" fill="#5a3a08"/>${p}</svg>`;
-}
-function render(){
-  st.innerHTML='';
-  const m=h(`<div class="machine c09">
-    ${cabinet('t-casino',`<div class="screen"><div class="felt"><div class="ring"></div>
-      <img class="dealer" src="${IMG('t30')}">
-      <div class="wheelBox">${wheelSVG()}<div class="hub"><b data-res>?</b></div><img class="runner" data-run src="${IMG('t00')}"></div>
-      <div class="hist runs" data-hist></div>
-      <div class="picks"><button class="r" data-p="r">赤<small>18/37で2倍</small></button><button class="k" data-p="k">黒<small>18/37で2倍</small></button><button class="n" data-p="n">番号 <span data-nv></span><small>1/37で36倍</small></button></div>
-    </div></div>`)}
-    <div class="msg" data-msg></div>
-  </div>`);
-  // ほかのカジノ台と同じく、入れたあんこを掛け金にして、終わったら0に戻す（12-23 森さん「毎回あんこ入れて遊ぶ」）
-  cc=creditCtl({id:ID,step:100,max:CAP,go:'決定',onHow:()=>{},onGo:()=>{ if(!busy) play(); },onDraw:()=>draw()});
-  m.prepend(cc.credit); m.append(cc.ctl,cc.ctl2);
-  st.appendChild(m);
-  q('.picks').onclick=e=>{ const b=e.target.closest('[data-p]'); if(!b||busy) return; Snd.click(); if(b.dataset.p==='n') return numPick(); pick=b.dataset.p; draw(); };
-  q('[data-how]').onclick=()=>howTo('緑のゼロ',`0〜36の円盤をたい焼きが走り、止まった区画で決まります。0は緑。<br>賭けは1回に<b>1口だけ</b>。<b>赤か黒</b>なら18/37で総払出2倍、<b>番号1つ</b>なら1/37で36倍（0も選べます）。<br>掛け金は100あんこ（10枚）単位で、上限は5,000あんこ。<br>勝った回だけ、<b>勝ち分だけで延長</b>を1回選べます。0を除く36区画の奇数か偶数を当てれば勝ち分が2倍、外れれば勝ち分は0で元の掛け金は戻ります。`);
-  drawHist(); cc.draw();
-}
-function drawHist(){ const e=q('[data-hist]'); if(e) e.innerHTML=histHtml(histGet(ID),{key:n=>C.col(n),cls:n=>C.col(n),cell:n=>n}); }
-let num=17;
-function numPick(){
-  const a=$('#ask'); a.innerHTML='';
-  const d=h(`<div class="dlg"><h2>番号を選ぶ</h2><div class="c09"><div class="nums">${[0,...Array.from({length:36},(_,i)=>i+1)].map(n=>`<button class="${C.col(n)}" data-n="${n}">${n}</button>`).join('')}</div><div class="btns"><button class="pill dark">とじる</button></div></div>`);
-  d.querySelector('.nums').onclick=e=>{ const b=e.target.closest('[data-n]'); if(!b) return; Snd.click(); num=+b.dataset.n; pick='n'; a.classList.remove('show'); draw(); };
-  d.querySelector('.pill').onclick=()=>a.classList.remove('show');
-  a.appendChild(d); a.classList.add('show');
-}
-function draw(){
-  if(!st||!cc) return; const amt=cc.get();
-  q('.picks').querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===pick)); q('[data-nv]').textContent=num;
-  const col=pick!=='n';
-  if(!busy) msg(amt>0?`${col?(pick==='r'?'赤':'黒'):num+'番'}が当たれば ${fmt(col?amt*2:amt*36)}`:'あんこを入れて 決定');
-}
-async function play(){
-  if(!(cc.get()>0)) return;
-  const pk=pick==='n'?num:pick, bet=cc.take();
-  if(!TI.begin(ID,bet)){ cc.after(bet); msg('あんこが足りないよ'); return; }
-  busy=true; cc.settle(); cc.lock(true); cc.go(null,true);
-  const n=C.spin(), payout=C.pay(bet,pk,n); TI.S.pend.res={pay:payout,n}; histPush(ID,n);
-  msg('たい焼きが走る…'); q('[data-res]').textContent='?'; q('[data-res]').className='';
-  // 円盤を回し、たい焼きが止まった区画の上に来るように
-  const idx=C.ORDER.indexOf(n), seg=360/37, wh=q('[data-wh]');
-  const cur=+(wh.dataset.r||0), target=cur+360*4+(360-((cur%360)+idx*seg)%360);
-  wh.style.transform=`rotate(${target}deg)`; wh.dataset.r=target;
-  const run=q('[data-run]'); const t0=performance.now();
-  await new Promise(r=>{ const f=()=>{ const t=Math.min(1,(performance.now()-t0)/3200), a=(1-Math.pow(1-t,3))*360*6-90, R=st.querySelector('.wheelBox').clientWidth*.39;
-    run.style.transform=`translate(${Math.cos(a*Math.PI/180)*R}px,${Math.sin(a*Math.PI/180)*R}px) rotate(${a+90}deg)`; if(t<1&&st.isConnected) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); });
-  Snd.drum(6); await sleep(450); if(!st.isConnected) return;
-  const rb=q('[data-res]'); rb.textContent=n; rb.className=C.col(n); drawHist();
-  TI.finish(ID,bet,payout,{});
-  let fin=payout;
-  if(payout>bet){ celebrate(payout,bet,q('.wheelBox')); msg(`${n}　当たり！ 総払出 ${fmt(payout)}`,true); await sleep(900); fin=await extend(bet,payout); }
-  else { Snd.lose(); msg(`${n}${n===0?'（緑）':''}　はずれ`); await sleep(1300); }
-  if(!st.isConnected) return;
-  busy=false; cc.lock(false);
-  TI.result(st,{pay:fin,again:()=>{ cc.draw(); }});
-}
-async function extend(bet,payout){
-  const net=payout-bet;
-  const v=await ask({title:'勝ち分だけで延長',face:'t30',body:`1〜36の奇数か偶数を当てれば ${fmt(bet+net*2)}
-外れれば ${fmt(bet)}
-見送れば ${fmt(payout)}`,
-    buttons:[{label:'奇数に延長',value:1},{label:'偶数に延長',value:0},{label:`見送る ${fmt(payout)}`,value:-1,cls:'dark'}]});
-  if(v===-1||!st.isConnected) return payout;
-  const r=1+ri(36), win=(r%2)===v; const fin=V2.extend(bet,payout,win);
-  q('[data-res]').textContent=r; q('[data-res]').className=C.col(r); Snd.drum(5); await sleep(500);
-  TI.adjust(ID,fin-payout);
-  if(win){ celebrate(fin,bet,q('.wheelBox')); msg(`${r}　延長成功 ${fmt(fin)}`,true); } else { Snd.lose(); msg(`${r}　延長は外れ。${fmt(fin)}で確定`); }
-  await sleep(700); return fin;
-}
-TI.add({id:ID,no:'C09',area:'C',name:'緑のゼロ',img:'t30',sec:12,kind:'luck',prices:[100,CAP],maxPay:'36倍',
-  mount(s){ st=s; busy=false; render(); },
-  unmount(){ busy=false; },
-  busy:()=>busy,
-});
+function wheel(){ const c=RW, R=RW-6, r=RW-86; let p='';
+  C.ORDER.forEach((v,i)=>{ const a0=((i-.5)*SEG-90)*Math.PI/180, a1=((i+.5)*SEG-90)*Math.PI/180, pt=(a,q)=>`${(c+q*Math.cos(a)).toFixed(2)},${(c+q*Math.sin(a)).toFixed(2)}`;
+    p+=`<path data-p="${v}" d="M${pt(a0,r)} L${pt(a0,R)} A${R} ${R} 0 0 1 ${pt(a1,R)} L${pt(a1,r)} A${r} ${r} 0 0 0 ${pt(a0,r)}" fill="${COL[C.col(v)]}" stroke="#d8b04a" stroke-width="1.6"/><g transform="rotate(${i*SEG} ${c} ${c})"><text x="${c}" y="29">${v}</text><circle class="mk" data-m="${v}" cx="${c}" cy="76" r="8" fill="#ffd23f" stroke="#4a1a00" stroke-width="2"/></g>`; });
+  return `<svg class="rwh" data-wh viewBox="0 0 ${RW*2} ${RW*2}"><circle cx="${c}" cy="${c}" r="${RW}" fill="#7a4e10"/>${p}<circle cx="${c}" cy="${c}" r="${r}" fill="#5a3408"/><circle cx="${c}" cy="${c}" r="${r-10}" fill="#7a4e10"/></svg>`; }
+let pos=0; // いま真上にある区画（0〜37、小数あり）
+const setPos=(g,x)=>{ pos=x; g.q('[data-wh]').style.transform=`rotate(${-(x*SEG)}deg)`; };
+const marks=g=>g.q('[data-wh]').querySelectorAll('.mk').forEach(e=>e.classList.toggle('on',(g.bets[e.dataset.m]||0)>0));
+const total=b=>Object.values(b).reduce((a,x)=>a+x,0);
+CT.table({id:'C09',name:'緑のゼロ',img:'t30',sec:10,maxPay:'36倍',cap:CAP,ride:8000,go:'回す',spots:true,canRide:b=>Object.keys(b).length===1&&isCol(Object.keys(b)[0]),
+  hist:{key:n=>C.col(n),cls:n=>C.col(n),cell:n=>n},
+  how:`円盤がどの数字で止まるかに賭けます。下でチップを選んで、数字や赤・黒をタップすると置けます。何か所に置いてもかまいません。<br><br><b>赤・黒</b>は2倍、<b>数字</b>は36倍。0は緑で、赤にも黒にも入りません。<br><br>「回す」か、円盤を指で横にはじくと回ります。止まる数字は回す前に決まっていて、回し方では変わりません。<br>1回に賭けられるのは合計${fmt(CAP)}まで。赤か黒だけに賭けて勝ったら、もらった分を同じ色に全部賭けられます（${fmt(8000)}まで）。`,
+  scene:()=>`<div class="rl"><div class="wbox" data-wb>${wheel()}<div class="ball" data-ball><img src="${IMG('t00')}"></div></div>${HIST({})}<div class="mat">${[0,...Array.from({length:36},(_,i)=>i+1)].map(n=>`<button class="${C.col(n)}" data-s="${n}">${n}<span class="on1"></span></button>`).join('')}</div><div class="cols"><button class="r" data-s="r">赤<small>2倍</small><span class="on1"></span></button><button class="k" data-s="k">黒<small>2倍</small><span class="on1"></span></button></div></div>`,
+  pile(g,e,n){ const w=e.querySelector('.on1'), num=!isCol(e.dataset.s); w.innerHTML=''; if(n<=0) return; if(num){ const v=[1000,500,100].find(c=>n>=c)||100; w.innerHTML=CT.chipHtml(v)+`<b>${n>=10000?Math.floor(n/1000)+'k':n>=1000?n/1000+'k':n}</b>`; w.firstChild.classList.add('bcPile'); } else w.append(CT.pileEl(n),h(`<b>${fmt(n)}</b>`)); },
+  placed(g,b){ marks(g); g.msg(Object.keys(b).length>1?`合計 ${fmt(total(b))}`:''); },
+  idle(g){ g.q('.machine').classList.remove('spin'); g.q('[data-wh]').querySelectorAll('.hit').forEach(e=>e.classList.remove('hit')); ready(g); marks(g); setPos(g,pos); },
+  done(g){ g.q('.machine').classList.remove('spin'); },
+  async round(g,bet){
+    const n=C.spin(), idx=C.ORDER.indexOf(n), b=g.bets, win=Object.keys(b).filter(k=>C.pay(b[k],isCol(k)?k:+k,n)>0), pay=win.reduce((a,k)=>a+C.pay(b[k],isCol(k)?k:+k,n),0);
+    g.hold(pay); g.histPush(n); marks(g); g.q('.machine').classList.add('spin');
+    const a=((pos%N)+N)%N, D=N*1+((idx-a)%N+N)%N+(((idx-a)%N+N)%N<14?N:0), ball=g.q('[data-ball]');
+    // 賭けた数字のそばを、おそくなってから通るときは少し長く
+    const near=Object.keys(b).some(k=>!isCol(k)&&(()=>{ const d=((idx-C.ORDER.indexOf(+k))%N+N)%N; return d<=4; })()), T=near?2900:2300; let last=Math.round(a);
+    if(!await g.run(T,k=>{ const u=1-Math.pow(1-k,2.7), x0=a+D*u, sp=D*2.7*Math.pow(1-k,1.7)/(T/1000);
+      // おそくなるほど、仕切りに引っかかって1つずつ進む
+      const i=Math.floor(x0+.5), f=x0-i, m=Math.max(0,Math.min(1,1-sp/16)), e=Math.sign(f)*Math.pow(Math.abs(f)*2,1+m*3.2)/2, x=k>=1?a+D:i+e; setPos(g,x);
+      const lift=Math.pow(Math.abs(e)*2,1.6)*(3+m*13); ball.style.transform=`translateY(${-lift}px) rotate(${e*50}deg)`;
+      if(i!==last){ last=i; if(sp<40||i%3===0){ SE.dice(.08+.24*m); if(m>.35) Snd.tone(520,.03,'triangle',.05); } } })) return;
+    setPos(g,idx); ball.style.transform='none'; SE.turn(); g.q(`[data-p="${n}"]`).classList.add('hit');
+    for(const k of [n,C.col(n)]) g.spot(k)?.classList.add('won');
+    if(!await g.wait(260)) return;
+    return {pay,win,said:`${n}　${{r:'赤',k:'黒',g:'緑'}[C.col(n)]}${pay>0&&pay<=bet?`　${fmt(pay)}戻る`:''}`};
+  }});
+function ready(g){ g.st.querySelectorAll('.mat .won,.cols .won').forEach(e=>e.classList.remove('won')); const w=g.q('[data-wb]'); let x0=null;
+  w.onpointerdown=e=>{ if(g.busy) return; x0=e.clientX; }; w.onpointerup=e=>{ if(x0===null) return; const d=e.clientX-x0; x0=null; if(Math.abs(d)>28) g.go(); }; w.onpointercancel=()=>{ x0=null; }; }
 })();

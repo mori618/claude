@@ -3,10 +3,10 @@
    引き方と払い方は logic/baccarat.js のまま。結果は配る前に決めて保存するので、めくり方では変わらない。
    勝った回は、勝ち分をのせたまま同じ場所にもう1回賭けられる（前の「勝ち分だけで延長」の窓の代わり） */
 (function(){
-const ID='C07', CAP=1000, RIDE=8000, CHIPS=[100,500,1000];
+const ID='C07', CAP=1000, RIDE=8000, CHIPS=CT.CHIPS;
 const NM={p:'プレイヤー',b:'バンカー',t:'同点'}, RATE={p:'2倍',b:'1.95倍',t:'10倍'};
 const HISTO={key:v=>v,cls:v=>v,tie:v=>v==='t'};
-const CHIP={100:'t00',500:'t07',1000:'t29',5000:'t03'};
+const {noise,SE,chipHtml,pileEl,rectOf,fly,cheer}=CT; // チップ・音・チップの動きは ctable.js
 v2css('c07Css',`
 .c07 .felt{gap:8px;padding:8px 6px 6px}
 .c07 .dealer{left:50%;right:auto;top:2px;width:44px;margin-left:-22px}
@@ -34,26 +34,7 @@ v2css('c07Css',`
 .c07 .spot .on1{display:flex;align-items:flex-end;justify-content:center;gap:5px;position:absolute;left:0;right:0;bottom:6px;pointer-events:none}
 .c07 .spot .on1 b{font-weight:400;font-size:clamp(13px,4.7cqw,17px);color:#fff;line-height:1.6}
 .c07 .spot.t .on1{gap:2px}.c07 .spot.t .on1 b{font-size:clamp(11px,3.8cqw,13px);line-height:2}
-.bcPile{position:relative;width:28px;height:28px;flex:none}
-.bcPile .bcChip{position:absolute;left:0;--c:28px}
-.bcChip{--c:52px;--k:#e07a10;position:relative;display:flex;align-items:center;justify-content:center;width:var(--c);height:var(--c);border-radius:50%;flex:none;
-  background:repeating-conic-gradient(from -11deg,#fff6e2 0 22deg,var(--k) 22deg 60deg);box-shadow:0 0 0 1px #0007,0 2px 0 1px #0007}
-.bcChip.c500{--k:#d8456f}.bcChip.c1000{--k:#4d8a12}.bcChip.c5000{--k:#3a3140}
-.bcChip::before{content:"";position:absolute;inset:14%;border-radius:50%;background:#fff6e2;box-shadow:0 0 0 1px #0004}
-.bcChip img{position:relative;width:58%}
-.c07 .bcCtl{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none;margin-top:auto;height:68px}
-.c07 .tray{display:flex;align-items:center;justify-content:space-between;gap:2px}
-.c07 .tray button{position:relative;flex:1;height:100%;border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:"Dela Gothic One";font-size:12px;line-height:1;color:#e8c9b0}
-.c07 .tray button .bcChip{--c:44px;opacity:.6}
-.c07 .tray button.sel{color:#fff}.c07 .tray button.sel .bcChip{opacity:1;box-shadow:0 0 0 1px #0007,0 0 0 4px var(--gold)}
-.c07 .tray button:disabled{opacity:.3}
-.c07 .bcCtl .big{border:none;border-radius:16px;font-family:"Dela Gothic One";font-size:clamp(15px,4.8vw,20px);line-height:1.2;white-space:nowrap;background:#ffb81c;color:#4a1a00;padding:0 4px}
-.c07 .bcCtl .big small{display:block;font-size:15px}
-.c07 .bcCtl .big.ride{background:#3a1d4a;color:#fff}.c07 .bcCtl .big.ride small{color:var(--gold)}
-.c07 .bcCtl .big:active{transform:translateY(2px)}
-.c07 .bcCtl .big:disabled{opacity:.4;pointer-events:none}
 .c07.busy .bcCtl{opacity:.35;pointer-events:none}
-.bcFly{position:fixed;z-index:39;pointer-events:none;margin:0}
 /* 大きい札をめくる面 */
 .c07{position:relative}
 .bcPeel{position:absolute;left:-10px;right:-10px;bottom:-8px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 10px 0;touch-action:none;background:linear-gradient(#0a2417e6,#0a2417e6);border-radius:16px 16px 0 0;animation:endIn .12s}
@@ -65,25 +46,9 @@ v2css('c07Css',`
 .bcPeel .cand i.out{opacity:.13;transform:scale(.72)}
 .bcPeel canvas{flex:none;transform-origin:0 0;will-change:transform}
 .bcPeel .tip{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:800;font-size:13px;color:#ffe9d6;pointer-events:none;text-shadow:0 1px 2px #000}
-@media (max-height:700px){.c07 .bcCtl{height:58px}.c07 .tray button .bcChip{--c:38px}.c07 .hist.runs{height:120px}.c07 .spot{height:74px}}
+@media (max-height:700px){.c07 .hist.runs{height:120px}.c07 .spot{height:74px}}
 @media (max-height:600px){.c07 .hist.runs{height:92px}.c07 .hcol i{width:17px;height:17px}.c07 .hcol em{font-size:13px}.c07 .felt{gap:5px;padding-top:5px}.c07 .spot{height:66px}}
 `);
-
-/* ===== 音（チップ・札） ===== */
-function noise(d,f,vol,q=1,when=0){ if(!Snd.on||!Snd.ctx) return; const c=Snd.ctx,t=c.currentTime+when,n=Math.max(1,Math.floor(c.sampleRate*d)),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);
-  for(let i=0;i<n;i++) a[i]=(Math.random()*2-1)*(1-i/n); const s=c.createBufferSource(),l=c.createBiquadFilter(),g=c.createGain(); s.buffer=b; l.type='bandpass'; l.frequency.value=f; l.Q.value=q; g.gain.value=vol; s.connect(l).connect(g).connect(c.destination); s.start(t); }
-const SE={ chip(){ noise(.03,4200,.5,2); noise(.04,3100,.35,2,.035); }, card(){ noise(.09,2200,.22,.7); }, turn(){ noise(.05,1500,.4,.8); Snd.tone(210,.05,'triangle',.05); },
-  peel(){ noise(.05,3200,.1,.6); }, beat(){ Snd.tone(74,.11,'sine',.22); Snd.tone(62,.12,'sine',.16,.13); } };
-
-/* ===== チップ ===== */
-const chipHtml=v=>`<i class="bcChip c${v}"><img src="${IMG(CHIP[v])}"></i>`;
-function pileEl(n){ const a=[]; let r=n; for(const v of [5000,1000,500,100]) while(r>=v&&a.length<12){ a.push(v); r-=v; } if(!a.length) a.push(100);
-  const el=h(`<div class="bcPile">${a.map(chipHtml).join('')}</div>`); [...el.children].forEach((c,i)=>c.style.bottom=i*4+'px'); return el; }
-const rectOf=e=>e.getBoundingClientRect();
-// チップの山を a から b へ飛ばす
-async function fly(n,a,b,ms){ const A=rectOf(a), B=rectOf(b), el=pileEl(n); el.classList.add('bcFly'); el.style.left=A.left+A.width/2-14+'px'; el.style.top=A.top+A.height/2-14+'px'; document.body.appendChild(el);
-  const dx=B.left+B.width/2-A.left-A.width/2, dy=B.top+B.height/2-A.top-A.height/2;
-  await el.animate([{transform:'none'},{transform:`translate(${dx*.5}px,${dy*.5-18}px)`,offset:.5},{transform:`translate(${dx}px,${dy}px)`}],{duration:ms,easing:'ease-in-out'}).finished.catch(()=>{}); el.remove(); }
 
 /* ===== 札の絵（めくる大きい札。隅に数字を書かず、たい焼きの数で見せる） ===== */
 const pic={}; const load=k=>pic[k]||(pic[k]=new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=IMG(k); }));
@@ -212,11 +177,6 @@ async function place(k){
   side=k; TI.S.last.bcSide=k; setAnko(TI.S.hand-add); creditSet(ID,v+add); draw(); SE.chip();
   const p=spotEl(k).querySelector('.bcPile'); p.lastElementChild.animate([{transform:'translateY(-26px)'},{transform:'none'}],{duration:130,easing:'ease-in'});
 }
-// 当たりの大きさは、最初に置いた額の何倍になったかで決める（のせて勝ち続けるほど派手になる）。札が出るので文字の帯は出さない
-function cheer(m,el){ const c=centerOf(el);
-  if(m>=10){ Snd.big(); flash('#ffd23f'); shake(true); party(2500); burst(c.x,c.y,26); rain(50); }
-  else if(m>=3){ Snd.win(); flash(); shake(); burst(c.x,c.y,16); }
-  else { Snd.coin(); burst(c.x,c.y,7); } }
 /* 1回の勝負。n=0 なら置いたチップで、n>0 なら手持ちからその額を同じ場所に置いて配る。ride は勝ち分をのせた回 */
 async function play(n,ride){
   if(busy) return;
@@ -276,6 +236,4 @@ TI.add({id:ID,no:ID,area:'C',name:'たい焼きバカラ',img:'t30',sec:8,kind:'
   unmount(){ busy=false; tok++; fx&&fx.remove(); fx=null; document.querySelectorAll('.bcFly').forEach(e=>e.remove()); },
   busy:()=>busy,
 });
-// 並びは今までどおり C06 と C08 の間
-{ const a=TI.machines, i=a.findIndex(m=>m.id==='C08'); if(i>=0) a.splice(i,0,a.pop()); }
 })();
