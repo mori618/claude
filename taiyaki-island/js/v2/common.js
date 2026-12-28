@@ -30,7 +30,7 @@ async function showGrade(paper,g,label){
   const p=centerOf(paper); burst(p.x,p.y,g?20:8);
   await sleep(g?1700:1000); w.remove();
 }
-/* 中型・カジノの「今確保できる額／成功時／失敗時」を並べて聞く */
+/* カジノの「今確保できる額／成功時／失敗時」を並べて聞く */
 function askRisk(title,rows,buttons){
   return ask({title,face:'t28',body:rows.map(r=>`${r[0]}　${r[1]}`).join('\n'),buttons});
 }
@@ -65,8 +65,6 @@ function refundCredit(){ const c=TI.S.cr; if(!c||!(c.v>0)) { TI.S.cr=null; retur
 /* o={id,step,max,fixed(1回の額が決まっている台),go:'焼く',onGo(bet),onHow,goal(bet)→文字}
    返り値: {credit,ctl,ctl2,lock(b),go(label,dis),get(),take(),settle(),after(bet)}
    ゲームが終わると入れたあんこは0。毎回入れてから遊ぶ（2026-12-23 森さん） */
-/* 1回の額が決まっている港町の台：上に「1回 N」を出すだけ */
-function fixedCredit(price){ const el=h(`<div class="credit fixed"><small>1回</small><b>${fmt(price)}</b></div>`); return {el,get:()=>price,lock(){}}; }
 function creditCtl(o){
   const step=o.step||100, max=o.max||1000;
   const credit=h(`<div class="credit ${o.fixed?'fixed':''}"><small>${o.fixed?'1回':'入れたあんこ'}</small><b data-cr>0</b></div>`);

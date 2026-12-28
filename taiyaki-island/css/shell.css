@@ -1,5 +1,4 @@
 /* たい焼きアイランド 島のしくみ（地図・財布・記録帳・結果） 統合仕様書2.3 第01・02章 */
-.t-port{--c1:#2f7fd0;--c2:#1a4f96;--c3:#0b2552;--rim:#7a5a12;--glow:90,170,255}
 .t-pier{--c1:#2bb3b0;--c2:#16807e;--c3:#0a3d40;--rim:#7a5a12;--glow:70,230,220}
 .t-jp{--c1:#e0a020;--c2:#a86a08;--c3:#4a2a02;--rim:#9a2a10;--glow:255,200,60}
 body[data-area=M] #bg{background:radial-gradient(circle at 50% 25%,rgba(80,160,255,.32),transparent 60%),radial-gradient(circle at 10% 90%,rgba(255,170,40,.2),transparent 50%),#081a33}

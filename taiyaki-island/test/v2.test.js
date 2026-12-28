@@ -12,21 +12,6 @@ eq(V.S11.err(4,3.5+0.025),10); // 初速4で25ミリ秒遅れると10cm行きす
 // S41：張力
 eq(V.S41.tension(50,true,1),80); eq(V.S41.tension(50,false,1),30); eq(V.S41.tension(95,true,1),100);
 assert(V.S41.inZone(35)&&V.S41.inZone(65)&&!V.S41.inZone(66));
-// 中型の率
-eq(V.mPay('M01',500,8),420); eq(V.mPay('M01',100,5),300); eq(V.mPay('M01',500,4),240); eq(V.mPay('M01',150,3),180);
-// M01：全港めぐりは灯台→朝市→離島の燃料4だけ。追い風で全港期限内の組合せが必ずある
-for(let k=0;k<200;k++){ const b=V.M01.boxes(rnd); eq(b.length,6); for(let p=0;p<3;p++) eq(b.filter(x=>x.port===p).length,2);
-  const L=b.filter(x=>x.port===0&&x.dl>=1), A=b.filter(x=>x.port===1&&x.dl>=2), Rr=b.filter(x=>x.port===2&&x.dl>=4);
-  assert(L.length&&A.length&&Rr.length); const best=[L[0],A[0],Rr[0]];
-  assert(V.M01.canSail(best)); eq(V.M01.scoreSail(best,false).pt,8); }
-{ const bs=[{port:0,dl:1},{port:1,dl:2},{port:2,dl:4}];
-  eq(V.M01.plan(bs).fuel,4); eq(V.M01.scoreSail(bs,true).fuel,5); eq(V.M01.scoreSail(bs,true).pt,7); // 向かい風で離島に1遅れ
-  eq(V.M01.scoreSell(bs),5);
-  assert(!V.M01.canSail([{port:0,dl:5},{port:2,dl:5},{port:1,dl:5}])); // 1+3+2=6は選べない
-  const tight=[{port:1,dl:2},{port:1,dl:2},{port:2,dl:4}]; // 2+0+2=4、向かい風で5
-  eq(V.M01.scoreSail(tight,true).lost,false);
-  const full=[{port:2,dl:5},{port:1,dl:5},{port:1,dl:5}]; eq(V.M01.plan(full).fuel,5); // 3+2+0
-  eq(V.M01.scoreSail([{port:2,dl:5},{port:1,dl:5},{port:0,dl:5}],true).lost,true); }
 // P01：中央 6→7→8→8、受け口 1→2→3→2、初回3投は中央に工事なし
 { seed=7; const s=V.P01.fresh(rnd); eq(s.cols[2].length,6); eq(s.cols[2][0],'p');
   const lefts=[]; for(let k=0;k<3;k++){ assert(s.next.kouji!==2); lefts.push(s.next.left); V.P01.throwAt(s,2,rnd); }

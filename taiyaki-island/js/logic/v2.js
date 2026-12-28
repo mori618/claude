@@ -1,5 +1,5 @@
 /* たい焼きアイランド 統合仕様書2.3 の数字ときまり（画面を持たない。node でテストする）
-   S11 ぴたり駅長 / S41 夕なぎ釣り堀 / M01 夜明けの鮮魚便 / P01 真珠の入り江 / L03 海底探査艇 / C09 緑のゼロ / J10 メダル中央駅 */
+   S11 ぴたり駅長 / S41 夕なぎ釣り堀 / P01 真珠の入り江 / L03 海底探査艇 / C09 緑のゼロ / J10 メダル中央駅 */
 (function(root){
 const R=Math.random;
 const ri=(n,rnd=R)=>Math.floor(rnd()*n);
@@ -33,46 +33,6 @@ const S41={PAY:[250,500,1250],
   // 張力を dt 秒すすめる
   tension(x,held,dt){ return Math.max(0,Math.min(100,x+(held?this.UP:-this.DOWN)*dt)); },
   inZone(x){ return x>=this.LO&&x<=this.HI; },
-};
-
-/* ===== 中型（第04章） ===== */
-const MRATE={M01:[0,20,40,60,80,100,110,120,140]};
-// 港町の台は1回300で遊ぶ（2026-12-27）。ミニゲーム台は入れた額で配当を変えない（12-23 森さん）ので、得点ごとの払い出しは決まった数（300に率を掛けた数）にする
-const MPRICE=300, MPRICES=[MPRICE];
-function mPay(id,bet,pt){ const r=MRATE[id]; return Math.floor(MPRICE*r[Math.max(0,Math.min(r.length-1,pt))]/100); }
-
-/* M01 夜明けの鮮魚便。港は灯台(0)・朝市(1)・離島(2)。燃料5、帰りは不要 */
-const M01={PORTS:['灯台','朝市','離島'],FUEL:5,
-  D0:[1,2,3], // 出港地から
-  DD:[[0,1,3],[1,0,2],[3,2,0]], // 港の間
-  // 6箱。各港2箱、期限は燃料消費量1〜5。追い風なら全港を期限内に回れる組合せ（灯台1・朝市2・離島4）を必ず1つ入れる
-  boxes(rnd=R){
-    const b=[];
-    const must=[1+ri(5,rnd), 2+ri(4,rnd), 4+ri(2,rnd)]; // 灯台≧1、朝市≧2、離島≧4
-    for(let p=0;p<3;p++){ b.push({port:p,dl:must[p]}); b.push({port:p,dl:1+ri(5,rnd)}); }
-    for(let i=b.length-1;i>0;i--){ const j=ri(i+1,rnd); [b[i],b[j]]=[b[j],b[i]]; }
-    return b.map((x,i)=>({...x,id:i}));
-  },
-  leg(from,to){ return from<0?this.D0[to]:this.DD[from][to]; },
-  // 選んだ順の箱で航路を計算。head: 最終航路が向かい風か
-  plan(bs,head=false){
-    let f=0, at=-1; const arr=[];
-    bs.forEach((b,i)=>{ let d=this.leg(at,b.port); if(i===bs.length-1&&head&&d>0) d+=1; f+=d; at=b.port; arr.push(f); });
-    return {fuel:f,arr};
-  },
-  // 追い風のままで燃料が足りるか（足りない航路は選べない）
-  canSail(bs){ return bs.length===3&&this.plan(bs,false).fuel<=this.FUEL; },
-  // 2箱納品後に終える：3箱目を現地で1点で売る
-  scoreSell(bs){ const p=this.plan(bs.slice(0,2)); return bs.slice(0,2).reduce((s,b,i)=>s+(p.arr[i]<=b.dl?2:1),0)+1; },
-  // 3箱目まで航海。燃料が足りなければ3箱目とボーナスだけ失う
-  scoreSail(bs,head){
-    const p=this.plan(bs,head); let s=0;
-    for(let i=0;i<2;i++) s+=p.arr[i]<=bs[i].dl?2:1;
-    if(p.fuel>this.FUEL) return {pt:s,lost:true,arr:p.arr,fuel:p.fuel};
-    s+=p.arr[2]<=bs[2].dl?2:1;
-    if(new Set(bs.map(b=>b.port)).size===3) s+=2;
-    return {pt:s,lost:false,arr:p.arr,fuel:p.fuel};
-  },
 };
 
 /* ===== プッシャー（第05章） ===== */
@@ -176,6 +136,6 @@ const J={COST:10,JP0:500,
   J10ex(win){ return win?250:0; },
 };
 
-const api={SPAY,grade,GRADE,sPay,S11,S41,MRATE,MPRICE,MPRICES,mPay,M01,P01,LSYM,LKEYS,LMUL,LTABLE,LPRICES,LINES,lDraw,lGrid,C09,extend,J};
+const api={SPAY,grade,GRADE,sPay,S11,S41,P01,LSYM,LKEYS,LMUL,LTABLE,LPRICES,LINES,lDraw,lGrid,C09,extend,J};
 if(typeof module!=='undefined') module.exports=api; else root.V2=api;
 })(this);
