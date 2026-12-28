@@ -115,7 +115,7 @@ function renderIsland(tab){
   if(typeof refundCredit==='function') refundCredit();
   TI.cur?.unmount?.(); TI.cur=null; TI.area=null; document.body.dataset.area=''; document.body.dataset.view='map';
   $('#nav').style.display='none'; $('#homeBtn').style.visibility='hidden';
-  const st=$('#stage'); st.innerHTML='';
+  const st=$('#stage'); st.innerHTML=''; topUp();
   if(tab==='fav') return renderFav(st);
   const ms=TI.machines.filter(pass);
   const wrap=h(`<div id="island">
@@ -268,6 +268,14 @@ function openShop(){
   a.appendChild(d); a.classList.add('show');
 }
 
+/* ===== 確認用ページだけ：手持ちが1,000,000より少なければ1,000,000にする（12-28 森さん「確認ページ あんこ少ない」） =====
+   開いたときと島へ戻ったときに呼ぶ。公開したアドレスでは何もしない。?anko=N で額を決めて開いたときも足さない */
+const TOPUP=1000000;
+function topUp(){
+  if(!/^preview-/.test(location.hostname||'')||new URLSearchParams(location.search).get('anko')) return;
+  if(TI.S.hand<TOPUP) setAnko(TOPUP,false);
+}
+
 /* ===== 起動 ===== */
 function boot(){
   TI.load();
@@ -311,6 +319,7 @@ function boot(){
     TI.finish(p.id,p.bet,r?r.pay:0,{skill:r?undefined:false});
     // あんこ0で遊べる台で、もらえるあんこもなかったときは知らせない（失うものがないので）
     if(!(m&&!(m.prices||[]).length&&!(r&&r.pay))) setTimeout(()=>ask({title:'前回の続き',face:'t28',body:`${m?m.name:'前の台'}は途中で閉じられました。\n${r?`保存してあった結果で精算しました（払出 ${fmt(r.pay)}）`:'最後まで遊ばれなかったので、不成功として精算しました'}`,buttons:[{label:'OK',value:1}]}),400); }
+  topUp();
   const q=new URLSearchParams(location.search);
   // 確認用ページだけ：?anko=N で手持ちを置きかえて試せる（本番のドメインでは効かない）
   if(q.get('anko')&&/^(preview-|localhost)/.test(location.hostname)){ const n=+q.get('anko'); if(n>=0&&n<=1e7){ TI.S.hand=Math.floor(n); TI.save(); setAnko(TI.S.hand,false); } }

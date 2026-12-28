@@ -1,12 +1,12 @@
 // 島の財布（統合仕様書2.3 第01・02・09章の受け入れ例）
 const fs=require('fs'), vm=require('vm'), assert=require('assert');
-function boot(store={}){
+function boot(store={},host,search=''){
   const ls={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}};
-  const ctx={localStorage:ls,location:{search:''},document:{querySelector:()=>null,createElement:()=>({content:{}})},
+  const ctx={localStorage:ls,location:{search,hostname:host},document:{querySelector:()=>null,createElement:()=>({content:{}})},
     performance:{now:()=>0},requestAnimationFrame:()=>{},setTimeout,addEventListener:()=>{},window:{},console,Math,JSON,Date,Number,URLSearchParams,Promise};
   vm.createContext(ctx);
   const src=fs.readFileSync(__dirname+'/../js/core.js','utf8')+'\n'+fs.readFileSync(__dirname+'/../js/shell.js','utf8')
-    +'\n;globalThis.__={TI,W,pay,gain,setAnko,drawWallet};';
+    +'\n;globalThis.__={TI,W,pay,gain,setAnko,drawWallet,topUp};';
   vm.runInContext(src.replace(/function drawWallet\(\)\{/,'function drawWallet(){return;'),ctx);
   ctx.__.TI.load(); return {...ctx.__,store};
 }
@@ -33,4 +33,10 @@ assert(!Object.keys(g4.store).some(k=>/taiyakiSlot/.test(k)));
 assert.strictEqual(g.TI.silverGold(94),'normal'); assert.strictEqual(g.TI.silverGold(95),'silver'); assert.strictEqual(g.TI.silverGold(99),'gold');
 // 収支帳は100件まで
 for(let i=0;i<120;i++){ g.TI.begin('S01',50); g.TI.finish('S01',50,0); } assert.strictEqual(g.TI.S.ledger.length,100);
+// 確認用のアドレスだけ、手持ちを1,000,000まで足す。公開したアドレスでは足さない
+for(const host of ['yurand.com','www.yurand.com','pokename-maker.pages.dev','mori618.github.io','xpreview-a.example','',undefined]){ const p=boot({},host); p.topUp(); assert.strictEqual(p.TI.S.hand,1300,`公開版で増えた ${host}`); }
+{ const host='preview-taiyaki-island.pokename-maker.pages.dev', p=boot({},host); p.TI.S.rec.x=5; p.TI.S.bank=70; p.TI.S.pend={id:'L07',bet:50}; p.setAnko(240); p.topUp();
+  assert.strictEqual(p.TI.S.hand,1000000); assert.strictEqual(p.TI.S.rec.x,5); assert.strictEqual(p.TI.S.bank,70); assert.strictEqual(p.TI.S.pend.bet,50);
+  p.setAnko(1500000); p.topUp(); assert.strictEqual(p.TI.S.hand,1500000,'多いときは減らさない');
+  const n=boot({},host,'?m=C05&anko=640'); n.setAnko(640); n.topUp(); assert.strictEqual(n.TI.S.hand,640); }
 console.log('wallet ok');
