@@ -2,6 +2,41 @@
    P01と同じ共通盤面（5列×8段、受け口は連続3列が1→2→3→2と動く、工事1列）。見た目はP01の盤を土台に、台ごとの色と特殊物を重ねる。
    楽しさ：1投10あんこ。受け口と工事を見て落としどころを読み、特殊物を正面に落として「今受け取る」か「盤面に使う」かを選ぶ。 */
 (function(){
+// 盤の土台の見た目（P02〜P04で共通）
+v2css('p01Css',`
+.p01 .felt{display:flex;flex-direction:column;background:linear-gradient(180deg,#0f5a5a,#0a3d40 60%,#06282a)}
+.p01 .hud{flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 8px 2px;font-weight:800;font-size:clamp(10px,3.1cqw,12px);color:#cff7f2}
+.p01 .hud b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(12px,3.8cqw,15px);color:var(--gold)}
+.p01 .pr{display:inline-flex;gap:3px;vertical-align:-2px}.p01 .pr i{width:13px;height:13px;border-radius:50%;background:#ffffff22;box-shadow:inset 0 0 0 1px #ffffff55}.p01 .pr i.on{background:radial-gradient(circle at 35% 35%,#fff,#e8e0ff 50%,#b9a8e8);box-shadow:0 0 6px #fff}
+.p01 .chutes{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:2px 8px}
+.p01 .chutes button{height:clamp(30px,8.5cqh,40px);border:none;border-radius:10px;background:linear-gradient(180deg,#2a6a6a,#174444);box-shadow:inset 0 0 0 2px #3fa8a0;color:#cff7f2;font-family:"Dela Gothic One";font-size:12px}
+.p01 .chutes button.sel{background:linear-gradient(180deg,#fff1b8,#ffc23a);color:#5a1e00;box-shadow:0 0 0 2px #8a4b0f}
+.p01 .chutes button.land{box-shadow:inset 0 0 0 2px #3fa8a0,0 0 0 3px #fff,0 0 14px #fff}
+.p01 .chutes button.sel.land{box-shadow:0 0 0 3px #fff,0 0 14px #fff}
+.p01 .sweep{position:relative;flex:none;height:8px;margin:2px 10px 14px;border-radius:4px;background:#06282a;box-shadow:inset 0 0 0 1px #3fa8a0}
+.p01 .sweep i{position:absolute;top:-2px;width:16px;height:12px;margin-left:-8px;border-radius:4px;background:#ffd23f;box-shadow:0 0 6px #ffd23f}
+.p01 .sweep span{position:absolute;top:10px;font-weight:800;font-size:9px;color:#9fd8d0}
+.p01 .board{position:relative;flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:0 8px}
+.p01 .col{position:relative;display:grid;grid-template-rows:repeat(8,minmax(0,1fr));gap:2px;padding:3px;min-height:0;overflow:hidden;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#0a3d40,#0f5a5a);box-shadow:inset 0 0 0 1px #3fa8a055}
+.p01 .col.front{background:linear-gradient(180deg,#0a3d40,#1f7a5a);box-shadow:inset 0 0 0 2px #7fe0a6}
+.p01 .col.kouji{background:repeating-linear-gradient(135deg,#0a3d40 0 10px,#2a3030 10px 20px);box-shadow:inset 0 0 0 2px #ffb02a}
+.p01 .c{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
+.p01 .m,.p01 .p{height:100%;max-height:100%;max-width:100%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.p01 .m{background:radial-gradient(circle at 35% 30%,#fff6c8,#ffd23f 45%,#c98a12);box-shadow:inset 0 -2px 0 #8a5a08,0 1px 1px #0006}
+.p01 .m img{width:62%;max-height:62%;object-fit:contain;opacity:.55;filter:sepia(1) saturate(2)}
+.p01 .p{background:radial-gradient(circle at 35% 30%,#fff,#f0eaff 45%,#b9a8e8);box-shadow:0 0 8px #fff,inset 0 -2px 0 #8a7ab8}
+.p01 .p img{width:74%;max-height:74%;object-fit:contain}
+.p01 .c.new>div{animation:p01in .35s ease-out}
+@keyframes p01in{from{transform:translateY(-120%);opacity:0}}
+.p01 .edge{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:0 8px}
+.p01 .edge div{height:clamp(22px,6.5cqh,30px);border-radius:0 0 10px 10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(11px,3.4cqw,13px);color:#c8f0ea;background:#041a1c;box-shadow:inset 0 -3px 0 #000}
+.p01 .edge .rv{background:linear-gradient(180deg,#7fe0a6,#2fa86c);color:#0b3322;box-shadow:inset 0 -3px 0 #11573a}
+.p01 .edge .kj{background:repeating-linear-gradient(135deg,#ffd23f 0 6px,#2a2a2a 6px 12px);color:#fff;text-shadow:0 1px 2px #000}
+.p01 .next{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:2px 8px 6px;font-weight:800;font-size:11px;color:#c8f0ea;text-align:center}
+.p01 .next .on{color:#ffd23f}
+.p01 .fall{position:absolute;z-index:5;width:16%;aspect-ratio:1;transform:translate(-50%,0);pointer-events:none}
+.p01 .gain{position:absolute;z-index:6;transform:translate(-50%,-100%);font-family:"Dela Gothic One";font-size:16px;color:var(--gold);-webkit-text-stroke:2px #06282a;animation:pop .3s;pointer-events:none}
+`);
 v2css('pxCss',`
 .px .k,.px .t,.px .f{height:100%;max-height:100%;max-width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative}
 .px .k{border-radius:50%;background:radial-gradient(circle,#3a2a10 0 52%,#ffd23f 54% 66%,#b8860b 68% 72%,transparent 73%)}

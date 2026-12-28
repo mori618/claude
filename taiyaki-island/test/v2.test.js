@@ -12,17 +12,6 @@ eq(V.S11.err(4,3.5+0.025),10); // 初速4で25ミリ秒遅れると10cm行きす
 // S41：張力
 eq(V.S41.tension(50,true,1),80); eq(V.S41.tension(50,false,1),30); eq(V.S41.tension(95,true,1),100);
 assert(V.S41.inZone(35)&&V.S41.inZone(65)&&!V.S41.inZone(66));
-// P01：中央 6→7→8→8、受け口 1→2→3→2、初回3投は中央に工事なし
-{ seed=7; const s=V.P01.fresh(rnd); eq(s.cols[2].length,6); eq(s.cols[2][0],'p');
-  const lefts=[]; for(let k=0;k<3;k++){ assert(s.next.kouji!==2); lefts.push(s.next.left); V.P01.throwAt(s,2,rnd); }
-  eq(s.cols[2].length,8); lefts.push(s.next.left); assert.deepStrictEqual(lefts,[0,1,2,1]);
-  const before=s.cols[2].length; V.P01.throwAt(s,2,rnd); eq(before,8); eq(s.cols[2].length,8);
-  // 6投目は真珠
-  const s2=V.P01.fresh(rnd); for(let k=0;k<5;k++) V.P01.throwAt(s2,0,rnd); V.P01.throwAt(s2,4,rnd); eq(s2.cols[4][s2.cols[4].length-1],'p');
-  // 長く回しても盤面は8段を超えない
-  const s3=V.P01.fresh(rnd); for(let k=0;k<3000;k++){ V.P01.throwAt(s3,ri(5),rnd); if(s3.choice) V.P01.choose(s3,['take','left','right'][k%3]); for(const c of s3.cols) assert(c.length<=8); }
-  assert(s3.out>0); }
-function ri(n){ return Math.floor(rnd()*n); }
 // L03：全設定で還元96%（リプレイ除く）
 for(const id of ['L03','L04','L05','L06']) for(const [k,t] of Object.entries(V.LTABLE[id])){ const m=[0,2,4,8,40,100]; const sum=t.reduce((a,c,i)=>a+c*m[i],0); eq(Math.round(sum/(10000-t[0])*1000)/1000,0.96); }
 eq(V.lDraw(V.LTABLE.L03.std,0),'rep'); eq(V.lDraw(V.LTABLE.L03.std,1499),'rep'); eq(V.lDraw(V.LTABLE.L03.std,1500),'x2'); eq(V.lDraw(V.LTABLE.L03.std,2499),'x100'); eq(V.lDraw(V.LTABLE.L03.std,2500),null);
