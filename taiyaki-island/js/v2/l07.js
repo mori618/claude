@@ -56,6 +56,7 @@ v2css('l07Css',`
   background:radial-gradient(circle at 35% 28%,#ffc0b4 0 6%,#f0402e 34%,#b3121c 75%,#7a0812);box-shadow:0 5px 8px rgba(0,0,0,.55);transition:transform .26s cubic-bezier(.3,1.9,.5,1)}
 .m7 .lever.down .knob{transform:translateY(28px);transition:transform .05s ease-in}
 .m7 .lever.off .knob{filter:brightness(.55) saturate(.7)}
+@media (max-width:360px){.m7 .deck{gap:4px}.m7 .bet{gap:3px}.m7 .bet button{width:52px}.m7 .bet div{width:76px}.m7 .lever{width:84px}}
 `);
 /* 音。無印の「レバー」「止まる」「当たり」と同じ作りの音を、島の音のしくみで鳴らす */
 function noise(d,vol,hp){ if(!Snd.on||!Snd.ctx) return; const c=Snd.ctx, t=c.currentTime, n=c.sampleRate*d|0;
