@@ -88,18 +88,19 @@ async function fly(n,a,b,ms){ const A=rectOf(a), B=rectOf(b), el=pileEl(n); el.c
 /* ===== 札の絵（めくる大きい札。隅に数字を書かず、たい焼きの数で見せる） ===== */
 const pic={}; const load=k=>pic[k]||(pic[k]=new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=IMG(k); }));
 const SC=['#d9730a','#d8456f','#5a8a12','#7a3b10'];
-function sheet(W,H,d,f){ const c=document.createElement('canvas'); c.width=W*d; c.height=H*d; const x=c.getContext('2d'); x.scale(d,d); x.beginPath(); x.roundRect(0,0,W,H,W*.08); x.clip(); f(x); return c; }
+const rr=(x,a,b,w,hh,r)=>x.roundRect?x.roundRect(a,b,w,hh,r):x.rect(a,b,w,hh); // 古いiPhoneには角丸の命令がない
+function sheet(W,H,d,f){ const c=document.createElement('canvas'); c.width=W*d; c.height=H*d; const x=c.getContext('2d'); x.scale(d,d); x.beginPath(); rr(x,0,0,W,H,W*.08); x.clip(); f(x); return c; }
 function put(x,im,cx,cy,w,hh){ if(!im) return; const k=Math.min(w/im.width,hh/im.height); x.drawImage(im,cx-im.width*k/2,cy-im.height*k/2,im.width*k,im.height*k); }
 async function sheets(card,W,H,d){
   const pip=await load(SUITS[card.s].img), face=FACE_IMG[RANKS[card.r-1]], fi=face&&await load(face), t0=await load('t00');
   const front=no=>sheet(W,H,d,x=>{ x.fillStyle=face?'#ffe9bd':'#fffaf0'; x.fillRect(0,0,W,H);
     if(face){ x.strokeStyle=SC[card.s]; x.lineWidth=3; x.strokeRect(W*.1,H*.05,W*.8,H*.9); x.lineWidth=1.2; x.strokeRect(W*.135,H*.075,W*.73,H*.85); put(x,fi,W/2,H/2,W*.66,H*.6); put(x,pip,W*.24,H*.13,W*.17,W*.17); put(x,pip,W*.76,H*.87,W*.17,W*.17); }
     else for(const [px,py] of BC.PIP[card.r]) put(x,pip,W*px,H*py,W*(card.r===1?.56:.27),H*(card.r===1?.5:.17));
-    x.strokeStyle='#d9b06a'; x.lineWidth=3; x.beginPath(); x.roundRect(0,0,W,H,W*.08); x.stroke();
+    x.strokeStyle='#d9b06a'; x.lineWidth=3; x.beginPath(); rr(x,0,0,W,H,W*.08); x.stroke();
     if(no){ const t=RANKS[card.r-1]; const mid=card.r>1&&card.r<=10, ty=mid?H*.52:H*.17; x.font=`${W*(mid?.5:.34)}px "Dela Gothic One"`; x.textAlign='center'; x.textBaseline='middle'; x.lineWidth=W*(mid?.09:.055); x.lineJoin='round'; x.strokeStyle='#fffaf0'; x.fillStyle=SC[card.s]; x.strokeText(t,W/2,ty); x.fillText(t,W/2,ty); } });
   const back=sheet(W,H,d,x=>{ const g=x.createLinearGradient(0,0,W*.4,H); g.addColorStop(0,'#e0263f'); g.addColorStop(1,'#7a0c22'); x.fillStyle=g; x.fillRect(0,0,W,H);
-    x.strokeStyle='#ffd23f'; x.lineWidth=5; x.beginPath(); x.roundRect(0,0,W,H,W*.08); x.stroke(); x.lineWidth=1.5; x.beginPath(); x.roundRect(W*.08,W*.08,W*.84,H-W*.16,W*.05); x.stroke(); put(x,t0,W/2,H/2,W*.54,H*.4); });
-  const sd=document.createElement('canvas'); sd.width=(W+28)*d; sd.height=(H+28)*d; const sx=sd.getContext('2d'); sx.scale(d,d); sx.shadowColor='#000a'; sx.shadowBlur=9*d; sx.shadowOffsetY=3*d; sx.fillStyle='#000'; sx.beginPath(); sx.roundRect(14,14,W,H,W*.08); sx.fill();
+    x.strokeStyle='#ffd23f'; x.lineWidth=5; x.beginPath(); rr(x,0,0,W,H,W*.08); x.stroke(); x.lineWidth=1.5; x.beginPath(); rr(x,W*.08,W*.08,W*.84,H-W*.16,W*.05); x.stroke(); put(x,t0,W/2,H/2,W*.54,H*.4); });
+  const sd=document.createElement('canvas'); sd.width=(W+28)*d; sd.height=(H+28)*d; const sx=sd.getContext('2d'); sx.scale(d,d); sx.shadowColor='#000a'; sx.shadowBlur=9*d; sx.shadowOffsetY=3*d; sx.fillStyle='#000'; sx.beginPath(); rr(sx,14,14,W,H,W*.08); sx.fill();
   return {front:front(false),open:front(true),back,sd};
 }
 
@@ -112,7 +113,8 @@ function peel(card,o){ return new Promise(async done=>{
   const room=rectOf(box).height-12-18-8-rectOf(box.children[1]).height-8-34, H=Math.round(Math.min(330,room)), W=Math.round(H/1.42), R=Math.max(10,H*.06), P=14;
   const cv=h(`<canvas width="${(W+P*2)*d}" height="${(H+P*2)*d}" style="width:${W+P*2}px;height:${H+P*2}px;margin-top:-6px"></canvas>`); box.appendChild(cv);
   const learned=TI.S.last.bcPeel||0; if(learned<4) box.appendChild(h('<div class="tip">上へ引いてめくる</div>'));
-  const x=cv.getContext('2d'), S=await sheets(card,W,H,d); if(!box.isConnected) return done(false);
+  const x=cv.getContext('2d'), S=await sheets(card,W,H,d).catch(()=>null); if(!box.isConnected) return done(false);
+  if(!S){ box.remove(); return done(true); } // 絵が作れなければ、めくらずに開く
   // lift: つまんで持ち上げた長さ（0〜H）
   let lift=0, shown=false, over=false;
   function draw(L){
@@ -154,7 +156,7 @@ function peel(card,o){ return new Promise(async done=>{
   box.onpointerdown=e=>{ e.preventDefault(); if(over) return; try{ box.setPointerCapture(e.pointerId); }catch(_){} down=e.clientY; moved=0; t0=performance.now(); };
   box.onpointermove=e=>{ if(down===null||over) return; const dy=down-e.clientY; down=e.clientY; moved+=Math.abs(dy); lift=Math.max(REST,Math.min(H,lift+dy*1.35)); draw(lift); if(Math.abs(lift-lastS)>9){ lastS=lift; SE.peel(); } sync();
     if(seen()>=.7){ TI.S.last.bcPeel=Math.min(9,(TI.S.last.bcPeel||0)+1); open(120); } };
-  box.onpointerup=()=>{ if(down===null) return; down=null; if(moved<8&&performance.now()-t0<350) open(240); };
+  box.onpointerup=()=>{ if(down===null) return; down=null; if(moved<8&&performance.now()-t0<350){ TI.S.last.bcPeel=(TI.S.last.bcPeel||0)+.25; open(240); } };
   box.onpointercancel=()=>{ down=null; };
 }); }
 
