@@ -6,6 +6,7 @@ const HL=V2C.HL, SE=CT.SE;
 v2css('c04Css',`
 .c04 .now{display:flex;align-items:center;gap:10px;height:44px;flex:none;color:#fff;font-family:"Dela Gothic One";font-size:28px;line-height:1}
 .c04 .now[hidden]{display:flex;visibility:hidden}.c04 .now i{width:28px;align-self:flex-end;padding-bottom:7px}
+.c04 .now.long{font-size:clamp(20px,6.4cqw,26px);gap:7px}
 .c04 .now span{min-width:28px;font-size:15px;color:#e8c9b0}
 .c04 .now b{font-weight:400}.c04 .now.up b{color:var(--gold)}
 .c04 .sky{position:relative;width:100%;flex:1;min-height:200px;overflow:hidden;container-type:size;touch-action:none;--w:min(19cqw,25cqh)}
@@ -22,10 +23,10 @@ let g, tip=0;
 const sky=()=>g.q('[data-sky]');
 const dim=()=>{ const r=sky().getBoundingClientRect(), w=Math.min(r.width*.19,r.height*.25), c=w*1.42; return {W:r.width,H:r.height,w,c,top:v=>4+(r.height-c-8)*(13-v)/12,x:i=>6+i*(r.width-w-12)/3}; };
 const put=(e,x,y)=>{ e._x=x; e._y=y; e.style.transform=`translate(${x}px,${y}px)`; };
-const now=(v,w)=>{ const e=g.q('[data-now]'); e.hidden=v==null; if(v==null) return; e.querySelector('i').replaceChildren(...(v>0?[CT.pileEl(v)]:[])); e.querySelector('b').textContent=fmt(Math.floor(v)); e.querySelector('span').textContent=w?`${w}勝`:''; e.classList.toggle('up',w>0); };
+const now=(v,w)=>{ const e=g.q('[data-now]'); e.hidden=v==null; if(v==null) return; e.querySelector('i').replaceChildren(...(v>0?[CT.pileEl(v,5)]:[])); e.querySelector('b').textContent=fmt(Math.floor(v)); e.querySelector('span').textContent=w?`${w}勝`:''; e.classList.toggle('up',w>0); e.classList.toggle('long',v>=10000); };
 const SPAN=9; // これより札が残っている側に賭けたら、ためずにすぐ見せる
 g=CT.table({id:'C04',name:'たい焼きハイ＆ロー',img:'t30',sec:12,maxPay:'100倍',ride:0,go:'配る',
-  how:`次の札が、いまの札より<b>上</b>か<b>下</b>かを当てます。いちばん下がA、いちばん上がK。同じ数は出ません。<br><br>当たると、ボタンに出ている額に増えます。札の少ない側ほど大きく増えます。続けるか、受け取るかは毎回選べます。外れると0。<br>10勝するか、最初の額の100倍の手前まで来たら、そこで受け取りです。<br><br>伏せた札を指で上か下へはじいても選べます。1回に賭けられるのは${fmt(1000)}まで。1あんこ未満は切り捨てです。`,
+  how:`次の札が、いまの札より<b>上</b>か<b>下</b>かを当てます。いちばん下がA、いちばん上がK。同じ数は出ません。<br><br>当たると、ボタンに出ている額に増えます。札の少ない側ほど大きく増えます。続けるか、受け取るかは毎回選べます。外れると0。<br>10勝するか、最初の額の100倍の手前まで来たら、そこで受け取りです。<br><br>伏せた札を指で上か下へはじいても選べます。1回に賭けられるのは${fmt(10000)}まで。1あんこ未満は切り捨てです。`,
   scene:()=>`<div class="now" data-now hidden><i></i><b></b><span></span></div><div class="sky" data-sky><button class="ctSpot" data-s="x"></button></div>`,
   idle(g){ const s=sky(), sp=g.spot('x'); s.innerHTML=''; sp.hidden=false; s.appendChild(sp); now(null); },
   async round(g,bet){

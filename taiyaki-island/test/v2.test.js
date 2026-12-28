@@ -22,8 +22,6 @@ for(let k=0;k<300;k++){ for(const kind of [null,'rep','x2','x40','x100']){ const
 // C09：30枚を番号で的中 → 1,080枚、純増1,050。0にも賭けられる。色は2倍
 eq(V.C09.pay(30,17,17),1080); eq(V.C09.pay(30,0,0),1080); eq(V.C09.pay(10,'r',1),20); eq(V.C09.pay(10,'r',0),0); eq(V.C09.pay(10,'k',2),20);
 eq(V.C09.ORDER.length,37); eq(new Set(V.C09.ORDER).size,37);
-// 勝ち分だけで延長：C01で10→19なら 28 か 10
-eq(V.extend(10,19,true),28); eq(V.extend(10,19,false),10); eq(V.extend(10,10,true),10); eq(V.extend(500,30000,true),59500);
 // J10：区間の端
 const k=d=>V.J.J10(d).k; eq(k(0),'jp'); eq(k(9),'jp'); eq(k(10),'futsu'); eq(k(5009),'futsu'); eq(k(5010),'kyuko'); eq(k(5409),'kyuko'); eq(k(5410),'tokkyu'); eq(k(5429),'tokkyu'); eq(k(5430),'none'); eq(k(9999),'none');
 { let r=V.J.play('J10',500,10); eq(r.jpAfter,501); r=V.J.play('J10',501,9); eq(r.m,502); eq(r.jpAfter,500); }

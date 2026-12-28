@@ -2,7 +2,7 @@
    数字の台にチップを好きなだけ置いて、自分で円盤を回す。円盤は大きく見せ、おそくなってから数字を1つずつ越える所が見どころ。
    賭けられるもの（赤・黒・番号）と倍率は logic/v2.js の C09 のまま。合計は1回5,000まで */
 (function(){
-const C=V2.C09, SE=CT.SE, CAP=C.CAP*10, N=37, SEG=360/N, RW=290;
+const C=V2.C09, SE=CT.SE, CAP=50000, N=37, SEG=360/N, RW=290;
 const isCol=k=>k==='r'||k==='k', COL={r:'#c8102e',k:'#1a1a22',g:'#1f8a56'};
 v2css('c09Css',`
 .c09 .rl{position:relative;width:100%;flex:1;min-height:0;display:flex;flex-direction:column;gap:7px}
@@ -42,11 +42,11 @@ let pos=0; // いま真上にある区画（0〜37、小数あり）
 const setPos=(g,x)=>{ pos=x; g.q('[data-wh]').style.transform=`rotate(${-(x*SEG)}deg)`; };
 const marks=g=>g.q('[data-wh]').querySelectorAll('.mk').forEach(e=>e.classList.toggle('on',(g.bets[e.dataset.m]||0)>0));
 const total=b=>Object.values(b).reduce((a,x)=>a+x,0);
-CT.table({id:'C09',name:'緑のゼロ',img:'t30',sec:10,maxPay:'36倍',cap:CAP,ride:8000,go:'回す',spots:true,canRide:b=>Object.keys(b).length===1&&isCol(Object.keys(b)[0]),
+CT.table({id:'C09',name:'緑のゼロ',img:'t30',sec:10,maxPay:'36倍',cap:CAP,ride:80000,go:'回す',spots:true,canRide:b=>Object.keys(b).length===1&&isCol(Object.keys(b)[0]),
   hist:{key:n=>C.col(n),cls:n=>C.col(n),cell:n=>n},
-  how:`円盤がどの数字で止まるかに賭けます。下でチップを選んで、数字や赤・黒をタップすると置けます。何か所に置いてもかまいません。<br><br><b>赤・黒</b>は2倍、<b>数字</b>は36倍。0は緑で、赤にも黒にも入りません。<br><br>「回す」か、円盤を指で横にはじくと回ります。止まる数字は回す前に決まっていて、回し方では変わりません。<br>1回に賭けられるのは合計${fmt(CAP)}まで。赤か黒だけに賭けて勝ったら、もらった分を同じ色に全部賭けられます（${fmt(8000)}まで）。`,
+  how:`円盤がどの数字で止まるかに賭けます。下でチップを選んで、数字や赤・黒をタップすると置けます。何か所に置いてもかまいません。<br><br><b>赤・黒</b>は2倍、<b>数字</b>は36倍。0は緑で、赤にも黒にも入りません。<br><br>「回す」か、円盤を指で横にはじくと回ります。止まる数字は回す前に決まっていて、回し方では変わりません。<br>1回に賭けられるのは合計${fmt(CAP)}まで。赤か黒だけに賭けて勝ったら、もらった分を同じ色に全部賭けられます（${fmt(80000)}まで）。`,
   scene:()=>`<div class="rl"><div class="wbox" data-wb>${wheel()}<div class="ball" data-ball><img src="${IMG('t00')}"></div></div>${HIST({})}<div class="mat">${[0,...Array.from({length:36},(_,i)=>i+1)].map(n=>`<button class="${C.col(n)}" data-s="${n}">${n}<span class="on1"></span></button>`).join('')}</div><div class="cols"><button class="r" data-s="r">赤<small>2倍</small><span class="on1"></span></button><button class="k" data-s="k">黒<small>2倍</small><span class="on1"></span></button></div></div>`,
-  pile(g,e,n){ const w=e.querySelector('.on1'), num=!isCol(e.dataset.s); w.innerHTML=''; if(n<=0) return; if(num){ const v=[1000,500,100].find(c=>n>=c)||100; w.innerHTML=CT.chipHtml(v)+`<b>${n>=10000?Math.floor(n/1000)+'k':n>=1000?n/1000+'k':n}</b>`; w.firstChild.classList.add('bcPile'); } else w.append(CT.pileEl(n),h(`<b>${fmt(n)}</b>`)); },
+  pile(g,e,n){ const w=e.querySelector('.on1'), num=!isCol(e.dataset.s); w.innerHTML=''; if(n<=0) return; if(num){ const v=[10000,5000,1000].find(c=>n>=c)||1000; w.innerHTML=CT.chipHtml(v)+`<b>${n>=10000?n/10000+'万':n/1000+'千'}</b>`; w.firstChild.classList.add('bcPile'); } else w.append(CT.pileEl(n),h(`<b>${fmt(n)}</b>`)); },
   placed(g,b){ marks(g); g.msg(Object.keys(b).length>1?`合計 ${fmt(total(b))}`:''); },
   idle(g){ g.q('.machine').classList.remove('spin'); g.q('[data-wh]').querySelectorAll('.hit').forEach(e=>e.classList.remove('hit')); ready(g); marks(g); setPos(g,pos); },
   done(g){ g.q('.machine').classList.remove('spin'); },

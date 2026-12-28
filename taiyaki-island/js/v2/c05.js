@@ -17,8 +17,8 @@ v2css('c05Css',`
 const L10=['A',2,3,4,5,6,7,8,9,10], cnt=v=>v===10?4:1, C=v=>({s:0,r:v});
 // その札が来たら大将との勝負がどうなるか。続きがあるなら null
 const after=(P,D,v)=>{ const d=[...D,C(v)]; if(BJ.dealerHits(d)) return null; const m=BJ.settle(P,d).mult; return m>1?'w':m===1?'t':'l'; };
-CT.table({id:'C05',name:'大将のブラックジャック',img:'t03',sec:12,maxPay:'2.5倍',ride:4000,go:'配る',
-  how:`札の合計を<b>21</b>に近づけて、大将と勝負します。21をこえたら負け。J・Q・Kは10、Aは1か11の都合のいいほう。<br><br><b>もう1枚</b>で引き、<b>勝負</b>で止めます。<b>倍にして1枚</b>は、最初の2枚のときだけ、同じ額を足して1枚だけ引きます。<br>大将は17以上になるまで引きます。<br><br>真ん中の丸は、次の札の数です。自分の番は、消えている数が来ると21をこえます。大将の番は、金の数が来れば勝ち、緑は引き分け。<br><br>最初の2枚で21なら2.5倍、ふつうの勝ちは2倍、引き分けは戻ります。<br>1回に賭けられるのは${fmt(1000)}まで。勝ったら、もらった分を全部賭けられます（${fmt(4000)}まで）。`,
+CT.table({id:'C05',name:'大将のブラックジャック',img:'t03',sec:12,maxPay:'2.5倍',ride:40000,go:'配る',
+  how:`札の合計を<b>21</b>に近づけて、大将と勝負します。21をこえたら負け。J・Q・Kは10、Aは1か11の都合のいいほう。<br><br><b>もう1枚</b>で引き、<b>勝負</b>で止めます。<b>倍にして1枚</b>は、最初の2枚のときだけ、同じ額を足して1枚だけ引きます。<br>大将は17以上になるまで引きます。<br><br>真ん中の丸は、次の札の数です。自分の番は、消えている数が来ると21をこえます。大将の番は、金の数が来れば勝ち、緑は引き分け。<br><br>最初の2枚で21なら2.5倍、ふつうの勝ちは2倍、引き分けは戻ります。<br>1回に賭けられるのは${fmt(10000)}まで。勝ったら、もらった分を全部賭けられます（${fmt(40000)}まで）。`,
   scene:()=>`<div class="bjT"><div class="hd"><b class="tot" data-dt></b><div class="hand" data-dh></div></div><div class="mid"><div class="ctCand" data-cand></div><button class="ctSpot" data-s="x"></button></div><div class="hd"><b class="tot" data-pt></b><div class="hand" data-ph></div></div></div>`,
   idle(g){ for(const k of ['d','p']){ const e=g.q(`[data-${k}h]`), t=g.q(`[data-${k}t]`); e.innerHTML=''; e.className='hand'; t.textContent=''; t.className='tot'; } g.cand([]); },
   async round(g,bet){

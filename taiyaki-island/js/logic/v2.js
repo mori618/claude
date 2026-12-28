@@ -77,16 +77,13 @@ function lGrid(kind,rnd=R){
 }
 
 /* ===== カジノ（第07章） C09 ===== */
-const C09={CAP:500,ORDER:[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],
+const C09={ORDER:[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],
   RED:new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]),
   col(n){ return n===0?'g':this.RED.has(n)?'r':'k'; },
   // 10枚あたりの元手込み払出。色は20枚、番号は360枚
   pay(bet,pick,n){ if(pick==='r'||pick==='k') return this.col(n)===pick?bet*2:0; return pick===n?bet*36:0; },
   spin(rnd=R){ return this.ORDER[ri(37,rnd)]; },
 };
-// 勝ち分だけで延長（C04以外）：純増分だけを1/2で倍か0
-function extend(bet,payout,win){ const net=payout-bet; if(net<=0) return payout; return win?bet+net*2:bet; }
-
 /* ===== 大型JP（第08章） J10 ===== */
 const J={COST:10,JP0:500,
   // 抽選値 d（0〜9999）。0〜9 は共通JP
@@ -104,6 +101,6 @@ const J={COST:10,JP0:500,
   J10ex(win){ return win?250:0; },
 };
 
-const api={SPAY,grade,GRADE,sPay,S11,S41,LSYM,LKEYS,LMUL,LTABLE,LPRICES,LINES,lDraw,lGrid,C09,extend,J};
+const api={SPAY,grade,GRADE,sPay,S11,S41,LSYM,LKEYS,LMUL,LTABLE,LPRICES,LINES,lDraw,lGrid,C09,J};
 if(typeof module!=='undefined') module.exports=api; else root.V2=api;
 })(this);

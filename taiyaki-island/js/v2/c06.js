@@ -22,8 +22,8 @@ function reach(up,seen,n){ const S=new Set(); if(n>3) return null; const rest=DE
   (function f(i,k){ if(!k){ S.add(PK.evalHand(h)); return; } for(let j=i;j<=rest.length-k;j++){ h.push(rest[j]); f(j+1,k-1); h.pop(); } })(0,n); return S; }
 // 役を作っている札
 function makers(hand,r){ if(r<0) return []; if(r<=1||r===3||r===4||r===5) return [0,1,2,3,4]; const c={}; hand.forEach(x=>c[x.r]=(c[x.r]||0)+1); return hand.map((x,i)=>c[x.r]>1?i:-1).filter(i=>i>=0); }
-CT.table({id:'C06',name:'たい焼きポーカー',img:'t30',sec:12,maxPay:'250倍',ride:2000,go:'配る',
-  how:`5枚の札で役を作ります。<b>捨てる札</b>を選んで（指でなぞると、まとめて選べます）、1回だけ取りかえます。<br>来た札は伏せてあります。なぞるか「めくる」で開きます。開くたびに、もう届かない役が表から消えます。<br><br>上の表の役ができれば、賭けた分がその倍になります。いちばん上の役だけ。Jより上のペアは、賭けた分が戻ります。<br><br>迷ったら「おすすめ」で、よく知られた選び方の札が選ばれます。<br>1回に賭けられるのは${fmt(1000)}まで。勝ったら、もらった分を全部賭けられます（${fmt(2000)}まで）。`,
+CT.table({id:'C06',name:'たい焼きポーカー',img:'t30',sec:12,maxPay:'250倍',ride:20000,go:'配る',
+  how:`5枚の札で役を作ります。<b>捨てる札</b>を選んで（指でなぞると、まとめて選べます）、1回だけ取りかえます。<br>来た札は伏せてあります。なぞるか「めくる」で開きます。開くたびに、もう届かない役が表から消えます。<br><br>上の表の役ができれば、賭けた分がその倍になります。いちばん上の役だけ。Jより上のペアは、賭けた分が戻ります。<br><br>迷ったら「おすすめ」で、よく知られた選び方の札が選ばれます。<br>1回に賭けられるのは${fmt(10000)}まで。勝ったら、もらった分を全部賭けられます（${fmt(20000)}まで）。`,
   scene:()=>`<div class="pkT"><div class="pay" data-pay>${PK.PAY.map((p,i)=>`<span data-i="${i}">${NAME[i]}<b>${p[1]}倍</b></span>`).join('')}</div><button class="ctSpot" data-s="x"></button><div class="five" data-f></div></div>`,
   idle(g){ g.q('[data-f]').innerHTML='<div class="none"></div>'.repeat(5); g.q('[data-pay]').querySelectorAll('span').forEach(e=>e.className=''); },
   async round(g,bet){

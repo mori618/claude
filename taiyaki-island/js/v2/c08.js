@@ -53,8 +53,8 @@ async function toss(faces,T,v0,onStop){
     while(stop<3&&t>=T[stop]-.02){ SE.dice(.3); onStop&&onStop(stop); stop++; } });
 }
 const side=(w,r)=>{ const e=g.q(`[data-${w}]`); e.querySelector('b').textContent=r==null?'':V2C.ccName(r); return e; };
-g=CT.table({id:'C08',name:'大将のチンチロ',img:'t03',sec:10,maxPay:'1.9倍',ride:8000,go:'勝負',
-  how:`大将のあとに、自分でさいころを3つ丼へ投げます。大将より強い役なら1.9倍、同じなら戻ります。役が出なければ、3回まで投げられます。<br><br>強い順に、<b>ピンゾロ</b>（1が3つ）、<b>ゾロ目</b>（大きいほど強い）、<b>シゴロ</b>（4・5・6）、<b>2つそろったときの残りの目</b>（6から1）、<b>目なし</b>、<b>ヒフミ</b>（1・2・3）。<br><br>さいころが2つ止まると、3つ目の目が並びます。金は勝ち、緑は引き分け、白は投げ直しです。<br><br>指で上へはじくか「投げる」で投げます。目は投げる前に決まっていて、投げ方では変わりません。<br>1回に賭けられるのは${fmt(1000)}まで。勝ったら、もらった分を全部賭けられます（${fmt(8000)}まで）。`,
+g=CT.table({id:'C08',name:'大将のチンチロ',img:'t03',sec:10,maxPay:'1.9倍',ride:80000,go:'勝負',
+  how:`大将のあとに、自分でさいころを3つ丼へ投げます。大将より強い役なら1.9倍、同じなら戻ります。役が出なければ、3回まで投げられます。<br><br>強い順に、<b>ピンゾロ</b>（1が3つ）、<b>ゾロ目</b>（大きいほど強い）、<b>シゴロ</b>（4・5・6）、<b>2つそろったときの残りの目</b>（6から1）、<b>目なし</b>、<b>ヒフミ</b>（1・2・3）。<br><br>さいころが2つ止まると、3つ目の目が並びます。金は勝ち、緑は引き分け、白は投げ直しです。<br><br>指で上へはじくか「投げる」で投げます。目は投げる前に決まっていて、投げ方では変わりません。<br>1回に賭けられるのは${fmt(10000)}まで。勝ったら、もらった分を全部賭けられます（${fmt(80000)}まで）。`,
   scene:()=>`<div class="ccT"><div class="vs"><div data-boss>大将<b></b></div><div data-me>あなた<b></b></div></div><div class="bowlBox" data-bowl></div><div class="mid"><div class="ctCand" data-cand></div><button class="ctSpot" data-s="x"></button></div></div>`,
   idle(){ side('boss').className=''; side('me').className=''; g.cand([]); setup(); },
   async round(g,bet){

@@ -3,7 +3,7 @@
    引き方と払い方は logic/baccarat.js のまま。結果は配る前に決めて保存するので、めくり方では変わらない。
    勝った回は、勝ち分をのせたまま同じ場所にもう1回賭けられる（前の「勝ち分だけで延長」の窓の代わり） */
 (function(){
-const ID='C07', CAP=1000, RIDE=8000, CHIPS=CT.CHIPS;
+const ID='C07', CAP=10000, RIDE=80000, CHIPS=CT.CHIPS, MIN=CT.MIN;
 const NM={p:'プレイヤー',b:'バンカー',t:'同点'}, RATE={p:'2倍',b:'1.95倍',t:'10倍'};
 const HISTO={key:v=>v,cls:v=>v,tie:v=>v==='t'};
 const {noise,SE,chipHtml,pileEl,rectOf,fly,cheer}=CT; // チップ・音・チップの動きは ctable.js
@@ -33,6 +33,7 @@ v2css('c07Css',`
 .c07 .spot:active{transform:translateY(2px)}
 .c07 .spot .on1{display:flex;align-items:flex-end;justify-content:center;gap:5px;position:absolute;left:0;right:0;bottom:6px;pointer-events:none}
 .c07 .spot .on1 b{font-weight:400;font-size:clamp(13px,4.7cqw,17px);color:#fff;line-height:1.6}
+.c07 .spot .on1.long{gap:2px}.c07 .spot .on1.long b{font-size:clamp(11px,3.9cqw,14px);line-height:2}
 .c07 .spot.t .on1{gap:2px}.c07 .spot.t .on1 b{font-size:clamp(11px,3.8cqw,13px);line-height:2}
 .c07.busy .bcCtl{opacity:.35;pointer-events:none}
 /* 大きい札をめくる面 */
@@ -126,7 +127,7 @@ function peel(card,o){ return new Promise(async done=>{
 }); }
 
 /* ===== 台 ===== */
-let st, busy=false, chip=100, side='p', last=0, won=0, base=0, quick=false, fx=null, tok=0;
+let st, busy=false, chip=MIN, side='p', last=0, won=0, base=0, quick=false, fx=null, tok=0;
 const q=s=>st.querySelector(s);
 const msg=(t,hl)=>{ const m=q('[data-msg]'); m.textContent=t; m.classList.toggle('hl',!!hl); };
 const here=t=>t===tok&&st&&st.isConnected;
@@ -147,10 +148,10 @@ function render(){
   m.addEventListener('pointerdown',()=>{ if(busy) quick=true; });
   TI.creditDraw=()=>{ if(m.isConnected&&!busy) draw(); };
   q('[data-hist]').innerHTML=histHtml(histGet(ID),HISTO);
-  draw(); if(!creditGet(ID)) msg('賭ける所をタップ');
+  draw(); if(!creditGet(ID)) msg(TI.S.hand<MIN?CT.POOR():'賭ける所をタップ');
 }
 const sideEl=k=>q(`[data-side=${k}]`), spotEl=k=>q(`[data-s=${k}]`);
-function pile(k,n){ const e=spotEl(k).querySelector('.on1'); e.innerHTML=''; if(n>0) e.append(pileEl(n),h(`<b>${fmt(n)}</b>`)); }
+function pile(k,n){ const e=spotEl(k).querySelector('.on1'); e.innerHTML=''; e.classList.toggle('long',n>=10000); if(n>0) e.append(pileEl(n),h(`<b>${k==='t'?(n>=10000?n/10000+'万':n/1000+'千'):fmt(n)}</b>`)); }
 function draw(){
   if(!st||!q('[data-ctl]')) return;
   const v=creditGet(ID), hand=TI.S.hand, ctl=q('[data-ctl]'); q('.machine').classList.toggle('busy',busy);
@@ -158,7 +159,7 @@ function draw(){
   for(const k of ['p','b','t']) spotEl(k).classList.toggle('on',k===side&&(busy||v>0||last>0));
   q('[data-back]').hidden=busy||v<=0;
   if(busy) return;
-  while(chip>100&&chip>hand+0&&v<CAP) chip=CHIPS[CHIPS.indexOf(chip)-1];
+  while(chip>MIN&&chip>hand+0&&v<CAP) chip=CHIPS[CHIPS.indexOf(chip)-1];
   ctl.innerHTML='';
   const ride=!v&&won>0&&won<=RIDE&&hand>=won&&side!=='t', again=!v&&last>0&&hand>=last;
   if(ride) ctl.appendChild(btn('big ride',`そのまま賭ける<small>${fmt(won)}</small>`,()=>play(won,true)));
@@ -173,7 +174,7 @@ async function place(k){
   if(busy) return; Snd.init(); clearTable(); won=0; msg('');
   const v=creditGet(ID);
   if(v>0&&k!==side){ const from=spotEl(side).querySelector('.on1'); fly(v,from,spotEl(k),160); side=k; TI.S.last.bcSide=k; SE.chip(); draw(); return; }
-  const add=Math.min(chip,CAP-v,Math.floor(TI.S.hand/100)*100); if(add<=0){ msg(v>=CAP?`ここまで（${fmt(CAP)}）`:'あんこが足りないよ'); return; }
+  const add=Math.min(chip,CAP-v,Math.floor(TI.S.hand/MIN)*MIN); if(add<=0){ msg(v>=CAP?`ここまで（${fmt(CAP)}）`:'あんこが足りないよ'); return; }
   side=k; TI.S.last.bcSide=k; setAnko(TI.S.hand-add); creditSet(ID,v+add); draw(); SE.chip();
   const p=spotEl(k).querySelector('.bcPile'); p.lastElementChild.animate([{transform:'translateY(-26px)'},{transform:'none'}],{duration:130,easing:'ease-in'});
 }
@@ -229,10 +230,10 @@ async function play(n,ride){
   else { Snd.tone(196,.16,'triangle',.06,0,.8); pile(side,0); fly(bet,spotEl(side),q('.dealer'),260); won=0; if(!await wait(150)) return; }
   TI.finish(ID,bet,pay,{});
   busy=false; draw();
-  if(TI.S.hand<100) checkBroke();
+  if(TI.S.hand<MIN){ setTimeout(()=>{ if(here(t)&&!busy&&!creditGet(ID)) msg(CT.POOR()); },1400); checkBroke(); }
 }
-TI.add({id:ID,no:ID,area:'C',name:'たい焼きバカラ',img:'t30',sec:8,kind:'luck',prices:[100,CAP],maxPay:'10倍',
-  mount(s){ st=s; busy=false; tok++; won=0; last=0; side=TI.S.last.bcSide||'p'; chip=CHIPS.includes(TI.S.last.bcChip)?TI.S.last.bcChip:100; ['t00','t07','t29','t23','t37','t32','t03'].forEach(load); render(); },
+TI.add({id:ID,no:ID,area:'C',name:'たい焼きバカラ',img:'t30',sec:8,kind:'luck',prices:[MIN,CAP],maxPay:'10倍',
+  mount(s){ st=s; busy=false; tok++; won=0; last=0; side=TI.S.last.bcSide||'p'; chip=CHIPS.includes(TI.S.last.bcChip)?TI.S.last.bcChip:MIN; ['t00','t07','t29','t23','t37','t32','t03'].forEach(load); render(); },
   unmount(){ busy=false; tok++; fx&&fx.remove(); fx=null; document.querySelectorAll('.bcFly').forEach(e=>e.remove()); },
   busy:()=>busy,
 });

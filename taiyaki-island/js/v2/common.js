@@ -1,4 +1,4 @@
-/* 統合仕様書2.3の台で使う共通部品：料金コースの選択、小型の精算、カジノの延長 */
+/* 統合仕様書2.3の台で使う共通部品：料金コースの選択、小型の精算 */
 'use strict';
 function v2css(id,text){ if(document.getElementById(id)) return; document.head.appendChild(h(`<style id="${id}">${text}</style>`)); }
 v2css('v2Common',`
@@ -29,10 +29,6 @@ async function showGrade(paper,g,label){
   if(g===2){ Snd.big(); flash('#ffd23f'); party(2500); rain(36); } else if(g===1){ Snd.win(); flash('#dfe8ff'); } else Snd.coin();
   const p=centerOf(paper); burst(p.x,p.y,g?20:8);
   await sleep(g?1700:1000); w.remove();
-}
-/* カジノの「今確保できる額／成功時／失敗時」を並べて聞く */
-function askRisk(title,rows,buttons){
-  return ask({title,face:'t28',body:rows.map(r=>`${r[0]}　${r[1]}`).join('\n'),buttons});
 }
 /* 操作の共通部品（2026-12-23 森さんが選んだ案2）
    入れたあんこは台の上に大きく、下はボタン2つ（あんこを入れる／始める）だけ。

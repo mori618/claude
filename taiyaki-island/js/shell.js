@@ -62,6 +62,8 @@ function endFx(scr,pay){
   const r=scr.getBoundingClientRect();
   Object.assign(fx.style,{position:'fixed',inset:'auto',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(scr).borderRadius});
   document.body.appendChild(fx);
+  // 桁の多い額で札が台の幅からはみ出すときは、入るまで小さくする
+  const c=fx.firstElementChild, w=win?c.offsetWidth:0; if(w>r.width-8) c.style.zoom=(r.width-8)/w;
   return fx;
 }
 TI.result=function(st,{pay,again}){
@@ -285,7 +287,9 @@ function boot(){
     <div id="stage"></div>
     <div id="bottom"><button data-v="map">マップ</button><button data-v="led">記録帳</button><button data-v="fav">お気に入り</button></div>`;
   // なくした台の精算待ちが残っていたら、入れたあんこを手持ちに戻す（12-23 森さんの指示で小型台を9台削除）
-  if(TI.S.pend&&!TI.machines.some(m=>m.id===TI.S.pend.id)){ TI.S.hand+=TI.S.pend.bet||0; TI.S.pend=null; TI.save(); }
+  // お気に入りと最近の台からも外す（お気に入りは8台までなので、見えない台が数に残らないように）
+  const live=id=>TI.machines.some(m=>m.id===id); for(const k of ['fav','recent']) if(!TI.S[k].every(live)){ TI.S[k]=TI.S[k].filter(live); TI.save(); }
+  if(TI.S.pend&&!live(TI.S.pend.id)){ const p=TI.S.pend; TI.S.hand+=Math.max(p.bet||0,p.res?.pay||0); TI.S.pend=null; TI.save(); }
   if(TI.S.cr&&typeof refundCredit==='function'){ const c=TI.S.cr; TI.S.cr=null; TI.S.hand+=c.v>0?c.v:0; TI.save(); }
   setAnko(TI.S.hand,false); drawWallet();
   $('#homeBtn').onclick=()=>{ if(TI.cur?.busy?.()||TI.S.pend) return; Snd.click(); renderIsland(); };

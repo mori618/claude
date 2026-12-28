@@ -2,19 +2,20 @@
    チップを置く → 1回遊ぶ → チップが動く → 「もう1回」か「そのまま賭ける」ですぐ次。
    台ごとに書くのは、絵（scene）と1回分の進み方（round）だけ。結果は動かす前に g.hold で保存する */
 const CT=(function(){
-const CHIPS=[100,500,1000], CHIP={100:'t00',500:'t07',1000:'t29',5000:'t03'};
+// 1,000・5,000・10,000（2026-12-28 森さん）。50,000 は置いた山と勝った山の絵だけに使う
+const CHIPS=[1000,5000,10000], MIN=CHIPS[0], CHIP={1000:'t00',5000:'t07',10000:'t29',50000:'t03'};
 v2css('ctableCss',`
 .bcPile{position:relative;width:28px;height:28px;flex:none}
 .bcPile .bcChip{position:absolute;left:0;--c:28px}
 .bcChip{--c:52px;--k:#e07a10;position:relative;display:flex;align-items:center;justify-content:center;width:var(--c);height:var(--c);border-radius:50%;flex:none;
   background:repeating-conic-gradient(from -11deg,#fff6e2 0 22deg,var(--k) 22deg 60deg);box-shadow:0 0 0 1px #0007,0 2px 0 1px #0007}
-.bcChip.c500{--k:#d8456f}.bcChip.c1000{--k:#4d8a12}.bcChip.c5000{--k:#3a3140}
+.bcChip.c5000{--k:#d8456f}.bcChip.c10000{--k:#4d8a12}.bcChip.c50000{--k:#3a3140}
 .bcChip::before{content:"";position:absolute;inset:14%;border-radius:50%;background:#fff6e2;box-shadow:0 0 0 1px #0004}
 .bcChip img{position:relative;width:58%}
 .bcFly{position:fixed;z-index:39;pointer-events:none;margin:0}
 .bcCtl{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none;margin-top:auto;height:68px}
 .bcCtl .tray{display:flex;align-items:center;justify-content:space-between;gap:2px}
-.bcCtl .tray button{position:relative;flex:1;height:100%;border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:"Dela Gothic One";font-size:12px;line-height:1;color:#e8c9b0}
+.bcCtl .tray button{position:relative;flex:1;height:100%;border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:"Dela Gothic One";font-size:clamp(10px,2.95vw,12px);letter-spacing:-.3px;line-height:1;color:#e8c9b0}
 .bcCtl .tray button .bcChip{--c:44px;opacity:.6}
 .bcCtl .tray button.sel{color:#fff}.bcCtl .tray button.sel .bcChip{opacity:1;box-shadow:0 0 0 1px #0007,0 0 0 4px var(--gold)}
 .bcCtl .tray button:disabled{opacity:.3}
@@ -41,6 +42,8 @@ v2css('ctableCss',`
 .ct .ctCand i.hit{transform:scale(1.18);opacity:1}
 @media (max-height:700px){.bcCtl{height:58px}.bcCtl .tray button .bcChip{--c:38px}}
 `);
+// 手持ちがいちばん小さいチップに足りず、何も押せないときの理由
+const POOR=()=>`チップは${fmt(MIN)}から。あと${fmt(MIN-TI.S.hand)}足りません`;
 /* ===== 音（チップ・札） ===== */
 function noise(d,f,vol,q=1,when=0){ if(!Snd.on||!Snd.ctx) return; const c=Snd.ctx,t=c.currentTime+when,n=Math.max(1,Math.floor(c.sampleRate*d)),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);
   for(let i=0;i<n;i++) a[i]=(Math.random()*2-1)*(1-i/n); const s=c.createBufferSource(),l=c.createBiquadFilter(),g=c.createGain(); s.buffer=b; l.type='bandpass'; l.frequency.value=f; l.Q.value=q; g.gain.value=vol; s.connect(l).connect(g).connect(c.destination); s.start(t); }
@@ -49,7 +52,7 @@ const SE={ chip(){ noise(.03,4200,.5,2); noise(.04,3100,.35,2,.035); }, card(){ 
   lose(){ Snd.tone(196,.16,'triangle',.06,0,.8); } };
 /* ===== チップ ===== */
 const chipHtml=v=>`<i class="bcChip c${v}"><img src="${IMG(CHIP[v])}"></i>`;
-function pileEl(n){ const a=[]; let r=n; for(const v of [5000,1000,500,100]) while(r>=v&&a.length<12){ a.push(v); r-=v; } if(!a.length) a.push(100);
+function pileEl(n,max=12){ const a=[]; let r=n; for(const v of [50000,10000,5000,1000]) while(r>=v&&a.length<max){ a.push(v); r-=v; } if(!a.length) a.push(MIN);
   const el=h(`<div class="bcPile">${a.map(chipHtml).join('')}</div>`); [...el.children].forEach((c,i)=>c.style.bottom=i*4+'px'); return el; }
 const rectOf=e=>e.getBoundingClientRect();
 // チップの山を a から b へ飛ばす
@@ -68,8 +71,8 @@ function cheer(m,el){ const c=centerOf(el);
    spots の台の置いたチップの絵は pile(g,要素,額)。置いたあとは placed、終わったあとは done が呼ばれる
    ride は「そのまま賭ける」の上限（0なら出さない）。canRide(bets) で止めることもできる */
 function table(o){
-  const ID=o.id, CAP=o.cap||1000;
-  let st, busy=false, chip=100, bets={}, last=null, won=0, base=0, quick=false, fx=null, tok=0, pick=null;
+  const ID=o.id, CAP=o.cap||10000;
+  let st, busy=false, chip=MIN, bets={}, last=null, won=0, base=0, quick=false, fx=null, tok=0, pick=null;
   const q=s=>st.querySelector(s), sum=b=>b?Object.values(b).reduce((a,x)=>a+x,0):0;
   const here=t=>t===tok&&st&&st.isConnected;
   const g={ q, data:{}, get st(){ return st; }, get bets(){ return bets; }, get quick(){ return quick; }, get busy(){ return busy; }, get asking(){ return !!pick; },
@@ -108,7 +111,7 @@ function table(o){
     m.addEventListener('pointerdown',()=>{ if(busy&&!pick) quick=true; });
     if(o.spots) m.addEventListener('click',e=>{ const b=e.target.closest('[data-s]'); if(b) place(b.dataset.s,chip); });
     TI.creditDraw=()=>{ if(m.isConnected&&!busy) draw(); };
-    g.hist(); o.idle(g); draw(); if(!creditGet(ID)) g.msg(o.spots?'賭ける所をタップ':'チップを置いて 始める');
+    g.hist(); o.idle(g); draw(); if(!creditGet(ID)) g.msg(TI.S.hand<MIN?POOR():o.spots?'賭ける所をタップ':'チップを置いて 始める');
   }
   function draw(){
     if(!st||!q('[data-ctl]')) return;
@@ -116,7 +119,7 @@ function table(o){
     let v=creditGet(ID), hand=TI.S.hand; const ctl=q('[data-ctl]'); if(!v&&!busy) bets={};
     q('[data-back]').hidden=busy||v<=0; if(busy) return;
     piles();
-    while(chip>100&&chip>hand&&v<CAP) chip=CHIPS[CHIPS.indexOf(chip)-1];
+    while(chip>MIN&&chip>hand&&v<CAP) chip=CHIPS[CHIPS.indexOf(chip)-1];
     ctl.innerHTML=''; ctl.className='bcCtl';
     const L=sum(last), ride=!v&&won>0&&o.ride&&won<=o.ride&&hand>=won&&(!o.canRide||o.canRide(last)), again=!v&&L>0&&hand>=L;
     if(ride) ctl.appendChild(btn('big ride',`そのまま賭ける<small>${fmt(won)}</small>`,()=>play({[Object.keys(last)[0]]:won},true)));
@@ -127,7 +130,7 @@ function table(o){
   function clear(){ fx&&fx.remove(); fx=null; o.idle(g); }
   function place(k,c){
     if(busy) return; Snd.init(); if(won||g.data.done){ clear(); g.data.done=false; } won=0; g.msg('');
-    const v=creditGet(ID), add=Math.min(c,CAP-v,Math.floor(TI.S.hand/100)*100); if(add<=0){ g.msg(v>=CAP?`ここまで（${fmt(CAP)}）`:'あんこが足りないよ'); return; }
+    const v=creditGet(ID), add=Math.min(c,CAP-v,Math.floor(TI.S.hand/MIN)*MIN); if(add<=0){ g.msg(v>=CAP?`ここまで（${fmt(CAP)}）`:'あんこが足りないよ'); return; }
     const nb=v?{...bets}:{}; nb[k]=(nb[k]||0)+add; setAnko(TI.S.hand-add); creditSet(ID,v+add); bets=nb; draw(); SE.chip(); o.placed&&o.placed(g,bets);
     const p=spot(k)?.querySelector('.bcPile'); p&&p.lastElementChild.animate([{transform:'translateY(-26px)'},{transform:'none'}],{duration:130,easing:'ease-in'});
   }
@@ -157,14 +160,14 @@ function table(o){
     else { SE.lose(); won=0; if(!await g.wait(170)) return; }
     TI.finish(ID,total,r.pay,{});
     busy=false; draw(); o.done&&o.done(g);
-    if(TI.S.hand<100) checkBroke();
+    if(TI.S.hand<MIN){ setTimeout(()=>{ if(here(t)&&!busy&&!creditGet(ID)) g.msg(POOR()); },1400); checkBroke(); }
   }
-  TI.add({id:ID,no:ID,area:'C',name:o.name,img:o.img,sec:o.sec,kind:'luck',prices:[100,CAP],maxPay:o.maxPay,
-    mount(s){ st=s; busy=false; tok++; won=0; last=null; bets={}; pick=null; g.data={}; chip=CHIPS.includes(TI.S.last.bcChip)?TI.S.last.bcChip:100; render(); },
+  TI.add({id:ID,no:ID,area:'C',name:o.name,img:o.img,sec:o.sec,kind:'luck',prices:[MIN,CAP],maxPay:o.maxPay,
+    mount(s){ st=s; busy=false; tok++; won=0; last=null; bets={}; pick=null; g.data={}; chip=CHIPS.includes(TI.S.last.bcChip)?TI.S.last.bcChip:MIN; render(); },
     unmount(){ busy=false; tok++; pick=null; fx&&fx.remove(); fx=null; o.leave&&o.leave(g); document.querySelectorAll('.bcFly').forEach(e=>e.remove()); },
     busy:()=>busy,
   });
   return g;
 }
-return {CHIPS,CHIP,noise,SE,chipHtml,pileEl,rectOf,fly,cheer,table};
+return {CHIPS,CHIP,MIN,POOR,noise,SE,chipHtml,pileEl,rectOf,fly,cheer,table};
 })();
