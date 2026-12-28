@@ -22,6 +22,10 @@ let seed=+(E.SEED||5); const rnd=()=>{ seed=(seed+0x6D2B79F5)|0; let t=Math.imul
   assert(s.unpack(start),'はじめの盤が読めない'); const n0=s.count(); assert(n0>40&&n0<260,'はじめの枚数 '+n0);
   { const a=s.pack(), p=s.coins.map(c=>c.b.translation()), f=s.front(), c0=s.clam(); assert(s.unpack(a),'復元'); s.coins.forEach((c,i)=>{ const q=c.b.translation(); assert(Math.hypot(q.x-p[i].x,q.y-p[i].y,q.z-p[i].z)<.002,'場所がずれた'); });
     assert(Math.abs(s.front()-f)<.05&&Math.abs(s.clam()-c0)<.15,'台か貝の位置'); assert(!s.unpack('AAAA')&&!s.unpack('x'),'こわれた文字を読んでしまう'); s.unpack(a); }
+  // ルーレット: 押した瞬間に針が指していたマスに止まる
+  for(let i=0;i<200;i++){ const g=G.create({P,step:()=>({paid:[],lost:[],eaten:[],tip:[]}),count:()=>0,pearls:()=>1,rising:[],tower:()=>0},{first:0,pearls:G.NEED},()=>{},rnd); let c; for(let k=0;k<200&&!g.s.ch;k++) g.step(1/60); c=g.s.ch; assert(c&&!g.stopWheel(),'出はじめは止められない');
+    const w=30+Math.floor(rnd()*400); for(let k=0;k<w&&c.st==null;k++) g.step(1/60); const p=G.wheelAt(G.wheelPos(c,g.s.cht)); if(c.st==null) assert(g.stopWheel(),'止められない'); else assert(c.st>=4,'早く止まりすぎ');
+    if(w<230) assert(c.i===p,'押したマスとちがう'); assert(G.wheelAt(G.wheelPos(c,c.st+9))===c.i,'止まったマスがちがう'); assert(c.win===(c.jp?c.top:G.WHEEL[c.i]),'枚数'); }
   const N=+(E.N||150), aim=E.AIM||'clam', gap=Math.round(60*(E.GAP||.35)); let born=0;
   const cnt={}, g=G.create(s,{first:0},(k,v)=>{ cnt[k]=(cnt[k]||0)+1; if(k==='pearlDrop') born++; if(k==='tower') born+=v.n; if(k==='stop'&&v.k) cnt['当'+v.k]=(cnt['当'+v.k]||0)+1; if(k==='wheelEnd') cnt.ルーレット枚数=(cnt.ルーレット枚数||0)+v.win; },rnd);
   let g2=0,paid=0,lost=0,eat=0,sum=0,k=0,max=0,ms=0,mx=0,vmax=0,inn=0,dry=0,md=0,run=0,runT=0,big={},f=0,win=[],wp=0,wi=0;

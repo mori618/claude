@@ -7,16 +7,16 @@
 (function(root){
 const DEF={
   R:.43, H:.15, W:3.8, PR:.56,                    // メダルの半径・厚み、盤の半幅、真珠の半径
-  OPEN:-1.02,                                      // 横の壁が切れる z（ここから手前は、横にも落ちる）
+  OPEN:-1.033,                                      // 横の壁が切れる z（ここから手前は、横にも落ちる）
   LIP:.18,                                       // 手前のふちの低い段。ここで山が厚くなってから、まとめて崩れる
-  PH:.6, WALL:-5.4, MID:-3.5, AMP:.85, T:2.5,    // 奥の台: 高さ、奥の壁の z、前面の z の中心と振れ幅、1往復の秒数
+  PH:.6, WALL:-5.4, MID:-3.5, AMP:.8, T:2.5, EXT:.8, EVERY:4,    // 奥の台: 高さ、奥の壁の z、前面の z の中心と振れ幅、1往復の秒数、EVERY 回に1回だけ余分に押し出す長さ
   G:42, CF:.17, BF:.4, PF:.42, REST:.12,          // 重力、摩擦（メダル・床・奥の台の上）、はね返り
   AD:.5, DT:1/60, IT:4, LAY:.6,                   // 回転の減衰、1コマの秒数、立ったまま挟まったメダルを寝かせる強さ
   DROPY:2.2, DROPZ:-4.65, DROPV:-7,               // 投入口の高さと z、落とす速さ
   CLAMY:1.1, CLAMW:.52, MIDW:.24, CLAMA:2.5, CLAMT:5.6,    // 貝の口の高さ、口の半幅、真ん中の半幅、左右の振れ幅、1往復の秒数
   TRAY:-1.1, TRAYZ:1.25, KEEP:1.3, MAX:260,       // 受け皿の高さと手前の端、受け皿に残す秒数、盤に置ける上限
   RISE:.8, HOLD:.55, TIP:2.3,                    // 塔: せり上がる秒数、立っている秒数、手前へ倒れる速さ（ラジアン毎秒）
-  GUT:.5, PACC:2.2, PUSHW:2.6, PUSHY:2.2, PUSHZ:3.4, STEP:.044, PV:.4,                                 // 横のみぞの幅、真珠が手前へ転がる強さ、倒れた塔が真珠を押す幅と強さ、投入1枚で真珠が進む距離とその速さ
+  GUT:.5, PACC:1.6, PUSHW:2.6, PUSHY:2.2, PUSHZ:3.4, STEP:.021, STEPM:.1, PV:.4,                                 // 横のみぞの幅、真珠が手前へ転がる強さ、倒れた塔が真珠を押す幅と強さ、投入1枚で真珠が進む距離とその速さ
 };
 function create(R,opt={}){
   const P={...DEF,...opt}, w=new R.World({x:0,y:-P.G,z:0});
@@ -36,14 +36,15 @@ function create(R,opt={}){
   const PL=6, pb=w.createRigidBody(R.RigidBodyDesc.kinematicPositionBased());
   box(P.W-.01,P.PH/2+.4,PL/2,0,P.PH/2-.4,-PL/2,P.PF,pb);
   let t=opt.t||0;
-  const front=tt=>P.MID-P.AMP*Math.cos(tt*2*Math.PI/P.T), clam=tt=>P.CLAMA*Math.sin(tt*2*Math.PI/P.CLAMT);
+  const front=tt=>{ const c=(1-Math.cos(tt*2*Math.PI/P.T))/2; return P.MID-P.AMP+2*P.AMP*c+(Math.floor(tt/P.T+1e-6)%P.EVERY===P.EVERY-1?P.EXT*c*c:0); },   // EVERY 回に1回は、いつもより EXT だけ前まで押し出す
+     clam=tt=>P.CLAMA*Math.sin(tt*2*Math.PI/P.CLAMT);
   pb.setTranslation({x:0,y:0,z:front(t)},true);
   // 貝。閉じているあいだはメダルが上で滑って、盤に落ちる
   const cb=w.createRigidBody(R.RigidBodyDesc.kinematicPositionBased());
   { const v=[]; for(let i=0;i<14;i++){ const a=i/14*6.2832; v.push(Math.sin(a)*(P.CLAMW+.2),0,Math.cos(a)*.66); } for(let i=0;i<8;i++){ const a=i/8*6.2832; v.push(Math.sin(a)*P.CLAMW*.62,.4,Math.cos(a)*.36-.1); } v.push(-.5,.62,-.6,.5,.62,-.6);
     w.createCollider(R.ColliderDesc.convexHull(new Float32Array(v)).setFriction(0).setRestitution(.35),cb); }   // 見た目の殻と同じ大きさ。奥を高くして、当たったメダルは手前へすべり落ちる
   cb.setTranslation({x:clam(t),y:P.CLAMY,z:P.DROPZ},true);
-  const coins=[], rising=[]; let shut=false, adv=0;   // adv=投入した枚数ぶん、真珠を手前へ進める残りの距離
+  const coins=[], rising=[]; let shut=false, adv=0, roll=false; const near=()=>coins.some(c=>c.kind&&!c.out&&c.b.translation().z>-.8);   // adv=投入した枚数ぶん、真珠を手前へ進める残りの距離
   function add(x,y,z,q,v,av,kind=0){
     const d=R.RigidBodyDesc.dynamic().setTranslation(x,y,z).setAngularDamping(kind?2.5:P.AD).setLinearDamping(kind?.25:0);
     if(q) d.setRotation(q); if(v) d.setLinvel(v.x,v.y,v.z); if(av) d.setAngvel(av);
@@ -55,7 +56,7 @@ function create(R,opt={}){
   const yaw=a=>({x:0,y:Math.sin(a/2),z:0,w:Math.cos(a/2)}), lim=k=>P.W-(k?P.PR:P.R)-.1;
   /* 投入口から1枚。fresh=1 のあいだだけ、貝の口に入る */
   function drop(x){ const m=lim(0); x=Math.max(-m,Math.min(m,x));
-    const c=add(x+r0()*.06,P.DROPY,P.DROPZ+r0()*.06,yaw(rnd()*6.28),{x:r0()*.5,y:P.DROPV,z:0},{x:r0()*3,y:0,z:r0()*3}); c.fresh=1; adv=Math.min(.17,adv+P.STEP); return c; }
+    const c=add(x+r0()*.06,P.DROPY,P.DROPZ+r0()*.06,yaw(rnd()*6.28),{x:r0()*.5,y:P.DROPV,z:0},{x:r0()*3,y:0,z:r0()*3}); c.fresh=1; adv=Math.min(near()?.5:P.STEPM,adv+P.STEP); return c; }
   function pearl(){ return add(r0()*4,5,P.DROPZ+1.5,null,{x:r0(),y:-3,z:0},null,1); }   // 貝に当たらない、奥の台の前寄りに出す
   /* 塔: n枚を3本（30枚までは2本、10枚は1本）に積んで、床の下からせり上げる */
   function tower(n){
@@ -82,7 +83,7 @@ function create(R,opt={}){
     // 口が開いているときに、口の上まで来たメダルを食べる
     if(!shut) for(let i=coins.length-1;i>=0&&ev.eaten.length<room;i--){ const c=coins[i]; if(!c.fresh) continue; const p=c.b.translation(), v=c.b.linvel().y;
       if(p.y<P.CLAMY+.75&&p.y+v*P.DT<P.CLAMY+.45&&Math.abs(p.x-cx)<P.CLAMW+.08){ ev.eaten.push({x:p.x,y:p.y,z:p.z,mid:Math.abs(p.x-cx)<P.MIDW}); remove(i); } }
-    if(adv>0&&Math.sin(t*2*Math.PI/P.T)>.2){ let k=0; for(const c of coins) if(c.kind&&!c.out){ const v=c.b.linvel(); k=1; if(v.z<P.PV) c.b.setLinvel({x:v.x,y:v.y,z:P.PV},true); } if(k) adv-=P.PV*P.DT; }   // 台が押し出すあいだだけ進む
+    if(near()?roll||adv>.42:adv>0&&Math.sin(t*2*Math.PI/P.T)>.2){ roll=near()&&adv>0; let k=0; for(const c of coins) if(c.kind&&!c.out){ const v=c.b.linvel(); k=1; if(v.z<P.PV) c.b.setLinvel({x:v.x,y:v.y,z:P.PV},true); } if(k) adv-=P.PV*P.DT; } else roll=false;   // 台が押し出すあいだだけ進む。ふちの段の手前では、ためてから一気に越える
     w.step();
     for(let i=coins.length-1;i>=0;i--){ const c=coins[i], p=c.b.translation(), v=c.b.linvel();
       if(c.fresh&&p.y<P.CLAMY) c.fresh=0;
@@ -100,7 +101,7 @@ function create(R,opt={}){
   /* 盤の上のものと台の位置を文字にする／戻す。落ちたあとのもの（もう払った分）と、せり上がり中の塔は入れない */
   function pack(){
     const a=live(), v=new Int16Array(3+a.length*8);
-    v[0]=Math.round(((t%P.T)/P.T)*30000); v[1]=a.length; v[2]=Math.round(((t%P.CLAMT)/P.CLAMT)*30000);
+    v[0]=Math.round((t/P.T%P.EVERY)/P.EVERY*30000); v[1]=a.length; v[2]=Math.round(((t%P.CLAMT)/P.CLAMT)*30000);
     a.forEach((c,i)=>{ const p=c.b.translation(), q=c.b.rotation(); [p.x*3000,p.y*3000,p.z*3000,q.x*32000,q.y*32000,q.z*32000,q.w*32000,c.kind].forEach((n,k)=>v[3+i*8+k]=Math.round(n)); });
     const u=new Uint8Array(v.buffer); let s=''; for(const x of u) s+=String.fromCharCode(x); return btoa(s);
   }
@@ -109,7 +110,7 @@ function create(R,opt={}){
       const v=new Int16Array(u.buffer), n=v[1]; if(!(n>=0&&n<=P.MAX+60)||v.length!==3+n*8) return false;
       while(coins.length) remove(coins.length-1); rising.length=0;
       // 台と貝の周期がちがうので、両方の位置が合う時刻をさがす
-      const a=v[0]/30000*P.T, b=v[2]/30000*P.CLAMT; let best=9, bt=a; for(let k=0;k<200;k++){ const x=a+k*P.T, d=Math.abs(((x-b)%P.CLAMT+P.CLAMT*1.5)%P.CLAMT-P.CLAMT/2); if(d<best){ best=d; bt=x; } }
+      const T4=P.T*P.EVERY, a=v[0]/30000*T4, b=v[2]/30000*P.CLAMT; let best=9, bt=a; for(let k=0;k<200;k++){ const x=a+k*T4, d=Math.abs(((x-b)%P.CLAMT+P.CLAMT*1.5)%P.CLAMT-P.CLAMT/2); if(d<best){ best=d; bt=x; } }
       t=bt; pb.setTranslation({x:0,y:0,z:front(t)},true); cb.setTranslation({x:clam(t),y:P.CLAMY,z:P.DROPZ},true);
       for(let i=0;i<n;i++){ const g=k=>v[3+i*8+k]; add(g(0)/3000,g(1)/3000,g(2)/3000,{x:g(3)/32000,y:g(4)/32000,z:g(5)/32000,w:g(6)/32000},null,null,g(7)?1:0); }
       return true; }catch(e){ return false; }

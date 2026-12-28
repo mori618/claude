@@ -14,30 +14,31 @@ const ART={tai:'t02',green:'t29',heart:'t08',sun:'t30',step:'t23'};
 v2css('p3dCss',`
 .p3d .felt{background:#07282d;display:flex;flex-direction:column}.p3d .felt::before,.p3d .felt::after{display:none}
 .p3d .cab{margin-top:14px}
-.p3d .disp{flex:none;position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(186px,52%));align-items:center;gap:8px;height:78px;padding:0 8px;background:#3a0a18;border-bottom:3px solid #d9a83a}
-.p3d .reels{display:block;width:100%;height:52px;border-radius:8px}
-.p3d .slot{min-width:0;position:relative;z-index:6;transform-origin:100% 0;transition:transform .2s}.p3d .slot.re{transform:scale(1.14)}.p3d .slot.re .wt{background:#3a0a18;border-radius:0 0 8px 8px}.p3d .wt{height:16px;line-height:18px;text-align:center;font-weight:800;font-size:12px;white-space:nowrap;color:#ffe9d6}.p3d .wt.on{color:var(--gold)}.p3d .wt i{display:none;width:9px;height:7px;margin:5px 1px 0;border-radius:4px;background:#1c040b;vertical-align:top}.p3d .wt:not(.on) i{display:inline-block}.p3d .wt:not(.on) span{display:inline-block;width:76px;text-align:left;font-size:11px}.p3d .wt i.y{background:var(--gold)}.p3d .wt i.w{background:#ff5f9a}.p3d .slot.w .reels{box-shadow:0 0 0 3px #ff5f9a}
-.p3d .prl{display:flex;gap:3px;justify-content:center}
-.p3d .prl i{width:17px;height:17px;border-radius:50%;background:#1c040b;box-shadow:inset 0 2px 3px #000a}
+.p3d .disp{flex:none;position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,57%);grid-template-rows:56px 24px;align-items:center;column-gap:8px;row-gap:3px;padding:6px 8px 3px;background:#3a0a18;border-bottom:3px solid #d9a83a}
+.p3d .reels{display:block;width:100%;height:56px;border-radius:8px}.p3d .reels.w{box-shadow:0 0 0 3px #ff5f9a}
+.p3d .wt{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;height:24px;font-weight:800;font-size:15px;white-space:nowrap;color:#ffe9d6}.p3d .wt.on span{color:var(--gold)}.p3d .wt span b{margin:0 2px;font-family:"Dela Gothic One";font-weight:400;font-size:20px;line-height:24px;color:var(--gold);vertical-align:-1px}
+.p3d .wt div{display:flex;gap:4px}.p3d .wt i{width:12px;height:12px;border-radius:50%;background:#1c040b}.p3d .wt i.y{background:var(--gold)}.p3d .wt i.w{background:#ff5f9a}
+.p3d .prl{display:flex;gap:3px;justify-content:center;margin-top:6px}
+.p3d .prl i{flex:none;width:15px;height:15px;border-radius:50%;background:#1c040b;box-shadow:inset 0 2px 3px #000a}
 .p3d .prl i.on{background:radial-gradient(circle at 38% 32%,#fff 0 10%,#ffe9f0 34%,#d5c2f2 66%,#8d79c4 100%);box-shadow:none;animation:pop .35s}
-.p3d .jp{text-align:center;line-height:1;margin-top:6px;white-space:nowrap;color:#ffe9d6;font-weight:800;font-size:11px}
-.p3d .jp b{margin-left:3px;font-family:"Dela Gothic One";font-weight:400;font-size:21px;color:var(--gold)}
-.p3d .jp b small{font-size:12px}
-@media(max-width:350px){.p3d .disp{height:64px;gap:4px;padding:0 5px}.p3d .reels{height:40px}.p3d .prl i{width:13px;height:13px}.p3d .jp{font-size:9px}.p3d .jp b{font-size:16px;margin-left:1px}.p3d .jp b small{font-size:10px}}
+.p3d .jp{text-align:center;line-height:1;white-space:nowrap;color:#ffe9d6;font-weight:800;font-size:13px}
+.p3d .jp b{margin-left:3px;font-family:"Dela Gothic One";font-weight:400;font-size:24px;color:var(--gold)}
+.p3d .jp b small{font-size:13px}
+@media(max-width:350px){.p3d .disp{grid-template-rows:46px 22px;row-gap:2px;padding:5px 6px 2px}.p3d .reels{height:46px}.p3d .prl{gap:2px}.p3d .prl i{width:12px;height:12px}.p3d .jp{font-size:11px}.p3d .jp b{font-size:20px;margin-left:1px}.p3d .jp b small{font-size:11px}.p3d .wt{height:22px;font-size:14px}}
 .p3d .fly{position:absolute;z-index:5;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff 0 10%,#ffe9f0 34%,#d5c2f2 66%,#8d79c4 100%);box-shadow:0 0 0 3px #ffd23f;pointer-events:none}
 .p3d .hit.mid{font-size:20px;-webkit-text-stroke:5px #b3104e;animation-duration:.8s}
-.p3d .spark{position:absolute;z-index:5;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff6c8;box-shadow:0 0 0 4px #ffd23f;pointer-events:none}.p3d .spark.w{background:#ffd3e4;box-shadow:0 0 0 4px #ff5f9a}
-.p3d .ctl .go.rest{filter:brightness(.5)}
+.p3d .spark{position:absolute;z-index:5;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff6c8;box-shadow:0 0 0 4px #ffd23f;pointer-events:none}.p3d .spark.w{background:#ffd3e4;box-shadow:0 0 0 4px #ff5f9a}
+.p3d .ctl .go.rest{filter:brightness(.5)}.p3d .ctl .go.stop em{display:none}
 .p3d .v3{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:0 0 12px 12px}
 .p3d .v3>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .p3d .wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:800;font-size:15px;color:#cff7f2}
 .p3d .wait[hidden]{display:none}
-.p3d .sum{position:absolute;z-index:3;left:50%;bottom:3px;transform:translateX(-50%) scale(var(--k,1));transform-origin:50% 100%;font-family:"Dela Gothic One";font-size:21px;line-height:1;white-space:nowrap;color:var(--gold);-webkit-text-stroke:4px #3a1400;paint-order:stroke fill;pointer-events:none;opacity:0;transition:transform .12s cubic-bezier(.2,1.8,.4,1),opacity .25s}
+.p3d .sum{position:absolute;z-index:7;left:50%;bottom:3px;transform:translateX(-50%) scale(var(--k,1));transform-origin:50% 100%;font-family:"Dela Gothic One";font-size:21px;line-height:1;white-space:nowrap;color:var(--gold);-webkit-text-stroke:4px #3a1400;paint-order:stroke fill;pointer-events:none;opacity:0;transition:transform .12s cubic-bezier(.2,1.8,.4,1),opacity .25s}
 .p3d .sum.on{opacity:1}.p3d .sum.big{color:#fff}
-.p3d .hit{position:absolute;z-index:3;left:50%;top:30%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;font-family:"Dela Gothic One";font-size:30px;line-height:1;white-space:nowrap;color:#fff;-webkit-text-stroke:6px #5a0a1c;paint-order:stroke fill;pointer-events:none;animation:p3hit 1.5s both}
+.p3d .hit{position:absolute;z-index:7;left:50%;top:30%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;font-family:"Dela Gothic One";font-size:30px;line-height:1;white-space:nowrap;color:#fff;-webkit-text-stroke:6px #5a0a1c;paint-order:stroke fill;pointer-events:none;animation:p3hit 1.5s both}
 .p3d .hit.max{font-size:44px;color:var(--gold);-webkit-text-stroke-width:9px;top:78%}
 @keyframes p3hit{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}24%,80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
-.p3d .whl{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:#04161acc;opacity:0;transition:opacity .25s;pointer-events:none}
+.p3d .whl{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:#04161acc;opacity:0;transition:opacity .25s;pointer-events:none}
 .p3d .whl.on{opacity:1}
 .p3d .whl canvas{height:min(92%,300px);aspect-ratio:1}
 .p3d .whl b{position:absolute;font-family:"Dela Gothic One";font-weight:400;font-size:46px;color:var(--gold);-webkit-text-stroke:8px #3a1400;paint-order:stroke fill;animation:pop .35s}
@@ -143,7 +144,7 @@ function view(T,box,P,C,coinImg){
   const mt=keep(new T.CanvasTexture(mc)); mt.colorSpace=T.SRGBColorSpace; const pm=keep(new T.MeshMatcapMaterial({matcap:mt,toneMapped:false})), ip=new T.InstancedMesh(keep(new T.SphereGeometry(P.PR,28,20)),pm,16);
   for(const m of [im,ip]){ m.castShadow=m.receiveShadow=true; m.frustumCulled=false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.count=0; sc.add(m); }
   const M=new T.Matrix4(), V=new T.Vector3(), Q=new T.Quaternion(), S1=new T.Vector3(1,1,1), S2=new T.Vector3();
-  const cam=new T.PerspectiveCamera(30,1,1,60), home=new T.Vector3(); let dpr=Math.min(2,devicePixelRatio||1), w=0, h=0, shk=0, zx=0, zt=0, zk=0;
+  const cam=new T.PerspectiveCamera(30,1,1,60), home=new T.Vector3(); let dpr=Math.min(2,devicePixelRatio||1), w=0, h=0, shk=0;
   const DIR=new T.Vector3(), mid=new T.Vector3();
   /* 投入口から受け皿までが、画面の縦横どちらにも収まるようにカメラを置く。縦長の画面ほど上から見下ろして、余りを出さない */
   function fit(){
@@ -161,7 +162,7 @@ function view(T,box,P,C,coinImg){
   }
   fit(); const ro=new ResizeObserver(fit); ro.observe(box);
   return {
-    cv, bite(){ bite=1; }, shake(v){ shk=Math.max(shk,v); }, at(x,y,z){ V.set(x,y,z).project(cam); return [(V.x*.5+.5)*w,(.5-V.y*.5)*h]; }, zoom(x,t){ zx=x; zt=t; }, light(t){ glow=Math.max(glow,t); },
+    cv, bite(){ bite=1; }, shake(v){ shk=Math.max(shk,v); }, at(x,y,z){ V.set(x,y,z).project(cam); return [(V.x*.5+.5)*w,(.5-V.y*.5)*h]; }, light(t){ glow=Math.max(glow,t); },
     draw(sim,aim,held){
       let k=0, kp=0; const put1=(m,i,p,q,s=S1)=>m.setMatrixAt(i,M.compose(p,q,s));
       for(const c of sim.coins){ const p=c.b.translation(), q=c.b.rotation(); V.set(p.x,p.y,p.z); Q.set(q.x,q.y,q.z,q.w);
@@ -170,7 +171,7 @@ function view(T,box,P,C,coinImg){
       im.count=k; ip.count=kp; im.instanceMatrix.needsUpdate=ip.instanceMatrix.needsUpdate=true; push.position.z=sim.front()-PL/2; chute.position.x=aim;
       bite=Math.max(0,bite-.09); open+=((sim.shut?0:1)-open)*.2; const o=open*(1-Math.sin(bite*Math.PI)); clam.position.x=sim.clam(); up.rotation.x=-1.15*o-.04; low.rotation.x=.16*o; clam.scale.setScalar(1+.1*Math.sin(bite*Math.PI));
       gt+=1/60; glow=Math.max(0,glow-1/60); for(let i=0;i<NB;i++) bulbs.setColorAt(i,BC[glow>0?((Math.floor(gt*14)+i)%3?0+((Math.floor(gt*14)+i)%3===1):2):(i+Math.floor(gt*1.2))%2]); bulbs.instanceColor.needsUpdate=true;
-      shk*=.88; zt=Math.max(0,zt-1/60); zk+=((zt>0?1:0)-zk)*.09; cam.position.copy(home).lerp(V.set(zx*.55,.4,.6),.2*zk); if(shk>.004){ cam.position.x+=(Math.random()-.5)*shk; cam.position.y+=(Math.random()-.5)*shk; }
+      shk*=.88; cam.position.copy(home); if(shk>.004){ cam.position.x+=(Math.random()-.5)*shk; cam.position.y+=(Math.random()-.5)*shk; }
       r.render(sc,cam);
     },
     /* 重い端末では、描く細かさ→影の順に落とす */
@@ -184,7 +185,7 @@ function view(T,box,P,C,coinImg){
 function reelView(cv,imgs){
   const x=cv.getContext('2d'), S=P3Game.SYMS, strip=[0,1,2].map(j=>Array.from({length:12},(_,i)=>S[(i*(j*2+1)+j*2)%S.length])); let W=0,H=0,d=1, flash=0;
   const size=()=>{ d=Math.min(2,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*d; cv.height=H*d; };
-  const NUM={tai:20,green:30,heart:40,sun:60}, sym=(k,cx,cy,s,w,hit,sp)=>{ x.fillStyle=hit?'#ffe27a':CARD[k]; x.fillRect(cx-w/2,cy-s*.547,w,s*1.094); if(k==='pearl') PEARL(x,cx,cy,s*.4); else if(imgs[k].complete) x.drawImage(imgs[k],cx-s/2,cy-s/2,s,s);
+  const NUM={tai:15,green:30,heart:40,sun:60}, sym=(k,cx,cy,s,w,hit,sp)=>{ x.fillStyle=hit?'#ffe27a':CARD[k]; x.fillRect(cx-w/2,cy-s*.547,w,s*1.094); if(k==='pearl') PEARL(x,cx,cy,s*.4); else if(imgs[k].complete) x.drawImage(imgs[k],cx-s/2,cy-s/2,s,s);
     if(!sp&&NUM[k]){ x.font=Math.round(s*.29)+'px "Dela Gothic One"'; x.textAlign='right'; x.lineJoin='round'; x.lineWidth=4; x.strokeStyle='#5a0a1c'; x.fillStyle='#fff'; const tx=NUM[k]*(x2?2:1)+'枚'; if(x2) x.strokeStyle='#d01860'; x.strokeText(tx,cx+w/2-3,cy+s*.5-3); x.fillText(tx,cx+w/2-3,cy+s*.5-3); } };
   let still=['tai','heart','pearl'], x2=0;
   return {
@@ -203,40 +204,42 @@ function reelView(cv,imgs){
     } };
 }
 
-/* 真珠ルーレット。10マスのどこに止まるかは決まっている */
+/* 真珠ルーレット。p=進んだマスの数 */
 function wheelView(cv,Wl){
   const x=cv.getContext('2d'), N=Wl.length, S=600; cv.width=cv.height=S; const col=v=>v==='JP'?'#ffd23f':v>=120?'#d8283f':v>=80?'#27a39f':'#fff3dc', ink=v=>v==='JP'||v<80?'#5a1e00':'#fff';
-  return { ang(t,i){ const T0=.1, D=4.5, end=Math.PI*2*6-(i+.5)*Math.PI*2/N, k=Math.max(0,Math.min(1,(t-T0)/D)); return end*(1-Math.pow(1-k,3.8)); },
-    draw(t,i,jp){ const c=S/2, R=c-34, a=this.ang(t,i)-Math.PI/2; x.clearRect(0,0,S,S); x.save(); x.translate(c,c); x.fillStyle='#8a4b0f'; x.beginPath(); x.arc(0,0,R+22,0,7); x.fill(); x.fillStyle='#ffd23f'; x.beginPath(); x.arc(0,0,R+14,0,7); x.fill();
+  return {
+    draw(p,jp){ const c=S/2, R=c-34, a=p*Math.PI*2/N-Math.PI/2; x.clearRect(0,0,S,S); x.save(); x.translate(c,c); x.fillStyle='#8a4b0f'; x.beginPath(); x.arc(0,0,R+22,0,7); x.fill(); x.fillStyle='#ffd23f'; x.beginPath(); x.arc(0,0,R+14,0,7); x.fill();
       for(let k=0;k<N;k++){ const v=Wl[k], b=a+k*Math.PI*2/N; x.fillStyle=col(v); x.beginPath(); x.moveTo(0,0); x.arc(0,0,R,b,b+Math.PI*2/N); x.fill(); x.strokeStyle='#5a1e00'; x.lineWidth=5; x.stroke();
         x.save(); x.rotate(b+Math.PI/N+Math.PI/2); x.textAlign='center'; x.fillStyle=ink(v); const tx=''+(v==='JP'?jp:v); x.font=(tx.length>2?52:66)+'px "Dela Gothic One"'; x.fillText(tx,0,-R+82); x.font='800 28px "M PLUS Rounded 1c"'; x.fillText('枚',0,-R+116); x.restore(); }
       PEARL(x,0,0,86); x.restore(); x.fillStyle='#fff'; x.strokeStyle='#5a1e00'; x.lineWidth=7; x.beginPath(); x.moveTo(c-30,8); x.lineTo(c+30,8); x.lineTo(c,72); x.closePath(); x.fill(); x.stroke(); } };
 }
 
 function add(o){
-  const ID=o.id, key='p5_'+ID, C={back:'#08303a',floor:'#137a80',pusher:'#2fbdb4',face:'#d8283f',wall:['#0a4f86','#2cc6c0'],tray:'#a3182f',chute:'#d8283f',clam:'#ff8fa8',...o.colors};
+  const ID=o.id, key='p6_'+ID, C={back:'#08303a',floor:'#137a80',pusher:'#2fbdb4',face:'#d8283f',wall:['#0a4f86','#2cc6c0'],tray:'#a3182f',chute:'#d8283f',clam:'#ff8fa8',...o.colors};
   let st,cc,sim,gm,vw,rl,wh,raf=0,live=0,aim=0,cool=0,hold=0,acc=0,last=0,slow=0,nf=0,sum=0,sumT=0,lastDeg=0,wt='',wtl='',go=null,slowT=0;
   const q=x=>st.querySelector(x);
   const save=()=>{ TI.S.last[key]=gm.state(); };
   const limit=()=>sim?sim.lim(0):3.7;
   function setAim(v){ aim=Math.max(-limit(),Math.min(limit(),v)); TI.S.last[key+'x']=Math.round(aim*100)/100; const k=q('.aim i'); if(k) k.style.left=(aim/limit()*.5+.5)*(q('.aim').clientWidth-48)+24+'px'; }
   const how=()=>{ howTo(o.name,`<b>貝の口</b>にメダルを落とすと、スロットが1回まわります。そろうと、メダルや真珠が盤に出ます。貝の<b>真ん中</b>に入れると、当たりが2倍になります。
-      <div class="p3dHow">${[['tai','20枚の塔'],['green','30枚の塔'],['heart','40枚の塔'],['sun','60枚の塔']].map(([k,t])=>`<img src="${IMG(ART[k])}"><span>${t}</span>`).join('')}<canvas width="88" height="72"></canvas><span>真珠1つ</span></div>
-      はずれが36回つづくと、次は必ず20枚の塔です。<br>手前に落ちたメダルが、1枚50あんこになります。左右のみぞに落ちた分はもらえません。<br><b>真珠を7つ</b>手前に落とすと、真珠ルーレットがまわります。いちばん大きいマスの枚数は、真珠の下に出ています。<br>投入は、押したままで続けて落とせます。`);
+      <div class="p3dHow">${[['tai','15枚の塔'],['green','30枚の塔'],['heart','40枚の塔'],['sun','60枚の塔']].map(([k,t])=>`<img src="${IMG(ART[k])}"><span>${t}</span>`).join('')}<canvas width="88" height="72"></canvas><span>真珠1つ</span></div>
+      はずれが34回つづくと、次は必ず15枚の塔です。<br>手前に落ちたメダルが、1枚50あんこになります。左右のみぞに落ちた分はもらえません。<br><b>真珠を7つ</b>手前に落とすと、真珠ルーレットがまわります。<b>止める</b>を押した瞬間に、針が指していたマスの枚数がもらえます。<br>投入は、押したままで続けて落とせます。`);
     const c=document.querySelector('#ask .p3dHow canvas'); PEARL(c.getContext('2d'),44,36,28); };
   function render(){
     st.innerHTML='';
     const m=h(`<div class="machine p3d">${cabinet('t-pier',`<div class="screen"><div class="felt">
-        <div class="disp"><div><div class="prl" aria-label="落とした真珠"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="jp">7つで最大<b><span data-jp>${P3Game.JP0}</span><small>枚</small></b></div></div><div class="slot"><canvas class="reels"></canvas><div class="wt"><span></span><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        <div class="disp"><div><div class="jp">最大<b><span data-jp>${P3Game.JP0}</span><small>枚</small></b></div><div class="prl" aria-label="落とした真珠">${'<i></i>'.repeat(P3Game.NEED)}</div></div><canvas class="reels"></canvas><div class="wt"><div>${'<i></i>'.repeat(P3Game.QMAX)}</div><span></span></div></div>
         <div class="v3"><div class="wait"><span>台を出しています</span></div><div class="sum"></div><div class="whl"><canvas></canvas></div></div></div></div>`)}
       <div class="aim" role="slider" aria-label="投入口の位置"><i></i></div></div>`);
-    cc=creditCtl({id:ID,fixed:COST,go:'投入',onHow:how,onGo:()=>{ hold=1; tryDrop(); }});
+    cc=creditCtl({id:ID,fixed:COST,go:'投入',onHow:how,onGo:()=>{ if(gm&&gm.s.ch){ gm.stopWheel(); return; } hold=1; tryDrop(); }});
     m.append(cc.ctl,cc.ctl2); st.appendChild(m); go=q('[data-go]'); go.append(h(`<em><img src="${IMG('t00')}">${COST}</em>`)); cc.draw();
     const a=q('.aim'), mv=e=>{ const r=a.getBoundingClientRect(); setAim(((e.clientX-r.left-24)/(r.width-48)-.5)*2*limit()); };
     a.onpointerdown=e=>{ e.preventDefault(); Snd.init(); a.setPointerCapture(e.pointerId); mv(e); }; a.onpointermove=e=>{ if(a.hasPointerCapture(e.pointerId)) mv(e); };
     for(const n of ['pointerup','pointercancel','pointerleave']) go.addEventListener(n,()=>hold=0);
     setAim(TI.S.last[key+'x']??0);
   }
+  /* ルーレットのあいだだけ、投入のボタンを「止める」にする */
+  function goText(t){ go.querySelector('span').textContent=t||'投入'; go.classList.toggle('stop',!!t); if(!t) cc.draw(); }
   function tryDrop(){
     if(!sim||cool>0||gm.s.ch) return;      // ルーレットのあいだは盤が隠れるので、投入を止める
     if(TI.S.hand<COST){ hold=0; return; }
@@ -251,19 +254,20 @@ function add(o){
     setTimeout(()=>{ e.remove(); if(done&&st.isConnected&&gm) done(); },ms); }
   const drawPearls=()=>st.querySelectorAll('.prl i').forEach((e,i)=>e.classList.toggle('on',i<gm.s.pearls));
   const drawJp=()=>{ q('[data-jp]').textContent=gm.s.jp; };
-  const HIT={tai:'20枚の塔',green:'30枚の塔',heart:'40枚の塔',sun:'60枚の塔',pearl:'真珠'};
+  const HIT={tai:'15枚の塔',green:'30枚の塔',heart:'40枚の塔',sun:'60枚の塔',pearl:'真珠'};
   const HIT2={green:'60枚の塔',heart:'80枚の塔',sun:'120枚の塔',pearl:'真珠2つ'};
-  const say=(t,at,c='')=>{ q('.hit')?.remove(); const e=h(`<div class="hit ${c}">${t}</div>`); if(at){ e.style.left=Math.max(80,Math.min(q('.v3').clientWidth-80,at[0]))+'px'; e.style.top=Math.max(22,at[1])+'px'; } e.onanimationend=()=>e.remove(); q('.v3').append(e); };
+  const say=(t,at,c='')=>{ q(c==='mid'?'.hit.mid':'.hit:not(.mid)')?.remove(); const e=h(`<div class="hit ${c}">${t}</div>`); if(at){ e.style.left=Math.max(100,Math.min(q('.v3').clientWidth-100,at[0]))+'px'; e.style.top=Math.max(26,Math.min(q('.v3').clientHeight-54,at[1]))+'px'; } e.onanimationend=()=>e.remove(); q('.v3').append(e); };
   function on(k,v){
-    if(k==='eat'){ vw.bite(); fly(vw.at(v.x,v.y,v.z),q('.reels'),v.mid?'spark w':'spark',330); Snd.tone(v.mid?520:300,.12,'triangle',.12,0,2.2); if(v.mid){ Snd.tone(1320,.18,'sine',.09,.06); say('枚数2倍',vw.at(v.x,v.y+.9,v.z),'mid'); } }
+    if(k==='eat'){ vw.bite(); fly(vw.at(v.x,v.y,v.z),q('.wt').querySelectorAll('i')[Math.min(P3Game.QMAX,gm.s.q.length)-1],v.mid?'spark w':'spark',330); Snd.tone(v.mid?520:300,.12,'triangle',.12,0,2.2); if(v.mid){ Snd.tone(1320,.18,'sine',.09,.06); say('枚数2倍',vw.at(v.x,sim.P.CLAMY-.75,v.z+.6),'mid'); } }
     else if(k==='pearl'){ const p=v.b.translation(), a=vw.at(p.x,p.y,p.z); v.age=1e4; vw.light(1.5); vw.shake(.12); fly(a,q('.prl').children[Math.min(P3Game.NEED,gm.s.pearls)-1],'fly',850,drawPearls); Snd.tone(1047,.3,'sine',.12); Snd.tone(1568,.5,'sine',.1,.1); }
     else if(k==='stop'){ if(v.k){ vw.light(1.5); v.k==='heart'||v.k==='sun'?Snd.big():Snd.win(); } else Snd.stop(); }
-    else if(k==='spin'){ if(v.r[0]===v.r[1]&&P3Game.BIG.includes(v.r[0])) setTimeout(()=>{ if(gm&&gm.s.cur===v){ Snd.reach(); vw.light(1.5); q('.slot').classList.add('re'); setTimeout(()=>q('.slot')?.classList.remove('re'),1700); } },740); }
+    else if(k==='spin'){ if(v.r[0]===v.r[1]&&P3Game.BIG.includes(v.r[0])) setTimeout(()=>{ if(gm&&gm.s.cur===v){ Snd.reach(); vw.light(1.5); } },740); }
     else if(k==='tower'){ const b=v.n>=30; Clink.rumble(b?1.1:.6); if(b) vw.shake(.22); vw.light(b?1.5:.7); if(v.say) say(v.say+'枚の塔',vw.at(v.x,-.75,.1)); for(let i=0;i<4;i++) Clink.play(.16,.9,i*.05); }
-    else if(k==='tip'){ slowT=v.n>30?.75:.3; vw.zoom(v.x,v.n>30?1.5:.6); vw.shake(.1); Snd.tone(70,.5,'triangle',.2); }
-    else if(k==='wheel'){ drawPearls(); drawJp(); lastDeg=0; Snd.reach(); }
+    else if(k==='tip'){ slowT=v.n>30?.75:.3; vw.shake(.1); Snd.tone(70,.5,'triangle',.2); }
+    else if(k==='wheel'){ hold=0; drawPearls(); drawJp(); lastDeg=0; Snd.reach(); goText('止める'); go.disabled=false; }
+    else if(k==='wheelPress'){ go.classList.add('rest'); Snd.click(); save(); TI.save(); }
     else if(k==='wheelStop'){ v.jp||v.win>=50?Snd.big():Snd.win(); q('.whl').append(h(`<b>${v.win}枚</b>`)); if(v.jp){ flash('#ffd23f'); shake(true); party(3000); rain(40); } }
-    else if(k==='wheelEnd'){ q('.whl b')?.remove(); vw.light(2); }
+    else if(k==='wheelEnd'){ q('.whl b')?.remove(); vw.light(2); goText(''); drawJp(); }
   }
   function got(cs){
     const n=cs.filter(c=>!c.kind).length; if(!n){ save(); TI.save(); return; }
@@ -285,9 +289,9 @@ function add(o){
     acc=Math.min(acc+d,.1);
     if(Math.abs(d-1/60)<.003) acc=1/60;        // 60コマで動いているときは1コマずつ、ずれをためない
     let n=0; while(acc>=1/60-1e-4&&n<4){ acc-=1/60; n++; step(); }
-    vw.draw(sim,aim,cool<=.08); const s=gm.s; rl.draw(s.cur,s.q.length); if(n) drawJp(); { const c=s.cur, re=c&&c.r[0]===c.r[1]&&P3Game.BIG.includes(c.r[0])&&c.t<c.len&&c.t>Math.min(.8,c.len*.6), t=re?'そろうと'+(c.x2?HIT2:HIT)[c.r[0]]:'', left=c?c.left>0?`塔まで${c.left}回`:c.left===0?'次は必ず塔':'':wtl, k=t+left+s.q.map(x=>x.x2)+(c&&c.x2&&1); wtl=left; if(k!==wt){ wt=k; const e=q('.wt'); e.firstChild.textContent=t||left; e.classList.toggle('on',!!re); e.querySelectorAll('i').forEach((x,i)=>{ x.className=i<s.q.length?s.q[i].x2?'w':'y':''; }); q('.slot').classList.toggle('w',!!(c&&c.x2)); } }
-    go.classList.toggle('rest',!!s.ch);
-    const W=q('.whl'); W.classList.toggle('on',!!s.ch); if(s.ch){ wh.draw(s.cht,s.ch.i,s.ch.jp?s.ch.win:s.jp); const a=Math.floor(wh.ang(s.cht,s.ch.i)/(Math.PI*2)*P3Game.WHEEL.length); if(a!==lastDeg){ lastDeg=a; Snd.tick(); } }
+    vw.draw(sim,aim,cool<=.08); const s=gm.s; rl.draw(s.cur,s.q.length); if(n) drawJp(); { const c=s.cur, re=c&&c.r[0]===c.r[1]&&P3Game.BIG.includes(c.r[0])&&c.t<c.len&&c.t>Math.min(.8,c.len*.6), t=re?'そろうと'+(c.x2?HIT2:HIT)[c.r[0]]:'', left=c?c.left>0?`塔まで<b>${c.left}</b>回`:c.left===0?'次は必ず塔':'':wtl, k=t+left+s.q.map(x=>x.x2)+(c&&c.x2&&1); wtl=left; if(k!==wt){ wt=k; const e=q('.wt'); e.querySelector('span').innerHTML=t||left; e.classList.toggle('on',!!re); e.querySelectorAll('i').forEach((x,i)=>{ x.className=i<s.q.length?s.q[i].x2?'w':'y':''; }); q('.reels').classList.toggle('w',!!(c&&c.x2)); } }
+    go.classList.toggle('rest',!!s.ch&&s.ch.st!=null);
+    const W=q('.whl'); W.classList.toggle('on',!!s.ch); if(s.ch){ const p=P3Game.wheelPos(s.ch,s.cht); wh.draw(p,s.ch.top); const a=Math.floor(p); if(a!==lastDeg){ lastDeg=a; Snd.tick(); } }
     if(d>.045) slow++; if(++nf>=90){ if(slow>45) vw.lighter(); slow=nf=0; }
   }
   const onHide=()=>{ hold=0; if(sim){ save(); TI.save(); } };
@@ -295,12 +299,12 @@ function add(o){
     const my=++live; let L,img=new Image(); const imgs={};
     try{ img.src=IMG('t00'); for(const k in ART) imgs[k]=Object.assign(new Image(),{src:IMG(ART[k])}); [L]=await Promise.all([load(),img.decode()]); }catch(e){ if(my===live&&st.isConnected){ q('.wait').innerHTML=''; q('.wait').append(h('<span>読み込めませんでした</span>'),h('<button class="pill">もう一度読み込む</button>')); q('.wait button').onclick=()=>{ q('.wait').innerHTML='<span>台を出しています</span>'; open(); }; } return; }
     if(my!==live||!st.isConnected) return;     // 読み込みのあいだに台を離れた
-    for(const k of ['p3_','p4_']){ delete TI.S.last[k+ID]; delete TI.S.last[k+ID+'x']; }   // 大きさのちがう前の盤
+    for(const k of ['p3_','p4_','p5_']){ delete TI.S.last[k+ID]; delete TI.S.last[k+ID+'x']; }   // 大きさのちがう前の盤
     sim=P3Sim.create(L.R,o.sim); let s=TI.S.last[key]; if(!(s&&s.b&&sim.unpack(s.b))){ s=null; sim.unpack(o.start); }
     if(s){ s=JSON.parse(JSON.stringify(s)); delete s.b; }
     gm=P3Game.create(sim,s||{},on);
     try{ vw=view(L.T,q('.v3'),sim.P,C,img); }catch(e){ sim.free(); sim=gm=null; q('.v3>canvas')?.remove(); q('.wait').textContent='このブラウザでは3Dの台を表示できません'; return; }
-    rl=reelView(q('.reels'),imgs); wh=wheelView(q('.whl canvas'),P3Game.WHEEL); drawPearls(); drawJp();
+    rl=reelView(q('.reels'),imgs); wh=wheelView(q('.whl canvas'),P3Game.WHEEL); drawPearls(); drawJp(); if(gm.s.ch) goText('止める');
     q('.wait').hidden=true; setAim(aim); last=performance.now(); acc=0; raf=requestAnimationFrame(tick);
   }
   TI.add({id:ID,no:ID,area:'P',name:o.name,img:o.img,sec:0,kind:'skill',prices:[COST],maxPay:'変動',
