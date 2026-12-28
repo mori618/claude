@@ -30,7 +30,7 @@ const S11={PRICES:[50,100,150,200],TOL:[10,30,60,100],V:[4,5,6],DEC:2,DIST:18,NE
    大きい数字ほど引きが強く（張りを大きく揺らす）、緑の中に長く保つ。入れたあんこが多いほど緑が広い。張りが端まで行くと糸が切れる */
 const S41={PAY:[250,500,1250],
   FISH:[50,100,200,400,800,2000],
-  PULL:[17,38,54,62,69,79],      // 引きの強さ（張りを1秒に動かす量のいちばん大きいところ）
+  PULL:[17,44,58,68,78,97],      // 引きの強さ（張りを1秒に動かす量のいちばん大きいところ）
   NEED:[2,2.5,3,3.5,4,4.5],      // 緑の中に保つ秒数
   ZONE:[9,11,13,15],             // 緑の帯の半分の幅（100・200・300・400）
   HOOK:1,START:50,UP:40,DOWN:30,FIGHT:6,
@@ -38,7 +38,7 @@ const S41={PAY:[250,500,1250],
   zone(bet){ const w=this.ZONE[Math.max(0,Math.min(3,Math.round(bet/100)-1))]; return [50-w,50+w]; },
   need(pay){ return this.NEED[Math.max(0,this.FISH.indexOf(pay))]; },
   // この回の引き。回ごとに強さ（0.45〜1.35倍）と揺れの速さが変わる。張りに足す量（1秒あたり）を返す
-  puller(pay,rnd=Math.random){ const A=this.PULL[Math.max(0,this.FISH.indexOf(pay))]*(.45+.9*rnd()), w1=1.6+rnd(), w2=3.2+1.4*rnd(), p1=rnd()*6.3, p2=rnd()*6.3;
+  puller(pay,rnd=Math.random){ const i=Math.max(0,this.FISH.indexOf(pay)), A=this.PULL[i]*(.45+.9*rnd()), w1=1.6+rnd(), w2=3.2+1.4*rnd(), p1=rnd()*6.3, p2=rnd()*6.3;
     return t=>A*(.6*Math.sin(w1*t+p1)+.4*Math.sin(w2*t+p2)); },
   // 張力を dt 秒すすめる（pull は魚の引き）
   tension(x,held,dt,pull=0){ return Math.max(0,Math.min(100,x+((held?this.UP:-this.DOWN)+pull)*dt)); },
