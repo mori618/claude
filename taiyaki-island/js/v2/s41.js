@@ -105,7 +105,7 @@ function idle(){ if(!st.isConnected) return; const now=clock(); const dt=lastT?M
     else if(!o.busy){ o.x+=o.v*dt; const ly=LANES[o.lane]; if(Math.abs(o.y-ly)>.3) o.y+=Math.sign(ly-o.y)*Math.min(Math.abs(ly-o.y),15*dt); o.e.classList.toggle('r',o.v>0); }
     o.e.style.left=o.x+'%'; o.e.style.top=o.y+'%'; });
   // 流れきったたい焼きは、反対側から新しいたい焼きと入れかえる
-  fishes.forEach((o,i)=>{ if(!o.busy&&!o.goto&&(o.x<-14||o.x>114)){ o.e.remove(); fishes[i]=spawn(o.lane,Math.sign(o.v)); } });
+  fishes.forEach((o,i)=>{ if(!o.busy&&!o.goto&&(o.v>0?o.x>114:o.x<-14)){ /* 進む向きの先へ出たものだけ。入ってくる途中のものは入れかえない */ o.e.remove(); fishes[i]=spawn(o.lane,Math.sign(o.v)); } });
   raf=requestAnimationFrame(idle); }
 let phase='idle', ukiPos={x:50,y:50};
 function line(x,y){ q('[data-ln]').setAttribute('d',`M50 110 Q ${(50+x)/2} ${y-20} ${x} ${y}`); }
