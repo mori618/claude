@@ -1,17 +1,17 @@
 /* S41 夕なぎ釣り堀（2026-12-23 作り直し）
    ウキが沈んだ瞬間に合わせ、押す・離すで糸の張りを緑の帯にとどめて釣り上げる。
-   入れたあんこ（100〜400）で餌が良くなり、食いつきやすさが25・50・75・100%になる。
-   もらえるあんこは釣れた魚で決まる（アジ200〜マグロ2,000）。入れた額で報酬は変わらない。 */
+   1回400で、投げれば必ず食いつく（2026-12-28 森さん「食いつかないはなしにしよ」）。
+   前は入れた額で食いつきやすさが25〜100%に変わったが、そのどれでも入れた額あたりのもらえる平均は同じだったので、
+   報酬を変えずに前の400と同じ形にそろえた。もらえるあんこは釣れた魚で決まる（アジ200〜マグロ2,000）。 */
 (function(){
-const S=V2.S41, ID='S41';
+const S=V2.S41, ID='S41', COST=400;
 // 魚ごとの報酬と出やすさ。平均は約440
 const FISH=[{n:'アジ',img:'t00',pay:200,w:30},{n:'スズキ',img:'t29',pay:300,w:25},{n:'ヒラメ',img:'t13',pay:400,w:20},{n:'タイ',img:'t07',pay:600,w:13},{n:'ブリ',img:'t30',pay:800,w:8},{n:'マグロ',img:'t03',pay:2000,w:4}];
-const lv=v=>Math.max(0,Math.min(3,Math.floor(v/100)-1));
 function pickFish(){ let x=Math.random()*FISH.reduce((a,f)=>a+f.w,0), i=0; while(x>=FISH[i].w){ x-=FISH[i].w; i++; } return FISH[i]; }
 let st,crs,busy=false,raf=0,held=false;
 v2css('s41Css',`
 .s41 .paper{display:flex;flex-direction:column;background:linear-gradient(180deg,#ff9f6b 0%,#ffcf8a 22%,#7ec8e8 23%,#3a8ad8 60%,#1a4f96 100%)}
-.s41 .hud{position:relative;z-index:3;display:flex;justify-content:space-between;padding:6px 10px 0;font-family:"Dela Gothic One";font-size:clamp(11px,3.4cqw,14px);color:#6d0a1e}
+.s41 .hud{position:relative;z-index:3;display:flex;justify-content:flex-end;padding:6px 10px 0;font-family:"Dela Gothic One";font-size:clamp(11px,3.4cqw,14px);color:#6d0a1e}
 .s41 .pond{position:relative;flex:1;min-height:0;overflow:hidden}
 .s41 .wave{position:absolute;left:-10%;right:-10%;height:6px;border-radius:50%;background:#ffffff30;animation:s41w 3s ease-in-out infinite alternate}
 @keyframes s41w{to{transform:translateX(6%)}}
@@ -51,12 +51,12 @@ let fishes=[];
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine s41"></div>`);
-  crs=creditCtl({id:ID,step:100,max:400,go:'投げる',onHow:how,
+  crs=creditCtl({id:ID,fixed:COST,go:'投げる',onHow:how,
     onGo:()=>{ held=true; onPress(); },
-    onDraw:v=>{ if(busy) return; const k=lv(v); msg(v>0?`${S.BAIT[k]}　食いつき ${S.BITE[k]*100}%`:'あんこを入れて 投げる'); }});
+    onDraw:()=>{ if(!busy) msg('投げて ウキが沈んだら合わせる'); }});
   m.append(crs.credit);
   m.insertAdjacentHTML('beforeend',cabinet('t-mini',`<div class="screen"><div class="paper">
-    <div class="hud"><span data-hud></span><span data-z>図鑑 0 / 6</span></div>
+    <div class="hud"><span data-z>図鑑 0 / 6</span></div>
     <div class="pond" data-p>
       <div class="wave" style="top:6%"></div><div class="wave" style="top:30%;animation-delay:-1s"></div><div class="wave" style="top:62%;animation-delay:-2s"></div>
       ${[0,1,2,3].map(i=>`<img class="fish" data-f="${i}" src="${IMG(['t00','t29','t07','t30'][i])}">`).join('')}
@@ -75,7 +75,7 @@ function render(){
   cancelAnimationFrame(raf); idle();
 }
 function zukan(){ const z=TI.S.zukan?.S41||{}; q('[data-z]').textContent=`図鑑 ${Object.keys(z).length} / 6`; }
-function how(){ howTo('夕なぎ釣り堀',`<b>1投</b>して、ウキが<b>沈んだら0.8秒以内</b>にボタンを押して合わせます。<br>かかったら5秒間のやりとり。ボタンを<b>押している間は糸が張り</b>、<b>離すとゆるみます</b>。張りを緑の帯の中に合わせて3秒保つと釣り上げます。<br>もらえるあんこは釣れた魚で決まります（${FISH.map(f=>f.n+fmt(f.pay)).join('、')}）。<br>あんこを多く入れるほど餌が良くなり、食いつきやすくなります（100で25%、200で50%、300で75%、400で必ず）。入れた額で、もらえる数は変わりません。`); }
+function how(){ howTo('夕なぎ釣り堀',`<b>1投</b>して、ウキが<b>沈んだら0.8秒以内</b>にボタンを押して合わせます。<br>かかったら5秒間のやりとり。ボタンを<b>押している間は糸が張り</b>、<b>離すとゆるみます</b>。張りを緑の帯の中に合わせて3秒保つと釣り上げます。<br>もらえるあんこは釣れた魚で決まります（${FISH.map(f=>f.n+fmt(f.pay)).join('、')}）。`); }
 let lastT=0;
 function idle(t){ if(!st.isConnected) return; const now=clock(); const dt=lastT?Math.min(.05,(now-lastT)/1000):0; lastT=now;
   fishes.forEach((f,i)=>{ f.x+=f.v*dt; if(f.x<-15||f.x>105) f.v*=-1; const e=q(`[data-f="${i}"]`); if(e){ e.style.left=f.x+'%'; e.style.top=f.y+'%'; e.style.transform=f.v>0?'scaleX(-1)':''; } });
@@ -88,28 +88,24 @@ function onPress(){
 }
 async function cast(){
   if(!(crs.get()>0)) return;
-  const price=crs.take(), k=lv(price);
+  const price=crs.take();
   if(!TI.begin(ID,price)){ crs.after(price); msg('あんこが足りないよ'); return; }
   crs.settle(); busy=true; crs.lock(true); const t0=Date.now(); q('.card')?.remove();
-  const bite=Math.random()<S.BITE[k];
   ukiPos={x:30+Math.random()*40,y:35+Math.random()*25};
   const u=q('[data-u]'); u.className='uki'; u.style.left=ukiPos.x+'%'; u.style.top=ukiPos.y+'%'; line(ukiPos.x,ukiPos.y);
-  Snd.tone(600,.15,'triangle',.05,0,.4); btn('待つ…',true); msg('ウキをよく見て…'); q('[data-hud]').textContent=S.BAIT[k]+'で1投';
+  Snd.tone(600,.15,'triangle',.05,0,.4); btn('待つ…',true); msg('ウキをよく見て…');
   await sleep(500); ring();
   let ok=false, why='';
-  if(!bite){ for(let k=0;k<3;k++){ await sleep(1300); if(Math.random()<.5){ u.classList.remove('nib'); void u.offsetWidth; u.classList.add('nib'); } } why='食いつかなかった'; }
-  else {
-    const wait=1200+Math.random()*2200, nibs=1+ri(3);
-    for(let k=0;k<nibs;k++){ await sleep(wait/(nibs+1)); u.classList.remove('nib'); void u.offsetWidth; u.classList.add('nib'); Snd.tone(900,.03,'square',.02); }
-    await sleep(wait/(nibs+1));
-    // 沈む：0.8秒以内に押す
-    phase='bite'; held=false; u.classList.add('sink'); ring(); Snd.tone(300,.12,'square',.07,0,.5);
-    q('.pond').insertAdjacentHTML('beforeend','<div class="now">今！</div>'); btn('合わせる',false);
-    const t=clock(); while(phase==='bite'&&(clock()-t)/1000<S.HOOK) await sleep(16);
-    q('.now')?.remove();
-    if(phase!=='hooked'){ phase='idle'; why='合わせが遅れて逃げられた'; }
-    else { Snd.reach(); ok=await fight(); why=ok?'':'張りを保てずに逃げられた'; }
-  }
+  const wait=1200+Math.random()*2200, nibs=1+ri(3);
+  for(let k=0;k<nibs;k++){ await sleep(wait/(nibs+1)); u.classList.remove('nib'); void u.offsetWidth; u.classList.add('nib'); Snd.tone(900,.03,'square',.02); }
+  await sleep(wait/(nibs+1));
+  // 沈む：0.8秒以内に押す
+  phase='bite'; held=false; u.classList.add('sink'); ring(); Snd.tone(300,.12,'square',.07,0,.5);
+  q('.pond').insertAdjacentHTML('beforeend','<div class="now">今！</div>'); btn('合わせる',false);
+  const t=clock(); while(phase==='bite'&&(clock()-t)/1000<S.HOOK) await sleep(16);
+  q('.now')?.remove();
+  if(phase!=='hooked'){ phase='idle'; why='合わせが遅れて逃げられた'; }
+  else { Snd.reach(); ok=await fight(); why=ok?'':'張りを保てずに逃げられた'; }
   phase='idle'; held=false;
   const u2=q('[data-u]'); u2.className='uki'; u2.style.top='104%'; line(50,110);
   let pay=0,g=0,fish=null;
@@ -147,7 +143,7 @@ function fight(){
     requestAnimationFrame(step);
   });
 }
-TI.add({id:ID,no:'S41',area:'S',name:'夕なぎ釣り堀',img:'t13',sec:25,kind:'skill',prices:[100,200,300,400],maxPay:2000,
+TI.add({id:ID,no:'S41',area:'S',name:'夕なぎ釣り堀',img:'t13',sec:25,kind:'skill',prices:[COST],maxPay:2000,
   mount(s){ st=s; busy=false; phase='idle'; render(); },
   unmount(){ cancelAnimationFrame(raf); busy=false; phase='idle'; },
   busy:()=>busy,

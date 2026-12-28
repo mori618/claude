@@ -26,11 +26,10 @@ const S11={PRICES:[50,100,150,200],TOL:[10,30,60,100],V:[4,5,6],DEC:2,DIST:18,NE
   pos(v,t,tb){ if(tb==null||t<=tb) return v*t; const dt=Math.min(t-tb,v/this.DEC); return v*tb+v*dt-this.DEC*dt*dt/2; },
 };
 
-/* S41 夕なぎ釣り堀。食いつき率、0.8秒以内に合わせ、5秒中3秒以上35〜65で釣獲 */
-const S41={PRICES:[50,100,150,200],BAIT:['ミミズ','エビ','練り餌','特製餌'],BITE:[.25,.5,.75,1],PAY:[250,500,1250],
+/* S41 夕なぎ釣り堀。必ず食いつき、0.8秒以内に合わせ、5秒中3秒以上35〜65で釣獲 */
+const S41={PAY:[250,500,1250],
   HOOK:.8,START:50,UP:30,DOWN:20,LO:35,HI:65,FIGHT:5,NEED:3,
   FISH:[['アジ','t00'],['タイ','t07'],['スズキ','t29'],['ブリ','t30'],['ヒラメ','t13'],['マグロ','t03']],
-  bites(price,rnd=R){ return rnd()<this.BITE[this.PRICES.indexOf(price)]; },
   // 張力を dt 秒すすめる
   tension(x,held,dt){ return Math.max(0,Math.min(100,x+(held?this.UP:-this.DOWN)*dt)); },
   inZone(x){ return x>=this.LO&&x<=this.HI; },
