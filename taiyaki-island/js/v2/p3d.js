@@ -171,7 +171,8 @@ function add(o){
     if(my!==live||!st.isConnected) return;     // 読み込みのあいだに台を離れた
     sim=P3Sim.create(L.R,o.sim); if(!(TI.S.last[key]&&sim.unpack(TI.S.last[key]))) sim.unpack(o.start);
     sim.coins.forEach(c=>c.new=false); const d0=sim.drop; sim.drop=x=>{ const c=d0(x); c.dropped=1; return c; };
-    vw=view(L.T,q('.felt'),sim.P,C,img); q('.wait').hidden=true; setAim(aim); last=performance.now(); acc=0; raf=requestAnimationFrame(tick);
+    try{ vw=view(L.T,q('.felt'),sim.P,C,img); }catch(e){ sim.free(); sim=null; st.querySelector('.felt canvas')?.remove(); q('.wait').textContent='このブラウザでは3Dの台を表示できません'; return; }
+    q('.wait').hidden=true; setAim(aim); last=performance.now(); acc=0; raf=requestAnimationFrame(tick);
   }
   TI.add({id:ID,no:ID,area:'P',name:o.name,img:o.img,sec:0,kind:'skill',prices:[COST],maxPay:'変動',
     mount(x){ st=x; cool=hold=gotN=gotT=slow=nf=0; render(); addEventListener('pagehide',onHide); document.addEventListener('visibilitychange',onHide); open(); },
