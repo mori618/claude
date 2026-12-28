@@ -12,6 +12,7 @@ const HAND_SVG=[
   `<svg viewBox="0 0 60 60">${[[13,-26],[22,-9],[31,0],[40,9]].map(([x,a])=>`<rect x="${x}" y="4" width="9" height="28" rx="4.5" fill="#ffe2b8" stroke="#6d0a1e" stroke-width="3" transform="rotate(${a/3} ${x+4} 32)"/>`).join('')}<rect x="5" y="24" width="9" height="20" rx="4.5" fill="#ffe2b8" stroke="#6d0a1e" stroke-width="3" transform="rotate(-40 9 40)"/><rect x="12" y="26" width="38" height="28" rx="13" fill="#ffe2b8" stroke="#6d0a1e" stroke-width="3"/></svg>`];
 v2css('s01Css',`
 .s01 .stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 8px 10px}
+.s01 .pop{top:61%} /* 大将と相手の手に重ならないように、看板の下のあきに出す */
 .s01 .sign{position:relative;width:min(80cqw,62cqh);flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .s01 .board{position:absolute;inset:6% 4% 10%;border-radius:18px;background:linear-gradient(180deg,#8a4b0f,#5a2a06);box-shadow:inset 0 0 0 4px #ffd23f,inset 0 0 0 7px #5a2a06,0 6px 0 #3a1a00}
 .s01 .board::before{content:"じゃんけん横丁";position:absolute;left:50%;top:-12px;transform:translateX(-50%);font-family:"Dela Gothic One";font-size:clamp(11px,3.6cqw,15px);color:#fff;background:#c8102e;border-radius:8px;padding:1px 10px;box-shadow:0 2px 0 #6d0a1e;white-space:nowrap}
