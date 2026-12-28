@@ -12,6 +12,7 @@ v2css('l07Css',`
 .m7 .pb div{display:flex;flex-direction:column;align-items:center;border-radius:8px;background:#3a0612;padding:1px 0 2px}
 .m7 .pb img{height:26px;width:34px;object-fit:contain}
 .m7 .pb b{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-weight:400;font-size:13px;line-height:1.1;color:#ffe9b0;white-space:nowrap}
+.m7 .pb div:first-child img{border-radius:6px;background:linear-gradient(180deg,#ffe889,#ffc21f)}
 .m7 .pb div.on{background:var(--gold)}.m7 .pb div.on b{color:#6d0a1e}
 .m7 .screen{flex:none;padding:7px}
 .m7 .reels{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -29,9 +30,9 @@ v2css('l07Css',`
 .m7 svg.ln{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
 .m7 svg.ln polyline{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14 8;animation:m7dash .5s linear infinite;filter:drop-shadow(0 0 3px #6d0a1e)}
 @keyframes m7dash{to{stroke-dashoffset:-22}}
-.m7 .amt{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none;
-  font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:58px;color:var(--gold);-webkit-text-stroke:7px #6d0a1e;paint-order:stroke fill;animation:m7amt .3s cubic-bezier(.2,1.7,.4,1) both}
-.m7 .amt.out{animation:m7out .2s ease-in forwards}
+.m7amt{position:fixed;z-index:41;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:58px;line-height:1;color:var(--gold);-webkit-text-stroke:7px #6d0a1e;paint-order:stroke fill;animation:m7amt .3s cubic-bezier(.2,1.7,.4,1) both}
+.m7amt.out{animation:m7out .2s ease-in forwards}
 @keyframes m7amt{from{transform:scale(.3);opacity:0}}
 @keyframes m7out{to{transform:translateY(-24px);opacity:0}}
 .m7 .stops{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 7px;margin-top:10px}
@@ -172,7 +173,8 @@ function settle(){
   ui(); if(!win) checkBroke();
 }
 function clearWin(){ timers.forEach(clearTimeout); timers=[]; if(!root) return; qa('.stop').forEach(b=>b.classList.remove('down')); q('.lever').classList.remove('down');
-  q('.reels').classList.remove('dimmed'); q('.ln').innerHTML=''; q('.cab').classList.remove('hot'); qa('.hit,.pb .on').forEach(e=>e.classList.remove('hit','on')); qa('.amt').forEach(e=>e.remove()); }
+  q('.reels').classList.remove('dimmed'); q('.ln').innerHTML=''; q('.cab').classList.remove('hot'); qa('.hit,.pb .on').forEach(e=>e.classList.remove('hit','on')); document.querySelectorAll('.m7amt').forEach(e=>e.remove());
+  FX.parts.length=0; document.body.classList.remove('party'); } // 飛んでいるたい焼きが次のリールを隠さないように消す
 /* 当たり：そろったラインを引き、絵をはずませ、額を大きく出す。次のレバーでいつでも切り上げられる */
 function showWin(w,m,win){
   const tier=m>=60?3:m>=15?2:m>=5?1:0, wrap=q('.reels'), W=wrap.clientWidth, cw=q('.reel').clientWidth, x=c=>c*(cw+6)+cw/2, y=r=>(r+.5)*H;
@@ -181,12 +183,12 @@ function showWin(w,m,win){
     return `<polyline stroke="${LINE_COL[l.i]}" points="${x(0)-e},${y(L[0])-s*e} ${x(0)},${y(L[0])} ${x(1)},${y(L[1])} ${x(2)},${y(L[2])} ${x(2)+e},${y(L[2])+s*e}"/>`; }).join('');
   w.forEach(l=>{ M.LINES[l.i].forEach((r,c)=>reels[c].el.querySelectorAll(`[data-k="${M.mod(tops[c]+r)}"]`).forEach(e=>e.classList.add('hit'))); q(`[data-p="${l.k}"]`).classList.add('on'); });
   wrap.classList.add('dimmed'); SE.win(tier); if(tier) q('.cab').classList.add('hot');
-  const p=centerOf(wrap);
-  if(tier===3){ flash('#ffd23f'); shake(true); party(3000); burst(p.x,p.y,40); rain(60); }
-  else if(tier===2){ flash(); shake(); burst(p.x,p.y,26); rain(24); }
-  else burst(p.x,p.y,tier?12:5);
-  const am=h(`<div class="amt">+${fmt(win)}</div>`); if(win>=10000) am.style.fontSize='46px';
-  later(()=>q('.screen').appendChild(am),380);
+  // 先にそろったラインを見せてから、額とたい焼きを出す
+  const am=h(`<div class="m7amt">+${fmt(win)}</div>`); if(win>=10000) am.style.fontSize='46px';
+  if(tier===3) flash('#ffd23f'); else if(tier===2) flash();
+  later(()=>{ if(!wrap.isConnected) return; const b=wrap.getBoundingClientRect(), p=centerOf(wrap);
+    Object.assign(am.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'}); document.body.appendChild(am);
+    burst(p.x,p.y,[4,9,18,34][tier]); if(tier>=2){ shake(tier===3); rain(tier===3?60:20); } if(tier===3) party(3000); },tier?480:300);
   later(()=>am.classList.add('out'),[1300,1700,2600,3600][tier]);
   later(()=>{ am.remove(); q('.cab').classList.remove('hot'); },[1500,1900,2800,3800][tier]);
 }
@@ -211,7 +213,7 @@ TI.add({id:ID,no:ID,area:'L',name:'目押しスロット',img:'t30',sec:5,kind:'
     ui(); layout(); document.fonts&&document.fonts.ready.then(layout);
     if(mo){ state='spin'; flag=mo.f; tops=mo.t.slice(); reels.forEach((r,c)=>{ if(tops[c]==null) spinUp(r); else r.pos=tops[c]; }); ui(); run(); }
   },
-  unmount(){ timers.forEach(clearTimeout); cancelAnimationFrame(raf); raf=0; BGM.stop(); document.body.classList.remove('party');
+  unmount(){ timers.forEach(clearTimeout); cancelAnimationFrame(raf); raf=0; BGM.stop(); document.body.classList.remove('party'); document.querySelectorAll('.m7amt').forEach(e=>e.remove());
     removeEventListener('keydown',keys); removeEventListener('resize',relayout); document.removeEventListener('visibilitychange',vis); $('#sndBtn').removeEventListener('click',vis); root=null; },
   busy:()=>state==='spin' });
 })();

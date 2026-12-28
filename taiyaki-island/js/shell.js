@@ -27,7 +27,7 @@ TI.finish=function(id,bet,payout,o={}){
   TI.S.played[id]=(TI.S.played[id]||0)+1;
   TI.S.recent=[id,...TI.S.recent.filter(x=>x!==id)].slice(0,5);
   TI.S.pend=null; TI.save();
-  if(payout>0) gain(payout); else setAnko(TI.S.hand);
+  if(payout>0) gain(payout); else setAnko(TI.S.hand,false); // はずれのとき、増えていないのに手持ちの枠をはずませない
   return e;
 };
 /* プッシャーのように1投ずつ払う台。続けて遊ぶあいだは記録帳の1行にまとめる */

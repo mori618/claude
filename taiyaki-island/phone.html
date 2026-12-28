@@ -13,6 +13,7 @@ if(q.get('auto')) f.addEventListener('load',()=>{ const w=f.contentWindow, d=f.c
   const S=()=>E('TI.S'), H=()=>parseFloat(w.getComputedStyle(d.querySelector('.m7 .cell')).height), y=c=>-new w.DOMMatrix(w.getComputedStyle(d.querySelectorAll('.m7 .strip')[c]).transform).m42;
   const r={spins:0,wins:0,inn:0,pay:0,off:0,wrong:0,diag:0,horiz:0,maxFrame:0,frames:0,landMax:0};
   (async()=>{ await wait(1500);
+    if(S().pend){ for(const b of d.querySelectorAll('.m7 .stop')) tap(b); while(S().pend) await raf(); await wait(400); }
     for(let g=0;g<N;g++){ const before=S().hand; tap(d.querySelector('.m7 .lever')); await raf(); const bet=before-S().hand; r.inn+=bet;
       let last=performance.now();
       for(let c=0;c<3;c++){ const b=d.querySelectorAll('.m7 .stop')[c]; while(!b.classList.contains('on')) await raf();
@@ -26,7 +27,7 @@ if(q.get('auto')) f.addEventListener('load',()=>{ const w=f.contentWindow, d=f.c
       const box=d.querySelector('.m7 .reels').getBoundingClientRect(), see=[0,1,2].map(row=>[0,1,2].map(c=>[...d.querySelectorAll('.m7 .strip')[c].children].find(e=>{ const b=e.getBoundingClientRect(); return Math.abs(b.top-box.top-row*h)<2; })?.querySelector('img').getAttribute('src').slice(4,7)));
       const val=Object.fromEntries(Object.entries(M.SYM).map(([k,v])=>[v,M.PAY[k]])); let m=0; M.LINES.forEach((L,i)=>{ const a=L.map((row,c)=>see[row][c]); if(a[0]&&a[0]===a[1]&&a[1]===a[2]){ m+=val[a[0]]; i<3?r.horiz++:r.diag++; } });
       const got=S().hand-before+bet; if(got!==m*bet) r.wrong++; r.spins++; r.pay+=got; if(m) r.wins++;
-      out.textContent=JSON.stringify(r,null,1); await wait(m?700:120); }
+      out.textContent=JSON.stringify(r,null,1); await wait(m?+q.get('hold')||900:120); }
     out.textContent+='\nDONE';
   })(); });
 </script></body></html>
