@@ -1,14 +1,19 @@
 (function () {
   'use strict';
-  const VERSION = '0.1.1';
-  const { T, rnd, G1, G2, G3, Mind, TYPES } = HR, { icon, back, heart, face } = ART;
+  const VERSION = '0.2.0';
+  const { T, rnd, G1, G2, G3, G4, Mind, TYPES, TYPES4 } = HR, { icon, back, heart, face } = ART;
   const $ = (q, e = document) => e.querySelector(q), wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const ALL = [0, 1, 2], ME = 0, CPU = 1;
   const tab = (t, cls = '') => `<div class="tab ${cls}">${t < 0 ? back : icon(t)}</div>`;
   const hearts = (n) => `<div class="pw">${heart.repeat(n)}</div>`;
+  /* 山: 同じ物を n こ並べた札 */
+  const pile = (t, n, cls = '') => `<div class="tab pile n${n} ${cls}"><div>${icon(t).repeat(n)}</div></div>`;
   /* 決まりの表の1行: 攻めた物・守った物・起きること。o.say = 言った言葉、o.g = うらみのある物 */
-  const line = (a, d, shout, text, o = {}) => `<li><div class="ex">${o.g ? '<small>うらみ</small>' : o.say != null ? `<small>${T[o.say]}！</small>` : ''}${tab(a)}</div><div class="ex">${tab(d)}</div><div><b class="dg">${shout}</b><span>${text}</span></div></li>`;
+  const line = (a, d, shout, text, o = {}) => `<li><div class="ex">${o.g ? '<small>うらみ</small>' : o.say != null ? `<small>${T[o.say]}！</small>` : ''}${o.n ? pile(a, o.n) : tab(a)}</div><div class="ex">${tab(d)}</div><div><b class="dg">${shout}</b><span>${text}</span></div></li>`;
   const MODES = {
+    menimewo: { G: G4, name: '目には目を', lead: '攻めラウンドと守りラウンド', rule: () => ({
+      top: '3回投げたら、<wbr>攻めと守りを交代します。',
+      ex: [line(0, 0, 'ハンムラビ！', '投げた数だけへる', { n: 2 }), line(0, 1, 'ビラはんむ！', 'へらない。<br>投げた物が1つふえる', { n: 2 })] }) },
     shikaeshi: { G: G1, name: '仕返し', lead: 'やられた物でやり返すと3倍', rule: () => ({
       top: '交代で攻めます。<wbr>守りと違う物なら当たり、<wbr>当てられた物に<b>うらみ</b>がつきます。',
       ex: [line(0, 0, 'ハンムラビ！', '攻めた側が1へる'), line(0, 0, 'ハンムラビ！', 'うらみが消える', { g: 1 }), line(0, 1, 'ビラはんむ！', '守った側が1へる'), line(0, 1, 'ビラはんむ！', '守った側が3へる', { g: 1 })] }) },
@@ -31,7 +36,7 @@
   function route() {
     const k = location.hash.slice(1); mode = MODES[k] ? k : null;
     run++; playing = false;
-    if (mode) rule(); else show('home');
+    document.body.className = ''; if (mode) rule(); else show('home');
   }
   function rule() {
     const m = MODES[mode]; $('#rule h2').textContent = m.name; const r = m.rule(); $('#rule .top').innerHTML = r.top; $('#rule ol').innerHTML = '<li class="hd"><span>攻め</span><span>守り</span></li>' + r.ex.join(''); $('#rule .pws').innerHTML = r.end || '';
@@ -82,6 +87,7 @@
   /* ---- 1戦 ---- */
   async function begin() {
     const id = ++run, on = () => id === run; playing = true; G = MODES[mode].G; $('#end').classList.remove('on');
+    $('#play').classList.toggle('rounds', G === G4); document.body.className = ''; if (G === G4) return rounds(id, on);
     $('#play h2').textContent = MODES[mode].name; $('#shout').className = 'dg'; $('#btns').innerHTML = '';
     const k = Object.keys(TYPES); cpu = Mind(TYPES[k[rnd(k.length)]]);
     s = G.start(); s.att = rnd(2); wound = [[0, 0, 0], [0, 0, 0]]; log = []; show('play');
@@ -121,8 +127,40 @@
       sh.className = 'dg'; $('#f' + r.who).classList.remove('hurt'); s.att = now; s.say = null;
       if (r.dealt && s.over < 0) { wound = [[0, 0, 0], [0, 0, 0]]; status(); slots(); $('#btns').innerHTML = ''; $('#ask').innerHTML = '配り直し'; await wait(900); if (!on()) return; }
     }
+    end();
+  }
+  function end() {
     playing = false; const won = s.over === ME, e = $('#end'); e.className = won ? 'on' : 'on lost'; $('.big', e).textContent = won ? '勝ち' : '負け'; $('.face', e).innerHTML = face(won ? CPU : ME, [1, 1, 1]);
   }
+  /* ---- 目には目を: ラウンドの間は役が変わらない ---- */
+  async function rounds(id, on) {
+    $('#play h2').textContent = MODES[mode].name; $('#shout').className = 'dg'; $('#btns').innerHTML = ''; $('#ask').innerHTML = '';
+    const k = Object.keys(TYPES4); cpu = Mind(TYPES4[k[rnd(k.length)]]); s = G.start(); wound = [[0, 0, 0], [0, 0, 0]]; show('play'); // いつもあなたの攻めから
+    const slot = (p, html, cls = '') => { $('#s' + p).className = 'slot ' + cls; $('#s' + p).innerHTML = `${html}<div class="name">${p === ME ? 'あなた' : '相手'}</div>`; };
+    const empty = '<div class="tab card empty"></div>', hid = tab(-1, 'card');
+    const piles = () => { $('#i' + CPU).innerHTML = s.att === CPU ? ALL.map((t) => pile(t, s.g[CPU][t])).join('') : ''; };
+    const bar = (left) => { const att = s.att === ME; $('#round').innerHTML = `<b class="dg">${att ? '攻めラウンド' : '守りラウンド'}</b><span>${att ? '同じ物に当てる' : '違う物でよける'}</span><i>${Array.from({ length: G4.THROWS }, (_, i) => `<u class="${i < left ? '' : 'no'}"></u>`).join('')}</i>`; };
+    let fresh = true;
+    while (s.over < 0) {
+      const att = s.att === ME; document.body.className = att ? 'attack' : 'guard'; wound = [[0, 0, 0], [0, 0, 0]]; status(); piles(); bar(s.left);
+      const his = att ? cpu.guard(G, s) : cpu.attack(G, s); // 相手は、あなたが選ぶ前に決めている
+      slot(CPU, hid); slot(ME, empty);
+      if (fresh) { fresh = false; $('#btns').innerHTML = ''; $('#ask').innerHTML = ''; const b = $('#banner'); b.innerHTML = `<b class="dg">${att ? '攻めラウンド' : '守りラウンド'}</b>`; b.className = 'on'; await wait(1100); b.className = ''; if (!on()) return; }
+      const mine = await choose(ALL.map((t) => `<button data-t="${t}" aria-label="${T[t]}">${att ? pile(t, s.g[ME][t]) : tab(t)}</button>`).join(''), att ? 'どれを投げる？' : 'どれを出す？', att, 'big'); if (!on()) return;
+      const a = att ? mine : his, d = att ? his : mine, n = s.g[s.att][a], A = s.att, D = 1 - A;
+      slot(A, pile(a, n, 'card flip')); slot(D, tab(d, 'card flip')); await wait(380); if (!on()) return;
+      $('#s' + A).classList.add(A === ME ? 'toL' : 'toR'); await wait(200); if (!on()) return;
+      cpu.seen(G, s, a, d, CPU); const left = s.left - 1, r = G.play(s, a, d), now = s.att; s.att = A;
+      if (r.hit) { wound[D][a] = 1; } status(); piles(); bar(left);
+      if (r.hit) { $('#f' + D).classList.add('hurt'); $('#s' + D).classList.add('broken'); const m = $('#hp' + D + ' em'); m.textContent = '-' + r.power; m.classList.add('on'); }
+      else if (A === ME) { const b = $(`#btns [data-t="${a}"] .tab`); b.outerHTML = pile(a, s.g[ME][a], 'grow'); } else $('#i' + CPU).children[a].classList.add('grow');
+      const sh = $('#shout'); sh.textContent = r.hit ? 'ハンムラビ！' : 'ビラはんむ！'; sh.className = 'dg ' + r.shout + ' on';
+      await wait(1150); if (!on()) return;
+      sh.className = 'dg'; s.att = now; fresh = r.turn;
+    }
+    end();
+  }
+
   addEventListener('hashchange', route); route();
   setTimeout(() => G1.eq(G1.start()), 50); // 仕返しの見込みの表を先に作っておく
 })();

@@ -124,7 +124,7 @@
     function table(G, s, atk) {
       const e = G.eq(s), cls = (i) => G.cls(s, i), base = atk ? e.p : e.q, foe = tilt(atk ? e.q : e.p, cls, ...rate(atk ? 'd' : 'a'));
       const ev = ALL.map((i) => ALL.reduce((t, j) => t + foe[j] * (atk ? e.M[i][j] : -e.M[j][i]), 0)), ok = (i) => !s.h || s.h[atk ? s.att : 1 - s.att][i] > 0;
-      const br = soft(ALL.map((i) => (ok(i) ? ev[i] : -99)), .02), n = br.reduce((a, b) => a + b, 0);
+      const br = soft(ALL.map((i) => (ok(i) ? ev[i] : -99)), G === G4 ? .12 : .02), n = br.reduce((a, b) => a + b, 0);
       let p = base.map((x, i) => (o.adapt ? (1 - o.sharp) * x + o.sharp * br[i] / n : x));
       p = p.map((x, i) => (ok(i) ? Math.max(x, o.lean !== 1 ? .06 : 0) : 0));
       return pick(tilt(p, cls, atk ? o.lean : o.guardLean, 1));
@@ -143,6 +143,36 @@
   /* 相手のくせ。1戦ごとに1つ選ばれ、画面には出さない */
   const TYPES = { sunao: { lean: 2.6, guardLean: 1.8 }, hinekure: { lean: .4, guardLean: .6 }, youjin: { lean: 1, guardLean: 2.6 }, itsumo: {} };
 
-  const api = { T, rnd, pick, solve, G1, G2, G3, Mind, TYPES };
+  /* ---- 4 目には目を ----
+     攻めラウンドと守りラウンドを、3回投げるごとに交代する。攻める側が目・歯・毒の山を1つ投げ、守る側は1つ出す。
+     同じ物なら、投げた数だけ守る側がへり、その山は1つに戻る。違えば何もへらず、投げた物が1つふえる。
+     へる数がいつも同じだと、でたらめに選んでも負けにくい（読み合いにならない）ので、山の大きさで差をつけている */
+  const G4 = {
+    HP: 8, CAP: 5, THROWS: 3,
+    start: () => ({ hp: [G4.HP, G4.HP], g: [[1, 1, 1], [1, 1, 1]], att: 0, left: G4.THROWS, over: -1 }),
+    next: (g, a, hit) => g.map((n, t) => (t === a ? (hit ? 1 : Math.min(G4.CAP, n + 1)) : n)),
+    play(s, a, d) {
+      const A = s.att, D = 1 - A, hit = a === d, power = hit ? s.g[A][a] : 0;
+      s.hp[D] = Math.max(0, s.hp[D] - power); if (!s.hp[D]) s.over = A;
+      s.g[A] = G4.next(s.g[A], a, hit); s.left--;
+      const turn = !s.left; if (turn) { s.left = G4.THROWS; s.att = D; }
+      return { hit, power, who: D, turn, shout: hit ? 'win' : 'lose' };
+    },
+    /* 山の形ごとの、この先でへらせる数の見込み。とどめをさせる山には重みを足す */
+    mat: (g, hp) => ALL.map((a) => ALL.map((d) => { const hit = a === d; return (hit ? Math.min(g[a], hp) + (g[a] >= hp ? 5 : 0) : 0) + .8 * G4.V[G4.next(g, a, hit)]; })),
+    eq(s) {
+      if (!G4.V) {
+        const V = G4.V = {}, all = []; for (let x = 1; x <= G4.CAP; x++) for (let y = 1; y <= G4.CAP; y++) for (let z = 1; z <= G4.CAP; z++) all.push([x, y, z]);
+        all.forEach((g) => { V[g] = 0; });
+        for (let i = 0; i < 60; i++) { let df = 0; for (const g of all) { const v = solve(G4.mat(g, 99), ALL, ALL).v; df = Math.max(df, Math.abs(v - V[g])); V[g] = v; } if (df < .01) break; }
+      }
+      const M = G4.mat(s.g[s.att], s.hp[1 - s.att]); return Object.assign(solve(M, ALL, ALL), { M });
+    },
+    /* いちばん大きい山の物を選んだか */
+    cls: (s, i) => (s.g[s.att][i] === Math.max(...s.g[s.att]) ? 1 : 0),
+  };
+  const TYPES4 = { sunao: { lean: 2.4, guardLean: .45, sharp: .75 }, hinekure: { lean: .45, guardLean: 2.2, sharp: .75 }, youjin: { guardLean: .35, sharp: .75 }, itsumo: { sharp: .75 } };
+
+  const api = { T, rnd, pick, solve, G1, G2, G3, G4, Mind, TYPES, TYPES4 };
   if (typeof module !== 'undefined') module.exports = api; else root.HR = api;
 })(this);

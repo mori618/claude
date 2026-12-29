@@ -114,11 +114,43 @@ header svg{width:22px;height:22px;fill:none;stroke:var(--cream);stroke-width:3.5
 .btns.words button{background:var(--cream);font-size:24px;padding:12px 4px 10px}
 .btns.words small{font-size:13px}
 
-#end{position:absolute;inset:0;background:rgba(18,39,71,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+#end{position:absolute;z-index:3;inset:0;background:rgba(18,39,71,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
 #end.on{display:flex}
 #end .big{font-size:64px;color:var(--gold);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
 #end.lost .big{color:#cfe3ff}
 #end .face{width:130px;height:166px}
+/* 目には目を */
+body.attack{--blue:#8a3423;--blue2:#742a1b;background-color:var(--blue)}
+.pile>div{position:relative;width:100%;height:100%}
+.pile.n2 .ic{position:absolute;width:66%!important;height:66%!important}.pile.n2 .ic:nth-child(1){left:0%;top:0%}.pile.n2 .ic:nth-child(2){left:34%;top:34%}
+.pile.n3 .ic{position:absolute;width:58%!important;height:58%!important}.pile.n3 .ic:nth-child(1){left:21%;top:0%}.pile.n3 .ic:nth-child(2){left:0%;top:42%}.pile.n3 .ic:nth-child(3){left:42%;top:42%}
+.pile.n4 .ic{position:absolute;width:54%!important;height:54%!important}.pile.n4 .ic:nth-child(1){left:0%;top:0%}.pile.n4 .ic:nth-child(2){left:46%;top:0%}.pile.n4 .ic:nth-child(3){left:0%;top:46%}.pile.n4 .ic:nth-child(4){left:46%;top:46%}
+.pile.n5 .ic{position:absolute;width:48%!important;height:48%!important}.pile.n5 .ic:nth-child(1){left:0%;top:0%}.pile.n5 .ic:nth-child(2){left:52%;top:0%}.pile.n5 .ic:nth-child(3){left:26%;top:26%}.pile.n5 .ic:nth-child(4){left:0%;top:52%}.pile.n5 .ic:nth-child(5){left:52%;top:52%}
+#round,#banner{display:none}
+.rounds #round{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;flex:none}
+#round b{font-size:22px;font-weight:400}
+#round span{font-size:15px}
+#round i{display:flex;gap:5px}
+#round u{width:16px;height:16px;border-radius:50%;background:var(--gold);border:2px solid var(--ink)}
+#round u.no{background:none;border-color:var(--cream);opacity:.5}
+#banner.on{position:absolute;inset:0;display:grid;place-items:center;background:var(--blue);z-index:2;font-size:clamp(40px,13vw,58px)}
+#banner b{font-weight:400;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;animation:in .25s both}
+@keyframes in{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.rounds .info{min-height:54px}
+.rounds .info .tab{width:54px;height:54px;padding:4px;border-width:3px;border-bottom-width:5px;border-radius:12px}
+.rounds #i0{display:none}
+.rounds .card.empty{border-color:var(--cream);opacity:.45}
+.rounds .slot{transition:transform .16s ease-in}
+.slot.toL{transform:translateX(-34%);z-index:1}.slot.toR{transform:translateX(34%);z-index:1}
+.slot.broken .card{animation:shake .35s}
+.grow{animation:grow .4s}
+@keyframes grow{40%{transform:scale(1.180)}}
+.btns.big button{padding:0;gap:4px;color:var(--cream)}
+.btns.big .tab{width:100%;height:min(108px,15vh);padding:8px}
+.btns.big button:active{margin:0}
+.btns.big button .ic{width:100%;height:100%}
+.btns.big .pick{outline:0}.btns.big .pick .tab{outline:4px solid var(--gold);outline-offset:1px}
+@media (max-height:600px){.rounds .info{min-height:40px}.rounds .info .tab{width:44px;height:42px}#round b{font-size:18px}#round span{font-size:13px}#home li button{padding:7px 14px}#home li b{font-size:19px}#home .trio .tab{width:54px;height:58px}#home h1{font-size:40px}}
 @media (max-height:600px){.who .face{width:52px;height:64px}.who{grid-template-columns:52px 1fr}#play{gap:4px}header{height:34px}.info{margin-top:3px}#stage{min-height:112px}.slot{width:72px;gap:3px}.slot .role{font-size:13px;padding:4px 10px}.slot .name{font-size:12px;line-height:1.2}.slot .top{height:32px}.say{font-size:18px;line-height:26px}#rule .main{padding:7px}#rule .ex .tab,#rule .pws .tab{width:38px;height:40px}#rule .top{line-height:1.4}#ask{height:24px;font-size:16px}#shout{height:46px;line-height:46px;font-size:40px}#rule{gap:8px}#rule h2{font-size:26px}#rule .box{padding:10px 12px;gap:6px}#rule .top{font-size:14px;line-height:1.5}#rule .sub{padding:4px}}
 @media (max-height:680px){#rule{gap:8px}#rule .sub{padding:5px}}
 @media (max-width:350px){.info{gap:4px;font-size:12px}.info .tab{width:24px;height:26px}.info .grp{margin-right:2px}}
@@ -144,11 +176,13 @@ header svg{width:22px;height:22px;fill:none;stroke:var(--cream);stroke-width:3.5
     <h2 class="dg"></h2>
     <button id="help" aria-label="決まりを見る"><svg viewBox="0 0 24 24"><path d="M7 8a5 5 0 1 1 7 5c-1.500.8-2 1.500-2 3M12 21v.1"/></svg></button>
   </header>
+  <div id="round"></div>
   <section class="who"><div class="face" id="f1"></div><div><div class="hp" id="hp1"></div><div class="info" id="i1"></div></div></section>
   <section id="stage"><div class="slot" id="s1"></div><div class="slot" id="s0"></div></section>
   <div id="shout" class="dg"></div>
   <section class="who"><div class="face" id="f0"></div><div><div class="hp" id="hp0"></div><div class="info" id="i0"></div></div></section>
   <section id="hand"><div id="ask"></div><div class="btns" id="btns"></div></section>
+  <div id="banner"></div>
   <div id="end"><div class="big dg"></div><div class="face"></div><button class="main">もう一度</button><button class="sub">ほかの遊びをえらぶ</button></div>
 </div>
 <script src="js/rules.js"></script>
