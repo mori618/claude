@@ -4,7 +4,7 @@
 (function(root){
 const TABLE=[ // 印、1万回あたりの件数、出る枚数
   {k:'tai',  w:350,n:15},
-  {k:'green',w:150,n:30},
+  {k:'anko', w:150,n:30},
   {k:'heart',w:80, n:60},
   {k:'sun',  w:28, n:150},
 ];

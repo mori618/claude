@@ -14,7 +14,7 @@ body.p3full #top{position:relative;z-index:3;justify-content:space-between;gap:8
 body.p3full #top .iconBtn{order:0;width:44px;height:44px;min-width:0;padding:0;font-size:0;gap:0;border-radius:50%;background:#06282acc;box-shadow:none;color:#fff}body.p3full #top .iconBtn svg{width:22px;height:22px;stroke-width:2.2}
 body.p3full #homeBtn{margin-right:52px}
 body.p3full #ankoBox{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 16px 0 10px;border:none;border-radius:22px;background:#06282acc;box-shadow:none}
-body.p3full #ankoBox .lb{font-size:0;gap:0}body.p3full #ankoBox .lb img{width:30px}body.p3full #ankoBox .v{font-size:22px;line-height:1;text-shadow:none}
+body.p3full #ankoBox .lb{font-size:0;gap:0}body.p3full #ankoBox .lb img{width:30px}body.p3full #ankoBox .v{font-size:22px;line-height:1}body.p3full #ankoBox .v,body.p3full #ankoBox.up .v,body.p3full #ankoBox.down .v{color:var(--gold);text-shadow:none}
 body.p3full #sndBtn{margin-left:0}
 body.p3full #stage{position:static;margin-top:0}
 .p3d{position:static;gap:0}
@@ -44,7 +44,7 @@ body.p3full #stage{position:static;margin-top:0}
 @media(max-width:350px){body.p3full #homeBtn{margin-right:0}body.p3full #ankoBox .v{font-size:19px}}
 `);
 
-const FACE={tai:'t02',green:'t29',heart:'t08',sun:'t30',step:'t23'}, CARD={tai:'#fff3dc',green:'#e6f7c0',heart:'#ffe1ea',sun:'#d8283f',step:'#b9aca0'};   // 絵と、絵ごとの地の色（似た絵を見分けやすく）
+const FACE={tai:'t02',anko:'t21',heart:'t08',sun:'t30',step:'t23'}, CARD={tai:'#fff3dc',anko:'#cfe6ff',heart:'#ffe1ea',sun:'#d8283f',step:'#b9aca0'};   // 絵と、絵ごとの地の色（似た絵を見分けやすく）
 /* メダルの絵。たい焼きの線を浮き彫りの色にする。返り値は [色, でこぼこ] の canvas */
 function coinArt(img){
   const S=256, mk=()=>{ const c=document.createElement('canvas'); c.width=c.height=S; return c; };
@@ -78,7 +78,7 @@ function reelView(cv,imgs){
   const size=()=>{ d=Math.min(2,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*d; cv.height=H*d; };
   const NUM=P3Game.WIN, sym=(k,cx,cy,s,w,hit,sp)=>{ x.fillStyle=hit?'#ffe27a':CARD[k]; x.fillRect(cx-w/2,cy-s*.547,w,s*1.094); if(imgs[k].complete) x.drawImage(imgs[k],cx-s/2,cy-s/2,s,s);
     if(!sp&&NUM[k]){ x.font=Math.round(s*.29)+'px "Dela Gothic One"'; x.textAlign='right'; x.lineJoin='round'; x.lineWidth=4; x.strokeStyle='#5a0a1c'; x.fillStyle='#fff'; const tx=NUM[k]+'枚'; x.strokeText(tx,cx+w/2-3,cy+s*.5-3); x.fillText(tx,cx+w/2-3,cy+s*.5-3); } };
-  let still=['tai','green','heart'];
+  let still=['tai','anko','heart'];
   return {
     /* c: 今のスロット {r,t,len,k}。なければ前の絵のまま。q: 待っている回数 */
     draw(c,q){
