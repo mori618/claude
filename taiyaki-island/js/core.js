@@ -9,7 +9,7 @@ const ri=n=>Math.floor(Math.random()*n);
 const fmt=n=>Math.floor(n).toLocaleString('ja-JP');
 const IMG=k=>`img/${k}.png`;
 // 島のバージョン。公開するたびに上げる。記録帳のいちばん下に出る
-const VERSION='1.16.0';
+const VERSION='1.17.0';
 // 確認用：URLに ?slow=N をつけると、動く台の時間がN分の1の速さになる（画面を見て確かめるため。ふだんは1）
 const SLOW=Math.max(1,+new URLSearchParams(location.search).get('slow')||1);
 // 確認用：?debug=1 でエラーを画面の下に出す（ふだんは出ない）
