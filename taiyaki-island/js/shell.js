@@ -195,7 +195,7 @@ function openMachine(id,dir=0){
   document.querySelectorAll('.endFx').forEach(e=>e.remove()); // 前の台の札を次の台に残さない
   const st=$('#stage'); st.innerHTML=''; st.scrollTop=0; st.classList.remove('slideL','slideR'); void st.offsetWidth; if(dir) st.classList.add(dir>0?'slideL':'slideR');
   m.mount(st);
-  if(minPrice(m)>0) checkBroke(); // あそび場の台はあんこ0でも遊べるので、開店準備を出さない
+  if(minPrice(m)>0&&!m.free?.()) checkBroke(); // あそび場の台はあんこ0でも遊べるので、開店準備を出さない。目押しスロットの無料の回が残っているときも同じ
 }
 function step(d){ if(!TI.area||TI.cur?.busy?.()||TI.S.pend) return; const ms=areaMachines(TI.area);
   // 目押しスロットは、1〜4の台を順に通ってからとなりの台へ

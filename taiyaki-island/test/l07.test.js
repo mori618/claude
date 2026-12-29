@@ -1,21 +1,23 @@
-// L07 目押しスロット。止まり方のきまりと、適当に押す人・狙う人の戻り
-const M=require('../js/logic/l07.js'), assert=require('assert');
-const {N,STRIPS,mod}=M, KEYS='TKCMHG';
-let seed=7; const rnd=()=>((seed=(seed*48271)%2147483647)/2147483647);
-const gauss=()=>{ let u=0; for(let i=0;i<12;i++) u+=rnd(); return u-6; };
-STRIPS.forEach(s=>{ assert.strictEqual(s.length,N); assert.deepStrictEqual([...KEYS].map(k=>s.filter(x=>x===k).length),[5,5,5,3,2,1]); });
-// どの順番でどこを押しても：決まった絵のほかはそろわない。T・K・C はかならずそろう。すべりは4コマまで
+// L07 目押しスロット。止まり方のきまり、精算、適当に押す人・狙う人の戻り
+const M=require('../js/logic/l07.js'), P=require('./l07people.js'), assert=require('assert');
+const {N,STRIPS,mod}=M;
+// リールの並び：となりに同じ絵がない（縦に3つならばない）。グラサン・あまあま・ジャンボは1本に1つ
+STRIPS.forEach(s=>{ assert.strictEqual(s.length,N); s.forEach((k,i)=>assert(k!==s[(i+1)%N])); assert.deepStrictEqual([...'TSKCMHGJB'].map(k=>s.filter(x=>x===k).length),[5,4,3,2,2,1,1,1,2]); });
+// 倍率は無印と同じ
+assert.deepStrictEqual(M.PAY,{J:100,G:50,H:40,M:15,C:8,K:4,S:2,T:1,B:0});
+// どの順番でどこを押しても：決まった絵のほかはそろわない、そろう線は1本だけ、ふつう・にっこりは必ずそろう、すべりは4コマまで、ジャンボは横一列だけ
 const ORD=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
-for(const f of [null,...KEYS]) for(const o of ORD) for(let a=0;a<N;a++) for(let b=0;b<N;b++) for(let c=0;c<N;c++){
-  const P=[a,b,c], T=[null,null,null]; for(const i of o){ T[i]=M.stop(T,i,P[i],f); assert(mod(P[i]-T[i])<=M.SLIP); }
-  const w=M.lines(T); assert(w.every(x=>x.k===f)); if('TKC'.includes(f||'-')) assert(w.length>0); }
-// 長く回したときの戻り。sd は押すタイミングのずれ（コマ。1コマ＝約59ミリ秒）
-// 狙う人は、グラサンが窓のまん中あたりに来たところで押す（上の段に入ってから1コマ半ほど）
-const gold=STRIPS.map(s=>s.indexOf('G'));
-function run(n,sd){ let out=0,hit=0; const by={}; for(let g=0;g<n;g++){ const f=M.draw(Math.floor(rnd()*10000)), T=[null,null,null];
-  for(let i=0;i<3;i++){ const base=sd==null?Math.floor(rnd()*N):mod(Math.floor(gold[i]-.5+gauss()*sd+.5)); T[i]=M.stop(T,i,base,f); }
-  const m=M.mult(T); if(m){ hit++; by[f]=(by[f]||0)+1; } out+=m; } return {rate:out/n*100,hit:hit/n*100,by}; }
-for(const [name,sd,lo,hi] of [['適当に押す',null,76,84],['おおまかに狙う（ずれ約120ミリ秒）',2,84,96],['狙う（ずれ約75ミリ秒）',1.3,92,100],['かなり上手（ずれ約40ミリ秒）',.7,96,105]]){
-  const r=run(5e5,sd); console.log(name,'戻り',r.rate.toFixed(1)+'%','当たり',r.hit.toFixed(1)+'%',Object.entries(r.by).map(([k,v])=>M.NAME[k]+' 1/'+(5e5/v).toFixed(0)).join(' '));
-  assert(r.rate>lo&&r.rate<hi,name+r.rate); }
+for(const f of [null,'X',...'TSKCMHGJB']) for(const o of ORD) for(let a=0;a<N;a++) for(let b=0;b<N;b++){ const T=[null,null,null]; T[o[0]]=M.stop(T,o[0],a,f); T[o[1]]=M.stop(T,o[1],b,f); assert(mod(a-T[o[0]])<=M.SLIP&&mod(b-T[o[1]])<=M.SLIP);
+  for(let c=0;c<N;c++){ const U=T.slice(); U[o[2]]=M.stop(U,o[2],c,f); assert(mod(c-U[o[2]])<=M.SLIP); const w=M.lines(U); assert(w.length<=1); if(w.length&&w[0].k!==f) assert(f==='G'&&M.LINES[w[0].i].filter((r,c)=>M.at(c,U[c],r)==='G').length===2); if('TS'.includes(f||'-')) assert(w.length===1); if(w.length&&w[0].k==='J') assert(w[0].i<3); } }
+// 精算：連チャン、フィーバー、こげ、継続
+{ const find=k=>{ for(let a=0;a<N;a++) for(let b=0;b<N;b++) for(let c=0;c<N;c++){ const w=M.lines([a,b,c]); if(w.length===1&&w[0].k===k) return [a,b,c]; } }, T=Object.fromEntries([...'TSKCMHGJB'].map(k=>[k,find(k)])), none=(()=>{ for(let a=0;a<N;a++) if(!M.lines([a,0,0]).length) return [a,0,0]; })();
+  let s=M.newState(), r=M.settle(s,T.T,100,[1,1]); assert(r.pay===0&&s.r&&s.c===1&&s.b===100); M.lever(s); assert(!s.r); // ふつう=リプレイ
+  r=M.settle(s,T.S,100,[1,1]); assert(r.pay===200&&s.c===2); r=M.settle(s,T.K,100,[.31,1]); assert(r.pay===400&&s.c===3&&!s.on); r=M.settle(s,T.S,100,[.49,1]); assert(s.on&&s.f===5&&s.c===0&&s.b===100);
+  M.lever(s); r=M.settle(s,T.M,100,[1,1]); assert(r.pay===3000&&s.f===4); M.lever(s); r=M.settle(s,T.T,100,[1,1]); assert(r.pay===200&&!s.r); M.lever(s); M.settle(s,T.B,100,[1,1]); assert(s.f===4); for(let i=0;i<3;i++){ M.lever(s); M.settle(s,none,100,[1,1]); }
+  M.lever(s); r=M.settle(s,none,100,[1,.41]); assert(!s.on&&r.ev.some(e=>e.e==='end'&&e.t===3200)); // 当たり2回で継続40%
+  s=M.newState(); r=M.settle(s,T.J,100,[1,1]); assert(r.pay===10000&&s.f===10); M.lever(s); r=M.settle(s,T.G,100,[1,1]); assert(r.pay===10000&&s.f===14); }
+// 長く回したときの戻り（中の設定）
+for(const [name,sd,lo,hi] of [['適当に押す',null,61,70],['おおまかに狙う（ずれ約120ミリ秒）',2,82,91],['狙う（ずれ約75ミリ秒）',1.3,93,101],['かなり上手（ずれ約40ミリ秒）',.7,99,109]]){
+  const p=P(3), st=M.newState(); let i=0,o=0,hit=0,fv=0,n=6e5; const by={}; for(let g=0;g<n;g++){ const on=st.on, r=p.spin(st,1,sd); i+=r.in; o+=r.out; if(r.r.w){ hit++; if(!on) by[r.r.w.k]=(by[r.r.w.k]||0)+1; } if(r.r.ev.some(e=>e.e==='fever')) fv++; } const rate=o/i*100;
+  console.log(name,'戻り',rate.toFixed(1)+'%','当たり 1/'+(n/hit).toFixed(1),'フィーバー 1/'+(n/fv).toFixed(0),Object.entries(by).map(([k,v])=>M.NAME[k]+' 1/'+(n/v).toFixed(0)).join(' ')); assert(rate>lo&&rate<hi,name+rate); }
 console.log('l07 ok');

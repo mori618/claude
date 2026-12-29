@@ -1,13 +1,11 @@
 // 目押しスロット4台の設定。店員と店長の割合・来る回数・全体の戻り・店長の台だけ追ったときの戻り
 const S=require('../js/logic/settei.js'), M=require('../js/logic/l07.js'), assert=require('assert');
-const {N,STRIPS,mod}=M; let seed=11; const rnd=()=>((seed=(seed*48271)%2147483647)/2147483647);
-const gauss=()=>{ let u=0; for(let i=0;i<12;i++) u+=rnd(); return u-6; }, gold=STRIPS.map(s=>s.indexOf('G'));
-const spin=(set,sd)=>{ const f=M.draw(Math.floor(rnd()*10000),set), T=[null,null,null]; for(let i=0;i<3;i++){ const b=sd==null?Math.floor(rnd()*N):mod(Math.floor(gold[i]-.5+gauss()*sd+.5)); T[i]=M.stop(T,i,b,f); } return M.mult(T); };
+const P=require('./l07people.js'); let seed=11; const rnd=()=>((seed=(seed*48271)%2147483647)/2147483647);
 // 段階ごとの戻り
 const SK=[['適当',null],['おおまか',2],['狙う',1.3],['かなり上手',.7]];
-const R=SK.map(([n,sd])=>[0,1,2].map(set=>{ let o=0; const K=3e5; for(let i=0;i<K;i++) o+=spin(set,sd); return o/K*100; }));
+const R=SK.map(([n,sd])=>[0,1,2].map(set=>{ const p=P(5+set), st=M.newState(); let i=0,o=0; for(let k=0;k<5e5;k++){ const r=p.spin(st,set,sd); i+=r.in; o+=r.out; } return o/i*100; }));
 SK.forEach(([n],i)=>console.log('戻り',n,'低・中・高',R[i].map(x=>x.toFixed(1)).join(' / ')));
-assert(R[2][0]>84&&R[2][0]<90&&R[2][1]>92&&R[2][1]<98&&R[2][2]>100&&R[2][2]<107);
+assert(R[2][0]>84&&R[2][0]<92&&R[2][1]>92&&R[2][1]<100&&R[2][2]>100&&R[2][2]<110);
 // 台の選び方ごとの戻り。30回から60回ごとに選び直す人で、設定の割合を長く数える
 function run(pick,every,K=4e5,sd0=5){ const s=S.fresh(sd0), cnt=[0,0,0], by={c:[0,0,0],b:[0,0,0]}, vis={c:0,b:0}; let seat=0;
   for(let i=0;i<K;i++){ if(i%every===0) seat=pick(s,seat); cnt[s.m[seat].s]++; const b=s.m[seat].by; if(b) by[b][s.m[seat].s]++; S.play(s,seat).forEach(d=>vis[d.k]++); }
