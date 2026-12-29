@@ -321,7 +321,7 @@ async function events(r,big){
   for(const e of big){
     if(e.e==='koge'){ SE.boom(); shake(false); flash('#ff9e1b'); cut('t23',`こげこげ延長！<br>+${e.n}回`); reveal(); await wait(1450); }
     if(e.e==='more'){ SE.up(); cut('t39',`フィーバー<br>+${e.n}回`); reveal(); await wait(1450); }
-    if(e.e==='chance'){ SE.up(); cut('t06',`${e.n}連チャン！`); await wait(1000); if(!live()) return; await roulette('フィーバーチャンス','t06',e.n,'突入！','まだまだ',e.ok); }
+    if(e.e==='chance'){ SE.up(); const c=cut('t06',`${e.n}連チャン！`); await wait(1300); c.remove(); if(!live()) return; await roulette('フィーバーチャンス','t06',e.n,'突入！','まだまだ',e.ok); }
     if(e.e==='cont'){ await wait(r.w?0:500); if(!live()) return; await roulette('継続チャレンジ','t08',Math.min(e.n,7),'継続！','終了',e.ok); if(!live()) return; if(e.ok){ SE.win(2); cut('t39',`フィーバー継続！<br>+${e.add}回`); rain(30); reveal(); await wait(1450); } }
     if(e.e==='fever'){ clearMarks(); feverLook(true); reveal(); SE.boom(); SE.reach(true); flash('#ff2b8a'); shake(true); rain(40); const o=over(`<div class="bt t4 rb2">たい焼き<br>フィーバー</div><div class="am s">無料で${e.n}回、もらえるあんこ2倍</div>`); await wait(2000); o.remove(); }
     if(e.e==='end'){ clearMarks(); feverLook(false); reveal(); SE.win(2); rain(24); const o=over(`<div class="bt t2">フィーバー終了</div><div class="am">合計 +${fmt(e.t)}</div>`); await wait(2000); o.remove(); }
