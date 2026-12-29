@@ -1,5 +1,5 @@
 /* 真珠の入り江（3Dプッシャー）の点検。node test/p3sim.test.js
-   短く遊ばせて、枚数のつじつま・めり込み・盤の保存と復元・放置で落ち続けないこと、貝の開閉と当たり判定、レールの向きと落ちる場所が合い、端から端まで狙えること、レールから貝を直接狙えないことを見る。
+   短く遊ばせて、枚数のつじつま・めり込み・盤の保存と復元・放置で落ち続けないこと、貝の開閉と当たり判定、発射口の向きと落ちる場所が合い、端から端まで狙えること、発射口から貝を直接狙えないことを見る。
    戻りの割合を測る: N=300 AIM=rand|wait|数字 SEED=1 node test/p3sim.test.js（wait は次に開く貝の列へ先回り、数字は同じ場所への連打）
    はじめの盤を作る: START=1 node test/p3sim.test.js（出た文字を js/v2/p01.js の start に入れる） */
 const S=require('../js/logic/p3sim.js'), G=require('../js/logic/p3game.js'), E=process.env, fs=require('fs');
@@ -21,8 +21,8 @@ let seed=+(E.SEED||5); const rnd=()=>{ seed=(seed+0x6D2B79F5)|0; let t=Math.imul
       for(let f=0;f<100;f++){ const o=s.open(k); if(f<45){ on+=o===1; off+=o===0; } if(s.step().eaten.includes(c)) eat=1; } for(let f=0;f<17;f++) s.step();
       if(on===45){ open++; inn+=eat; } if(off===45){ shut++; assert(!eat,'閉じた貝に入った'); } }
     assert(shut>10&&open>5&&inn>=open*.9,`開いた貝に入らない ${inn}/${open} 閉${shut}`); console.log(`貝 閉じているとき ${shut}枚とも入らず、開いているとき ${open}枚中${inn}枚入った`);
-    // 投入レール: 左端から右端まで細かく狙いを変え、台の位置もずらして落とす。どの向きでも上の段の奥に乗り、狙った x の近くで止まる
-    { const N1=33, A=[]; let edge=-99; for(let i=0;i<N1;i++){ if(i%8===0) load(); const x=(i*14%N1)/(N1-1)*2*s.lim()-s.lim(), m=s.drop(x); s.rail.x=s.rail.to; for(let f=0;f<80;f++) s.step(); assert(m.c&&!s.rail.roll.length,'レールから出ない'); const p=m.c.b.translation();
+    // 発射口: 左端から右端まで細かく狙いを変え、台の位置もずらして落とす。どの向きでも上の段の奥に乗り、狙った x の近くで止まる
+    { const N1=33, A=[]; let edge=-99; for(let i=0;i<N1;i++){ if(i%8===0) load(); const x=(i*14%N1)/(N1-1)*2*s.lim()-s.lim(), m=s.drop(x); s.gun.x=s.gun.to; for(let f=0;f<80;f++) s.step(); assert(m.c&&!s.gun.air.length,'上の段に着かない'); const p=m.c.b.translation();
         assert(!m.c.out&&p.y>P.YU,'上の段に乗らない '+x.toFixed(2)); edge=Math.max(edge,p.z-s.off()-P.ZU); A.push([x,p.x]); if(i%8===7) for(let f=0;f<37;f++) s.step(); }
       A.sort((a,b)=>a[0]-b[0]); const far=Math.max(...A.map(([x,q])=>Math.abs(q-x))), gap=Math.max(...A.slice(1).map((a,i)=>a[1]-A[i][1])); if(E.LOG) console.log(A.map(a=>a.map(v=>v.toFixed(1)).join('→')).join(' '));
       assert(far<P.R*2.2,'狙いからずれた '+far); assert(gap<P.R*3.2,'狙えないすきまがある '+gap); assert(A[0][1]<-4&&A[N1-1][1]>4,'端まで届かない'); console.log(`左端から右端まで${N1}枚とも上の段に乗った。狙いからのずれは最大 ${far.toFixed(2)}、となりとのすきまは最大 ${gap.toFixed(2)}（メダルの直径 ${(P.R*2).toFixed(2)}）、いちばん手前でふちまで ${(-edge).toFixed(2)}`); }
