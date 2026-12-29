@@ -28,7 +28,7 @@ const load=k=>pic[k]||(pic[k]=new Promise(r=>{ const i=new Image(); i.onload=()=
   const d=x.getImageData(0,0,w,hh).data; let a=w,b=hh,e=0,f=0; for(let y=0;y<hh;y++) for(let z=0;z<w;z++) if(d[(y*w+z)*4+3]>40){ if(z<a)a=z; if(z>e)e=z; if(y<b)b=y; if(y>f)f=y; }
   const o=document.createElement('canvas'); o.width=e-a+1; o.height=f-b+1; o.getContext('2d').drawImage(i,-a,-b); r(o); }; i.onerror=()=>{ delete pic[k]; r(null); }; i.src=IMG(k); }));
 
-let st, tok=0, phase='load', chip=MIN, bets={}, card=null, od=null, D=0, HL=null, im=[], rec=null, res=null, t=0, fast=false, order=[], x=null, W=0, H=0, dpr=1, clock=0, zoom=5.7, shake0=0, fx=null, nextCard=null;
+let st, tok=0, phase='load', chip=MIN, bets={}, card=null, od=null, D=0, HL=null, im=[], rec=null, res=null, t=0, fast=false, order=[], x=null, W=0, H=0, dpr=1, clock=0, zoom=5.7, headX=0, fx=null, nextCard=null;
 const q=s=>st.querySelector(s), here=k=>k===tok&&st&&st.isConnected, sum=b=>Object.values(b).reduce((a,v)=>a+v,0);
 const msg=(s,hl)=>{ const m=q('[data-msg]'); m.textContent=s; m.classList.toggle('hl',!!hl); };
 const mine=i=>(bets[i]||0)>0;
@@ -81,9 +81,11 @@ function drawPre(){
 /* ===== レース中 ===== */
 const STOP=14; const at=s=>{ const k=Math.min(rec.length-1.001,Math.max(0,s/.1)), a=Math.floor(k), f=k-a; return rec[a].map((v,i)=>{ const m=v+(rec[a+1][i]-v)*f; return m>D?D+STOP*(1-Math.exp((D-m)/STOP)):m; }); }; // ゴールのあとは、少し先で止まる
 function drawRun(dt){
-  const xs=at(t), top=Math.min(84,H*.18), lead=Math.max(...xs), X0=W*.24, cam=Math.min(lead,D+8), far=cam-Math.min(...xs);
-  zoom+=(Math.max(3.4,Math.min(5.7,(W-X0-34)/Math.max(1,far)))-zoom)*Math.min(1,dt*2.5); const s=zoom;
-  const rise=HL?(HL[1]-HL[0])*D*s*.13:0, e0=elev((cam-W*.3/s)/D), gy=m=>-(elev(m/D)-e0)*rise, mx=m=>X0+(cam-m)*s;
+  const xs=at(t), top=Math.min(84,H*.18), lead=Math.max(...xs), cam=Math.min(lead,D+8), far=cam-Math.min(...xs);
+  zoom+=(Math.max(3.4,Math.min(5.7,(W*.76-34)/Math.max(1,far)))-zoom)*Math.min(1,dt*2.5); const s=zoom;
+  // 先頭の横の位置。左へ走るので、かたまっているあいだは右に寄せて進む先をあけ、後ろとの差が開いた分だけ左へ出る。ゴールしたら動かさない
+  const hx=Math.max(W*.24,Math.min(W*.78,W-42-far*s)); headX=headX?headX+(lead<D?(hx-headX)*Math.min(1,dt*6):0):hx; const X0=headX;
+  const rise=HL?(HL[1]-HL[0])*D*s*.13:0, e0=elev((cam+(X0-W*.54)/s)/D), gy=m=>-(elev(m/D)-e0)*rise, mx=m=>X0+(cam-m)*s;
   sky(top,H-top); x.fillStyle=wet()?'#8fa39a':'#a8d8a0'; x.beginPath(); x.moveTo(0,H); for(let a=0;a<=W+6;a+=6) x.lineTo(a,top+44+Math.sin((a-cam*.9)*.018)*16+Math.sin((a-cam*.9)*.041)*8); x.lineTo(W,H); x.fill();
   const G0=top+(H-top)*.27, lane=(H-G0-38)/N, edge=off=>{ for(let a=-10;a<=W+12;a+=8) x.lineTo(a,G0+off+gy(cam+(X0-a)/s)); };
   const land=(off,c)=>{ x.beginPath(); x.moveTo(-10,H+200); edge(off); x.lineTo(W+12,H+200); x.fillStyle=c; x.fill(); }; land(0,wet()?'#7d9a5c':'#7cc36a'); land(16,wet()?'#a27a48':'#d9b47a');
@@ -141,7 +143,7 @@ function start(){
   race();
 }
 async function race(){
-  const k=tok, p=TI.S.pend, rc=p.rc; rec=[]; res=R.run(card,rc.rs,rec); t=Math.max(0,(rc.at||0)-1); phase='run'; fast=false; zoom=5.7; order=[]; msg(''); draw(); rank();
+  const k=tok, p=TI.S.pend, rc=p.rc; rec=[]; res=R.run(card,rc.rs,rec); t=Math.max(0,(rc.at||0)-1); phase='run'; fast=false; zoom=5.7; headX=0; order=[]; msg(''); draw(); rank();
   const all=Math.max(...res.T), first=res.T[res.order[0]]; let wait=t>0?.4:.9, step=0, save=0, shot=false;
   if(!t) { Snd.tone(440,.12,'square',.05); Snd.tone(440,.12,'square',.05,.35); setTimeout(()=>{ if(here(k)&&phase==='run') Snd.tone(880,.3,'square',.06); },900); }
   await new Promise(done=>{ onFrame=dt=>{ if(wait>0){ wait-=dt; return; } t+=dt*(fast?4:1); step+=dt; save+=dt; const near=D-Math.max(...at(t))<220&&t<first;
