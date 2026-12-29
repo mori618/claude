@@ -200,6 +200,13 @@ function add(o){
   function setAim(v){ aim=Math.max(-limit(),Math.min(limit(),v)); TI.S.last[key+'x']=Math.round(aim*100)/100; if(sim) sim.aim(aim); const k=q('.aim i'); if(k) k.style.left=(aim/limit()*.5+.5)*(q('.aim').clientWidth-48)+24+'px'; }
   const how=()=>howTo(o.name,`つまみでレールの向きを変えて、上の段にメダルを落とします。つまみの真上あたりに落ちます。<br>上の段からあふれたメダルが、坂をすべります。開いている貝に入ると、スロットが1回まわります。貝は左から順番に開きます。<br>
       そろうと、その枚数のメダルが下の段に出ます。<br>手前に落ちたメダルは、1枚${COST}あんこになります。両端に落ちた分はもらえません。<br><br>バージョン ${VERSION}`);
+  /* 手持ちの桁が増えても上の並びが画面に収まるように、先に左のすきま、足りなければ数字の大きさを詰める。桁の数か画面の幅が変わったときだけ測る */
+  let topN='', topO=null;
+  function fitTop(force){
+    const t=$('#top'), a=$('#homeBtn'), v=$('#ankoV'); if(!t||!v) return; const n=v.textContent.length+'/'+t.clientWidth; if(force!==true&&n===topN) return; topN=n;
+    a.style.marginRight=v.style.fontSize=''; let o=t.scrollWidth-t.clientWidth; if(o<=0) return; const m=parseFloat(getComputedStyle(a).marginRight)||0; a.style.marginRight=Math.max(0,m-o)+'px';
+    o=t.scrollWidth-t.clientWidth; if(o>0){ const f=parseFloat(getComputedStyle(v).fontSize), w=v.getBoundingClientRect().width; v.style.fontSize=Math.max(12,Math.floor(f*(w-o-1)/w*2)/2)+'px'; }
+  }
   function render(){
     st.innerHTML=''; document.body.classList.add('p3full');
     const m=h(`<div class="machine p3d"><div class="v3"><div class="wait"><span>台を出しています</span></div></div>
@@ -207,6 +214,7 @@ function add(o){
       <div class="area"></div><div class="aim" role="slider" aria-label="レールの向き"><i></i></div><button class="go" data-go><span>投入</span><img src="${IMG('t00')}">${COST}</button><div class="sum"></div></div>`);
     st.appendChild(m); go=q('[data-go]');
     if(!$('#p3how')){ const b=h('<button class="iconBtn" id="p3how" aria-label="あそびかた"><svg viewBox="0 0 24 24"><path d="M8.6 9a3.4 3.4 0 116 2.2c-1 1-2.6 1.6-2.6 3.3"/><path d="M12 18.6v.2"/></svg></button>'); $('#sndBtn').before(b); b.onclick=()=>{ Snd.click(); how(); }; }
+    topO?.disconnect(); topO=new MutationObserver(fitTop); topO.observe($('#ankoV'),{childList:true,characterData:true,subtree:true}); addEventListener('resize',fitTop); document.fonts.ready.then(()=>{ if(topO) fitTop(true); }); fitTop(true);
     const a=q('.aim'), mv=e=>{ const r=a.getBoundingClientRect(); setAim(((e.clientX-r.left-24)/(r.width-48)-.5)*2*limit()); };
     a.onpointerdown=e=>{ e.preventDefault(); Snd.init(); a.setPointerCapture(e.pointerId); mv(e); }; a.onpointermove=e=>{ if(a.hasPointerCapture(e.pointerId)) mv(e); };
     go.onpointerdown=e=>{ e.preventDefault(); Snd.init(); hold=1; tryDrop(); };
@@ -263,7 +271,7 @@ function add(o){
   }
   TI.add({id:ID,no:ID,area:'P',name:o.name,img:o.img,sec:0,kind:'skill',prices:[COST],maxPay:'変動',
     mount(x){ st=x; cool=hold=slow=nf=sum=sumT=0; render(); addEventListener('pagehide',onHide); document.addEventListener('visibilitychange',onHide); open(); },
-    unmount(){ live++; cancelAnimationFrame(raf); removeEventListener('pagehide',onHide); document.removeEventListener('visibilitychange',onHide); document.body.classList.remove('p3full'); $('#p3how')?.remove();
+    unmount(){ live++; cancelAnimationFrame(raf); removeEventListener('pagehide',onHide); document.removeEventListener('visibilitychange',onHide); document.body.classList.remove('p3full'); $('#p3how')?.remove(); topO?.disconnect(); topO=null; removeEventListener('resize',fitTop); $('#homeBtn').style.marginRight=$('#ankoV').style.fontSize='';
       if(sim){ save(); TI.save(); } vw&&vw.free(); sim&&sim.free(); vw=sim=gm=null; TI.closeTally(ID); },
     busy:()=>false,
     dev:()=>({sim,gm,vw}),
