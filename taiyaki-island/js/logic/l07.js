@@ -10,12 +10,15 @@ const NAME={T:'ふつう',K:'おさんぽ',C:'ひとやすみ',M:'抹茶きら�
 const PAY={T:2,K:3,C:5,M:8,H:15,G:60};
 // 10,000回のうち何回か。狙う人で約96%、適当に押す人で約80%の戻り（test/l07.test.js）
 const FLAG=[['T',1470],['K',770],['C',370],['M',167],['H',100],['G',25]];
+// 設定ごとの当たり（低・中・高）。中は1台だけだったときと同じ。どの絵も少しずつ変わるので、回して数えるだけではすぐには分からない
+const vary=(C,H,G)=>FLAG.map(([k,n])=>[k,{C,H,G}[k]??n]);
+const FLAGS=[vary(290,80,21),FLAG,vary(450,125,30)];
 /* 並び。T・K・C は5コマ以内に必ず1つ。グラサンのとなりに必ずあまあまがあるので、そこが一番の狙い目 */
 const STRIPS=['TKCMTKCMTKCHTKCMTKCHG','KCTMKCTGHKCTMKCTHKCTM','CTKHGCTKMCTKMCTKHCTKM'].map(s=>s.split(''));
 const LINES=[[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]]; // 左・中・右のリールの段（0上 1中 2下）
 const mod=n=>((n%N)+N)%N;
 const at=(c,top,row)=>STRIPS[c][mod(top+row)];
-function draw(d){ let a=0; for(const [k,n] of FLAG){ a+=n; if(d<a) return k; } return null; }
+function draw(d,set=1){ let a=0; for(const [k,n] of FLAGS[set]||FLAG){ a+=n; if(d<a) return k; } return null; }
 // tops: 各リールの上の段のコマ番号（回っているリールは null）。止まった分だけで、まだそろう見込みのあるライン
 function lines(tops){ const out=[]; LINES.forEach((L,i)=>{ let k=null;
   for(let c=0;c<3;c++){ if(tops[c]==null) continue; const v=at(c,tops[c],L[c]); if(k==null) k=v; else if(k!==v) return; }
@@ -31,7 +34,7 @@ function stop(tops,c,base,flag){
     if(sc>bs){ bs=sc; best=t; } }
   return best;
 }
-const api={N,SLIP,SYM,NAME,PAY,FLAG,STRIPS,LINES,mod,at,draw,lines,stop,
+const api={N,SLIP,SYM,NAME,PAY,FLAG,FLAGS,STRIPS,LINES,mod,at,draw,lines,stop,
   mult(tops){ return lines(tops).reduce((a,w)=>a+PAY[w.k],0); }};
 if(typeof module!=='undefined') module.exports=api; else root.L07=api;
 })(this);

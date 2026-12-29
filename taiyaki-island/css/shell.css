@@ -21,7 +21,7 @@ body[data-area=C] #bg{background:radial-gradient(circle at 50% 25%,rgba(150,60,2
 #bottom button{flex:1;height:42px;border:none;border-radius:12px;font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:13px;letter-spacing:1px;color:#ffd9c2;
   background:linear-gradient(180deg,#4a2a5a,#2a1033);box-shadow:0 3px 0 #120616}
 #bottom button:active{transform:translateY(2px);box-shadow:0 1px 0 #120616}
-body[data-view=map] #bottom [data-v=map],body[data-view=led] #bottom [data-v=led],body[data-view=fav] #bottom [data-v=fav]{color:#5a1e00;background:linear-gradient(180deg,#fff1b8,#ffc23a 60%,#e8890c);box-shadow:0 3px 0 #8a4b0f}
+body[data-view=list] #bottom [data-v=list],body[data-view=led] #bottom [data-v=led],body[data-view=fav] #bottom [data-v=fav]{color:#5a1e00;background:linear-gradient(180deg,#fff1b8,#ffc23a 60%,#e8890c);box-shadow:0 3px 0 #8a4b0f}
 body[data-view=game] #bottom{display:none}
 
 /* 地図 */

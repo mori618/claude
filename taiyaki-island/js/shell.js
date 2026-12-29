@@ -110,10 +110,21 @@ function cardHTML(m){
     <div class="mm">${pend?'<b>前回の続き</b>':'最大 '+(typeof m.maxPay==='number'?fmt(m.maxPay):m.maxPay||'変動')}${TI.S.played[m.id]?'':'<i>未体験</i>'}</div></div>
     <button class="star ${fav?'on':''}" data-star aria-label="お気に入り"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button></div>`;
 }
-function renderIsland(tab){
+/* 島へ戻る先。3Dの店内（js/v2/floor3d.js）。使えない端末では今までの一覧を出す */
+let no3d=false;
+function goFloor(){
+  if(TI.cur?.busy?.()) return;
+  if(no3d||!window.Floor3D||!floorOK()) return renderIsland();
+  if(typeof refundCredit==='function') refundCredit();
+  Floor3D.hide(); TI.cur?.unmount?.(); TI.cur=null; TI.area=null; document.body.dataset.area=''; document.body.dataset.view='floor';
+  const st=$('#stage'); st.innerHTML=''; st.classList.remove('slideL','slideR'); document.querySelectorAll('.endFx').forEach(e=>e.remove()); topUp(); checkBroke();
+  Floor3D.show(st).catch(e=>{ console.warn(e); no3d=true; if(document.body.dataset.view==='floor') renderIsland(); });
+}
+function floorOK(){ try{ const g=document.createElement('canvas').getContext('webgl2'); if(!g) return false; g.getExtension('WEBGL_lose_context')?.loseContext(); return true; }catch(e){ return false; } }
+function renderIsland(tab){ window.Floor3D?.hide();
   if(TI.cur?.busy?.()) return;
   if(typeof refundCredit==='function') refundCredit();
-  TI.cur?.unmount?.(); TI.cur=null; TI.area=null; document.body.dataset.area=''; document.body.dataset.view='map';
+  TI.cur?.unmount?.(); TI.cur=null; TI.area=null; document.body.dataset.area=''; document.body.dataset.view='list';
   $('#nav').style.display='none'; $('#homeBtn').style.visibility='hidden';
   const st=$('#stage'); st.innerHTML=''; topUp();
   if(tab==='fav') return renderFav(st);
@@ -171,7 +182,7 @@ function openMachine(id,dir=0){
   if(TI.cur?.busy?.()) return;
   Snd.init(); Snd.click();
   if(TI.S.cr&&TI.S.cr.id!==id&&typeof refundCredit==='function') refundCredit();
-  TI.cur?.unmount?.(); TI.area=m.area; document.body.dataset.area=m.area; document.body.dataset.view='game';
+  window.Floor3D?.hide(); TI.cur?.unmount?.(); TI.area=m.area; document.body.dataset.area=m.area; document.body.dataset.view='game';
   TI.S.lastIn[m.area]=idx; TI.save(); TI.cur=m;
   $('#nav').style.display=''; $('#homeBtn').style.visibility='';
   $('#mTitle').textContent=m.name; fitTitle(); $('#mSub').textContent=`${TI.AREAS[m.area].name}　${m.no||''}　${idx+1} / ${ms.length}`;
@@ -207,7 +218,7 @@ function showBank(){
 /* ===== 記録帳（収支帳） ===== */
 let ledScope='all';
 function showLedger(){
-  if(TI.cur?.busy?.()) return;
+  if(TI.cur?.busy?.()) return; window.Floor3D?.hide();
   TI.cur?.unmount?.(); TI.cur=null; TI.area=null; document.body.dataset.area=''; document.body.dataset.view='led';
   $('#nav').style.display='none'; $('#homeBtn').style.visibility='hidden';
   const st=$('#stage'); st.innerHTML='';
@@ -293,17 +304,17 @@ function boot(){
       <button class="arrow" id="nextBtn"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
     </div>
     <div id="stage"></div>
-    <div id="bottom"><button data-v="map">マップ</button><button data-v="led">記録帳</button><button data-v="fav">お気に入り</button></div>`;
+    <div id="bottom"><button data-v="map">店内</button><button data-v="list">一覧</button><button data-v="led">記録帳</button><button data-v="fav">お気に入り</button></div>`;
   // なくした台の精算待ちが残っていたら、入れたあんこを手持ちに戻す（12-23 森さんの指示で小型台を9台削除）
   // お気に入りと最近の台からも外す（お気に入りは8台までなので、見えない台が数に残らないように）
   const live=id=>TI.machines.some(m=>m.id===id); for(const k of ['fav','recent']) if(!TI.S[k].every(live)){ TI.S[k]=TI.S[k].filter(live); TI.save(); }
   if(TI.S.pend&&!live(TI.S.pend.id)){ const p=TI.S.pend; TI.S.hand+=Math.max(p.bet||0,p.res?.pay||0); TI.S.pend=null; TI.save(); }
   if(TI.S.cr&&typeof refundCredit==='function'){ const c=TI.S.cr; TI.S.cr=null; TI.S.hand+=c.v>0?c.v:0; TI.save(); }
   setAnko(TI.S.hand,false); drawWallet();
-  $('#homeBtn').onclick=()=>{ if(TI.cur?.busy?.()||TI.S.pend) return; Snd.click(); renderIsland(); };
+  $('#homeBtn').onclick=()=>{ if(TI.cur?.busy?.()||TI.S.pend) return; Snd.click(); goFloor(); };
   $('#bankBox').onclick=()=>{ if(TI.cur?.busy?.()||TI.S.pend) return; Snd.click(); showBank(); };
   $('#prevBtn').onclick=()=>step(-1); $('#nextBtn').onclick=()=>step(1);
-  $('#bottom').onclick=e=>{ const b=e.target.closest('[data-v]'); if(!b) return; Snd.init(); Snd.click(); b.dataset.v==='led'?showLedger():renderIsland(b.dataset.v==='fav'?'fav':undefined); };
+  $('#bottom').onclick=e=>{ const b=e.target.closest('[data-v]'); if(!b) return; Snd.init(); Snd.click(); b.dataset.v==='led'?showLedger():b.dataset.v==='fav'?renderIsland('fav'):b.dataset.v==='list'?renderIsland():goFloor(); };
   Snd.on=TI.S.snd!==false;
   const sb=$('#sndBtn'); const upd=()=>{ sb.querySelector('.w').style.display=Snd.on?'':'none'; sb.style.opacity=Snd.on?1:.6; };
   sb.onclick=()=>{ Snd.init(); Snd.on=!Snd.on; TI.S.snd=Snd.on; TI.save(); upd(); Snd.click(); }; upd();
@@ -332,7 +343,7 @@ function boot(){
     TI.S.last['hist_'+id]=a.reverse().slice(0,60); TI.save(); }
   if(cont) openMachine(cont.id);
   else if(q.get('m')&&TI.machines.some(m=>m.id===q.get('m'))) openMachine(q.get('m'));
-  else if(q.get('v')==='led') showLedger(); else if(q.get('v')==='bank'){ renderIsland(); showBank(); } else renderIsland();
+  else if(q.get('v')==='led') showLedger(); else if(q.get('v')==='list') renderIsland(); else if(q.get('v')==='bank'){ renderIsland(); showBank(); } else goFloor();
 }
 
 /* ===== L01・L02（無印と2の島用コピー）。中身はそのまま、財布だけ島とつなぐ ===== */
@@ -342,7 +353,7 @@ window.TI_syncAnko=(v,id)=>{ if(!Number.isFinite(v)) return; const before=TI.S.h
     for(const x of k){ const o=L[x]=L[x]||{n:0,in:0,out:0,sec:0,ok:0,tries:0}; if(d<0) o.in+=-d; else o.out+=d; }
     TI.S.played[id]=(TI.S.played[id]||0)+1; TI.S.recent=[id,...TI.S.recent.filter(x=>x!==id)].slice(0,5); }
   setAnko(v); };
-window.TI_broke=()=>{ renderIsland(); };
+window.TI_broke=()=>{ goFloor(); };
 addEventListener('storage',e=>{ if(e.key!==KEY||!e.newValue) return; try{ const s=JSON.parse(e.newValue); if(Number.isFinite(s.hand)&&s.hand!==TI.S.hand){ TI.S.hand=s.hand; setAnko(s.hand); } }catch(_){} });
 for(const [id,no,name,dir,prices,img] of [['L01','L01','たい焼きスロット','slot1',[50,100,150,200,300,500,1000],'t00'],['L02','L02','たい焼きスロット2','slot2',[50],'t30']]){
   TI.add({id,no,area:'L',name,dir,img,sec:0,kind:'luck',prices,maxPay:'変動',desc:'公開中の台の島用コピー',
