@@ -120,7 +120,7 @@ function goFloor(){
   if(typeof refundCredit==='function') refundCredit();
   TI.cur?.unmount?.(); TI.cur=null; TI.area=null; document.body.dataset.area=''; document.body.dataset.view='floor';
   const st=$('#stage'); st.innerHTML=''; st.classList.remove('slideL','slideR'); document.querySelectorAll('.endFx').forEach(e=>e.remove()); topUp(); checkBroke();
-  Floor3D.show(st).catch(e=>{ console.warn(e); no3d=true; if(document.body.dataset.view==='floor') renderIsland(); });
+  Floor3D.show(st).catch(e=>{ console.warn(e&&e.stack||e); no3d=true; if(document.body.dataset.view==='floor') renderIsland(); });
 }
 let glOK=null; function floorOK(){ if(glOK!==null) return glOK; return glOK=testGL(); }
 function testGL(){ try{ const g=document.createElement('canvas').getContext('webgl2'); if(!g) return false; g.getExtension('WEBGL_lose_context')?.loseContext(); return true; }catch(e){ return false; } }

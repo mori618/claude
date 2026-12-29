@@ -10,6 +10,7 @@ const HAND_SVG=[
   `<svg viewBox="0 0 60 60"><rect x="12" y="16" width="36" height="32" rx="12" fill="#ffe2b8" stroke="#6d0a1e" stroke-width="3"/><path d="M21 17v13M30 16v14M39 17v13" stroke="#6d0a1e" stroke-width="2.4" stroke-linecap="round"/><path d="M12 32c-5 0-6 8 0 9" fill="#ffe2b8" stroke="#6d0a1e" stroke-width="3"/></svg>`,
   `<svg viewBox="0 0 60 60"><rect x="15" y="4" width="10" height="30" rx="5" fill="#ffe2b8" stroke="#6d0a1e" stroke-width="3" transform="rotate(-12 20 30)"/><rect x="33" y="4" width="10" height="30" rx="5" fill="#ffe2b8" stroke="#6d0a1e" stroke-width="3" transform="rotate(12 38 30)"/><rect x="13" y="28" width="34" height="26" rx="11" fill="#ffe2b8" stroke="#6d0a1e" stroke-width="3"/><path d="M24 30v10M35 30v10" stroke="#6d0a1e" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   `<svg viewBox="0 0 60 60">${[[13,-26],[22,-9],[31,0],[40,9]].map(([x,a])=>`<rect x="${x}" y="4" width="9" height="28" rx="4.5" fill="#ffe2b8" stroke="#6d0a1e" stroke-width="3" transform="rotate(${a/3} ${x+4} 32)"/>`).join('')}<rect x="5" y="24" width="9" height="20" rx="4.5" fill="#ffe2b8" stroke="#6d0a1e" stroke-width="3" transform="rotate(-40 9 40)"/><rect x="12" y="26" width="38" height="28" rx="13" fill="#ffe2b8" stroke="#6d0a1e" stroke-width="3"/></svg>`];
+window.HAND_SVG=HAND_SVG; // 店内のじゃんけん機（js/v2/floorparts.js）でも使う
 v2css('s01Css',`
 .s01 .stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 8px 10px}
 .s01 .pop{top:61%} /* 大将と相手の手に重ならないように、看板の下のあきに出す */
