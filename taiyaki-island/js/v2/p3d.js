@@ -142,10 +142,10 @@ function view(T,box,area,P,C,coinImg,sim0){
   const shells=P.SX.map(x=>{ const g=new T.Group(); pf.add(g); g.position.set(...sl(x,P.SD,.015)); g.rotation.x=a;
     const m=mat('#c9607c',{roughness:.9,side:T.BackSide,emissive:'#ffc020',emissiveIntensity:0}), d=put(bowl,m,0,0,0,1,g); d.scale.set(P.SRX,1,P.SRZ); put(floor,deep,0,0,0,1,g).scale.set(P.SRX,1,P.SRZ); const e=put(ring,cIn,0,.012,0,1,g); e.rotation.x=-Math.PI/2; e.scale.set(P.SRX,P.SRZ,1);
     const lid=new T.Group(); lid.position.set(0,.05,bl/2); g.add(lid); put(gO,cOut,0,0,0,2,lid); put(gI,cIn,0,0,0,0,lid); return {lid,g,bite:0,m}; });
-  // 投入レール。右の横の壁の上の支点で首を振る。みぞに次のメダルが並ぶ
-  const steel=mat('#c3d0d6',{metalness:.35,roughness:.38,envMapIntensity:.8}), RT=.46, RL=P.RLEN+RT, arm=new T.Group(); sc.add(arm); arm.position.set(P.RPX,P.RPY,P.RPZ); arm.rotation.order='YZX'; arm.rotation.z=-P.RTILT;
-  put(geo(RL,.07,.38),steel,P.RLEN-RL/2,-.035,0,2,arm); for(const t of [-1,1]) put(geo(RL,.32,.06),steel,P.RLEN-RL/2,.14,t*.17,2,arm);
-  { const y0=P.YU+1.4, e=P.RPZ-zs; put(geo(.2,.18,e+.2),gold,P.RPX,y0,zs+e/2+.1,2); put(keep(new T.CylinderGeometry(.16,.2,P.RPY-.1-y0,20)),gold,P.RPX,(P.RPY-.1+y0)/2,P.RPZ,2); }
+  // 投入レール。右の横の壁の上の支点で首を振る。5段（P.RN）の入れ子で、左を向くと前の段から次の段がすべり出て伸びる。先の段ほど外側・下にあるので、メダルは段を下りながら転がる
+  const steel=mat('#c3d0d6',{metalness:.35,roughness:.38,envMapIntensity:.8}), RT=.46, RN=P.RN, RS0=sim0.RS0, arm=new T.Group(); sc.add(arm); arm.position.set(P.RPX,P.RPY,P.RPZ); arm.rotation.order='YZX';
+  const secs=Array.from({length:RN},(_,i)=>{ const g=new T.Group(), L=RS0+(i?-.15:RT), w=.3+i*.06; arm.add(g); put(geo(L,.03,w),steel,RS0-L/2,-.02-i*P.RSTEP,0,2,g); for(const t of [-1,1]) put(geo(L,.3,.03),steel,RS0-L/2,.115-i*P.RSTEP,t*(w/2-.015),2,g); return g; });
+  { const y0=P.YU+1.4, e=P.RPZ-zs; if(e>.12) put(geo(.2,.18,e+.2),gold,P.RPX,y0,zs+e/2+.1,2); put(keep(new T.CylinderGeometry(.16,.2,P.RPY-.1-y0,20)),gold,P.RPX,(P.RPY-.1+y0)/2,P.RPZ,2); }
   // メダル。ふちが丸い1つの形を何枚も描く
   const [ca,cb]=coinArt(coinImg), ct=keep(new T.CanvasTexture(ca)), bt=keep(new T.CanvasTexture(cb)); ct.colorSpace=T.SRGBColorSpace; ct.anisotropy=8; bt.anisotropy=4;
   const R=P.R, H=P.H/2, pr=[[.001,H-.014],[R*.78,H-.014],[R*.83,H],[R*.93,H],[R,H-.03],[R,-H+.03],[R*.93,-H],[R*.83,-H],[R*.78,-H+.014],[.001,-H+.014]].map(a=>new T.Vector2(a[0],a[1]));
@@ -176,8 +176,8 @@ function view(T,box,area,P,C,coinImg,sim0){
         const o=c.out||c.loose||p.z<-.1?0:Math.min(1,(p.z+.1)/(P.LEDGE+.1)); if(o){ Q2.setFromAxisAngle(XA,o*(.24+.1*Math.sin(gt*22+p.x*9)*sim.push)); Q.premultiply(Q2); V.y-=.03*o; }
         const up=p.z<P.ZU+off+.2?P.YU:0, hi=c.out?.8:p.y>P.YU+1.6?1:Math.min(1,Math.max(0,p.y-up-.08)/1.1); CO.setRGB(.66+.5*hi,.56+.6*hi,.46+.62*hi).multiplyScalar(up===P.YU&&Math.abs(p.x-aim)<R*1.05?1.12:1); if(o) CO.addScalar(o*(.35+.25*Math.sin(gt*8)));      // 高く積もった所ほど明るい
         im.setColorAt(k,CO); im.setMatrixAt(k++,M.compose(V,Q,S1)); }
-      { const o=sim.rail, r=o.roll, l=r[r.length-1], c=(d,w)=>{ if(k>=MAXI||d>RL-.3) return; const p=sim.onRail(o.x,d,w); V.set(p.x,p.y,p.z); Q.set(p.q.x,p.q.y,p.q.z,p.q.w); CO.setScalar(1.15); im.setColorAt(k,CO); im.setMatrixAt(k++,M.compose(V,Q,S1)); };
-        arm.rotation.y=Math.PI-sim.onRail(o.x,0).a; for(const m of r) c(m.d,(m.d0-m.d)/R); for(let n=0,d=l?Math.max(P.RS,l.d+R*2+.04):P.RS;n<5;n++) c(d+n*(R*2+.04),(P.RS-d)/R); }
+      { const o=sim.rail, r=o.roll, l=r[r.length-1], e=sim.pose(o.x), ex=(e.len-RS0)/(RN-1), c=(d,w)=>{ if(k>=MAXI||d<-.1) return; const p=sim.onRail(o.x,d,w); V.set(p.x,p.y,p.z); Q.set(p.q.x,p.q.y,p.q.z,p.q.w); CO.setScalar(1.15); im.setColorAt(k,CO); im.setMatrixAt(k++,M.compose(V,Q,S1)); };
+        arm.rotation.y=Math.PI-e.yaw; arm.rotation.z=-e.tilt; secs.forEach((g,i)=>g.position.x=ex*i); for(const m of r) c(m.k,(m.k-m.k0)/R); for(let n=0,d=l?Math.min(P.RK,l.k-R*2-.04):P.RK;n<3;n++) c(d-n*(R*2+.04),(d-P.RK)/R); }
       im.count=k; if(im.instanceColor) im.instanceColor.needsUpdate=true; im.instanceMatrix.needsUpdate=true; gt+=1/60;
       shells.forEach((s,i)=>{ const u=sim.open(i); s.lid.rotation.x=u*u*(3-2*u)*(Math.PI/2+P.LIDA); s.bite=Math.max(0,s.bite-.045); s.m.emissiveIntensity=s.bite*1.6; s.g.scale.setScalar(1+.12*Math.sin(Math.min(1,s.bite*2)*Math.PI)); });
       shk*=.88; cam.position.copy(home); if(shk>.004){ cam.position.x+=(Math.random()-.5)*shk; cam.position.y+=(Math.random()-.5)*shk; }

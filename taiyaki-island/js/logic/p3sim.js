@@ -11,10 +11,10 @@ const DEF={
   AMP:1, T:2,                                   // 台の振れ幅と1往復の秒数
   SX:[-3.13,0,3.13], SD:1.3, SRX:.98, SRZ:.74, RIM:.08, SH:.34, LIDA:.95, HOLD:2, MOVE:.3,   // 貝の x、ふちからの距離、口の半径（横・坂の向き）、貝のふちの幅（となりや壁との間はメダル1枚より広くする。せまいとつかえる）、閉じたふたの高さ、1つが開いている往復の数、開け閉めの秒数、開いたふたの角度
   G:42, CF:.45, BF:.15, UF:.05, SF:0, REST:.12, AD:.5, DT:1/60, IT:3, LAY:1,      // 重力、摩擦（メダル・下の段・上の段・坂）、はね返り、回転の減衰、1コマの秒数
-  RPX:5.3, RPY:6.5, RPZ:-9.3, RLEN:4.3, RTILT:.18,  // 投入レール（右側に1本）: 支点の位置（横の壁の手前の端の上）、支点から先までの長さ、下りの傾き
-  RS:2.4, RACC:24, RW:26, RD:.12,                 // 次の1枚が止まっている所（先からの距離）、転がる加速、狙いへ首を振る速さ（毎秒、盤の x で）、山に当たったときに残す勢い
-  RMAP:[[-4.7,.29,15.7,.32],[-4.12,.327,13.6,.332],[-3.19,.373,11.9,.368],[-2.53,.426,10.6,.424],[-1.65,.488,9.3,.495],[-.93,.561,8.1,.575],[-.48,.646,8,.66],[.04,.727,8,.745],[.64,.824,8,.825],[1.4,.943,8,.896],[2.35,1.087,8,.952],[3.58,1.257,8,.988],[4.14,1.349,8,.997],[4.69,1.434,8,1]],
-      // 落ちて止まる x ごとの、レールの向き（0 で真横＝左向き、π/2 で真奥）、先から飛び出す速さ、飛んでいる間の重力の倍率。遠い左ほど速く、ゆるく落とす。x は計測した値なので、レールの値を変えたら測り直す
+  RPX:5.3, RPY:6.5, RPZ:-10.9,                    // 投入レール（右側に1本）: 支点の位置（横の壁の上、手前の端から .7 奥）
+  RK:1.15, RACC:24, RV:9, RW:26, RD:.12, RN:5, RSTEP:.028,          // 次の1枚が止まっている所（支点からの距離）、転がる加速、転がる速さの上限、狙いへ動く速さ（毎秒、盤の x で）、山に当たったときに残す勢い、入れ子の段の数と1段ごとの下がり
+  RMAP:[[-4.73,.129,.19,8.66],[-4.15,.141,.212,8.04],[-3.33,.156,.236,7.34],[-2.42,.173,.259,6.58],[-1.6,.195,.283,5.78],[-.88,.223,.306,4.94],[-.15,.258,.33,4.06],[.55,.325,.359,3.22],[1.21,.41,.385,2.72],[1.52,.54,.399,2.63],[2.05,.67,.414,2.54],[2.45,.8,.428,2.45],[3.01,.93,.443,2.36],[3.51,1.06,.457,2.27],[4.24,1.19,.471,2.18],[4.49,1.32,.486,2.09],[4.73,1.45,.5,2]],
+      // 落ちて止まる x ごとの、レールの向き（0 で真横＝左向き、π/2 で真奥）、下りの傾き、支点から先までの長さ。左ほど長く伸びる。x は計測した値なので、レールの値を変えたら測り直す
   LEDGE:.42, RIPE:-.1, CH:1.3, CHT:4, SV:2.6, ST:20, SW:.7, PZ:1.4, SY:-1, HP:9,  // 棚の長さ、連鎖で落ちるはみ出しの量、連鎖が届く距離、伝わるまでのコマ数、奥のメダルを引く速さと届く深さ
   TRAY:-1.1, TRAYZ:1.5, KEEP:1.6, MAX:500,        // 受け皿の高さと手前の端、受け皿に残す秒数、盤に置ける上限
   PAYX:4.9, PAYY:2, PAYZ:-5.2, PAYV:7,            // 当たりのメダルを出す左右の口
@@ -57,18 +57,19 @@ function create(R,opt={}){
     const b=w.createRigidBody(d); w.createCollider(R.ColliderDesc.cylinder(P.H/2,P.R).setDensity(1).setFriction(P.CF).setRestitution(P.REST),b);
     const c={b,kind,out:0,age:0,loose:0}; coins.push(c); return c; }
   const yaw=a=>({x:0,y:Math.sin(a/2),z:0,w:Math.cos(a/2)}), lim=()=>P.W-P.R-.1;
-  /* 投入レール。右の横の壁の上に1本だけあり、支点で首を振る。長さと傾きは変わらない。
-     メダルはみぞに立って転がり、先から飛び出して落ちる。落ちる場所は、飛び出したときの向きだけで決まる */
-  const rail={x:0,to:0,roll:[]}, TC=Math.cos(P.RTILT), TS=Math.sin(P.RTILT);      // x はいまの向きで落ちる所。to へ向かって動く
-  function pose(x){ const t=P.RMAP; let i=1; while(i<t.length-1&&x>t[i][0]) i++; const a=t[i-1], b=t[i], f=Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0]))); return a.map((n,k)=>n+(b[k]-n)*f); }
-  /* 落とす所が x の向きのとき、先から d だけ手前にいるメダルの中心・向き（転がった角度 w）と、進む向き */
-  function onRail(x,d,w=0){ const a=pose(x)[1], v=[-Math.cos(a)*TC,-TS,-Math.sin(a)*TC], n=[Math.sin(a),0,-Math.cos(a)], k=P.RLEN-d, c=Math.SQRT1_2, u=Math.sin(w/2), W=Math.cos(w/2), q={x:n[2]*c,y:0,z:-n[0]*c,w:c};
-    return {a,v,n,x:P.RPX+v[0]*k,y:P.RPY+v[1]*k+P.R+.04,z:P.RPZ+v[2]*k,q:{x:W*q.x+u*(n[0]*q.w),y:u*(n[2]*q.x-n[0]*q.z),z:W*q.z+u*(n[2]*q.w),w:W*q.w-u*(n[0]*q.x+n[2]*q.z)}}; }
+  /* 投入レール。右の横の壁の上に1本だけあり、支点で首を振る。左を向くほど先が伸びる。
+     メダルはみぞに立って転がり、先から落ちる。落ちる場所は、飛び出したときの向きと長さだけで決まる */
+  const rail={x:0,to:0,roll:[]};      // x はいまの向きで落ちる所。to へ向かって動く。roll は転がっているメダル（k は支点からの距離）
+  const RS0=Math.min(...P.RMAP.map(r=>r[3]));      // 入れ子の1段の長さ（一番縮んだときの長さ）
+  function pose(x){ const t=P.RMAP; let i=1; while(i<t.length-1&&x>t[i][0]) i++; const a=t[i-1], b=t[i], f=Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0]))); const [,yaw,tilt,len]=a.map((n,k)=>n+(b[k]-n)*f); return {yaw,tilt,len}; }
+  /* 落とす所が x の向きのとき、支点から k の所にいるメダルの中心・向き（転がった角度 w）と、進む向き */
+  function onRail(x,k,w=0){ const o=pose(x), a=o.yaw, ex=(o.len-RS0)/(P.RN-1), dn=ex>.02?P.RSTEP*Math.max(0,Math.min(P.RN-1,(k-RS0)/ex+.5)):0, TC=Math.cos(o.tilt), TS=Math.sin(o.tilt), v=[-Math.cos(a)*TC,-TS,-Math.sin(a)*TC], n=[Math.sin(a),0,-Math.cos(a)], c=Math.SQRT1_2, u=Math.sin(w/2), W=Math.cos(w/2), q={x:n[2]*c,y:0,z:-n[0]*c,w:c};
+    return {...o,v,n,x:P.RPX+v[0]*k,y:P.RPY+v[1]*k+P.R+.04-dn,z:P.RPZ+v[2]*k,q:{x:W*q.x+u*(n[0]*q.w),y:u*(n[2]*q.x-n[0]*q.z),z:W*q.z+u*(n[2]*q.w),w:W*q.w-u*(n[0]*q.x+n[2]*q.z)}}; }
   function aim(x){ const m=lim(); rail.to=Math.max(-m,Math.min(m,x)); }
-  function drop(x){ aim(x); const l=rail.roll[rail.roll.length-1], d=l?l.d+P.R*2+.04:0, c=d>P.RS?{d,v:l.v,d0:d}:{d:P.RS,v:0,d0:P.RS}; rail.roll.push(c); return c; }      // 前の1枚がまだ近ければ、そのすぐ後ろについて転がる
-  function stepRail(){ const k=P.RW*P.DT, r=rail.roll, v=pose(rail.x)[2], A=Math.max(P.RACC,v*v/2/P.RS); rail.x+=Math.max(-k,Math.min(k,rail.to-rail.x));      // 飛び出すまでに v に届く加速にする
-    for(const m of r){ m.v=Math.min(v,m.v+A*P.DT); m.d-=m.v*P.DT; } while(r.length&&r[0].d<=0){ const m=r.shift(); m.c=shoot((m.d0-m.d)/P.R); } }
-  function shoot(w=0){ const [,,v,g]=pose(rail.x), o=onRail(rail.x,0,w), c=add(o.x,o.y,o.z,o.q,{x:o.v[0]*v,y:o.v[1]*v,z:o.v[2]*v},{x:-o.n[0]*v/P.R,y:0,z:-o.n[2]*v/P.R}); c.b.setGravityScale(g,true); c.fly=o.v[1]*v; return c; }
+  function drop(x){ aim(x); const l=rail.roll[rail.roll.length-1], k=l?l.k-P.R*2-.04:P.RK, c=k<P.RK?{k,v:l.v,k0:k}:{k:P.RK,v:0,k0:P.RK}; rail.roll.push(c); return c; }      // 前の1枚がまだ近ければ、そのすぐ後ろについて転がる
+  function stepRail(){ const k=P.RW*P.DT, r=rail.roll; rail.x+=Math.max(-k,Math.min(k,rail.to-rail.x)); const len=pose(rail.x).len;
+    for(const m of r){ m.v=Math.min(P.RV,m.v+P.RACC*P.DT); m.k+=m.v*P.DT; } while(r.length&&r[0].k>=len){ const m=r.shift(); m.c=shoot(m.k,m.v,(m.k-m.k0)/P.R); } }
+  function shoot(k=pose(rail.x).len,v=P.RV,w=0){ const o=onRail(rail.x,k,w), c=add(o.x,o.y,o.z,o.q,{x:o.v[0]*v,y:o.v[1]*v,z:o.v[2]*v},{x:-o.n[0]*v/P.R,y:0,z:-o.n[2]*v/P.R}); c.fly=o.v[1]*v; return c; }
   /* 当たりの n 枚を、左右の口から下の段の奥へ交互に出す */
   function payout(n){ pay+=n; }
   function free(c,n,vz){ c.loose=1; c.n=n; c.b.collider(0).setCollisionGroups(LOOSE); const v=c.b.linvel(); c.b.setLinvel({x:v.x,y:v.y,z:Math.max(v.z,vz)},true); }
@@ -81,7 +82,7 @@ function create(R,opt={}){
     if(pay>0&&(payT-=P.DT)<=0&&coins.length<P.MAX+60){ payT=.028; pay--; side=-side; ev.pay++; add(side*P.PAYX,P.PAYY+r0()*.2,P.PAYZ+r0()*.9,yaw(rnd()*6.28),{x:-side*P.PAYV*(.4+rnd()*1.2),y:3+rnd()*3,z:r0()*2},{x:r0()*4,y:0,z:r0()*4}); }
     stepRail(); w.step();
     for(const c of coins) c.p=c.b.translation();
-    for(const c of coins) if(c.fly){ const v=c.b.linvel(); if(v.y>c.fly+.5&&c.p.y<P.YU+1.8){ c.fly=0; c.b.setGravityScale(1,true); c.b.setLinvel({x:v.x*P.RD,y:v.y*P.RD,z:v.z*P.RD},true); const a=c.b.angvel(); c.b.setAngvel({x:a.x*P.RD,y:a.y*P.RD,z:a.z*P.RD},true); } else c.fly=v.y; }      // 山に当たったら勢いを落とす（狙った列から転がって離れないように）
+    for(const c of coins) if(c.fly){ const v=c.b.linvel(); if(v.y>c.fly+.5&&c.p.y<P.YU+1.8){ c.fly=0; c.b.setLinvel({x:v.x*P.RD,y:v.y*P.RD,z:v.z*P.RD},true); const a=c.b.angvel(); c.b.setAngvel({x:a.x*P.RD,y:a.y*P.RD,z:a.z*P.RD},true); } else c.fly=v.y; }      // 山に当たったら勢いを落とす（狙った列から転がって離れないように）
     // 開いている貝の口の上を通ったメダルは、中へ落ちる
     for(const c of coins){ if(c.out) continue; const p=c.p, dy=P.YU-p.y, dz=p.z-o-P.ZU; if(dz<.3||dz>2.6||dy<-.4) continue; const d=dy*sin+dz*cos, h=dz*sin-dy*cos; if(h>.45||h<-.3) continue;
       const v0=c.b.linvel(), slow=Math.hypot(v0.x,v0.y,v0.z-(o-lastOff)/P.DT)<1.2;
@@ -116,7 +117,7 @@ function create(R,opt={}){
       for(let i=0;i<n;i++){ const g=k=>v[2+i*8+k]; add(g(0)/2000,g(1)/2000,g(2)/2000,{x:g(3)/32000,y:g(4)/32000,z:g(5)/32000,w:g(6)/32000}); }
       return true; }catch(e){ return false; } }
   function speed(k){ P.DT=w.timestep=k/60; }
-  return {P,w,coins,speed,add,drop,payout,step,pack,unpack,yaw,lim,open,rail,onRail,shoot,aim,sl,off:()=>off(t),RZ,RY,LOOP,get t(){ return t; }, get pay(){ return pay; }, set pay(n){ pay=n; }, get push(){ return Math.max(0,Math.sin(t*2*Math.PI/P.T)); }, count:()=>coins.reduce((n,c)=>n+(c.out?0:1),0)+rail.roll.length, free(){ w.free(); }};
+  return {P,w,coins,speed,add,drop,payout,step,pack,unpack,yaw,lim,open,rail,pose,RS0,onRail,shoot,aim,sl,off:()=>off(t),RZ,RY,LOOP,get t(){ return t; }, get pay(){ return pay; }, set pay(n){ pay=n; }, get push(){ return Math.max(0,Math.sin(t*2*Math.PI/P.T)); }, count:()=>coins.reduce((n,c)=>n+(c.out?0:1),0)+rail.roll.length, free(){ w.free(); }};
 }
 const api={create,DEF};
 if(typeof module!=='undefined') module.exports=api; else root.P3Sim=api;
