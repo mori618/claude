@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a5a4c">
+<meta name="robots" content="noindex">
+<title>2人麻雀（試作）</title>
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--felt:#2a5a4c;--deep:#214a3e;--paper:#fbf7ea;--ink:#22302b;--sub:#cfe0d9;--amb:#ffb938;--u:min(calc(100vw / 390),1.2307px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;background:var(--felt);color:#fff;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.page{position:fixed;inset:0;max-width:480px;margin:auto;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 6px) calc(14*var(--u)) calc(env(safe-area-inset-bottom) + 10px)}
+.page.on{display:flex}
+.t{display:block;flex:none;width:var(--w);height:calc(var(--w)*62/46)}
+.t text{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
+.main{height:52px;border-radius:26px;background:var(--paper);color:var(--ink);font-weight:900;font-size:19px;width:100%}
+.main:disabled{background:var(--deep);color:#8fb0a5}
+.sub{height:48px;border-radius:24px;border:2px solid var(--paper);font-size:17px;width:100%}
+.ver{font-size:13px;color:var(--sub);font-weight:500;text-align:center}
+
+/* 最初の画面 */
+#home{justify-content:center;gap:28px}
+#home h1{font-size:calc(52*var(--u));font-weight:900;text-align:center}
+#home .deco{display:flex;justify-content:center;gap:6px;--w:calc(52*var(--u))}
+#home .btns{display:grid;gap:12px}
+
+/* 決まり */
+#rule{gap:14px;overflow-y:auto;touch-action:pan-y}
+#rule>*{flex:none}
+#rule h2{font-size:26px;font-weight:900;margin-top:8px}
+#rule dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:17px;line-height:1.55}
+#rule dt{font-weight:900;white-space:nowrap}
+#rule dd{font-weight:500}
+#rule p{font-size:16px;line-height:1.6;font-weight:500}
+
+/* 遊ぶ画面 */
+#play{justify-content:space-between;gap:4px}
+.bar{white-space:nowrap;display:flex;align-items:center;gap:8px;height:30px;font-size:16px;flex:none}
+.bar .pt{margin-left:auto;font-size:17px;font-variant-numeric:tabular-nums}
+.rch{background:var(--amb);color:var(--ink);font-weight:900;border-radius:12px;padding:0 10px;line-height:24px;font-size:15px}
+.bar .q{width:44px;height:36px;margin-right:-8px;display:grid;place-items:center}
+.bar .q svg{width:24px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+.ohand{display:flex;justify-content:space-between;align-items:flex-end;height:calc(34*var(--u));flex:none;--w:calc(22*var(--u))}
+.ohand>div{display:flex;gap:calc(2*var(--u))}
+.ohand .open{--w:calc(24*var(--u))}
+.melds{display:flex;gap:calc(7*var(--u));--w:calc(21*var(--u))}
+.melds>div{display:flex;gap:1px;align-items:flex-end}
+.river{display:grid;grid-template-columns:repeat(12,var(--w));grid-auto-rows:calc(var(--w)*62/46 + 1px);column-gap:calc((100% - 12*var(--w))/11);--w:calc(27.5*var(--u));height:calc((27.5*62/46*var(--u) + 1px)*3);align-content:start;flex:none}
+.river .t{transition:none}
+.river .rot{transform:rotate(-90deg) scale(.86)}
+.river .tg{filter:brightness(.8)}
+.river .gone{opacity:.28}
+.hot{outline:3px solid var(--amb);outline-offset:0;border-radius:5px}
+.mid{display:flex;align-items:center;gap:12px;background:var(--deep);margin:0 calc(-14*var(--u));padding:0 calc(14*var(--u));height:42px;font-size:16px;flex:none;--w:24px}
+.mid .d{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--sub)}
+.mid .l{margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums}
+.wait{display:flex;align-items:center;gap:3px;font-size:14px;color:var(--sub);--w:18px;min-width:0;overflow:hidden}
+.nc{height:30px;border-radius:15px;padding:0 11px;border:2px solid #7fa598;color:var(--sub);font-size:14px;white-space:nowrap}
+.nc.on{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.hand{position:relative;height:calc(134*var(--u));flex:none;--w:calc(46.5*var(--u))}
+.hand button{position:absolute;padding:0 0 4px}
+.hand button.sel{transform:translateY(calc(-7*var(--u)))}
+.hand button.sel .t{outline:3px solid var(--amb);border-radius:7px}
+.hand button.no .t{filter:brightness(.62)}
+.hand .melds{position:absolute;right:0;bottom:4px}
+.act{display:flex;gap:8px;height:54px;flex:none;align-items:center}
+.act button{flex:1 1 0;min-width:0}
+.act .sub{height:52px;border-radius:26px;padding:0 4px}
+.act .pick{display:flex;justify-content:center;align-items:center;gap:1px;--w:calc(20*var(--u))}
+.call{position:absolute;left:0;right:0;text-align:center;font-size:44px;font-weight:900;color:#fff;-webkit-text-stroke:8px var(--deep);paint-order:stroke fill;stroke-linejoin:round;pointer-events:none;animation:call .8s both;z-index:3}
+.call.o{top:22%}.call.m{top:56%}
+@keyframes call{0%{opacity:0;transform:scale(1.3)}18%,75%{opacity:1;transform:none}100%{opacity:0}}
+
+/* 局の終わり */
+#res{position:absolute;left:0;right:0;bottom:0;background:var(--deep);border-radius:24px 24px 0 0;padding:18px calc(14*var(--u)) calc(env(safe-area-inset-bottom) + 10px);display:none;flex-direction:column;gap:12px;z-index:4;max-height:calc(100% - env(safe-area-inset-top) - 96px*1)}
+#res.on{display:flex}
+#res h2{font-size:26px;font-weight:900;display:flex;align-items:baseline;gap:12px}
+#res h2 span{font-size:16px;font-weight:700;color:var(--sub)}
+#res .tiles{display:flex;align-items:flex-end;gap:1px;--w:calc(23.5*var(--u));flex-wrap:wrap}
+#res .tiles i{width:calc(5*var(--u))}
+#res ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:3px 20px;font-size:16px;overflow-y:auto}
+#res li{display:flex;justify-content:space-between}
+#res li b{font-weight:700;color:var(--sub)}
+#res .total{font-size:18px;display:flex;align-items:baseline;gap:10px}
+#res .total b{font-size:32px;font-weight:900;color:var(--amb)}
+#res .sc{display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;font-size:17px;font-variant-numeric:tabular-nums;text-align:right}
+#res .sc span:nth-child(3n+1){text-align:left}
+#res .ds{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--sub);--w:20px}
+.nc[hidden],.rch[hidden]{display:none}
+</style>
+</head>
+<body>
+<section class="page on" id="home">
+  <h1>2人麻雀</h1>
+  <div class="deco" id="deco"></div>
+  <div class="btns"><button class="main" id="start">対局をはじめる</button><button class="sub" data-rule>決まり</button></div>
+  <p class="ver">試作</p>
+</section>
+
+<section class="page" id="play">
+  <div class="bar"><span id="oname">相手</span><span class="rch" id="orch" hidden>リーチ</span><span class="pt" id="opt"></span><button class="q" data-rule aria-label="決まり"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+  <div class="ohand" id="ohand"></div>
+  <div class="river" id="oriver"></div>
+  <div class="mid"><span id="round"></span><span class="d" id="dora"></span><span class="l" id="left"></span></div>
+  <div class="river" id="mriver"></div>
+  <div class="bar"><span id="mname">自分</span><span class="rch" id="mrch" hidden>リーチ</span><span class="wait" id="wait"></span><span class="pt" id="mpt"></span><button class="nc" id="nc" aria-pressed="false">鳴かない</button></div>
+  <div class="hand" id="hand"></div>
+  <div class="act" id="act"></div>
+  <div id="res"></div>
+</section>
+
+<section class="page" id="rule">
+  <h2>決まり</h2>
+  <p>役・点・リーチ・ポン・チー・カン・フリテンは、ふつうの麻雀と同じです。2人用に変えた所だけ書きます。</p>
+  <dl>
+    <dt>牌</dt><dd>108枚。萬子は1と9だけ。1萬の次のドラは9萬、9萬の次は1萬</dd>
+    <dt>長さ</dt><dd>1人34回ずつ引いて流局</dd>
+    <dt>ツモ</dt><dd>点は相手が全部払う</dd>
+    <dt>親</dt><dd>2人で交代。親があがるか、流局で張っていれば続ける</dd>
+    <dt>風</dt><dd>親が東、子が南</dd>
+    <dt>1試合</dt><dd>25000点から、東1局・東2局・南1局・南2局。0点を下回ると終わり</dd>
+    <dt>流局</dt><dd>片方だけ張っていれば、張っていない方が3000点払う</dd>
+    <dt>河</dt><dd>暗い牌は、引いてそのまま切った牌。薄い牌は、鳴かれた牌</dd>
+  </dl>
+  <p>赤ドラはなし。食いタンはあり。食い替えはできません。</p>
+  <button class="main" id="back">もどる</button>
+  <button class="sub" id="quit" hidden>はじめの画面へ</button>
+  <p class="ver" id="ver"></p>
+</section>
+<script src="js/rules.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/tiles.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
