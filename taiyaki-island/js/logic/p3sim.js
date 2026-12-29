@@ -11,10 +11,10 @@ const DEF={
   AMP:1, T:2,                                   // 台の振れ幅と1往復の秒数
   SX:[-3.13,0,3.13], SD:1.3, SRX:.98, SRZ:.74, RIM:.08, SH:.34, LIDA:.95, HOLD:2, MOVE:.3,   // 貝の x、ふちからの距離、口の半径（横・坂の向き）、貝のふちの幅（となりや壁との間はメダル1枚より広くする。せまいとつかえる）、閉じたふたの高さ、1つが開いている往復の数、開け閉めの秒数、開いたふたの角度
   G:42, CF:.45, BF:.15, UF:.05, SF:0, REST:.12, AD:.5, DT:1/60, IT:3, LAY:1,      // 重力、摩擦（メダル・下の段・上の段・坂）、はね返り、回転の減衰、1コマの秒数
-  RPX:5.3, RPY:6.5, RPZ:-10.1, RLEN:3.6, RTILT:.32,  // 投入レール: 支点の位置（左右の横の壁の手前の端の上）、支点から先までの長さ、下りの傾き
-  RS:1.7, RACC:24, RW:3.4, RIN:.56, ROUT:1.45, RD:.3, 
-  RMAP:[[.39,.56],[.61,.63],[.92,.7],[1.32,.8],[2.14,.96],[3.04,1.13],[4.03,1.29],[4.73,1.45]],   // 落ちて止まる x と、そのときの向き（計測した値。レールの値を変えたら測り直す）
-      // 次の1枚が止まっている所（先からの距離）、転がる加速、首を振る速さ（毎秒ラジアン）、向きの両端（0 で真横＝内向き、π/2 で真奥）
+  RPX:5.3, RPY:6.5, RPZ:-9.3, RLEN:4.3, RTILT:.18,  // 投入レール（右側に1本）: 支点の位置（横の壁の手前の端の上）、支点から先までの長さ、下りの傾き
+  RS:2.4, RACC:24, RW:26, RD:.12,                 // 次の1枚が止まっている所（先からの距離）、転がる加速、狙いへ首を振る速さ（毎秒、盤の x で）、山に当たったときに残す勢い
+  RMAP:[[-4.7,.29,15.7,.32],[-4.12,.327,13.6,.332],[-3.19,.373,11.9,.368],[-2.53,.426,10.6,.424],[-1.65,.488,9.3,.495],[-.93,.561,8.1,.575],[-.48,.646,8,.66],[.04,.727,8,.745],[.64,.824,8,.825],[1.4,.943,8,.896],[2.35,1.087,8,.952],[3.58,1.257,8,.988],[4.14,1.349,8,.997],[4.69,1.434,8,1]],
+      // 落ちて止まる x ごとの、レールの向き（0 で真横＝左向き、π/2 で真奥）、先から飛び出す速さ、飛んでいる間の重力の倍率。遠い左ほど速く、ゆるく落とす。x は計測した値なので、レールの値を変えたら測り直す
   LEDGE:.42, RIPE:-.1, CH:1.3, CHT:4, SV:2.6, ST:20, SW:.7, PZ:1.4, SY:-1, HP:9,  // 棚の長さ、連鎖で落ちるはみ出しの量、連鎖が届く距離、伝わるまでのコマ数、奥のメダルを引く速さと届く深さ
   TRAY:-1.1, TRAYZ:1.5, KEEP:1.6, MAX:500,        // 受け皿の高さと手前の端、受け皿に残す秒数、盤に置ける上限
   PAYX:4.9, PAYY:2, PAYZ:-5.2, PAYV:7,            // 当たりのメダルを出す左右の口
@@ -57,21 +57,18 @@ function create(R,opt={}){
     const b=w.createRigidBody(d); w.createCollider(R.ColliderDesc.cylinder(P.H/2,P.R).setDensity(1).setFriction(P.CF).setRestitution(P.REST),b);
     const c={b,kind,out:0,age:0,loose:0}; coins.push(c); return c; }
   const yaw=a=>({x:0,y:Math.sin(a/2),z:0,w:Math.cos(a/2)}), lim=()=>P.W-P.R-.1;
-  /* 投入レール。左右に1本ずつあり、支点で首を振る。向き a は 0 で真横（内向き）、π/2 で真奥。長さと傾きは変わらない。
+  /* 投入レール。右の横の壁の上に1本だけあり、支点で首を振る。長さと傾きは変わらない。
      メダルはみぞに立って転がり、先から飛び出して落ちる。落ちる場所は、飛び出したときの向きだけで決まる */
-  const TC=Math.cos(P.RTILT), TS=Math.sin(P.RTILT), rails=[-1,1].map(s=>({s,a:P.RIN,to:P.RIN,roll:[]}));
-  /* レール s が向き a のとき、先から d だけ手前にいるメダルの中心・向き（転がった角度 w）と、進む向き */
-  function onRail(s,a,d,w=0){ const v=[-s*Math.cos(a)*TC,-TS,-Math.sin(a)*TC], n=[Math.sin(a),0,-s*Math.cos(a)], k=P.RLEN-d, c=Math.SQRT1_2, u=Math.sin(w/2), W=Math.cos(w/2), q={x:n[2]*c,y:0,z:-n[0]*c,w:c};
-    return {v,n,x:s*P.RPX+v[0]*k,y:P.RPY+v[1]*k+P.R+.04,z:P.RPZ+v[2]*k,q:{x:W*q.x+u*(n[0]*q.w),y:u*(n[2]*q.x-n[0]*q.z),z:W*q.z+u*(n[2]*q.w),w:W*q.w-u*(n[0]*q.x+n[2]*q.z)}}; }
-  /* 盤の x（落としたい所）を、受け持つレールと向きに直す。左半分は左のレール、右半分は右のレール。使わない側は真ん中を向いて待つ */
-  function psi(x){ const t=P.RMAP; let i=1; while(i<t.length-1&&x>t[i][0]) i++; const [a,b]=[t[i-1],t[i]]; return Math.max(P.RIN,Math.min(P.ROUT,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]))); }
-  const railOf=x=>rails[x<0?0:1];
-  function aim(x){ const r=railOf(x); for(const o of rails) o.to=o===r?psi(Math.abs(x)):P.RIN; return r; }
-  function drop(x){ const m=lim(), r=aim(Math.max(-m,Math.min(m,x))), l=r.roll[r.roll.length-1], d=l?l.d+P.R*2+.04:0, c=d>P.RS?{d,v:l.v,d0:d}:{d:P.RS,v:0,d0:P.RS}; r.roll.push(c); return c; }      // 前の1枚がまだ近ければ、そのすぐ後ろについて転がる
-  const VT=Math.sqrt(2*P.RACC*P.RS);          // 先から飛び出す速さ。いつも同じにして、同じ向きなら同じ場所に落とす
-  function stepRails(){ for(const r of rails){ const k=P.RW*P.DT; r.a+=Math.max(-k,Math.min(k,r.to-r.a));
-      for(const m of r.roll){ m.v=Math.min(VT,m.v+P.RACC*P.DT); m.d-=m.v*P.DT; } while(r.roll.length&&r.roll[0].d<=0){ const m=r.roll.shift(); m.c=shoot(r,m.v,(m.d0-m.d)/P.R); } } }
-  function shoot(r,v,w){ const o=onRail(r.s,r.a,0,w), c=add(o.x,o.y,o.z,o.q,{x:o.v[0]*v,y:o.v[1]*v,z:o.v[2]*v},{x:-o.n[0]*v/P.R,y:0,z:-o.n[2]*v/P.R}); c.fly=o.v[1]*v; return c; }
+  const rail={x:0,to:0,roll:[]}, TC=Math.cos(P.RTILT), TS=Math.sin(P.RTILT);      // x はいまの向きで落ちる所。to へ向かって動く
+  function pose(x){ const t=P.RMAP; let i=1; while(i<t.length-1&&x>t[i][0]) i++; const a=t[i-1], b=t[i], f=Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0]))); return a.map((n,k)=>n+(b[k]-n)*f); }
+  /* 落とす所が x の向きのとき、先から d だけ手前にいるメダルの中心・向き（転がった角度 w）と、進む向き */
+  function onRail(x,d,w=0){ const a=pose(x)[1], v=[-Math.cos(a)*TC,-TS,-Math.sin(a)*TC], n=[Math.sin(a),0,-Math.cos(a)], k=P.RLEN-d, c=Math.SQRT1_2, u=Math.sin(w/2), W=Math.cos(w/2), q={x:n[2]*c,y:0,z:-n[0]*c,w:c};
+    return {a,v,n,x:P.RPX+v[0]*k,y:P.RPY+v[1]*k+P.R+.04,z:P.RPZ+v[2]*k,q:{x:W*q.x+u*(n[0]*q.w),y:u*(n[2]*q.x-n[0]*q.z),z:W*q.z+u*(n[2]*q.w),w:W*q.w-u*(n[0]*q.x+n[2]*q.z)}}; }
+  function aim(x){ const m=lim(); rail.to=Math.max(-m,Math.min(m,x)); }
+  function drop(x){ aim(x); const l=rail.roll[rail.roll.length-1], d=l?l.d+P.R*2+.04:0, c=d>P.RS?{d,v:l.v,d0:d}:{d:P.RS,v:0,d0:P.RS}; rail.roll.push(c); return c; }      // 前の1枚がまだ近ければ、そのすぐ後ろについて転がる
+  function stepRail(){ const k=P.RW*P.DT, r=rail.roll, v=pose(rail.x)[2], A=Math.max(P.RACC,v*v/2/P.RS); rail.x+=Math.max(-k,Math.min(k,rail.to-rail.x));      // 飛び出すまでに v に届く加速にする
+    for(const m of r){ m.v=Math.min(v,m.v+A*P.DT); m.d-=m.v*P.DT; } while(r.length&&r[0].d<=0){ const m=r.shift(); m.c=shoot((m.d0-m.d)/P.R); } }
+  function shoot(w=0){ const [,,v,g]=pose(rail.x), o=onRail(rail.x,0,w), c=add(o.x,o.y,o.z,o.q,{x:o.v[0]*v,y:o.v[1]*v,z:o.v[2]*v},{x:-o.n[0]*v/P.R,y:0,z:-o.n[2]*v/P.R}); c.b.setGravityScale(g,true); c.fly=o.v[1]*v; return c; }
   /* 当たりの n 枚を、左右の口から下の段の奥へ交互に出す */
   function payout(n){ pay+=n; }
   function free(c,n,vz){ c.loose=1; c.n=n; c.b.collider(0).setCollisionGroups(LOOSE); const v=c.b.linvel(); c.b.setLinvel({x:v.x,y:v.y,z:Math.max(v.z,vz)},true); }
@@ -82,9 +79,9 @@ function create(R,opt={}){
       const nx=2*(q.x*q.y-q.w*q.z), nz=2*(q.y*q.z+q.w*q.x), k=P.LAY*(ny<0?-1:1)*P.DT*P.G/28, l=Math.hypot(nx,nz)||1; c.b.applyTorqueImpulse({x:-nz/l*k,y:0,z:nx/l*k},true); }
     t+=P.DT; setShells(); const o=off(t); pb.setNextKinematicTranslation({x:0,y:0,z:o});
     if(pay>0&&(payT-=P.DT)<=0&&coins.length<P.MAX+60){ payT=.028; pay--; side=-side; ev.pay++; add(side*P.PAYX,P.PAYY+r0()*.2,P.PAYZ+r0()*.9,yaw(rnd()*6.28),{x:-side*P.PAYV*(.4+rnd()*1.2),y:3+rnd()*3,z:r0()*2},{x:r0()*4,y:0,z:r0()*4}); }
-    stepRails(); w.step();
+    stepRail(); w.step();
     for(const c of coins) c.p=c.b.translation();
-    for(const c of coins) if(c.fly){ const v=c.b.linvel(); if(v.y>c.fly+.5&&c.p.y<P.YU+1.8){ c.fly=0; c.b.setLinvel({x:v.x*P.RD,y:v.y*P.RD,z:v.z*P.RD},true); const a=c.b.angvel(); c.b.setAngvel({x:a.x*P.RD,y:a.y*P.RD,z:a.z*P.RD},true); } else c.fly=v.y; }      // 山に当たったら勢いを落とす（狙った列から転がって離れないように）
+    for(const c of coins) if(c.fly){ const v=c.b.linvel(); if(v.y>c.fly+.5&&c.p.y<P.YU+1.8){ c.fly=0; c.b.setGravityScale(1,true); c.b.setLinvel({x:v.x*P.RD,y:v.y*P.RD,z:v.z*P.RD},true); const a=c.b.angvel(); c.b.setAngvel({x:a.x*P.RD,y:a.y*P.RD,z:a.z*P.RD},true); } else c.fly=v.y; }      // 山に当たったら勢いを落とす（狙った列から転がって離れないように）
     // 開いている貝の口の上を通ったメダルは、中へ落ちる
     for(const c of coins){ if(c.out) continue; const p=c.p, dy=P.YU-p.y, dz=p.z-o-P.ZU; if(dz<.3||dz>2.6||dy<-.4) continue; const d=dy*sin+dz*cos, h=dz*sin-dy*cos; if(h>.45||h<-.3) continue;
       const v0=c.b.linvel(), slow=Math.hypot(v0.x,v0.y,v0.z-(o-lastOff)/P.DT)<1.2;
@@ -109,17 +106,17 @@ function create(R,opt={}){
   function remove(i){ w.removeRigidBody(coins[i].b); coins.splice(i,1); }
   const live=()=>coins.filter(c=>!c.out);
   /* 盤の上のものと台の位置を文字にする／戻す。落ちたあとのもの（もう払った分）は入れない */
-  function pack(){ const a=live(), g=[]; for(const r of rails) for(const m of r.roll){ const t=P.RMAP; let i=1; while(i<t.length-1&&r.a>t[i][1]) i++; g.push(r.s*(t[i-1][0]+(t[i][0]-t[i-1][0])*Math.max(0,(r.a-t[i-1][1])/(t[i][1]-t[i-1][1])))); }      // レールを転がっている分は、落ちる場所の上に置いて残す
+  function pack(){ const a=live(), g=rail.roll.map(()=>rail.x);      // レールを転がっている分は、落ちる場所の上に置いて残す
     g.forEach((x,i)=>a.push({kind:0,b:{translation:()=>({x,y:P.YU+1.6+i*.2,z:P.BACK+1}),rotation:()=>yaw(0)}})); const v=new Int16Array(2+a.length*8); v[0]=Math.round(t%LOOP/LOOP*30000); v[1]=a.length;
     a.forEach((c,i)=>{ const p=c.b.translation(), q=c.b.rotation(); [p.x*2000,p.y*2000,p.z*2000,q.x*32000,q.y*32000,q.z*32000,q.w*32000,c.kind].forEach((n,k)=>v[2+i*8+k]=Math.round(n)); });
     const u=new Uint8Array(v.buffer); let s=''; for(const x of u) s+=String.fromCharCode(x); return btoa(s); }
   function unpack(str){
     try{ const s=atob(str), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); const v=new Int16Array(u.buffer), n=v[1]; if(!(n>=0&&n<=P.MAX+200)||v.length!==2+n*8) return false;
-      while(coins.length) remove(coins.length-1); for(const r of rails) r.roll=[]; t=v[0]/30000*LOOP; pb.setTranslation({x:0,y:0,z:off(t)},true); setShells();
+      while(coins.length) remove(coins.length-1); rail.roll=[]; t=v[0]/30000*LOOP; pb.setTranslation({x:0,y:0,z:off(t)},true); setShells();
       for(let i=0;i<n;i++){ const g=k=>v[2+i*8+k]; add(g(0)/2000,g(1)/2000,g(2)/2000,{x:g(3)/32000,y:g(4)/32000,z:g(5)/32000,w:g(6)/32000}); }
       return true; }catch(e){ return false; } }
   function speed(k){ P.DT=w.timestep=k/60; }
-  return {P,w,coins,speed,add,drop,payout,step,pack,unpack,yaw,lim,open,rails,onRail,shoot,aim,sl,off:()=>off(t),RZ,RY,LOOP,get t(){ return t; }, get pay(){ return pay; }, set pay(n){ pay=n; }, get push(){ return Math.max(0,Math.sin(t*2*Math.PI/P.T)); }, count:()=>coins.reduce((n,c)=>n+(c.out?0:1),0)+rails[0].roll.length+rails[1].roll.length, free(){ w.free(); }};
+  return {P,w,coins,speed,add,drop,payout,step,pack,unpack,yaw,lim,open,rail,onRail,shoot,aim,sl,off:()=>off(t),RZ,RY,LOOP,get t(){ return t; }, get pay(){ return pay; }, set pay(n){ pay=n; }, get push(){ return Math.max(0,Math.sin(t*2*Math.PI/P.T)); }, count:()=>coins.reduce((n,c)=>n+(c.out?0:1),0)+rail.roll.length, free(){ w.free(); }};
 }
 const api={create,DEF};
 if(typeof module!=='undefined') module.exports=api; else root.P3Sim=api;

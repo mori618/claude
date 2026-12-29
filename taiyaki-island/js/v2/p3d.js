@@ -33,7 +33,7 @@ body.p3full #stage{position:static;margin-top:0}
 .p3d .sum.on{opacity:1}
 .p3d .hit{position:absolute;z-index:3;transform:translate(-50%,-50%);font-family:"Dela Gothic One";font-size:40px;line-height:1;white-space:nowrap;color:#fff;-webkit-text-stroke:8px #c01838;paint-order:stroke fill;pointer-events:none;animation:p3hit 1.5s both}
 @keyframes p3hit{0%{transform:translate(-50%,-50%) scale(.3)}12%{transform:translate(-50%,-50%) scale(1.15)}20%,85%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(-50%,-50%);opacity:0}}
-.p3d .aim{position:relative;z-index:2;flex:none;width:100%;height:48px;touch-action:none}
+.p3d .aim{position:relative;z-index:2;flex:none;width:100%;height:48px;align-self:center;touch-action:none}
 .p3d .aim::before{content:"";position:absolute;left:4px;right:4px;top:18px;height:12px;border-radius:6px;background:#06282a;box-shadow:0 0 0 2px #3fa8a0}
 .p3d .aim i{position:absolute;top:0;width:48px;height:48px;margin-left:-24px;border-radius:50%;background:#ffc23a;box-shadow:inset 0 0 0 4px #ffe58a,0 3px 6px #0008}
 .p3d .aim i::before,.p3d .aim i::after{content:"";position:absolute;top:19px;width:9px;height:9px;border:solid #6d3a00;border-width:3px 3px 0 0;border-radius:1px}
@@ -142,10 +142,10 @@ function view(T,box,area,P,C,coinImg,sim0){
   const shells=P.SX.map(x=>{ const g=new T.Group(); pf.add(g); g.position.set(...sl(x,P.SD,.015)); g.rotation.x=a;
     const m=mat('#c9607c',{roughness:.9,side:T.BackSide,emissive:'#ffc020',emissiveIntensity:0}), d=put(bowl,m,0,0,0,1,g); d.scale.set(P.SRX,1,P.SRZ); put(floor,deep,0,0,0,1,g).scale.set(P.SRX,1,P.SRZ); const e=put(ring,cIn,0,.012,0,1,g); e.rotation.x=-Math.PI/2; e.scale.set(P.SRX,P.SRZ,1);
     const lid=new T.Group(); lid.position.set(0,.05,bl/2); g.add(lid); put(gO,cOut,0,0,0,2,lid); put(gI,cIn,0,0,0,0,lid); return {lid,g,bite:0,m}; });
-  // 投入レール。横の壁の上の支点で首を振る。みぞに次のメダルが並ぶ
-  const steel=mat('#c3d0d6',{metalness:.35,roughness:.38,envMapIntensity:.8}), RT=.6, RL=P.RLEN+RT, arms=sim0.rails.map(o=>{ const g=new T.Group(), x=o.s*P.RPX, y0=P.YU+1.4; sc.add(g); g.position.set(x,P.RPY,P.RPZ); g.rotation.order='YZX';
-    put(geo(RL,.07,.38),steel,P.RLEN-RL/2,-.035,0,2,g); for(const t of [-1,1]) put(geo(RL,.32,.06),steel,P.RLEN-RL/2,.14,t*.17,2,g);
-    put(keep(new T.CylinderGeometry(.16,.2,P.RPY-.1-y0,20)),gold,x,(P.RPY-.1+y0)/2,P.RPZ,2); return g; });
+  // 投入レール。右の横の壁の上の支点で首を振る。みぞに次のメダルが並ぶ
+  const steel=mat('#c3d0d6',{metalness:.35,roughness:.38,envMapIntensity:.8}), RT=.46, RL=P.RLEN+RT, arm=new T.Group(); sc.add(arm); arm.position.set(P.RPX,P.RPY,P.RPZ); arm.rotation.order='YZX'; arm.rotation.z=-P.RTILT;
+  put(geo(RL,.07,.38),steel,P.RLEN-RL/2,-.035,0,2,arm); for(const t of [-1,1]) put(geo(RL,.32,.06),steel,P.RLEN-RL/2,.14,t*.17,2,arm);
+  { const y0=P.YU+1.4, e=P.RPZ-zs; put(geo(.2,.18,e+.2),gold,P.RPX,y0,zs+e/2+.1,2); put(keep(new T.CylinderGeometry(.16,.2,P.RPY-.1-y0,20)),gold,P.RPX,(P.RPY-.1+y0)/2,P.RPZ,2); }
   // メダル。ふちが丸い1つの形を何枚も描く
   const [ca,cb]=coinArt(coinImg), ct=keep(new T.CanvasTexture(ca)), bt=keep(new T.CanvasTexture(cb)); ct.colorSpace=T.SRGBColorSpace; ct.anisotropy=8; bt.anisotropy=4;
   const R=P.R, H=P.H/2, pr=[[.001,H-.014],[R*.78,H-.014],[R*.83,H],[R*.93,H],[R,H-.03],[R,-H+.03],[R*.93,-H],[R*.83,-H],[R*.78,-H+.014],[.001,-H+.014]].map(a=>new T.Vector2(a[0],a[1]));
@@ -153,8 +153,8 @@ function view(T,box,area,P,C,coinImg,sim0){
   const cm=keep(new T.MeshStandardMaterial({map:ct,bumpMap:bt,bumpScale:1.4,metalness:.7,roughness:.27,envMapIntensity:1.35})), MAXI=P.MAX+200, im=new T.InstancedMesh(cg,cm,MAXI);
   im.castShadow=im.receiveShadow=true; im.frustumCulled=false; im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.count=0; sc.add(im);
   const M=new T.Matrix4(), V=new T.Vector3(), Q=new T.Quaternion(), S1=new T.Vector3(1,1,1), Q2=new T.Quaternion(), XA=new T.Vector3(1,0,0), CO=new T.Color();
-  const cam=new T.PerspectiveCamera(26,1,1,90), home=new T.Vector3(), mid=new T.Vector3(0,.8,-5.5); let dpr=Math.min(2,devicePixelRatio||1), w=0, h=0, shk=0, gt=0;
-  const pts=[]; for(const s of [-1,1]) pts.push([s*(W+.3),P.TRAY-.6,tz+.3],[s*(W+G+.15),.2,tz+.1],[s*(W+G+.15),.2,P.OPEN],[s*(W+.2),1.45,P.OPEN],[s*(W+.2),P.YU+1.5,zs],[s*W,P.YU+2.3,P.BACK],[s*W,P.RPY-Math.sin(P.RTILT)*P.RLEN+P.R*2+.1,P.BACK+.5]);
+  const cam=new T.PerspectiveCamera(26,1,1,90), home=new T.Vector3(), mid=new T.Vector3(0,.8,-5.5); let dpr=Math.min(2,devicePixelRatio||1), w=0, h=0, shk=0, gt=0, hpx=0;
+  const pts=[]; for(const s of [-1,1]) pts.push([s*(W+.3),P.TRAY-.6,tz+.3],[s*(W+G+.15),.2,tz+.1],[s*(W+G+.15),.2,P.OPEN],[s*(W+.2),1.45,P.OPEN],[s*(W+.2),P.YU+1.5,zs],[s*W,P.YU+2.3,P.BACK],[s*W,P.YU+2.93,P.BACK+.5]);
   /* 盤が area の中に収まるようにカメラを置く。幅いっぱいを先に決め、縦の余りは見下ろす角度で合わせる */
   function fit(){
     const nw=box.clientWidth, nh=box.clientHeight; if(!nw||!nh) return; w=nw; h=nh; r.setPixelRatio(dpr); r.setSize(w,h,false); cam.aspect=w/h;
@@ -164,10 +164,11 @@ function view(T,box,area,P,C,coinImg,sim0){
     let a0=.58,a1=1.12,o; for(let i=0;i<12;i++){ const m=(a0+a1)/2; o=best(m); (o[3]-o[2])/2<tall?a0=m:a1=m; }
     if((o[3]-o[2])/2>tall*1.01){ let lo=o[0], hi=140; for(let i=0;i<18;i++){ const d=(lo+hi)/2, q=place(a0,d); (q[2]-q[1])/2>tall?lo=d:hi=d; } o=[hi,...place(a0,hi)]; }      // 背の低い画面では、縦に合わせて全体を小さくする
     cam.projectionMatrix.elements[9]=(o[2]+o[3])/2-(1-(y0+y1)/nh); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); home.copy(cam.position);
+    V.set(0,P.YU+.5,P.BACK+.9).project(cam); const x0=V.x; V.set(sim0.lim(),P.YU+.5,P.BACK+.9).project(cam); hpx=(V.x-x0)*w/2;      // 狙いの端が、画面で真ん中から何 px か
   }
   fit(); const ro=new ResizeObserver(fit); ro.observe(box); ro.observe(area);
   return {
-    cv, fit, shake(v){ shk=Math.max(shk,v); }, at(x,y,z){ V.set(x,y,z).project(cam); return [(V.x*.5+.5)*w,(.5-V.y*.5)*h]; }, bite(k){ shells[k].bite=1; }, shellAt(k){ shells[k].g.getWorldPosition(V); return this.at(V.x,V.y,V.z); },
+    cv, fit, get half(){ return hpx; }, shake(v){ shk=Math.max(shk,v); }, at(x,y,z){ V.set(x,y,z).project(cam); return [(V.x*.5+.5)*w,(.5-V.y*.5)*h]; }, bite(k){ shells[k].bite=1; }, shellAt(k){ shells[k].g.getWorldPosition(V); return this.at(V.x,V.y,V.z); },
     draw(sim,aim){
       const off=sim.off(); pf.position.z=off; let k=0;
       for(const c of sim.coins){ if(k>=MAXI) break; const p=c.b.translation(), q=c.b.rotation(); if(c.out&&(c.out===3?p.y<P.YU-2.4:p.y<P.TRAY)) continue; V.set(p.x,p.y,p.z); Q.set(q.x,q.y,q.z,q.w);
@@ -175,9 +176,8 @@ function view(T,box,area,P,C,coinImg,sim0){
         const o=c.out||c.loose||p.z<-.1?0:Math.min(1,(p.z+.1)/(P.LEDGE+.1)); if(o){ Q2.setFromAxisAngle(XA,o*(.24+.1*Math.sin(gt*22+p.x*9)*sim.push)); Q.premultiply(Q2); V.y-=.03*o; }
         const up=p.z<P.ZU+off+.2?P.YU:0, hi=c.out?.8:p.y>P.YU+1.6?1:Math.min(1,Math.max(0,p.y-up-.08)/1.1); CO.setRGB(.66+.5*hi,.56+.6*hi,.46+.62*hi).multiplyScalar(up===P.YU&&Math.abs(p.x-aim)<R*1.05?1.12:1); if(o) CO.addScalar(o*(.35+.25*Math.sin(gt*8)));      // 高く積もった所ほど明るい
         im.setColorAt(k,CO); im.setMatrixAt(k++,M.compose(V,Q,S1)); }
-      for(const [i,o] of sim.rails.entries()){ const g=arms[i], c=(d,w)=>{ if(k>=MAXI||d>RL-.3) return; const p=sim.onRail(o.s,o.a,d,w); V.set(p.x,p.y,p.z); Q.set(p.q.x,p.q.y,p.q.z,p.q.w); CO.setScalar(1.15); im.setColorAt(k,CO); im.setMatrixAt(k++,M.compose(V,Q,S1)); };
-        g.rotation.y=o.s>0?Math.PI-o.a:o.a; g.rotation.z=-P.RTILT; for(const m of o.roll) c(m.d,(m.d0-m.d)/R);
-        const l=o.roll[o.roll.length-1]; for(let n=0,d=l?Math.max(P.RS,l.d+R*2+.04):P.RS;n<5;n++) c(d+n*(R*2+.04),(P.RS-d)/R); }
+      { const o=sim.rail, r=o.roll, l=r[r.length-1], c=(d,w)=>{ if(k>=MAXI||d>RL-.3) return; const p=sim.onRail(o.x,d,w); V.set(p.x,p.y,p.z); Q.set(p.q.x,p.q.y,p.q.z,p.q.w); CO.setScalar(1.15); im.setColorAt(k,CO); im.setMatrixAt(k++,M.compose(V,Q,S1)); };
+        arm.rotation.y=Math.PI-sim.onRail(o.x,0).a; for(const m of r) c(m.d,(m.d0-m.d)/R); for(let n=0,d=l?Math.max(P.RS,l.d+R*2+.04):P.RS;n<5;n++) c(d+n*(R*2+.04),(P.RS-d)/R); }
       im.count=k; if(im.instanceColor) im.instanceColor.needsUpdate=true; im.instanceMatrix.needsUpdate=true; gt+=1/60;
       shells.forEach((s,i)=>{ const u=sim.open(i); s.lid.rotation.x=u*u*(3-2*u)*(Math.PI/2+P.LIDA); s.bite=Math.max(0,s.bite-.045); s.m.emissiveIntensity=s.bite*1.6; s.g.scale.setScalar(1+.12*Math.sin(Math.min(1,s.bite*2)*Math.PI)); });
       shk*=.88; cam.position.copy(home); if(shk>.004){ cam.position.x+=(Math.random()-.5)*shk; cam.position.y+=(Math.random()-.5)*shk; }
@@ -192,12 +192,13 @@ function view(T,box,area,P,C,coinImg,sim0){
 
 function add(o){
   const ID=o.id, key='p8_'+ID, C={back:'#0a3b45',floor:'#137a80',pusher:'#2fbdb4',slope:'#ffe7b8',face:'#d8283f',wall:'#0e5a60',tray:'#a3182f',clam:'#ff8fa8',...o.colors};
-  let st,sim,gm,vw,rl,imgs,raf=0,live=0,aim=0,cool=0,hold=0,acc=0,last=0,slow=0,nf=0,sum=0,sumT=0,go=null,qn=-1;
+  let st,sim,gm,vw,rl,imgs,raf=0,live=0,aim=0,cool=0,hold=0,acc=0,last=0,slow=0,nf=0,sum=0,sumT=0,go=null,qn=-1, half=0;
   const q=x=>st.querySelector(x);
   const save=()=>{ TI.S.last[key]=gm.state(); };
   const limit=()=>sim?sim.lim():4.67;
+  /* つまみは、メダルが落ちる所の真下に来るようにする。盤の見える大きさに合わせて、みぞの長さを決める */
   function setAim(v){ aim=Math.max(-limit(),Math.min(limit(),v)); TI.S.last[key+'x']=Math.round(aim*100)/100; if(sim) sim.aim(aim); const k=q('.aim i'); if(k) k.style.left=(aim/limit()*.5+.5)*(q('.aim').clientWidth-48)+24+'px'; }
-  const how=()=>howTo(o.name,`つまみでレールの向きを変えて、上の段にメダルを落とします。左側は左、右側は右のレールから出ます。<br>上の段からあふれたメダルが、坂をすべります。開いている貝に入ると、スロットが1回まわります。貝は左から順番に開きます。<br>
+  const how=()=>howTo(o.name,`つまみでレールの向きを変えて、上の段にメダルを落とします。つまみの真上あたりに落ちます。<br>上の段からあふれたメダルが、坂をすべります。開いている貝に入ると、スロットが1回まわります。貝は左から順番に開きます。<br>
       そろうと、その枚数のメダルが下の段に出ます。<br>手前に落ちたメダルは、1枚${COST}あんこになります。両端に落ちた分はもらえません。<br><br>バージョン ${VERSION}`);
   function render(){
     st.innerHTML=''; document.body.classList.add('p3full');
@@ -246,6 +247,7 @@ function add(o){
     if(Math.abs(d-1/60)<.003) acc=1/60;        // 60コマで動いているときは1コマずつ、ずれをためない
     let n=0; while(acc>=1/60-1e-4&&n<3){ acc-=1/60; n++; step(); }
     if(go.disabled!==TI.S.hand<COST) go.disabled=TI.S.hand<COST;
+    if(vw.half!==half){ half=vw.half; q('.aim').style.width=Math.round(half*2+48)+'px'; setAim(aim); }
     vw.draw(sim,aim); rl.draw(gm.s.cur,gm.s.q.length); if(gm.s.q.length!==qn){ qn=gm.s.q.length; st.querySelectorAll('.q i').forEach((e,i)=>e.classList.toggle('on',i<qn)); }
     if(d>.045) slow++; if(++nf>=90){ if(slow>45) vw.lighter(); slow=nf=0; }
   }
@@ -257,7 +259,7 @@ function add(o){
     for(const k of ['p3_','p4_','p5_','p6_','p7_']){ delete TI.S.last[k+ID]; delete TI.S.last[k+ID+'x']; }   // しくみのちがう前の盤
     sim=P3Sim.create(L.R,o.sim); const {b,...s}=TI.S.last[key]||{}; if(!(b&&sim.unpack(b))) sim.unpack(o.start); gm=P3Game.create(sim,s,on);
     try{ vw=view(L.T,q('.v3'),q('.area'),sim.P,C,img,sim); }catch(e){ console.error(e); sim.free(); sim=gm=null; q('.v3>canvas')?.remove(); q('.wait').textContent='このブラウザでは3Dの台を表示できません'; return; }
-    rl=reelView(q('.reels'),imgs); q('.wait').hidden=true; setAim(aim); for(const r of sim.rails) r.a=r.to; last=performance.now(); acc=0; qn=-1; raf=requestAnimationFrame(tick);
+    rl=reelView(q('.reels'),imgs); q('.wait').hidden=true; half=0; setAim(aim); sim.rail.x=sim.rail.to; last=performance.now(); acc=0; qn=-1; raf=requestAnimationFrame(tick);
   }
   TI.add({id:ID,no:ID,area:'P',name:o.name,img:o.img,sec:0,kind:'skill',prices:[COST],maxPay:'変動',
     mount(x){ st=x; cool=hold=slow=nf=sum=sumT=0; render(); addEventListener('pagehide',onHide); document.addEventListener('visibilitychange',onHide); open(); },
