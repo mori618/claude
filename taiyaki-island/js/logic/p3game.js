@@ -3,13 +3,13 @@
    当たりは貝に入った瞬間に決めて保存する（読み直しで引き直せないように）。払うのは、手前に落ちたメダルだけ。 */
 (function(root){
 const TABLE=[ // 印、1万回あたりの件数、出る枚数
-  {k:'tai',  w:350,n:15},
+  {k:'tai',  w:400,n:15},
   {k:'anko', w:150,n:30},
-  {k:'heart',w:80, n:60},
-  {k:'sun',  w:28, n:150},
+  {k:'heart',w:70, n:60},
+  {k:'sun',  w:18, n:150},
 ];
 const SYMS=[...TABLE.map(x=>x.k),'step'];               // step は絵合わせ用（そろわない）
-const BIG=['heart','sun'], QMAX=10, MISS=30;            // リーチを長く見せる印、待ちを画面に並べる数（それより多くても回す）、外れがこれだけ続いたら次は必ず当たり
+const BIG=['heart','sun'], QMAX=10, MISS=20;            // リーチを長く見せる印、待ちを画面に並べる数（それより多くても回す）、外れがこれだけ続いたら次は必ず当たり
 const WIN=Object.fromEntries(TABLE.map(x=>[x.k,x.n]));
 function draw(rnd){ let a=rnd()*10000; for(const r of TABLE) if((a-=r.w)<0) return r.k; return ''; }
 function pick(s,rnd){ const k=draw(rnd)||(s.miss>=MISS?'tai':''); s.miss=k?0:s.miss+1; return k; }
