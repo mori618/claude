@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSION = '0.1.0';
+  const VERSION = '0.1.1';
   const { T, rnd, G1, G2, G3, Mind, TYPES } = HR, { icon, back, heart, face } = ART;
   const $ = (q, e = document) => e.querySelector(q), wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const ALL = [0, 1, 2], ME = 0, CPU = 1;
@@ -11,7 +11,7 @@
   const MODES = {
     shikaeshi: { G: G1, name: '仕返し', lead: 'やられた物でやり返すと3倍', rule: () => ({
       top: '交代で攻めます。<wbr>守りと違う物なら当たり、<wbr>当てられた物に<b>うらみ</b>がつきます。',
-      ex: [line(0, 1, '当たり', '守った側が1へる'), line(0, 1, 'ハンムラビ！', '守った側が3へる', { g: 1 }), line(0, 0, 'ビラはんむ！', '攻めた側が1へる'), line(0, 0, 'ビラはんむ！', 'うらみが消える', { g: 1 })] }) },
+      ex: [line(0, 0, 'ハンムラビ！', '攻めた側が1へる'), line(0, 0, 'ハンムラビ！', 'うらみが消える', { g: 1 }), line(0, 1, 'ビラはんむ！', '守った側が1へる'), line(0, 1, 'ビラはんむ！', '守った側が3へる', { g: 1 })] }) },
     nokorifuda: { G: G2, name: '残り札', lead: '相手の残りの札を見て読む', rule: () => ({
       top: '目3枚、歯2枚、毒1枚を持ち、<wbr>交代で攻めます。<wbr>へる数は、攻めた札で<wbr>決まります。',
       ex: [line(2, 2, 'ハンムラビ！', '攻めた側がへる'), line(2, 0, 'ビラはんむ！', '守った側がへる')],
@@ -116,8 +116,8 @@
       if (G !== G1 && r.power) wound[r.who][a] = 1;
       if (r.dealt) { const next = { h: s.h, seen: s.seen }; s.h = [[0, 0, 0], [0, 0, 0]]; s.seen = seen; status(); Object.assign(s, next); } else status(); // 配り直しは、結果を見せたあとで出す
       if (r.power) { $('#f' + r.who).classList.add('hurt'); const m = $('#hp' + r.who + ' em'); m.textContent = '-' + r.power; m.classList.add('on'); }
-      const sh = $('#shout'); sh.textContent = { win: 'ハンムラビ！', lose: 'ビラはんむ！' }[r.shout] || ''; sh.className = 'dg ' + (r.shout ? r.shout + ' on' : '');
-      await wait(r.shout ? 1500 : 1100); if (!on()) return;
+      const sh = $('#shout'); sh.textContent = { win: 'ハンムラビ！', lose: 'ビラはんむ！' }[r.shout]; sh.className = 'dg ' + r.shout + ' on';
+      await wait(1500); if (!on()) return;
       sh.className = 'dg'; $('#f' + r.who).classList.remove('hurt'); s.att = now; s.say = null;
       if (r.dealt && s.over < 0) { wound = [[0, 0, 0], [0, 0, 0]]; status(); slots(); $('#btns').innerHTML = ''; $('#ask').innerHTML = '配り直し'; await wait(900); if (!on()) return; }
     }

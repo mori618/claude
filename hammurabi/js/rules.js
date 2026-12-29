@@ -41,7 +41,7 @@
       s.g[A][a] = 0; if (hit) s.g[D][a] = 1;
       s.hp[who] = Math.max(0, s.hp[who] - power); if (!s.hp[who]) s.over = 1 - who;
       s.att = D;
-      return { hit, power, who, grudge, shout: hit ? (grudge ? 'win' : '') : 'lose' };
+      return { hit, power, who, grudge, shout: hit ? 'lose' : 'win' }; // 掛け声は3つとも、同じ物ならハンムラビ、違えばビラはんむ
     },
     /* 勝つ見込みの表（攻める側から見た値）。守られて何も減らない回があるので、くり返し計算する */
     table() {
