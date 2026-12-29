@@ -106,7 +106,7 @@ body[data-view=floor] #top{position:relative;z-index:4}
 .fmap{width:100%}.fmap svg{width:100%;display:block}.fmap text{font-family:"Dela Gothic One","M PLUS Rounded 1c";fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}.fmap g{cursor:pointer}
 `);
 const $f=(r,s)=>r.querySelector(s);
-let V=null, building=null, raf=0, root=null, me=null, men={}, p=null, cur=null, face=1, act=null, stick=[0,0], keys=new Set(), last=0, bob=0;
+let V=null, building=null, raf=0, root=null, me=null, men={}, crew=[], p=null, cur=null, face=1, act=null, stick=[0,0], keys=new Set(), last=0, bob=0;
 const SET=()=>{ if(!SETTEI.ok(TI.S.set7)){ TI.S.set7=SETTEI.fresh(Math.floor(Math.random()*2**31)); TI.save(); } return TI.S.set7; };
 TI.set7=SET; TI.seat7=()=>Math.min(4,Math.max(1,TI.S.seat7||1));
 /* どの台でも、遊ぶたびに1回と数える。メダルを1枚ずつ入れるプッシャーは15枚で1回 */
@@ -124,16 +124,17 @@ async function show(st){
   const el=my=root=h(`<div class="fl"><canvas></canvas><div class="wait">店を開けています</div><div class="ui" hidden><div class="who"><div><b></b><small></small></div></div><div class="row"><div class="pad"><i></i></div><button class="mapB">地図</button><button class="play" disabled>遊ぶ</button></div></div></div>`);
   st.appendChild(root);
   const T=await load(); if(root!==el) return;
-  const cv=$f(el,'canvas'); const v=await build(T,cv), a=await v.fish('t37',1.15), c=await v.fish(SETTEI.WHO.c.img,1.3), b=await v.fish(SETTEI.WHO.b.img,1.6);
+  const cv=$f(el,'canvas'); const v=await build(T,cv), a=await v.fish('t37',1.15), cs=[], b=await v.fish(SETTEI.WHO.b.imgs[0],1.6); for(const k of SETTEI.WHO.c.imgs) cs.push(await v.fish(k,1.3));
   if(root!==el){ v.free(); return; }
-  V=v; me=a; { const m=a.body, g=m.clone(); g.material=m.material.clone(); Object.assign(g.material,{transparent:true,opacity:.55,depthFunc:T.GreaterDepth,depthWrite:false}); g.position.set(0,0,0); g.scale.set(1,1,1); g.renderOrder=5; m.add(g); } men={c,b}; men.c.p={x:0,z:2};
+  V=v; me=a; { const m=a.body, g=m.clone(); g.material=m.material.clone(); Object.assign(g.material,{transparent:true,opacity:.55,depthFunc:T.GreaterDepth,depthWrite:false}); g.position.set(0,0,0); g.scale.set(1,1,1); g.renderOrder=5; m.add(g); } men={c:cs[0],b}; crew=cs; men.c.p={x:0,z:2};
   cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); if(my!==el) return; const on=root===el; drop(); if(on) setTimeout(()=>{ if(document.body.dataset.view==='floor'&&!root) goFloor(); },400); });
   $f(el,'.wait').remove(); $f(el,'.ui').hidden=false; bind(); enter();
 }
 function enter(){
   const s=TI.S.floor; p=s&&Number.isFinite(s.x)&&!FLOOR.hit(s.x,s.z)?{x:s.x,z:s.z}:{...FLOOR.START};
+  { const o=men.c; crew.forEach((m,i)=>{ m.visible=SETTEI.WHO.c.imgs[i]===SETTEI.face('c',SET().q.c); if(m.visible) men.c=m; }); men.c.p=o.p; } // 店内に入るたびに、次に台を開ける店員が歩いている
   men.c.to=null; men.b.p=men.b.out=null; men.b.visible=false; act=null; V.open(null); stick=[0,0]; keys.clear(); $f(root,'.pad i').style.transform='';
-  for(let i=0;i<4;i++){ const a=SETTEI.ago(SET(),i); V.tag('L07-'+(i+1),a&&a.who.img); }
+  for(let i=0;i<4;i++){ const a=SETTEI.ago(SET(),i); V.tag('L07-'+(i+1),a&&a.img); }
   addEventListener('resize',size); addEventListener('keydown',kd); addEventListener('keyup',ku);
   size(); mark(true); last=performance.now(); cancelAnimationFrame(raf); loop(last);
 }
@@ -150,7 +151,7 @@ function staff(dt){
   const s=SET(); men.c.walk=men.b.walk=false;
   if(!act&&s.due.length){ const k=s.due[0].k, m=men[k]; if(k==='b'&&!m.p){ m.p={...FLOOR.DOOR}; m.visible=true; } const peek=JSON.parse(JSON.stringify(s)), i=SETTEI.take(peek,k,-1).i, u=unitOf(i), f=FLOOR.wld(u,.62,u.d/2+.75); act={k,i,u,st:'go',path:route(m.p,f),t:0,done:false}; }
   if(act){ const m=men[act.k]; if(act.st==='go'){ if(go(m,act.path[0],act.k==='b'?3.6:3.4,dt)){ act.path.shift(); if(!act.path.length){ act.st='open'; act.t=0; finishVisit(); act.done=true; m.body.scale.x=1; V.open(act.u); V.tag(act.u.key,null); Snd.tone(520,.05,'square',.03); mark(true); } } }
-    else if(act.st==='open'){ act.t+=dt; if(act.t>2.6){ V.open(null); V.tag(act.u.key,SETTEI.WHO[act.k].img); Snd.tone(300,.06,'square',.03); m.to=null; if(act.k==='b'){ m.out=route(m.p,{...FLOOR.DOOR}); } act=null; mark(true); } } }
+    else if(act.st==='open'){ act.t+=dt; if(act.t>2.6){ V.open(null); V.tag(act.u.key,SETTEI.ago(SET(),seatOf(act.u.key)).img); Snd.tone(300,.06,'square',.03); m.to=null; if(act.k==='b'){ m.out=route(m.p,{...FLOOR.DOOR}); } act=null; mark(true); } } }
   const c=men.c; if(!(act&&act.k==='c')){ c.rest=(c.rest||0)-dt; if(!c.to&&c.rest<=0){ const q=SPOTS[Math.floor(Math.random()*SPOTS.length)]; c.to=route(c.p,{x:q[0],z:q[1]}); } if(c.to&&go(c,c.to[0],1.7,dt)){ c.to.shift(); if(!c.to.length){ c.to=null; c.rest=1.5+Math.random()*3; } } }
   const b=men.b; if(b.out){ if(act&&act.k==='b') b.out=null; else if(go(b,b.out[0],3,dt)){ b.out.shift(); if(!b.out.length){ b.out=null; b.p=null; b.visible=false; } } }
   for(const k in men){ const m=men[k]; if(!m.p) continue; m.bob=m.walk?(m.bob||0)+dt*11:0; m.position.set(m.p.x,0,m.p.z); m.body.position.y=m.h*.46+Math.abs(Math.sin(m.bob))*.1; }
