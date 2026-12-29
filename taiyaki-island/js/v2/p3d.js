@@ -219,14 +219,22 @@ function add(o){
     st.appendChild(m); go=q('[data-go]');
     if(!$('#p3how')){ const b=h('<button class="iconBtn" id="p3how" aria-label="あそびかた"><svg viewBox="0 0 24 24"><path d="M8.6 9a3.4 3.4 0 116 2.2c-1 1-2.6 1.6-2.6 3.3"/><path d="M12 18.6v.2"/></svg></button>'); $('#sndBtn').before(b); b.onclick=()=>{ Snd.click(); how(); }; }
     topO?.disconnect(); topO=new MutationObserver(fitTop); topO.observe($('#ankoV'),{childList:true,characterData:true,subtree:true}); addEventListener('resize',fitTop); document.fonts.ready.then(()=>{ if(topO) fitTop(true); }); fitTop(true);
-    /* 指が中心のまわりを回った角度だけ、ダイヤルを回す。触れた所へ急に向くことはない。
-       中心の近くは少し動いただけで角度が大きく変わる。真ん中に触れたときと、真ん中を通るときは、ダイヤルの上側を持ったものとして扱う（右へ動かすと右へ回る） */
-    const a=q('.dial'); let id=null, k=1, cx=0, cy=0, px=0, py=0;      // cx・cy は回す中心、px・py は指の位置
-    const grip=()=>{ if(Math.hypot(px-cx,py-cy)<20*k){ cx=px; cy=py+40*k; } };
-    a.onpointerdown=e=>{ e.preventDefault(); Snd.init(); a.setPointerCapture(e.pointerId); id=e.pointerId; const r=a.getBoundingClientRect(); k=r.width/DW; cx=r.left+r.width/2; cy=r.top+DY*k; px=e.clientX; py=e.clientY; grip(); };
-    a.onpointermove=e=>{ if(e.pointerId!==id||!a.hasPointerCapture(id)) return; const dx=e.clientX-px, dy=e.clientY-py, n=Math.ceil(Math.hypot(dx,dy)/6); let d=0;
-      for(let i=0;i<n;i++){ const x=px-cx, y=py-cy; px+=dx/n; py+=dy/n; const u=px-cx, v=py-cy; d+=Math.atan2(x*v-y*u,x*u+y*v); grip(); }
-      if(d) setAim(aim+d*180/Math.PI/TURN*limit()); };
+    /* 向きの操作は2つ。くるっと回すと、指が中心のまわりを回った角度だけ回る。横へ滑らせると、どこから始めても滑らせた方へ回り、SW（絵の幅 DW に対する長さ）で端から端まで届く。触れた所へ急に向くことはない。
+       左右のふちを上下になぞり始めたら回す操作、それ以外は横スライドとして始める。下のふちの横スライドは回す操作と向きが逆なので、足し合わせずにどちらか一方だけを使う。
+       横スライドの途中で、指の進む向きが中心のまわりを回るように曲がったら、回す操作に切り替える */
+    const a=q('.dial'), SW=100, deg=v=>v*180/Math.PI, turn=(x,y,u,v)=>deg(Math.atan2(x*v-y*u,x*u+y*v));      // turn は (x,y) から (u,v) までの角度。右回りが＋
+    let id=null, k=1, ox=0, oy=0, cx=0, cy=0, px=0, py=0, mode=0, tr=[], h0=null;      // ox・oy はダイヤルの中心、cx・cy は回す中心、px・py は指の位置、mode は 0 まだ・1 横スライド・2 回す、tr は指の跡、h0 は滑らせ始めた向き
+    const grip=()=>{ if(Math.hypot(px-cx,py-cy)<20*k){ cx=px; cy=py+40*k; } };      // 中心の近くは少し動いただけで角度が大きく変わるので、ダイヤルの上側を持ったものとして扱う
+    a.onpointerdown=e=>{ e.preventDefault(); Snd.init(); a.setPointerCapture(e.pointerId); id=e.pointerId; const r=a.getBoundingClientRect(); k=r.width/DW; cx=ox=r.left+r.width/2; cy=oy=r.top+DY*k; px=e.clientX; py=e.clientY; mode=0; h0=null; tr=[[px,py]]; };
+    a.onpointermove=e=>{ if(e.pointerId!==id||!a.hasPointerCapture(id)) return; const dx=(e.clientX-px), dy=(e.clientY-py), n=Math.ceil(Math.hypot(dx,dy)/4); let d=0;
+      for(let i=0;i<n;i++){ const x=px-cx, y=py-cy; px+=dx/n; py+=dy/n;
+        if(!mode){ const [sx,sy]=tr[0], u=px-sx, v=py-sy, l=Math.hypot(u,v), r=Math.hypot(sx-ox,sy-oy); if(l<5) continue;
+          mode=r>20*k&&Math.abs(v)>Math.abs(u)*.84&&Math.abs((sx-ox)*v-(sy-oy)*u)>.7*l*r?2:1; tr=[[px,py]]; grip(); continue; }
+        if(mode===1){ d+=dx/n/(SW*k)*2*TURN; tr.push([px,py]); let j=tr.length-1; while(j&&Math.hypot(px-tr[j][0],py-tr[j][1])<14) j--; const u=px-tr[j][0], v=py-tr[j][1]; if(tr.length>12) tr.shift();
+          if(Math.hypot(u,v)>=14){ const c=h0?turn(...h0,u,v):180, X=px-ox, Y=py-oy, w=X*v-Y*u; if(Math.abs(c)>120) h0=[u,v]; else if(Math.abs(c)>25&&c*w>0&&Math.hypot(X,Y)>20*k&&Math.abs(w)>.7*Math.hypot(X,Y)*Math.hypot(u,v)){ mode=2; cx=ox; cy=oy; } } }
+        else d+=turn(x,y,px-cx,py-cy);
+        grip(); }
+      if(d) setAim(aim+d/TURN*limit()); };
     go.onpointerdown=e=>{ e.preventDefault(); Snd.init(); hold=1; tryDrop(); };
     for(const n of ['pointerup','pointercancel','pointerleave']) go.addEventListener(n,()=>hold=0);
     setAim(TI.S.last[key+'x']??0);
