@@ -16,7 +16,7 @@ const STRIPS=['CTHKSTMTBSKTCSBTJKGMS','BJSKTMTSKCTSKBMTSHGCT','TBTSHJMGKCSTBKMST
 const BOOST=[1,1.25,1.5,1.75,2], FEVER_BOOST=1.5, FEVER_MULT=2, CHAIN_START=3, CHANCE=c=>c>=5?1:c===4?.5:.3, CONT=h=>Math.min(.7,.3+.05*h), SPINS={J:10,G:5,chance:5,cont:5,koge:2};
 /* 設定（低・中・高）ごとの当たりやすさ。10,000回のうち何回か。リーチはずれ（FAKE）と、フィーバー中のこげ（KOGE）は設定で変わらない */
 const F=(S,K,C,M,H,G,J)=>({T:1500,S,K,C,M,H,G,J});
-const FLAGS=[F(1185,138,52,19,6,5,6),F(1230,148,57,21,6,6,7),F(1280,162,63,23,7,6,8)], FAKE=150, KOGE=500;
+const FLAGS=[F(1185,138,52,19,6,5,6),F(1230,148,57,21,6,6,7),F(1280,162,63,23,7,6,8)], FAKE=400, KOGE=500;
 
 const mod=n=>((n%N)+N)%N;
 const at=(c,top,row)=>STRIPS[c][mod(top+row)];
@@ -41,7 +41,7 @@ function reach(t){ const o=[]; if(t.filter(x=>x==null).length!==1) return o; for
 // グラサンが2つ並んだあとは、WILDなのでほかの絵でもそろう（グラサンの回だけ）
 const viaG=(t,w)=>LINES[w.i].filter((r,c)=>at(c,t[c],r)==='G').length===2;
 // 2本止まったところで、残り1本をどこで押しても困らないか。0=決まっていない絵がそろう 1=よけられる 2=必ずそろう
-const m2=new Map(), m1=new Map();
+const m2=new Map(), m1=new Map(), CALM=40;
 function safe(t,f){ const key=t.map(x=>x==null?'_':x).join()+f; let v=m2.get(key); if(v!=null) return v; const c=t.indexOf(null), q=[];
   for(let p=0;p<N;p++){ const T=t.slice(); T[c]=p; const w=lines(T); q.push(!w.length?1:w.length>1?0:w[0].k===f?2:f==='G'&&viaG(T,w[0])?1:0); }
   let ok=true, hit=true; for(let b=0;b<N;b++){ let s=false, h=false; for(let i=0;i<=SLIP;i++){ const x=q[mod(b-i)]; if(x) s=true; if(x===2) h=true; } ok=ok&&s; hit=hit&&h; }
@@ -50,6 +50,11 @@ function safe(t,f){ const key=t.map(x=>x==null?'_':x).join()+f; let v=m2.get(key
 function first(T,f){ const c=T.findIndex(x=>x!=null), key=c+','+T[c]+f; let v=m1.get(key); if(v!=null) return v; let bad=0;
   for(let d=0;d<3;d++) if(d!==c) for(let b=0;b<N;b++){ let ok=false; for(let s=0;s<=SLIP&&!ok;s++){ const U=T.slice(); U[d]=mod(b-s); ok=safe(U,f)===2; } if(!ok) bad++; }
   v=bad?300-bad*10:600; m1.set(key,v); return v; }
+// 1本目の止まり位置で、2本目をどう押してもリーチになってしまう割合（0〜1）。決まっていない回は少ない所を選び、はずれのリーチばかりにしない
+const m3=new Map();
+function risk(T){ const c=T.findIndex(x=>x!=null), key=c+','+T[c]; let v=m3.get(key); if(v!=null) return v; let bad=0;
+  for(let d=0;d<3;d++) if(d!==c) for(let b=0;b<N;b++){ let ok=false; for(let s=0;s<=SLIP&&!ok;s++){ const U=T.slice(); U[d]=mod(b-s); ok=safe(U,'-')&&!reach(U).length; } if(!ok) bad++; }
+  v=bad/(2*N); m3.set(key,v); return v; }
 // 止める位置。base: 押したときに次にそろう位置。すべりは少ないほど良い
 function stop(tops,c,base,flag){
   const f=flag==='X'?null:flag, sure=f==='T'||f==='S', aim=f&&!sure, left=tops.filter(x=>x==null).length; let best=null, bs=-1e9;
@@ -57,7 +62,7 @@ function stop(tops,c,base,flag){
     if(left===1){ const w=lines(T); if(w.length) sc+=w.length>1?-1000:w[0].k===f?500:f==='G'&&viaG(T,w[0])?100:-1000; }
     else { const al=f?alive(T,f):[];
       if(aim&&al.length) sc+=300+10*Math.max(...al.map(i=>LINES[i][c])); // ねらう絵は、できるだけ下の段まで引きこむ。窓に見えた絵をそのまま押せばそろう
-      if(left===3){ if(sure) sc+=first(T,f); }
+      if(left===3){ if(sure) sc+=first(T,f); if(!aim&&flag!=='X') sc-=CALM*risk(T); }
       else { const o=safe(T,f||'-'); if(!o) sc-=900; if(sure&&o===2) sc+=600;
         if(!al.length&&reach(T).length||f==='B'&&reach(T).length) sc+=flag==='X'?60:-60; } } // はずれのリーチは、リーチはずれの回だけ見せる
     if(sc>bs){ bs=sc; best=t; } }

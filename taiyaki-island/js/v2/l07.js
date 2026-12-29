@@ -277,7 +277,7 @@ function showReach(list){
   list.forEach(x=>M.LINES[x.i].forEach((r,c)=>{ if(tops[c]!=null) mark(c,r,'rg'); }));
   const on=[0,1,2].filter(c=>tops[c]!=null), w=q('.reel').clientWidth+6, rb=q('.rb'); rb.textContent=j?'ジャンボリーチ！':'リーチ！'; rb.className='rb'+(j?' j':'');
   rb.style.left=(on[1]-on[0]===1?(on[0]+1)*w-3:on[0]*w+w/2)+'px'; if(on[1]-on[0]===2) rb.style.fontSize='24px'; else rb.style.fontSize=''; void rb.offsetWidth; rb.classList.add('on');
-  SE.reach(j); if(M.PAY[list[0].k]>=15) flash(j?'#ffd23f':'#ff4040'); clearInterval(hb); hb=setInterval(()=>SE.heart(),520);
+  SE.reach(j); flash(j?'#ffd23f':'#ff4040'); clearInterval(hb); hb=setInterval(()=>SE.heart(),520);
 }
 function endReach(){ clearInterval(hb); hb=0; if(!root) return; q('.cab').classList.remove('rch'); q('.rb').className='rb'; qa('.rg').forEach(e=>e.classList.remove('rg')); }
 const mark=(c,row,cls)=>reels[c].el.querySelectorAll(`[data-k="${M.mod(tops[c]+row)}"]`).forEach(e=>e.classList.add(cls));
@@ -286,7 +286,7 @@ function settle(){
   const p=TI.S.pend, r=result, missed=reaching&&!r.w; reaching=null;
   const big=r.ev.filter(e=>!['replay','chain'].includes(e.e)); state=big.length?'show':'idle'; if(!big.length) before=null;
   TI.finish(ID,p.bet,r.pay,{});
-  if(r.w){ if(r.pay) setRec(ID,'max',r.mult*(r.fever?2:1)); showWin(r); } else if(missed&&Math.random()<.5) peek('おしい…');
+  if(r.w){ if(r.pay) setRec(ID,'max',r.mult*(r.fever?2:1)); showWin(r); } else if(missed) peek('おしい…');
   ui(r.ev.some(e=>e.e==='chain')); if(big.length) events(r,big); else if(!r.w&&!M.free(G)) checkBroke();
 }
 function clearWin(){ timers.forEach(clearTimeout); timers=[]; token++; skip=null; document.querySelectorAll('.m7fx').forEach(e=>e.remove()); FX.parts.length=0; // 飛んでいるたい焼きが次のリールを隠さないように消す
@@ -372,6 +372,7 @@ TI.add({id:ID,no:ID,area:'L',name:'目押しスロット',img:'t30',sec:5,kind:'
     const p=TI.S.pend, mo=p&&p.id===ID&&!p.res&&p.mo; if(mo||M.free(G)) bet=mo?mo.b:G.b;
     render(); addEventListener('keydown',keys); addEventListener('resize',relayout); document.addEventListener('visibilitychange',vis); $('#sndBtn').addEventListener('click',vis);
     TI.creditDraw=()=>ui(); // 開店準備や銀行で手持ちが変わったとき
+    later(()=>{ for(const f of 'TS') for(let c=0;c<3;c++) for(let i=0;i<M.N;i++) M.stop([null,null,null],c,i,f); },60); // 止まり方の計算を先に済ませ、最初のSTOPで引っかからないようにする
     feverLook(G.on); ui(); layout(); document.fonts&&document.fonts.ready.then(layout);
     if(mo){ state='spin'; flag=mo.f; tops=mo.t.slice(); reels.forEach((r,c)=>{ if(tops[c]==null) spinUp(r); else r.pos=tops[c]; }); ui(); run(); draw(); if(tops.filter(x=>x!=null).length===2) showReach(M.reach(tops)); }
   },
