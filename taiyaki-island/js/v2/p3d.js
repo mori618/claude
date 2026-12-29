@@ -22,14 +22,16 @@ body.p3full #stage{position:static;margin-top:0}
 .p3d .v3>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .p3d .wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:800;font-size:15px;color:#cff7f2}
 .p3d .wait[hidden]{display:none}
-.p3d .slot{position:relative;z-index:2;flex:none;width:232px;margin-top:6px}
-.p3d .reels{display:block;width:100%;height:52px}
+.p3d .slot{position:relative;z-index:2;flex:none;width:276px;max-width:78vw;margin-top:6px}
+.p3d .reels{display:block;width:100%;height:62px}
 .p3d .q{display:flex;justify-content:center;gap:5px;height:9px;margin-top:5px}
-.p3d .q i{width:9px;height:9px;border-radius:50%;background:#06282a}.p3d .q i.on{background:#ff8fa8}
+.p3d .q i{width:9px;height:9px;border-radius:50%;background:#2a6b76}.p3d .q i.on{background:#ffd23f}
 .p3d .area{flex:1;min-height:0;width:100%;pointer-events:none}
-.p3d .spark{position:fixed;z-index:4;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ff8fa8;box-shadow:0 0 0 3px #fff0f2;pointer-events:none}
-.p3d .sum{position:absolute;z-index:2;transform:translate(-50%,-50%) scale(var(--k,1));font-family:"Dela Gothic One";font-size:26px;line-height:1;white-space:nowrap;color:var(--gold);-webkit-text-stroke:6px #3a1400;paint-order:stroke fill;pointer-events:none;opacity:0;transition:transform .14s cubic-bezier(.2,1.8,.4,1),opacity .3s}
+.p3d .spark{position:fixed;z-index:4;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ffd23f;box-shadow:inset 0 0 0 2px #b8780f;pointer-events:none}
+.p3d .sum{position:absolute;z-index:2;transform:translate(-50%,-50%) scale(var(--k,1));font-family:"Dela Gothic One";font-size:26px;line-height:1;white-space:nowrap;color:var(--gold);-webkit-text-stroke:6px #3a1400;paint-order:stroke fill;pointer-events:none;opacity:0;transition:transform .14s cubic-bezier(.2,1.8,.4,1),opacity .12s}
 .p3d .sum.on{opacity:1}
+.p3d .hit{position:absolute;z-index:3;transform:translate(-50%,-50%);font-family:"Dela Gothic One";font-size:40px;line-height:1;white-space:nowrap;color:#fff;-webkit-text-stroke:8px #c01838;paint-order:stroke fill;pointer-events:none;animation:p3hit 1.5s both}
+@keyframes p3hit{0%{transform:translate(-50%,-50%) scale(.3)}12%{transform:translate(-50%,-50%) scale(1.15)}20%,85%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(-50%,-50%);opacity:0}}
 .p3d .aim{position:relative;z-index:2;flex:none;width:100%;height:48px;touch-action:none}
 .p3d .aim::before{content:"";position:absolute;left:4px;right:4px;top:18px;height:12px;border-radius:6px;background:#06282a;box-shadow:0 0 0 2px #3fa8a0}
 .p3d .aim i{position:absolute;top:0;width:48px;height:48px;margin-left:-24px;border-radius:50%;background:#ffc23a;box-shadow:inset 0 0 0 4px #ffe58a,0 3px 6px #0008}
@@ -37,8 +39,8 @@ body.p3full #stage{position:static;margin-top:0}
 .p3d .aim i::before{left:12px;transform:rotate(-135deg)}.p3d .aim i::after{right:12px;transform:rotate(45deg)}
 .p3d .go{position:relative;z-index:2;flex:none;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:62px;margin:8px 0 6px;border:none;border-radius:16px;background:#ffb81f;color:#3a1400;font:400 20px/1 "Dela Gothic One","M PLUS Rounded 1c";touch-action:none}
 .p3d .go img{width:28px;margin-right:-6px}.p3d .go:active{background:#f0a400}.p3d .go:disabled{opacity:.5}
-@media(max-height:700px){.p3d .go{height:52px;margin:2px 0 2px}.p3d .reels{height:44px}.p3d .slot{margin-top:4px;width:200px}}
-@media(max-height:600px){body.p3full #top .iconBtn{width:38px;height:38px}body.p3full #ankoBox{height:38px}.p3d .reels{height:36px}.p3d .slot{width:170px}.p3d .go{height:48px}}
+@media(max-height:700px){.p3d .go{height:52px;margin:2px 0 2px}.p3d .reels{height:52px}.p3d .slot{margin-top:4px;width:236px}}
+@media(max-height:600px){body.p3full #top .iconBtn{width:38px;height:38px}body.p3full #ankoBox{height:38px}.p3d .reels{height:42px}.p3d .slot{width:196px}.p3d .go{height:48px}}
 @media(max-width:350px){body.p3full #homeBtn{margin-right:0}body.p3full #ankoBox .v{font-size:19px}}
 `);
 
@@ -117,8 +119,9 @@ function view(T,box,area,P,C,coinImg){
   put(geo(W*2,2,9),mat(C.floor),0,-1,-4.5); put(geo(W*2,.1,.12),gold,0,-.04,-.05);
   // 動く台: 上の段・坂・下の段を押す赤い面
   const pf=new T.Group(); sc.add(pf);
-  put(geo(W*2-.03,1,8),mat(C.pusher,{clippingPlanes:[new T.Plane(new T.Vector3(0,0,1),-P.BACK)]}),0,P.YU-.5,P.ZU-4,1,pf); put(geo(W*2-.03,.12,.1),gold,0,P.YU-.055,P.ZU-.02,1,pf);
-  { const o=put(geo(W*2-.03,.2,P.SL),mat(C.slope,{roughness:.6}),0,0,0,1,pf); o.position.set(...sl(0,P.SL/2,-.1)); o.rotation.x=a; }
+  put(geo(W*2-.03,.3,8),mat(C.pusher,{clippingPlanes:[new T.Plane(new T.Vector3(0,0,1),-P.BACK)]}),0,P.YU-.15,P.ZU-4,1,pf); put(geo(W*2-.03,.12,.1),gold,0,P.YU-.055,P.ZU-.02,1,pf);
+  { const sh=new T.Shape(); sh.moveTo(-W+.015,0); sh.lineTo(W-.015,0); sh.lineTo(W-.015,-P.SL); sh.lineTo(-W+.015,-P.SL); sh.closePath(); for(const x of P.SX){ const h=new T.Path(); h.absellipse(x,-P.SD,P.SRX*.98,P.SRZ*.98,0,Math.PI*2); sh.holes.push(h); }      // 貝の口は本当の穴にして、入ったメダルが中へ落ちるのを見せる
+    const o=put(keep(new T.ShapeGeometry(sh,24)),mat(C.slope,{roughness:.6}),...sl(0,0,0),1,pf); o.rotation.x=a-Math.PI/2; }
   put(geo(W*2-.03,RY+.02,.3),red,0,RY/2,RZ-.15,1,pf);
   // 奥の動かない壁と、横の仕切り
   put(geo(W*2+.4,2,.3),mat(C.wall,{roughness:.8}),0,P.YU+1,P.BACK-.15,1); put(geo(W*2+.5,.14,.36),gold,0,P.YU+2.05,P.BACK-.15,2);
@@ -132,12 +135,12 @@ function view(T,box,area,P,C,coinImg){
   // 当たりのメダルが出る左右の口
   for(const s of [-1,1]){ const z=P.PAYZ, y=P.PAYY; for(const t of [-1,1]){ put(geo(.34,.1,1.7),gold,s*(W+.02),y+t*.45,z,2); put(geo(.34,1,.1),gold,s*(W+.02),y,z+t*.8,2); } put(geo(.04,.8,1.5),dark,s*(W+.17),y,z,0); }
   // 貝。閉じたふたは坂の上の低いお椀、開くと手前へ倒れて受け口が出る。当たり判定（p3sim.js の dome と lid）と同じ大きさ
-  const bw=P.SRX+.14, bl=(P.SRZ+.14)*2, halfG=inn=>{ const g=keep(new T.SphereGeometry(1,40,12,0,Math.PI*2,0,Math.PI/2)), p=g.attributes.position;
+  const bw=P.SRX+P.RIM, bl=(P.SRZ+P.RIM)*2, halfG=inn=>{ const g=keep(new T.SphereGeometry(1,40,12,0,Math.PI*2,0,Math.PI/2)), p=g.attributes.position;
     for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i), an=Math.atan2(x,1.03-z), k=inn?.94:1+.05*Math.cos(an*15)*(1-y*.6); p.setXYZ(i,x*k*bw,y*k*(P.SH+.03)+(inn?-.01:0),(z*k-1)*bl/2); } g.computeVertexNormals(); return g; };
-  const gO=halfG(0), gI=halfG(1), cOut=mat(C.clam,{side:T.DoubleSide}), cIn=mat('#fff0f2',{roughness:.3,envMapIntensity:.7,side:T.DoubleSide}), hole=mat('#5a1226',{roughness:.9}), disc=keep(new T.CircleGeometry(1,40)), ring=keep(new T.RingGeometry(.99,1.17,45,1)); { const p=ring.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), l=Math.hypot(x,y); if(l>1.1){ const k=1+.035*Math.cos(Math.atan2(x,y)*15); p.setXY(i,x*k,y*k); } } }
+  const gO=halfG(0), gI=halfG(1), cOut=mat(C.clam,{side:T.DoubleSide}), cIn=mat('#fff0f2',{roughness:.3,envMapIntensity:.7,side:T.DoubleSide}), deep=mat('#5e1a30',{roughness:.9}), bowl=keep(new T.CylinderGeometry(1,.8,1.1,36,1,true).translate(0,-.55,0)), floor=keep(new T.CircleGeometry(.82,36).rotateX(-Math.PI/2).translate(0,-1.08,0)), ring=keep(new T.RingGeometry(.96,1.07,120,1)); { const p=ring.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), l=Math.hypot(x,y); if(l>1.03){ const k=1+.035*Math.cos(Math.atan2(x,y)*15); p.setXY(i,x*k,y*k); } } }
   const shells=P.SX.map(x=>{ const g=new T.Group(); pf.add(g); g.position.set(...sl(x,P.SD,.015)); g.rotation.x=a;
-    const d=put(disc,hole,0,0,0,1,g); d.rotation.x=-Math.PI/2; d.scale.set(P.SRX,P.SRZ,1); const e=put(ring,cIn,0,.012,0,1,g); e.rotation.x=-Math.PI/2; e.scale.set(P.SRX,P.SRZ,1);
-    const lid=new T.Group(); lid.position.z=bl/2; g.add(lid); put(gO,cOut,0,0,0,2,lid); put(gI,cIn,0,0,0,0,lid); return {lid,g,bite:0}; });
+    const m=mat('#c9607c',{roughness:.9,side:T.BackSide,emissive:'#ffc020',emissiveIntensity:0}), d=put(bowl,m,0,0,0,1,g); d.scale.set(P.SRX,1,P.SRZ); put(floor,deep,0,0,0,1,g).scale.set(P.SRX,1,P.SRZ); const e=put(ring,cIn,0,.012,0,1,g); e.rotation.x=-Math.PI/2; e.scale.set(P.SRX,P.SRZ,1);
+    const lid=new T.Group(); lid.position.set(0,.05,bl/2); g.add(lid); put(gO,cOut,0,0,0,2,lid); put(gI,cIn,0,0,0,0,lid); return {lid,g,bite:0,m}; });
   // 投入口。中に次の1枚が見える
   const chute=new T.Group(); sc.add(chute); const bar=put(keep(new T.CylinderGeometry(.08,.08,W*2,12)),gold,0,P.DROPY+.7,P.DROPZ,2); bar.rotation.z=Math.PI/2;
   for(const [w,h,d,x,y,z,m] of [[.14,.8,.95,-.6,.25,0,red],[.14,.8,.95,.6,.25,0,red],[1.34,.8,.1,0,.25,-.45,red],[1.34,.3,.14,0,.58,.42,gold]]) put(geo(w,h,d),m,x,y,z,2,chute); chute.position.set(0,P.DROPY,P.DROPZ);
@@ -165,14 +168,14 @@ function view(T,box,area,P,C,coinImg){
     cv, fit, shake(v){ shk=Math.max(shk,v); }, at(x,y,z){ V.set(x,y,z).project(cam); return [(V.x*.5+.5)*w,(.5-V.y*.5)*h]; }, bite(k){ shells[k].bite=1; }, shellAt(k){ shells[k].g.getWorldPosition(V); return this.at(V.x,V.y,V.z); },
     draw(sim,aim,held){
       const off=sim.off(); pf.position.z=off; let k=0;
-      for(const c of sim.coins){ if(k>=MAXI) break; const p=c.b.translation(), q=c.b.rotation(); V.set(p.x,p.y,p.z); Q.set(q.x,q.y,q.z,q.w);
+      for(const c of sim.coins){ if(k>=MAXI) break; const p=c.b.translation(), q=c.b.rotation(); if(c.out&&(c.out===3?p.y<P.YU-2.4:p.y<P.TRAY)) continue; V.set(p.x,p.y,p.z); Q.set(q.x,q.y,q.z,q.w);
         // はみ出したメダルは少しおじぎをさせて明るくする
         const o=c.out||c.loose||p.z<-.1?0:Math.min(1,(p.z+.1)/(P.LEDGE+.1)); if(o){ Q2.setFromAxisAngle(XA,o*(.24+.1*Math.sin(gt*22+p.x*9)*sim.push)); Q.premultiply(Q2); V.y-=.03*o; }
-        const up=p.z<P.ZU+off+.2?P.YU:0, hi=c.out?.8:p.y>P.YU+1.6?1:Math.min(1,Math.max(0,p.y-up-.08)/.75); CO.setRGB(.66+.5*hi,.56+.6*hi,.46+.62*hi).multiplyScalar(up===P.YU&&Math.abs(p.x-aim)<R*1.05?1.12:1); if(o) CO.addScalar(o*(.35+.25*Math.sin(gt*8)));      // 高く積もった所ほど明るい
+        const up=p.z<P.ZU+off+.2?P.YU:0, hi=c.out?.8:p.y>P.YU+1.6?1:Math.min(1,Math.max(0,p.y-up-.08)/1.1); CO.setRGB(.66+.5*hi,.56+.6*hi,.46+.62*hi).multiplyScalar(up===P.YU&&Math.abs(p.x-aim)<R*1.05?1.12:1); if(o) CO.addScalar(o*(.35+.25*Math.sin(gt*8)));      // 高く積もった所ほど明るい
         im.setColorAt(k,CO); im.setMatrixAt(k++,M.compose(V,Q,S1)); }
       if(held&&k<MAXI){ V.set(aim,P.DROPY,P.DROPZ); Q.identity(); CO.setScalar(1.1); im.setColorAt(k,CO); im.setMatrixAt(k++,M.compose(V,Q,S1)); }
       im.count=k; if(im.instanceColor) im.instanceColor.needsUpdate=true; im.instanceMatrix.needsUpdate=true; chute.position.x=aim; gt+=1/60;
-      shells.forEach((s,i)=>{ const u=sim.open(i); s.lid.rotation.x=u*u*(3-2*u)*(Math.PI-P.LIDA-(Math.PI/2-a)); s.bite=Math.max(0,s.bite-.08); s.g.scale.setScalar(1+.1*Math.sin(s.bite*Math.PI)); });
+      shells.forEach((s,i)=>{ const u=sim.open(i); s.lid.rotation.x=u*u*(3-2*u)*(Math.PI/2+P.LIDA); s.bite=Math.max(0,s.bite-.045); s.m.emissiveIntensity=s.bite*1.6; s.g.scale.setScalar(1+.12*Math.sin(Math.min(1,s.bite*2)*Math.PI)); });
       shk*=.88; cam.position.copy(home); if(shk>.004){ cam.position.x+=(Math.random()-.5)*shk; cam.position.y+=(Math.random()-.5)*shk; }
       r.render(sc,cam);
     },
@@ -190,8 +193,8 @@ function add(o){
   const save=()=>{ TI.S.last[key]=gm.state(); };
   const limit=()=>sim?sim.lim():4.67;
   function setAim(v){ aim=Math.max(-limit(),Math.min(limit(),v)); TI.S.last[key+'x']=Math.round(aim*100)/100; const k=q('.aim i'); if(k) k.style.left=(aim/limit()*.5+.5)*(q('.aim').clientWidth-48)+24+'px'; }
-  const how=()=>howTo(o.name,`上の段にメダルを落とすと、押された山がふちから坂へあふれます。<br>坂の貝は、左から順番に開きます。開いている貝に入ると、上のスロットが1回まわります。<br>
-      3つそろうと、その枚数のメダルが下の段に出ます。<br>手前に落ちたメダルが、1枚${COST}あんこになります。両端のみぞに落ちた分はもらえません。<br>投入は、押したままで続けて落とせます。<br><br>バージョン ${VERSION}`);
+  const how=()=>howTo(o.name,`上の段にメダルを落として、押された山を坂へあふれさせます。<br>開いている貝に入ると、スロットが1回まわります。貝は左から順番に開きます。<br>
+      そろうと、その枚数のメダルが下の段に出ます。<br>手前に落ちたメダルは、1枚${COST}あんこになります。両端に落ちた分はもらえません。<br><br>バージョン ${VERSION}`);
   function render(){
     st.innerHTML=''; document.body.classList.add('p3full');
     const m=h(`<div class="machine p3d"><div class="v3"><div class="wait"><span>台を出しています</span></div></div>
@@ -207,7 +210,7 @@ function add(o){
   }
   function tryDrop(){
     if(!sim||cool>0) return;
-    if(TI.S.hand<COST){ hold=0; checkBroke(); return; }
+    if(TI.S.hand<COST){ hold=0; return; }
     if(sim.count()>=sim.P.MAX) return;
     cool=.24; gm.insert(aim); save();           // 盤とあんこは同じ保存に入れる（途中で閉じてもずれない）
     hand(-COST); TI.tally(ID,COST,0); Clink.play(.10,1.5);
@@ -215,7 +218,7 @@ function add(o){
   const hand=v=>{ setAnko.tok=(setAnko.tok||0)+1; setAnko(TI.S.hand+v,v>=COST*5); };   // 1枚ごとの増減では、手持ちの枠をはずませない
   function got(cs){
     const n=cs.length; save(); hand(n*COST); TI.tally(ID,0,n*COST);
-    const e=q('.sum'); if(!sum){ const a=vw.at(0,-.9,1.8); e.style.left=a[0]+'px'; e.style.top=a[1]+'px'; } sum+=n; sumT=.8; e.textContent='+'+fmt(sum*COST); e.style.setProperty('--k',Math.min(1.35,1+sum/50)); e.classList.add('on');
+    const e=q('.sum'); if(!sum){ const a=vw.at(0,-.9,1.8); e.style.left=a[0]+'px'; e.style.top=a[1]+'px'; } sum+=n; sumT=.8; e.textContent='+'+fmt(sum*COST); e.style.setProperty('--k',Math.min(1.2,1+sum/80)); e.classList.add('on');
     for(let i=0;i<Math.min(n,3);i++) Clink.play(.2+Math.min(.12,sum/100),1+Math.min(.5,sum/40),i*.028);
     if(sum>=10&&sum-n<10) Snd.coin(); if(sum>=20&&sum-n<20){ Snd.win(); vw.shake(.2); } if(sum>=35&&sum-n<35){ Snd.big(); vw.shake(.35); }
   }
@@ -224,7 +227,7 @@ function add(o){
     if(k==='eat'){ vw.bite(v.k); const a=vw.shellAt(v.k), t=q('.q').children[Math.min(P3Game.QMAX,gm.s.q.length)-1].getBoundingClientRect(), e=h('<div class="spark"></div>'); q('.p3d').append(e);
       e.animate([{left:a[0]+'px',top:a[1]+'px',transform:'scale(1.3)'},{left:t.left+t.width/2+'px',top:t.top+t.height/2+'px',transform:'scale(.6)'}],{duration:380,easing:'ease-in-out',fill:'forwards'}); setTimeout(()=>e.remove(),380); Snd.tone(520,.12,'triangle',.12,0,1.6); }
     else if(k==='spin'){ if(gm.reach(v)) setTimeout(()=>{ if(gm&&gm.s.cur===v) Snd.reach(); },740); }
-    else if(k==='stop'){ if(v.k) P3Game.BIG.includes(v.k)?Snd.big():Snd.win(); else Snd.stop(); }
+    else if(k==='stop'){ if(!v.k){ Snd.stop(); return; } P3Game.BIG.includes(v.k)?Snd.big():Snd.win(); q('.hit')?.remove(); const a=vw.at(0,.8,-4.2), e=h(`<div class="hit" style="left:${a[0]}px;top:${a[1]}px">${P3Game.WIN[v.k]}枚</div>`); e.onanimationend=()=>e.remove(); q('.p3d').append(e); }
   }
   function step(){
     const dt=sim.P.DT, e=gm.step(dt); if(e.paid.length) got(e.paid); if(e.lost.length||e.paid.length||e.eaten.length||e.pay){ save(); TI.save(); }
@@ -238,6 +241,7 @@ function add(o){
     acc=Math.min(acc+d,.1);
     if(Math.abs(d-1/60)<.003) acc=1/60;        // 60コマで動いているときは1コマずつ、ずれをためない
     let n=0; while(acc>=1/60-1e-4&&n<3){ acc-=1/60; n++; step(); }
+    if(go.disabled!==TI.S.hand<COST) go.disabled=TI.S.hand<COST;
     vw.draw(sim,aim,cool<=.08); rl.draw(gm.s.cur,gm.s.q.length); if(gm.s.q.length!==qn){ qn=gm.s.q.length; st.querySelectorAll('.q i').forEach((e,i)=>e.classList.toggle('on',i<qn)); }
     if(d>.045) slow++; if(++nf>=90){ if(slow>45) vw.lighter(); slow=nf=0; }
   }

@@ -3,13 +3,13 @@
    当たりは貝に入った瞬間に決めて保存する（読み直しで引き直せないように）。払うのは、手前に落ちたメダルだけ。 */
 (function(root){
 const TABLE=[ // 印、1万回あたりの件数、出る枚数
-  {k:'tai',  w:600,n:10},
-  {k:'green',w:300,n:20},
-  {k:'heart',w:110,n:40},
-  {k:'sun',  w:40, n:100},
+  {k:'tai',  w:350,n:15},
+  {k:'green',w:150,n:30},
+  {k:'heart',w:80, n:60},
+  {k:'sun',  w:28, n:150},
 ];
 const SYMS=[...TABLE.map(x=>x.k),'step'];               // step は絵合わせ用（そろわない）
-const BIG=['heart','sun'], QMAX=10, MISS=24;            // リーチを長く見せる印、待ちを画面に並べる数（それより多くても回す）、外れがこれだけ続いたら次は必ず当たり
+const BIG=['heart','sun'], QMAX=10, MISS=30;            // リーチを長く見せる印、待ちを画面に並べる数（それより多くても回す）、外れがこれだけ続いたら次は必ず当たり
 const WIN=Object.fromEntries(TABLE.map(x=>[x.k,x.n]));
 function draw(rnd){ let a=rnd()*10000; for(const r of TABLE) if((a-=r.w)<0) return r.k; return ''; }
 function pick(s,rnd){ const k=draw(rnd)||(s.miss>=MISS?'tai':''); s.miss=k?0:s.miss+1; return k; }
@@ -24,7 +24,7 @@ const fresh=()=>({q:[],cur:null,miss:0,pay:0});
 function create(sim,s,on=()=>{},rnd=Math.random){
   s={...fresh(),...s}; sim.pay=s.pay||0;
   const reach=c=>c.r[0]===c.r[1]&&BIG.includes(c.r[0]);
-  const spinLen=c=>reach(c)?(c.k?2.6:1.6):s.q.length>=4?.3:s.q.length>=2?.45:s.q.length?.6:.9;
+  const spinLen=c=>reach(c)?(c.k?2.6:1.6):c.k?1.6:s.q.length>=4?.3:s.q.length>=2?.45:s.q.length?.6:.9;
   function step(dt){
     const ev=sim.step();
     for(const c of ev.eaten){ const k=pick(s,rnd); s.q.push({k,r:reels(k,rnd)}); on('eat',c); }

@@ -6,15 +6,15 @@
    下の段のふちの先には見えない短い棚（LEDGE）があり、はみ出したメダルが少し踏みとどまる。1枚落ちると、となりのはみ出したメダル（z>RIPE）も続いて落ちる。 */
 (function(root){
 const DEF={
-  R:.43, H:.15, W:5.2, OPEN:-2.95, GUT:.5,          // メダルの半径・厚み、盤の半幅、横の壁が切れる z、横の穴の幅
+  R:.43, H:.15, W:5.2, OPEN:-3.15, GUT:.5,          // メダルの半径・厚み、盤の半幅、横の壁が切れる z、横の穴の幅
   YU:3.4, ZU:-10, ANG:.72, SL:3.7, BACK:-13.9,    // 上の段の高さ・ふちの z（往復の真ん中のとき）、坂の角度と長さ、動かない壁の z
   AMP:1, T:2,                                   // 台の振れ幅と1往復の秒数
-  SX:[-3.4,0,3.4], SD:1.3, SRX:.98, SRZ:.74, SH:.34, LIDA:.6, HOLD:2, MOVE:.3,   // 貝の x、ふちからの距離、口の半径（横・坂の向き）、閉じたふたの高さ、1つが開いている往復の数、開け閉めの秒数、開いたふたの角度
-  G:42, CF:.3, BF:.3, UF:.2, SF:0, REST:.12, AD:.5, DT:1/60, IT:3, LAY:1,      // 重力、摩擦（メダル・下の段・上の段・坂）、はね返り、回転の減衰、1コマの秒数
+  SX:[-3.13,0,3.13], SD:1.3, SRX:.98, SRZ:.74, RIM:.08, SH:.34, LIDA:.95, HOLD:2, MOVE:.3,   // 貝の x、ふちからの距離、口の半径（横・坂の向き）、貝のふちの幅（となりや壁との間はメダル1枚より広くする。せまいとつかえる）、閉じたふたの高さ、1つが開いている往復の数、開け閉めの秒数、開いたふたの角度
+  G:42, CF:.45, BF:.15, UF:.05, SF:0, REST:.12, AD:.5, DT:1/60, IT:3, LAY:1,      // 重力、摩擦（メダル・下の段・上の段・坂）、はね返り、回転の減衰、1コマの秒数
   DROPY:5.4, DROPZ:-13.1, DROPV:-7,               // 投入口の高さ・z、落とす速さ
   LEDGE:.42, RIPE:-.1, CH:1.3, CHT:4, SV:2.6, ST:20, SW:.7, PZ:1.4, SY:-1, HP:9,  // 棚の長さ、連鎖で落ちるはみ出しの量、連鎖が届く距離、伝わるまでのコマ数、奥のメダルを引く速さと届く深さ
-  TRAY:-1.1, TRAYZ:1.5, KEEP:1.6, MAX:460,        // 受け皿の高さと手前の端、受け皿に残す秒数、盤に置ける上限
-  PAYX:4.9, PAYY:2, PAYZ:-5.2, PAYV:5,            // 当たりのメダルを出す左右の口
+  TRAY:-1.1, TRAYZ:1.5, KEEP:1.6, MAX:500,        // 受け皿の高さと手前の端、受け皿に残す秒数、盤に置ける上限
+  PAYX:4.9, PAYY:2, PAYZ:-5.2, PAYV:7,            // 当たりのメダルを出す左右の口
 };
 function create(R,opt={}){
   const P={...DEF,...opt}, w=new R.World({x:0,y:-P.G,z:0}); w.timestep=P.DT; w.numSolverIterations=P.IT;
@@ -36,15 +36,15 @@ function create(R,opt={}){
   box(P.W-.01,.5,4,0,P.YU-.5,P.ZU-4,P.UF,pb);
   { const c=sl(0,P.SL/2,-.3); w.createCollider(R.ColliderDesc.cuboid(P.W-.01,.3,P.SL/2).setTranslation(c.x,c.y,c.z).setRotation(qa).setFriction(P.SF).setRestitution(0).setCollisionGroups((4<<16)|0xffff),pb); }
   box(P.W-.01,RY/2+.2,1.5,0,RY/2-.2,RZ-1.5,.3,pb);
-  const shells=P.SX.map(x=>{ const pts=[]; for(let i=0;i<=5;i++) for(let j=0;j<14;j++){ const u=i/5*Math.PI/2, v=j/14*Math.PI*2; pts.push(Math.cos(u)*Math.cos(v)*(P.SRX+.14),Math.sin(u)*P.SH,Math.cos(u)*Math.sin(v)*(P.SRZ+.14)); }
+  const shells=P.SX.map(x=>{ const pts=[]; for(let i=0;i<=5;i++) for(let j=0;j<14;j++){ const u=i/5*Math.PI/2, v=j/14*Math.PI*2; pts.push(Math.cos(u)*Math.cos(v)*(P.SRX+P.RIM),Math.sin(u)*P.SH,Math.cos(u)*Math.sin(v)*(P.SRZ+P.RIM)); }
     const c=sl(x,P.SD,0), g=(4<<16)|0xffff, dome=w.createCollider(R.ColliderDesc.convexHull(new Float32Array(pts)).setTranslation(c.x,c.y,c.z).setRotation(qa).setFriction(0).setFrictionCombineRule(R.CoefficientCombineRule.Min).setRestitution(0).setCollisionGroups(g),pb);
-    const an=P.ANG+P.LIDA, h=sl(x,P.SD+P.SRZ+.14,0), hl=.8, lid=w.createCollider(R.ColliderDesc.cuboid(P.SRX,hl,.05).setTranslation(x,h.y+Math.cos(an)*hl,h.z+Math.sin(an)*hl).setRotation({x:Math.sin(an/2),y:0,z:0,w:Math.cos(an/2)}).setFriction(.1).setRestitution(0).setCollisionGroups(g),pb);
+    const an=P.ANG+P.LIDA, h=sl(x,P.SD+P.SRZ+P.RIM,0), hl=.8, lid=w.createCollider(R.ColliderDesc.cuboid(P.SRX,hl,.05).setTranslation(x,h.y+Math.cos(an)*hl,h.z+Math.sin(an)*hl).setRotation({x:Math.sin(an/2),y:0,z:0,w:Math.cos(an/2)}).setFriction(.1).setRestitution(0).setCollisionGroups(g),pb);
     return {x,dome,lid,on:null}; });
 
-  const LOOP=P.T*P.HOLD*P.SX.length; let t=opt.t||0;
+  const LOOP=P.T*P.HOLD*P.SX.length; let t=opt.t||0, lastOff=0;
   const off=tt=>-P.AMP*Math.cos(tt*2*Math.PI/P.T);
-  /* 貝 k の開きぐあい 0〜1。順番に1つずつ */
-  const open=(k,tt=t)=>{ const n=P.SX.length, u=((tt/(P.T*P.HOLD)-k)%n+n)%n*P.T*P.HOLD, e=P.T*P.HOLD; return u<P.MOVE?u/P.MOVE:u<e?1:u<e+P.MOVE?1-(u-e)/P.MOVE:0; };
+  /* 貝 k の開きぐあい 0〜1。順番に1つずつで、前の貝が閉じきってから次が開く */
+  const open=(k,tt=t)=>{ const n=P.SX.length, u=((tt/(P.T*P.HOLD)-k)%n+n)%n*P.T*P.HOLD, e=P.T*P.HOLD; return u<P.MOVE?u/P.MOVE:u<e-P.MOVE?1:u<e?(e-u)/P.MOVE:0; };
   const setShells=()=>shells.forEach((s,k)=>{ const o=open(k)>=.5; if(o!==s.on){ s.on=o; s.dome.setEnabled(!o); s.lid.setEnabled(o); } });
   pb.setTranslation({x:0,y:0,z:off(t)},true); setShells();
 
@@ -64,12 +64,15 @@ function create(R,opt={}){
     for(const c of coins){ if(c.out) continue; const q=c.b.rotation(), ny=1-2*(q.x*q.x+q.z*q.z); if(Math.abs(ny)>.75) continue; const p=c.b.translation(); if(p.y>P.YU+1.2) continue;      // 立ったまま挟まったメダルを寝かせる
       const nx=2*(q.x*q.y-q.w*q.z), nz=2*(q.y*q.z+q.w*q.x), k=P.LAY*(ny<0?-1:1)*P.DT*P.G/28, l=Math.hypot(nx,nz)||1; c.b.applyTorqueImpulse({x:-nz/l*k,y:0,z:nx/l*k},true); }
     t+=P.DT; setShells(); const o=off(t); pb.setNextKinematicTranslation({x:0,y:0,z:o});
-    if(pay>0&&(payT-=P.DT)<=0&&coins.length<P.MAX+60){ payT=.055; pay--; side=-side; ev.pay++; add(side*P.PAYX,P.PAYY+r0()*.2,P.PAYZ+r0()*.9,yaw(rnd()*6.28),{x:-side*P.PAYV*(.35+rnd()*1.1),y:1+rnd(),z:r0()},{x:r0()*4,y:0,z:r0()*4}); }
+    if(pay>0&&(payT-=P.DT)<=0&&coins.length<P.MAX+60){ payT=.035; pay--; side=-side; ev.pay++; add(side*P.PAYX,P.PAYY+r0()*.2,P.PAYZ+r0()*.9,yaw(rnd()*6.28),{x:-side*P.PAYV*(.4+rnd()*1.2),y:3+rnd()*3,z:r0()*2},{x:r0()*4,y:0,z:r0()*4}); }
     w.step();
     for(const c of coins) c.p=c.b.translation();
     // 開いている貝の口の上を通ったメダルは、中へ落ちる
     for(const c of coins){ if(c.out) continue; const p=c.p, dy=P.YU-p.y, dz=p.z-o-P.ZU; if(dz<.3||dz>2.6||dy<-.4) continue; const d=dy*sin+dz*cos, h=dz*sin-dy*cos; if(h>.45||h<-.3) continue;
-      for(let k=0;k<shells.length;k++) if(shells[k].on&&((p.x-shells[k].x)/P.SRX)**2+((d-P.SD)/P.SRZ)**2<.8){ c.out=3; c.k=k; c.b.collider(0).setCollisionGroups(IN); c.b.collider(0).setSensor(true); const v=c.b.linvel(); c.b.setLinvel({x:v.x*.3,y:Math.min(v.y,-3),z:v.z*.2},true); ev.eaten.push(c); break; } }
+      const v0=c.b.linvel(), slow=Math.hypot(v0.x,v0.y,v0.z-(o-lastOff)/P.DT)<1.2;
+      for(let k=0;k<shells.length;k++){ if(!shells[k].on) continue; const dx=p.x-shells[k].x, e=(dx/P.SRX)**2+((d-P.SD)/P.SRZ)**2; if(e>=.8&&slow&&e>=1.5&&e<2.6) c.b.setLinvel({x:v0.x+Math.sign(dx)*1.5,y:v0.y,z:v0.z},true);     // 口のふちで止まったメダルは、口に近ければ中へ、遠ければ横へよける
+        if(e<.8||slow&&e<1.5){ c.out=3; c.k=k; c.b.collider(0).setCollisionGroups(IN); c.b.collider(0).setSensor(true); const v=c.b.linvel(); c.b.setLinvel({x:v.x*.3,y:Math.min(v.y,-3),z:v.z*.2},true); ev.eaten.push(c); break; } } }
+    lastOff=o;
     for(const c of coins){ if(c.out||c.p.z<-3) continue; const p=c.p;
       if(!c.loose){ if(p.z>P.LEDGE||p.z>0&&p.y<-.05) free(c,1,.6); continue; }
       if(++c.loose!==P.CHT+1) continue;
