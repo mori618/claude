@@ -1,5 +1,5 @@
 /* 自動の対戦。node tools/sim.js [回数] で、読む人と読まない人の勝つ割合を出す */
-const { G1, G2, G3, Mind, TYPES, rnd } = require('../rules.js');
+const { G1, G2, G3, Mind, TYPES, rnd } = require('../js/rules.js');
 const N = +process.argv[2] || 4000, ALL = [0, 1, 2];
 const has = (s, p) => ALL.filter((t) => !s.h || s.h[p][t]);
 const any = (a) => a[rnd(a.length)];
