@@ -102,7 +102,7 @@ $('nc').addEventListener('click', () => { noCall = !noCall; $('nc').classList.to
 // ---- 局の終わり
 function result() {
   const r = G.result, E = $('res'); let s = '';
-  if (r.type === 'draw') s = `<h2>流局</h2><p>${['自分', '相手'].map((n, i) => n + (r.ten[i] ? 'は張っている' : 'は張っていない')).join('、')}</p>`;
+  if (r.type === 'draw') s = `<h2>流局</h2><p>${r.ten[ME] === r.ten[OP] ? 'どちらも' + (r.ten[ME] ? '張っている' : '張っていない') : (r.ten[ME] ? '自分' : '相手') + 'だけ張っている'}</p>`;
   else {
     const q = G.pl[r.p], h = q.hand.slice();
     s = `<h2>${r.type === 'ron' ? 'ロン' : 'ツモ'}<span>${r.p === ME ? '自分' : '相手'}のあがり</span></h2><div class="tiles">${h.map(t => T(t)).join('')}<i></i>${T(r.t, 'hot')}${q.melds.map(m => '<i></i>' + (m.k === 'ankan' ? [m.t, m.t, m.t, m.t] : m.tiles).map(t => T(t)).join('')).join('')}</div>`;
