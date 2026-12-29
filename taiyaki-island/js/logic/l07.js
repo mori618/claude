@@ -16,7 +16,7 @@ const STRIPS=['CTHKSTMTBSKTCSBTJKGMS','BJSKTMTSKCTSKBMTSHGCT','TBTSHJMGKCSTBKMST
 const BOOST=[1,1.25,1.5,1.75,2], FEVER_BOOST=1.5, FEVER_MULT=2, CHAIN_START=3, CHANCE=c=>c>=5?1:c===4?.5:.3, CONT=h=>Math.min(.7,.3+.05*h), SPINS={J:10,G:5,chance:5,cont:5,koge:2};
 /* 設定（低・中・高）ごとの当たりやすさ。10,000回のうち何回か。リーチはずれ（FAKE）と、フィーバー中のこげ（KOGE）は設定で変わらない */
 const F=(S,K,C,M,H,G,J)=>({T:1500,S,K,C,M,H,G,J});
-const FLAGS=[F(1185,138,52,19,6,5,6),F(1230,148,57,21,6,6,7),F(1280,162,63,23,7,6,8)], FAKE=400, KOGE=500;
+const FLAGS=[F(1185,138,52,19,6,5,6),F(1230,148,57,21,6,6,7),F(1280,162,63,23,7,6,8)], FAKE=150, KOGE=500;
 
 const mod=n=>((n%N)+N)%N;
 const at=(c,top,row)=>STRIPS[c][mod(top+row)];
@@ -59,7 +59,7 @@ function stop(tops,c,base,flag){
       if(aim&&al.length) sc+=300+10*Math.max(...al.map(i=>LINES[i][c])); // ねらう絵は、できるだけ下の段まで引きこむ。窓に見えた絵をそのまま押せばそろう
       if(left===3){ if(sure) sc+=first(T,f); }
       else { const o=safe(T,f||'-'); if(!o) sc-=900; if(sure&&o===2) sc+=600;
-        if(!aim&&reach(T).length) sc+=flag==='X'?60:-60; } } // はずれのリーチは、リーチはずれの回だけ見せる
+        if(!al.length&&reach(T).length||f==='B'&&reach(T).length) sc+=flag==='X'?60:-60; } } // はずれのリーチは、リーチはずれの回だけ見せる
     if(sc>bs){ bs=sc; best=t; } }
   return best;
 }

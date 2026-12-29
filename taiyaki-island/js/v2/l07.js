@@ -20,7 +20,7 @@ v2css('l07Css',`
 .m7 .ch img.on.pop{animation:m7pop .5s cubic-bezier(.2,1.8,.4,1),m7bob .5s .5s ease-in-out infinite}
 @keyframes m7bob{0%,100%{translate:0 0}50%{translate:0 -4px}}
 @keyframes m7pop{0%{transform:scale(.4)}60%{transform:scale(1.6)}100%{transform:scale(1)}}
-.m7 .fv{flex:1;text-align:center;font-family:var(--dg);font-size:17px;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #6d0a1e}
+.m7 .fv{flex:1;min-width:0;text-align:center;font-family:var(--dg);font-size:14px;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #6d0a1e}
 .m7 .pt{flex:none;height:32px;padding:0 12px;border:none;border-radius:16px;background:#3a0612;color:#ffe9b0;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:13px}
 .m7 .screen{flex:none;padding:7px;overflow:visible}
 .m7 .reels,.m7 .rbg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -34,10 +34,13 @@ v2css('l07Css',`
 .m7 .strip{position:absolute;left:0;top:0;width:100%;will-change:transform}
 .m7 .cell{position:relative;height:var(--h);display:flex;align-items:center;justify-content:center;transition:opacity .15s}
 .m7 .cell img{width:88%;height:88%;object-fit:contain;pointer-events:none}
-.m7 .cell.J img{width:100%;height:100%}
+/* 頭・胴・しっぽは、横にそろったとき1匹に見えるように、となりのリール側へ寄せる */
+.m7 .cell.J img{width:100%;height:100%;object-position:right}
+.m7 .reel:nth-child(2) .cell.J img{object-fit:fill}.m7 .reel:nth-child(3) .cell.J img{object-position:left}
 .m7 .cell span{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-family:var(--dg);font-size:calc(var(--h)*.14);color:#fff;background:#111;border-radius:6px;padding:0 5px;letter-spacing:1px;line-height:1.35;white-space:nowrap}
 .m7 .cell.J span{background:var(--red,#c8102e)}
 .m7 .cell.hit{z-index:2;animation:m7hit .5s ease-in-out infinite alternate}
+.m7 .cell.J.hit{animation:m7bob .5s ease-in-out infinite}
 .m7 .cell.hit img{filter:drop-shadow(0 0 8px #ffd23f) drop-shadow(0 0 4px #fff)}
 @keyframes m7hit{to{transform:scale(1.14) rotate(-4deg)}}
 .m7 .dimmed .cell:not(.hit){opacity:.3}
@@ -135,7 +138,7 @@ v2css('l07Css',`
 .m7pay .r img{width:38px;height:38px;object-fit:contain}.m7pay .r i{display:flex}.m7pay .r i.j{gap:0}.m7pay .r span{flex:1;font-weight:800;font-size:14px;color:#fff}
 .m7pay .r b{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-weight:400;color:var(--gold);font-size:18px;white-space:nowrap}
 .m7pay p{font-size:14px;line-height:1.6;color:#ffd9c2;margin-top:10px}
-@media (max-width:360px){.m7 .deck{gap:4px}.m7 .bet{gap:3px}.m7 .bet button{width:54px}.m7 .bet div{width:74px}.m7 .lever{width:80px}.m7 .hd small{display:none}.m7 .pt{padding:0 9px}}
+@media (max-width:360px){.m7 .deck{gap:4px}.m7 .bet{gap:3px}.m7 .bet button{width:54px}.m7 .bet div{width:74px}.m7 .lever{width:80px}.m7 .hd small,.m7 .fvr .ch{display:none}.m7 .pt{padding:0 9px}}
 `);
 /* 音。無印の音と同じ作りの音を、島の音のしくみで鳴らす */
 function noise(d,vol,hp){ if(!Snd.on||!Snd.ctx) return; const c=Snd.ctx, t=c.currentTime, n=c.sampleRate*d|0;
@@ -274,7 +277,7 @@ function showReach(list){
   list.forEach(x=>M.LINES[x.i].forEach((r,c)=>{ if(tops[c]!=null) mark(c,r,'rg'); }));
   const on=[0,1,2].filter(c=>tops[c]!=null), w=q('.reel').clientWidth+6, rb=q('.rb'); rb.textContent=j?'ジャンボリーチ！':'リーチ！'; rb.className='rb'+(j?' j':'');
   rb.style.left=(on[1]-on[0]===1?(on[0]+1)*w-3:on[0]*w+w/2)+'px'; if(on[1]-on[0]===2) rb.style.fontSize='24px'; else rb.style.fontSize=''; void rb.offsetWidth; rb.classList.add('on');
-  SE.reach(j); flash(j?'#ffd23f':'#ff4040'); clearInterval(hb); hb=setInterval(()=>SE.heart(),520);
+  SE.reach(j); if(M.PAY[list[0].k]>=15) flash(j?'#ffd23f':'#ff4040'); clearInterval(hb); hb=setInterval(()=>SE.heart(),520);
 }
 function endReach(){ clearInterval(hb); hb=0; if(!root) return; q('.cab').classList.remove('rch'); q('.rb').className='rb'; qa('.rg').forEach(e=>e.classList.remove('rg')); }
 const mark=(c,row,cls)=>reels[c].el.querySelectorAll(`[data-k="${M.mod(tops[c]+row)}"]`).forEach(e=>e.classList.add(cls));
@@ -283,7 +286,7 @@ function settle(){
   const p=TI.S.pend, r=result, missed=reaching&&!r.w; reaching=null;
   const big=r.ev.filter(e=>!['replay','chain'].includes(e.e)); state=big.length?'show':'idle'; if(!big.length) before=null;
   TI.finish(ID,p.bet,r.pay,{});
-  if(r.w){ if(r.pay) setRec(ID,'max',r.mult*(r.fever?2:1)); showWin(r); } else if(missed) peek('おしい…');
+  if(r.w){ if(r.pay) setRec(ID,'max',r.mult*(r.fever?2:1)); showWin(r); } else if(missed&&Math.random()<.5) peek('おしい…');
   ui(r.ev.some(e=>e.e==='chain')); if(big.length) events(r,big); else if(!r.w&&!M.free(G)) checkBroke();
 }
 function clearWin(){ timers.forEach(clearTimeout); timers=[]; token++; skip=null; document.querySelectorAll('.m7fx').forEach(e=>e.remove()); FX.parts.length=0; // 飛んでいるたい焼きが次のリールを隠さないように消す
