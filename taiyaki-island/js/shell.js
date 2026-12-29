@@ -101,13 +101,15 @@ function pass(m){
   return mapArea==='all'||m.area===mapArea;
 }
 function priceTxt(m){ const p=m.prices||[]; if(!p.length) return ''; return p.length===1?fmt(p[0]):`${fmt(p[0])}〜${fmt(p[p.length-1])}`; }
-function cardHTML(m){
+// 目押しスロットは4台。seat は台の番号で、開けた店の人も出す（3Dの店内が出せない端末でも選べるように）
+function cards(m){ return m.id==='L07'?[1,2,3,4].map(n=>cardHTML(m,n)).join(''):cardHTML(m); }
+function cardHTML(m,seat){
   const fav=TI.S.fav.includes(m.id), pend=TI.S.pend?.id===m.id;
-  return `<div class="mCard ${TI.AREAS[m.area].theme}" data-id="${m.id}">
+  return `<div class="mCard ${TI.AREAS[m.area].theme}" data-id="${m.id}"${seat?` data-seat="${seat}"`:''}>
     <img src="${IMG(m.img||TI.AREAS[m.area].img)}"><div class="mi">
-    <div class="mn"><span class="no">${m.no||''}</span>${m.name}</div>
+    <div class="mn"><span class="no">${m.no||''}</span>${m.name}${seat?' '+seat:''}</div>
     <div class="mt"><span>${priceTxt(m)||0}あんこ</span><span>${m.sec?'約'+m.sec+'秒':''}</span><span class="${m.kind}">${m.kind==='skill'?'腕試し':'運試し'}</span></div>
-    <div class="mm">${pend?'<b>前回の続き</b>':'最大 '+(typeof m.maxPay==='number'?fmt(m.maxPay):m.maxPay||'変動')}${TI.S.played[m.id]?'':'<i>未体験</i>'}</div></div>
+    <div class="mm">${pend?'<b>前回の続き</b>':'最大 '+(typeof m.maxPay==='number'?fmt(m.maxPay):m.maxPay||'変動')}${TI.S.played[m.id]?'':'<i>未体験</i>'}${seat?opened(seat):''}</div></div>
     <button class="star ${fav?'on':''}" data-star aria-label="お気に入り"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button></div>`;
 }
 /* 島へ戻る先。3Dの店内（js/v2/floor3d.js）。使えない端末では今までの一覧を出す */
@@ -116,11 +118,13 @@ function goFloor(){
   if(TI.cur?.busy?.()) return;
   if(no3d||!window.Floor3D||!floorOK()) return renderIsland();
   if(typeof refundCredit==='function') refundCredit();
-  Floor3D.hide(); TI.cur?.unmount?.(); TI.cur=null; TI.area=null; document.body.dataset.area=''; document.body.dataset.view='floor';
+  TI.cur?.unmount?.(); TI.cur=null; TI.area=null; document.body.dataset.area=''; document.body.dataset.view='floor';
   const st=$('#stage'); st.innerHTML=''; st.classList.remove('slideL','slideR'); document.querySelectorAll('.endFx').forEach(e=>e.remove()); topUp(); checkBroke();
   Floor3D.show(st).catch(e=>{ console.warn(e); no3d=true; if(document.body.dataset.view==='floor') renderIsland(); });
 }
-function floorOK(){ try{ const g=document.createElement('canvas').getContext('webgl2'); if(!g) return false; g.getExtension('WEBGL_lose_context')?.loseContext(); return true; }catch(e){ return false; } }
+let glOK=null; function floorOK(){ if(glOK!==null) return glOK; return glOK=testGL(); }
+function testGL(){ try{ const g=document.createElement('canvas').getContext('webgl2'); if(!g) return false; g.getExtension('WEBGL_lose_context')?.loseContext(); return true; }catch(e){ return false; } }
+function opened(n){ const a=SETTEI.ago(TI.set7(),n-1); return a?`<i>${a.who.name}が開けた ${a.n?a.n+'回前':'たった今'}</i>`:''; }
 function renderIsland(tab){ window.Floor3D?.hide();
   if(TI.cur?.busy?.()) return;
   if(typeof refundCredit==='function') refundCredit();
@@ -140,7 +144,7 @@ function renderIsland(tab){ window.Floor3D?.hide();
   for(const [k,a] of Object.entries(TI.AREAS)){
     const am=ms.filter(m=>m.area===k); if(!am.length) continue;
     list.appendChild(h(`<div class="sec ${a.theme}"><b>${a.name}</b><span>${a.sub}　${a.desc}</span></div>`));
-    am.forEach(m=>list.insertAdjacentHTML('beforeend',cardHTML(m)));
+    am.forEach(m=>list.insertAdjacentHTML('beforeend',cards(m)));
   }
   if(!ms.length) list.appendChild(h(`<div class="empty">条件に合う台がありません</div>`));
   wrap.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ Snd.click(); mapArea=b.dataset.a; renderIsland(); });
@@ -152,10 +156,10 @@ function renderIsland(tab){ window.Floor3D?.hide();
 }
 function bindCards(root){
   root.querySelectorAll('.mCard').forEach(c=>{
-    c.onclick=e=>{ if(e.target.closest('[data-star]')) return; openMachine(c.dataset.id); };
+    c.onclick=e=>{ if(e.target.closest('[data-star]')) return; if(c.dataset.seat&&!TI.S.pend) TI.S.seat7=+c.dataset.seat; openMachine(c.dataset.id); };
     c.querySelector('[data-star]').onclick=()=>{ Snd.click(); const id=c.dataset.id, f=TI.S.fav;
       if(f.includes(id)) f.splice(f.indexOf(id),1); else { if(f.length>=8){ banner('お気に入りは8台まで','small'); return; } f.push(id); }
-      TI.save(); c.querySelector('[data-star]').classList.toggle('on',f.includes(id)); };
+      TI.save(); document.querySelectorAll(`.mCard[data-id="${id}"] [data-star]`).forEach(b=>b.classList.toggle('on',f.includes(id))); };
   });
 }
 function renderFav(st){
@@ -182,17 +186,21 @@ function openMachine(id,dir=0){
   if(TI.cur?.busy?.()) return;
   Snd.init(); Snd.click();
   if(TI.S.cr&&TI.S.cr.id!==id&&typeof refundCredit==='function') refundCredit();
-  window.Floor3D?.hide(); TI.cur?.unmount?.(); TI.area=m.area; document.body.dataset.area=m.area; document.body.dataset.view='game';
+  if(window.Floor3D) m.id==='P01'?Floor3D.drop():Floor3D.hide(); // 真珠の入り江も3Dなので、店内の分のメモリを空けておく
+  TI.cur?.unmount?.(); TI.area=m.area; document.body.dataset.area=m.area; document.body.dataset.view='game';
   TI.S.lastIn[m.area]=idx; TI.save(); TI.cur=m;
   $('#nav').style.display=''; $('#homeBtn').style.visibility='';
-  $('#mTitle').textContent=m.name; fitTitle(); $('#mSub').textContent=`${TI.AREAS[m.area].name}　${m.no||''}　${idx+1} / ${ms.length}`;
+  $('#mTitle').textContent=m.name+(m.id==='L07'?' '+TI.seat7():''); fitTitle(); $('#mSub').textContent=`${TI.AREAS[m.area].name}　${m.no||''}　${idx+1} / ${ms.length}`;
   $('#dots').innerHTML=ms.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('');
   document.querySelectorAll('.endFx').forEach(e=>e.remove()); // 前の台の札を次の台に残さない
   const st=$('#stage'); st.innerHTML=''; st.scrollTop=0; st.classList.remove('slideL','slideR'); void st.offsetWidth; if(dir) st.classList.add(dir>0?'slideL':'slideR');
   m.mount(st);
   if(minPrice(m)>0) checkBroke(); // あそび場の台はあんこ0でも遊べるので、開店準備を出さない
 }
-function step(d){ if(!TI.area||TI.cur?.busy?.()||TI.S.pend) return; const ms=areaMachines(TI.area); const i=(ms.indexOf(TI.cur)+d+ms.length)%ms.length; openMachine(ms[i].id,d); }
+function step(d){ if(!TI.area||TI.cur?.busy?.()||TI.S.pend) return; const ms=areaMachines(TI.area);
+  // 目押しスロットは、1〜4の台を順に通ってからとなりの台へ
+  const n=TI.seat7()+d; if(TI.cur.id==='L07'&&n>=1&&n<=4){ TI.S.seat7=n; openMachine('L07',d); return; }
+  const i=(ms.indexOf(TI.cur)+d+ms.length)%ms.length; if(ms[i].id==='L07') TI.S.seat7=d>0?1:4; openMachine(ms[i].id,d); }
 
 /* ===== 銀行 ===== */
 function showBank(){

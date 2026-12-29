@@ -1,5 +1,5 @@
 /* L07 目押しスロット：レバーで回し、3つのSTOPで1本ずつ自分で止める（2026-12-14 の試作をもとに 12-28 島の台に）。
-   ルールは js/logic/l07.js。かける額は無印・2と同じで、決めた額をレバーのたびに払う。
+   ルールは js/logic/l07.js。4台あり、台ごとの設定（当たりやすさ）は js/logic/settei.js。座っている台は TI.S.seat7（1〜4）。かける額は無印・2と同じで、決めた額をレバーのたびに払う。
    途中で閉じても、同じ当たり・止めたリールのまま続きから始まる（pend.mo）。 */
 (function(){
 const M=L07, ID='L07', SPEED=17, RAMP=.22; // 1秒17コマ。回り始めてから RAMP 秒で最高速
@@ -142,7 +142,7 @@ function pull(){
   if(TI.S.hand<bet){ checkBroke(); return; }
   state='spin'; clearWin();
   if(!TI.begin(ID,bet)){ state='idle'; return; }
-  flag=M.draw(ri(10000)); const dev=TI.DEV&&TI.DEV.lk; if(dev&&dev in M.PAY) flag=dev;
+  flag=M.draw(ri(10000),TI.set7().m[TI.seat7()-1].s); const dev=TI.DEV&&TI.DEV.lk; if(dev&&dev in M.PAY) flag=dev;
   tops=[null,null,null]; TI.S.pend.mo={f:flag,t:tops}; TI.save();
   const lv=q('.lever'); lv.classList.add('down'); later(()=>lv.classList.remove('down'),140); SE.lever();
   reels.forEach(spinUp); ui(); run();

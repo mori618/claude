@@ -111,6 +111,8 @@ body[data-view=floor] #top{position:relative;z-index:4}
 .fl .mapB{pointer-events:auto;border:none;width:76px;height:60px;border-radius:16px;background:#2e1236;box-shadow:0 4px 0 #14061a;font-weight:800;font-size:15px;color:#fff}
 .fl .play{pointer-events:auto;border:none;width:122px;height:122px;border-radius:50%;background:#ffb81f;box-shadow:0 5px 0 #8a4a00;color:#5a1e00;font-family:"Dela Gothic One","M PLUS Rounded 1c";font-size:27px}
 .fl .play:active,.fl .mapB:active{transform:translateY(3px)}.fl .play:disabled{background:#6b5a5e;color:#b9a9ac;box-shadow:0 5px 0 #3b2f32}
+@media (max-height:620px){.fl .who{height:50px;margin-bottom:8px}.fl .pad,.fl .play{width:104px;height:104px}.fl .pad i{left:24px;top:24px;width:50px;height:50px}.fl .play{font-size:23px}.fl .mapB{height:52px}}
+.dlg .btns.two{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 10px}.dlg .btns.two .pill{width:auto;min-width:0}
 .fmap{width:100%}.fmap svg{width:100%;display:block}.fmap text{font-family:"Dela Gothic One","M PLUS Rounded 1c";fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}.fmap g{cursor:pointer}
 `);
 const $f=(r,s)=>r.querySelector(s);
@@ -125,24 +127,33 @@ const unitName=u=>(TI.machines.find(m=>m.id===u.id)?.name||'')+(u.no?' '+u.no:''
 const openedTxt=i=>{ const a=SETTEI.ago(SET(),i); return a?`${a.who.name}が開けた<br>${a.n?a.n+'回前':'たった今'}`:''; };
 const seatOf=k=>+k.slice(4)-1, unitOf=i=>FLOOR.UNITS.find(u=>u.key==='L07-'+(i+1));
 
+let my=null;
 async function show(st){
-  const my=root=h(`<div class="fl"><canvas></canvas><div class="wait">店を開けています</div><div class="ui" hidden><div class="who"><div><b></b><small></small></div></div><div class="row"><div class="pad"><i></i></div><button class="mapB">地図</button><button class="play" disabled>遊ぶ</button></div></div></div>`);
+  // 1度組んだ店内は、台で遊ぶ間も取っておき、戻ったらすぐ出す
+  if(V&&my){ root=my; st.appendChild(root); enter(); return; }
+  const el=my=root=h(`<div class="fl"><canvas></canvas><div class="wait">店を開けています</div><div class="ui" hidden><div class="who"><div><b></b><small></small></div></div><div class="row"><div class="pad"><i></i></div><button class="mapB">地図</button><button class="play" disabled>遊ぶ</button></div></div></div>`);
   st.appendChild(root);
-  const T=await load(); if(root!==my) return;
-  const cv=$f(root,'canvas'); const v=await build(T,cv); if(root!==my){ v.free(); return; }
-  V=v; me=await V.fish('t37',1.15); men={c:await V.fish(SETTEI.WHO.c.img,1.3),b:await V.fish(SETTEI.WHO.b.img,1.6)};
-  if(root!==my) return;
-  const s=TI.S.floor; p=s&&Number.isFinite(s.x)&&!FLOOR.hit(s.x,s.z)?{x:s.x,z:s.z}:{...FLOOR.START};
-  men.c.p={x:0,z:2}; men.c.to=null; men.b.p=null; men.b.visible=false; act=null; cur=null; stick=[0,0]; keys.clear();
-  for(let i=0;i<4;i++){ const a=SETTEI.ago(SET(),i); V.tag('L07-'+(i+1),a&&a.who.img); }
-  size(); $f(root,'.wait').remove(); $f(root,'.ui').hidden=false; bind(); last=performance.now(); loop(last);
+  const T=await load(); if(root!==el) return;
+  const cv=$f(el,'canvas'); const v=await build(T,cv), a=await v.fish('t37',1.15), c=await v.fish(SETTEI.WHO.c.img,1.3), b=await v.fish(SETTEI.WHO.b.img,1.6);
+  if(root!==el){ v.free(); return; }
+  V=v; me=a; men={c,b}; men.c.p={x:0,z:2};
+  cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); if(my!==el) return; const on=root===el; drop(); if(on) setTimeout(()=>{ if(document.body.dataset.view==='floor'&&!root) goFloor(); },400); });
+  $f(el,'.wait').remove(); $f(el,'.ui').hidden=false; bind(); enter();
 }
-function hide(){ cancelAnimationFrame(raf); raf=0; if(p){ TI.S.floor={x:+p.x.toFixed(2),z:+p.z.toFixed(2)}; TI.save(); }
-  if(act&&act.k&&!act.done) finishVisit(); removeEventListener('resize',size); removeEventListener('keydown',kd); removeEventListener('keyup',ku); if(V) V.free(); V=null; root=null; act=null; }
+function enter(){
+  const s=TI.S.floor; p=s&&Number.isFinite(s.x)&&!FLOOR.hit(s.x,s.z)?{x:s.x,z:s.z}:{...FLOOR.START};
+  men.c.to=null; men.b.p=men.b.out=null; men.b.visible=false; act=null; V.open(null); stick=[0,0]; keys.clear(); $f(root,'.pad i').style.transform='';
+  for(let i=0;i<4;i++){ const a=SETTEI.ago(SET(),i); V.tag('L07-'+(i+1),a&&a.who.img); }
+  addEventListener('resize',size); addEventListener('keydown',kd); addEventListener('keyup',ku);
+  size(); mark(true); last=performance.now(); cancelAnimationFrame(raf); loop(last);
+}
+function hide(){ if(!root) return; cancelAnimationFrame(raf); raf=0; if(p){ TI.S.floor={x:+p.x.toFixed(2),z:+p.z.toFixed(2)}; TI.save(); }
+  removeEventListener('resize',size); removeEventListener('keydown',kd); removeEventListener('keyup',ku); if(root) root.remove(); if(!V) my=null; root=null; act=null; }
+function drop(){ hide(); const v=V; V=null; my=null; if(v) v.free(); }
 function size(){ if(V) V.size(innerWidth,innerHeight); }
 /* 店の人：番が来たら台まで歩き、鍵を開けて（ここで設定が変わる）、閉めて離れる。店員はふだん通路を見回り、店長は開けるときだけ入ってくる */
 const SPOTS=[[0,2],[-2.2,1.8],[2.2,7.2],[-3,-4.4],[3,-4.4],[0,-10.4],[0,9]];
-function go(m,t,sp,dt){ const dx=t.x-m.p.x, dz=t.z-m.p.z, d=Math.hypot(dx,dz); if(d<sp*dt){ m.p.x=t.x; m.p.z=t.z; return true; } m.p.x+=dx/d*sp*dt; m.p.z+=dz/d*sp*dt; if(Math.abs(dx)>.05) m.body.scale.x=dx>0?-1:1; m.walk=true; return false; }
+function go(m,t,sp,dt){ const dx=t.x-m.p.x, dz=t.z-m.p.z, d=Math.hypot(dx,dz); if(d<=sp*dt+1e-4){ m.p.x=t.x; m.p.z=t.z; return true; } m.p.x+=dx/d*sp*dt; m.p.z+=dz/d*sp*dt; if(Math.abs(dx)>.05) m.body.scale.x=dx>0?-1:1; m.walk=true; return false; }
 // 列にぶつからないよう、いったん通路に出てから横へ動く
 function route(from,to){ const a=[]; const la=z=>[7.4,1.6,-4.4,-10.4,-15].reduce((b,v)=>Math.abs(v-z)<Math.abs(b-z)?v:b,14); if(Math.abs(from.z-to.z)>1){ a.push({x:from.x,z:la(from.z)},{x:0,z:la(from.z)},{x:0,z:to.z}); } a.push(to); return a; }
 function finishVisit(){ const d=SETTEI.take(SET(),act.k,-1); TI.save(); return d; }
@@ -157,7 +168,7 @@ function staff(dt){
 }
 function mark(force){ const u=FLOOR.near(p); if(u===cur&&!force) return; cur=u; const busy=u&&act&&act.st==='open'&&act.u===u; V.mark(u); const w=$f(root,'.who'); w.classList.toggle('on',!!u); $f(root,'.play').disabled=!u||!!busy; if(!u) return;
   const m=TI.machines.find(x=>x.id===u.id); w.querySelector('b').textContent=unitName(u); w.querySelector('small').innerHTML=busy?`${SETTEI.WHO[act.k].name}が<br>開けています`:(u.no&&openedTxt(u.no-1))||`${priceTxt(m)||0}あんこ`; }
-function loop(now){ if(!V) return; raf=requestAnimationFrame(loop); const dt=Math.min(.05,(now-last)/1000)/SLOW; last=now; tickFrame(dt); }
+function loop(now){ if(!V||!root) return; raf=requestAnimationFrame(loop); const dt=Math.max(0,Math.min(.05,(now-last)/1000))/SLOW; last=now; tickFrame(dt); }
 function tickFrame(dt){
   let x=stick[0], z=stick[1]; if(keys.size){ x=(keys.has('r')?1:0)-(keys.has('l')?1:0); z=(keys.has('d')?1:0)-(keys.has('u')?1:0); const n=Math.hypot(x,z)||1; x/=n; z/=n; }
   const mv=Math.hypot(x,z)>.08; if(mv){ FLOOR.step(p,x,z,dt); if(Math.abs(x)>.12) face=x>0?-1:1; bob+=dt*13; } else bob=0;
@@ -166,7 +177,6 @@ function playIt(){ if(!cur||(act&&act.st==='open'&&act.u===cur)||$('#ask').class
 const KEY2={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};
 const kd=e=>{ if($('#ask').classList.contains('show')) return; const k=KEY2[e.key]; if(k){ keys.add(k); e.preventDefault(); } else if((e.key===' '||e.key==='Enter')&&!e.repeat){ e.preventDefault(); playIt(); } }, ku=e=>keys.delete(KEY2[e.key]);
 function bind(){
-  addEventListener('resize',size); addEventListener('keydown',kd); addEventListener('keyup',ku);
   const pad=$f(root,'.pad'), dot=$f(pad,'i'); let id=null; const set=e=>{ const r=pad.getBoundingClientRect(), R=r.width/2; let x=(e.clientX-r.left-R)/(R*.72), y=(e.clientY-r.top-R)/(R*.72); const n=Math.hypot(x,y); if(n>1){ x/=n; y/=n; } stick=[x,y]; dot.style.transform=`translate(${x*34}px,${y*34}px)`; };
   pad.onpointerdown=e=>{ e.preventDefault(); id=e.pointerId; try{ pad.setPointerCapture(id); }catch(_){} set(e); }; pad.onpointermove=e=>{ if(e.pointerId===id) set(e); }; pad.onpointerup=pad.onpointercancel=e=>{ if(e.pointerId!==id) return; id=null; stick=[0,0]; dot.style.transform=''; };
   $f(root,'.play').onclick=playIt; $f(root,'.mapB').onclick=()=>{ Snd.click(); map(); };
@@ -174,10 +184,10 @@ function bind(){
 /* 地図：区画を押すと、その前へ移る */
 function map(){ const F=FLOOR,H=F.HALL, col={L:'#d42a3c',S:'#1f8a55',P:'#2380a6',C:'#6a3aa8',J:'#b8790a',G:'#c9631c'}, X=x=>(x-H.x0)*10, Z=z=>(z-H.z0)*10;
   const g={}; F.UNITS.forEach(u=>{ const b=g[u.a]=g[u.a]||[1e9,1e9,-1e9,-1e9]; b[0]=Math.min(b[0],u.x-u.w/2); b[1]=Math.min(b[1],u.z-u.d/2); b[2]=Math.max(b[2],u.x+u.w/2); b[3]=Math.max(b[3],u.z+u.d/2); });
-  const a=$('#ask'); a.innerHTML=''; const d=h(`<div class="dlg"><div class="fmap"><svg viewBox="0 0 260 ${Z(H.z1)}"><rect width="260" height="${Z(H.z1)}" rx="10" fill="#4a1622"/><rect x="109" y="24" width="42" height="${Z(H.z1)-24}" fill="#d9bf90"/><rect y="${Z(H.z1)-46}" width="260" height="46" fill="#d9bf90"/>${Object.entries(g).map(([k,b])=>{ const x=X(b[0])-5,y=Z(b[1])-6,w=X(b[2])-x+5,hh=Math.max(34,Z(b[3])-y+6), n=TI.AREAS[k].name; return `<g data-go="${k}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="8" fill="${col[k]}"/><text x="${x+w/2}" y="${y+hh/2}" font-size="${Math.min(17,(w-8)/n.length)}">${n}</text></g>`; }).join('')}<circle cx="${X(p.x)}" cy="${Z(p.z)}" r="7" fill="#ffd23f" stroke="#24140f" stroke-width="2.5"/></svg></div><div class="btns" style="margin-top:12px"><button class="pill dark" data-l>一覧</button><button class="pill dark" data-k>記録帳</button></div><div class="btns"><button class="pill" data-x>とじる</button></div></div>`);
+  const a=$('#ask'); a.innerHTML=''; const d=h(`<div class="dlg"><div class="fmap"><svg viewBox="0 0 260 ${Z(H.z1)}"><rect width="260" height="${Z(H.z1)}" rx="10" fill="#4a1622"/><rect x="109" y="24" width="42" height="${Z(H.z1)-24}" fill="#d9bf90"/><rect y="${Z(H.z1)-46}" width="260" height="46" fill="#d9bf90"/>${Object.entries(g).map(([k,b])=>{ const x=X(b[0])-5,y=Z(b[1])-6,w=X(b[2])-x+5,hh=Math.max(34,Z(b[3])-y+6), n=TI.AREAS[k].name; return `<g data-go="${k}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="8" fill="${col[k]}"/><text x="${x+w/2}" y="${y+hh/2}" font-size="${Math.min(17,(w-8)/n.length)}">${n}</text></g>`; }).join('')}<circle cx="${X(p.x)}" cy="${Z(p.z)}" r="7" fill="#ffd23f" stroke="#24140f" stroke-width="2.5"/></svg></div><div class="btns two"><button class="pill dark" data-l>一覧</button><button class="pill dark" data-k>記録帳</button></div><div class="btns"><button class="pill" data-x>とじる</button></div></div>`);
   const close=()=>{ Snd.click(); a.classList.remove('show'); };
   d.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{ close(); const s=F.SPOT[e.dataset.go]; p={...s}; mark(true); });
   $f(d,'[data-x]').onclick=close; $f(d,'[data-l]').onclick=()=>{ close(); renderIsland(); }; $f(d,'[data-k]').onclick=()=>{ close(); showLedger(); };
   a.appendChild(d); a.classList.add('show'); }
-window.Floor3D={load,show,hide,get on(){ return !!root; },dev:()=>({V,p,men,act,cur,me,tickFrame,set(o){ Object.assign(p,o); mark(true); },stop(){ cancelAnimationFrame(raf); raf=0; }})};
+window.Floor3D={load,show,hide,drop,get on(){ return !!root; },dev:()=>({V,p,men,act,cur,me,tickFrame,set(o){ Object.assign(p,o); mark(true); },stop(){ cancelAnimationFrame(raf); raf=0; }})};
 })();
