@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f3f73">
+<meta name="robots" content="noindex">
+<title>ハンムラビ（試作）</title>
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1f3f73;--blue2:#18325c;--ink:#3b2314;--clay:#e6b980;--clay2:#b57f48;--cream:#fff3dc;--gold:#ffcf4a;--att:#e2552f;--def:#2f9aa8;--red:#f0604d}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;color:var(--cream);font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;background-color:var(--blue);
+  background-image:linear-gradient(var(--blue2) 2px,transparent 2px),linear-gradient(90deg,var(--blue2) 2px,transparent 2px),linear-gradient(90deg,var(--blue2) 2px,transparent 2px);background-size:100% 28px,64px 56px,64px 56px;background-position:0 0,0 0,32px 28px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.dg{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-weight:400}
+.page{position:fixed;inset:0;max-width:480px;margin:auto;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 12px)}
+.page.on{display:flex}
+.ic{display:block;width:100%;height:100%}
+
+/* えらぶ画面 */
+#home{justify-content:center;gap:clamp(12px,3vh,26px)}
+#home h1{font-size:clamp(40px,13vw,58px);text-align:center;line-height:1.1;color:var(--gold);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;stroke-linejoin:round}
+#home .trio{display:flex;justify-content:center;gap:10px}
+.tab{position:relative;background:var(--clay);border:3px solid var(--ink);border-bottom-width:7px;border-radius:16px;padding:9%}
+#home .trio .tab{width:72px;height:76px;padding:8px}
+#home ul{list-style:none;display:grid;gap:10px}
+#home li button{width:100%;display:grid;grid-template-columns:1fr 14px;align-items:center;text-align:left;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-bottom-width:6px;border-radius:16px;padding:12px 16px}
+#home li b{display:block;font-size:22px;line-height:1.3}
+#home li span{font-size:14px;font-weight:500;line-height:1.45}
+#home li svg{width:14px;fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.ver{font-size:12px;font-weight:500;text-align:center}
+
+/* 決まり */
+#rule{gap:12px;justify-content:safe center;overflow-y:auto}
+#rule>*{flex:none}
+#rule h2{font-size:32px;text-align:center}
+#rule .box{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:14px 16px;font-weight:500;display:grid;gap:10px}
+#rule .top{font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+#rule b{font-weight:800}
+#rule ol{list-style:none;display:grid;gap:5px}
+#rule li{display:grid;grid-template-columns:48px 48px 1fr;gap:10px;align-items:end}
+#rule .hd{font-size:13px;font-weight:800;text-align:center}
+#rule .ex{display:grid;justify-items:center}
+#rule .ex small{font-size:12px;font-weight:800;line-height:1.3}
+#rule .ex .tab,#rule .pws .tab{width:44px;height:46px;padding:4px;border-width:2px;border-bottom-width:4px;border-radius:9px}
+#rule li b{display:block;font-size:19px;line-height:1.25;font-weight:400}
+#rule li:not(.hd) span{font-size:15px;line-height:1.4}
+#rule .pws{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}
+#rule .pws:empty{display:none}
+#rule .pws>div{display:grid;justify-items:center;gap:4px}
+.main{width:100%;background:var(--gold);color:var(--ink);border:3px solid var(--ink);border-bottom-width:7px;border-radius:16px;font-size:20px;padding:12px}
+.sub{width:100%;padding:10px;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+
+/* 遊ぶ画面 */
+#play{gap:8px}
+header{display:flex;align-items:center;justify-content:space-between;height:40px;flex:none}
+header h2{font-size:20px}
+header button{width:44px;height:40px;display:grid;place-items:center}
+header svg{width:22px;height:22px;fill:none;stroke:var(--cream);stroke-width:3.500;stroke-linecap:round;stroke-linejoin:round}
+.who{display:grid;grid-template-columns:66px 1fr;gap:10px;align-items:center;flex:none}
+.who .face{width:66px;height:84px}
+.who .face svg{width:100%;height:100%;display:block}
+.who .face.hurt{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.hp{position:relative;display:flex;gap:3px}
+.hp svg{width:clamp(16px,5.400vw,22px);fill:var(--red);stroke:var(--ink);stroke-width:1.800}
+.hp svg.no{fill:#122747}
+.hp em{position:absolute;right:0;top:-6px;font-style:normal;font-size:30px;line-height:1;color:var(--red);-webkit-text-stroke:5px var(--cream);paint-order:stroke fill;opacity:0}
+.hp em.on{animation:drop 1.300s both}
+@keyframes drop{0%{opacity:0;transform:translateY(8px)}15%,75%{opacity:1;transform:none}100%{opacity:0}}
+.info{display:flex;align-items:center;gap:6px;min-height:34px;margin-top:6px;font-size:13px;flex-wrap:nowrap}
+.info .tab,.info .mini{width:28px;height:30px;padding:2px;border-width:2px;border-bottom-width:3px;border-radius:6px;flex:none}
+.info .gone{opacity:.28}
+.info{white-space:nowrap}
+.info .grp{display:flex;align-items:center;gap:2px;margin-right:4px}
+.info .lie{background:#f3a08f}
+
+#stage{position:relative;flex:1;min-height:150px;display:flex;align-items:center;justify-content:center;gap:clamp(14px,6vw,34px)}
+.slot{position:relative;width:clamp(84px,27vw,116px);display:grid;justify-items:center;gap:6px}
+.slot .role{font-size:16px;line-height:1;padding:6px 14px;border-radius:99px;background:var(--def);color:#fff}
+.slot.att .role{background:var(--att)}
+.slot .card{width:100%;aspect-ratio:.92;padding:10%}
+.slot .card.empty{background:none;border:3px dashed #6f8bb8}
+.slot .card.flip{animation:flip .28s}
+@keyframes flip{0%{transform:scaleX(.05)}100%{transform:none}}
+.slot .name{font-size:14px}
+.slot .top{height:42px;display:grid;place-items:center}
+.say{position:relative;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:0 16px;font-size:24px;line-height:36px;white-space:nowrap}
+.say::after{content:"";position:absolute;left:50%;bottom:-9px;width:13px;height:13px;margin-left:-7px;background:var(--cream);border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+#shout{flex:none;height:clamp(50px,17vw,74px);margin:-6px -14px 0;text-align:center;font-size:clamp(42px,14.500vw,62px);line-height:clamp(50px,17vw,74px);white-space:nowrap;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0}
+#shout.win{color:var(--gold)}#shout.lose{color:#cfe3ff}
+#shout.on{animation:pop .22s both}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.120);opacity:1}100%{transform:none;opacity:1}}
+
+#hand{flex:none;display:grid;gap:8px}
+#ask{height:28px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px}
+#ask i{font-style:normal;color:#fff;background:var(--def);border-radius:99px;padding:2px 12px}
+#ask.att i{background:var(--att)}
+#ask button{font-size:15px;padding:6px;text-decoration:underline;text-underline-offset:4px}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.btns button{position:relative;color:var(--ink);padding:8px 8px 6px;display:grid;justify-items:center;gap:2px;font-size:17px;line-height:1.2}
+.btns button .ic{width:min(62px,8.500vh);height:min(62px,8.500vh)}
+.btns button:active{transform:translateY(3px);border-bottom-width:4px;margin-bottom:3px}
+.btns button[disabled]{opacity:.35;transform:none}
+.btns.wait button{pointer-events:none}
+.pw{display:flex;gap:2px;height:16px}
+.pw svg{width:16px;fill:var(--red);stroke:var(--ink);stroke-width:2}
+.btns .pick{outline:4px solid var(--gold);outline-offset:1px}
+.btns.words button{background:var(--cream);font-size:24px;padding:12px 4px 10px}
+.btns.words small{font-size:13px}
+
+#end{position:absolute;inset:0;background:rgba(18,39,71,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+#end.on{display:flex}
+#end .big{font-size:64px;color:var(--gold);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
+#end.lost .big{color:#cfe3ff}
+#end .face{width:130px;height:166px}
+@media (max-height:600px){.who .face{width:52px;height:64px}.who{grid-template-columns:52px 1fr}#play{gap:4px}header{height:34px}.info{margin-top:3px}#stage{min-height:112px}.slot{width:72px;gap:3px}.slot .role{font-size:13px;padding:4px 10px}.slot .name{font-size:12px;line-height:1.2}.slot .top{height:32px}.say{font-size:18px;line-height:26px}#rule .main{padding:7px}#rule .ex .tab,#rule .pws .tab{width:38px;height:40px}#rule .top{line-height:1.4}#ask{height:24px;font-size:16px}#shout{height:46px;line-height:46px;font-size:40px}#rule{gap:8px}#rule h2{font-size:26px}#rule .box{padding:10px 12px;gap:6px}#rule .top{font-size:14px;line-height:1.5}#rule .sub{padding:4px}}
+@media (max-height:680px){#rule{gap:8px}#rule .sub{padding:5px}}
+@media (max-width:350px){.info{gap:4px;font-size:12px}.info .tab{width:24px;height:26px}.info .grp{margin-right:2px}}
+</style>
+</head>
+<body>
+<div id="home" class="page">
+  <h1 class="dg">ハンムラビ</h1>
+  <div class="trio" id="trio"></div>
+  <ul id="list"></ul>
+  <p class="ver"></p>
+</div>
+<div id="rule" class="page">
+  <h2 class="dg"></h2>
+  <div class="box"><p class="top"></p><ol></ol><div class="pws"></div></div>
+  <button class="main"></button>
+  <button class="sub">ほかの遊びをえらぶ</button>
+  <p class="ver"></p>
+</div>
+<div id="play" class="page">
+  <header>
+    <button id="back" aria-label="えらぶ画面へ"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <h2 class="dg"></h2>
+    <button id="help" aria-label="決まりを見る"><svg viewBox="0 0 24 24"><path d="M7 8a5 5 0 1 1 7 5c-1.500.8-2 1.500-2 3M12 21v.1"/></svg></button>
+  </header>
+  <section class="who"><div class="face" id="f1"></div><div><div class="hp" id="hp1"></div><div class="info" id="i1"></div></div></section>
+  <section id="stage"><div class="slot" id="s1"></div><div class="slot" id="s0"></div></section>
+  <div id="shout" class="dg"></div>
+  <section class="who"><div class="face" id="f0"></div><div><div class="hp" id="hp0"></div><div class="info" id="i0"></div></div></section>
+  <section id="hand"><div id="ask"></div><div class="btns" id="btns"></div></section>
+  <div id="end"><div class="big dg"></div><div class="face"></div><button class="main">もう一度</button><button class="sub">ほかの遊びをえらぶ</button></div>
+</div>
+<script src="rules.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
