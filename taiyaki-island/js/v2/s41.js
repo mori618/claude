@@ -27,7 +27,9 @@ v2css('s41Css',`
 @keyframes s41r{from{opacity:1;transform:translate(-50%,-50%) scale(.3)}to{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
 .s41 svg.lineS{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 .s41 .now{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-family:"Dela Gothic One";font-size:clamp(26px,10cqw,44px);color:var(--gold);-webkit-text-stroke:3px #6d0a1e;z-index:6;animation:pop .2s}
-.s41 .catch{position:absolute;z-index:5;width:26cqmin;transform:translate(-50%,-50%)}
+.s41 .catch{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%)}
+.s41 .catch img{display:block;filter:drop-shadow(0 3px 3px #0005)}
+.s41 .catch b{margin-top:-3px;padding:0 7px;border:2px solid #fff;border-radius:999px;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(11px,3.4cqw,14px);line-height:1.35;color:#fff;background:#1a3f7acc}
 .s41 .catch.pull{animation:s41p .22s ease-in-out infinite alternate}
 @keyframes s41p{from{transform:translate(-56%,-50%) rotate(-10deg)}to{transform:translate(-44%,-46%) rotate(10deg)}}
 .s41 .gauge{position:relative;flex:none;height:clamp(44px,13cqh,58px);margin:0 8px 8px;border-radius:12px;background:#12052a;box-shadow:inset 0 0 0 2px #7a4a1a;overflow:hidden}
@@ -37,13 +39,13 @@ v2css('s41Css',`
 .s41 .gauge .lb{position:absolute;left:8px;top:3px;font-weight:800;font-size:10px;color:#ffe9d6;z-index:2;text-shadow:0 1px 2px #000}
 .s41 .gauge .tm{position:absolute;right:8px;top:3px;font-family:"Dela Gothic One";font-size:12px;color:var(--gold)}
 .s41 .gauge .zt{position:absolute;right:8px;bottom:3px;font-weight:800;font-size:10px;color:#7fe0a6}
-.s41 .card{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:7;width:min(62cqw,240px);padding:10px 10px 12px;border-radius:16px;text-align:center;
+.s41 .catchCard{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:7;width:min(62cqw,240px);padding:10px 10px 12px;border-radius:16px;text-align:center;
   background:linear-gradient(180deg,#fff8ea,#ffe2a0);box-shadow:0 0 0 3px #8a4b0f,0 10px 20px #0006;animation:pop .35s}
-.s41 .card img{width:60%}
-.s41 .card b{display:block;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(18px,6cqw,24px);color:#6d0a1e}
-.s41 .card small{font-weight:800;font-size:11px;color:#8a4b0f}
-.s41 .card.silver{background:linear-gradient(160deg,#fff,#cfd8e8 50%,#fff);box-shadow:0 0 0 3px #3a4a6a,0 0 24px #cfe2ff}
-.s41 .card.gold{background:linear-gradient(160deg,#fff6c8,#ffd23f 50%,#fff6c8);box-shadow:0 0 0 3px #8a4b0f,0 0 30px #ffb02a}
+.s41 .catchCard img{display:block;width:60%;margin:0 auto}
+.s41 .catchCard b{display:block;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(26px,9cqw,36px);line-height:1.15;color:#6d0a1e}
+.s41 .catchCard small{font-weight:800;font-size:11px;color:#8a4b0f}
+.s41 .catchCard.silver{background:linear-gradient(160deg,#fff,#cfd8e8 50%,#fff);box-shadow:0 0 0 3px #3a4a6a,0 0 24px #cfe2ff}
+.s41 .catchCard.gold{background:linear-gradient(160deg,#fff6c8,#ffd23f 50%,#fff6c8);box-shadow:0 0 0 3px #8a4b0f,0 0 30px #ffb02a}
 
 .s41 .pond{cursor:pointer;touch-action:manipulation}
 .s41 .tf{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);pointer-events:none}
@@ -124,7 +126,7 @@ async function cast(){
   if(!(crs.get()>0)) return;
   const bet=crs.take();
   if(!TI.begin(ID,bet)){ crs.after(bet); msg('あんこが足りないよ'); return; }
-  crs.settle(); busy=true; crs.lock(true); drawZone(bet); /* 0に戻った表示で緑が狭くならないように */ const t0=Date.now(); q('.card')?.remove();
+  crs.settle(); busy=true; crs.lock(true); drawZone(bet); /* 0に戻った表示で緑が狭くならないように */ const t0=Date.now(); q('.catchCard')?.remove();
   const kb=Math.max(0,Math.min(3,bet/100-1));
   ukiPos={x:aim.x,y:aim.y-7};
   const u=q('[data-u]'); u.className='uki'; u.style.left=ukiPos.x+'%'; u.style.top=ukiPos.y+'%'; line(ukiPos.x,ukiPos.y);
@@ -159,12 +161,12 @@ async function cast(){
   if(ok){ const f=fc.f; fish=[f.n,f.img]; pay=f.pay; g=pay>=2000?2:pay>=400?1:0;
     TI.S.pend.res={pay}; TI.save();
     TI.S.zukan=TI.S.zukan||{}; const z=TI.S.zukan.S41=TI.S.zukan.S41||{}; const first=!z[fish[0]]; z[fish[0]]=(z[fish[0]]||0)+1; setRec(ID,'n',rec(ID,'n')+1);
-    q('.pond').insertAdjacentHTML('beforeend',`<div class="card ${['','silver','gold'][g]}"><img src="${IMG(fish[1])}"><b>${fish[0]}　${fmt(pay)}</b><small>${first?'図鑑に新しく登録':'図鑑 '+z[fish[0]]+'匹目'}</small></div>`);
+    q('.pond').insertAdjacentHTML('beforeend',`<div class="catchCard ${['','silver','gold'][g]}"><img src="${IMG(fish[1])}"><b>${fmt(pay)}</b><small>${first?'図鑑に新しく登録':'図鑑 '+z[fish[0]]+'匹目'}</small></div>`);
     Snd.win(); if(pay>=800) party(1500); await sleep(1500);
   } else { Snd.lose(); msg(why); await sleep(1600); } // 0.7秒だと逃げた理由が読めないうちに消えた
   TI.finish(ID,bet,pay,{skill:ok,sec:Math.round((Date.now()-t0)/1000)});
-  busy=false; crs.lock(false); zukan(); btn('落とす'); q('[data-t]').textContent=''; q('[data-zt]').textContent='';
-  TI.result(st,{pay,again:()=>{ q('.card')?.remove(); crs.draw(); }});
+  busy=false; crs.lock(false); zukan(); btn('落とす'); q('[data-t]').textContent=''; q('[data-zt]').textContent=''; { const b=q('[data-b]'); b.style.width=S.START+'%'; b.className='bar'; q('[data-ln]').setAttribute('stroke','#fff'); }
+  TI.result(st,{pay,again:()=>{ q('.catchCard')?.remove(); crs.draw(); }});
 }
 function ring(){ q('.pond').insertAdjacentHTML('beforeend',`<div class="ring" style="left:${ukiPos.x}%;top:${ukiPos.y}%"></div>`); setTimeout(()=>q('.ring')?.remove(),1000); }
 function fight(fc,bet){
@@ -174,7 +176,7 @@ function fight(fc,bet){
     drawZone(bet);
     btn('巻く（押す・離す）',false); msg(`押すと張る、離すとゆるむ。緑の中に${need}秒`,true);
     const u=q('[data-u]'); u.className='uki';
-    const f=h(`<img class="catch pull" src="${IMG('t14')}" style="left:${ukiPos.x}%;top:${ukiPos.y+8}%;width:${fc.sz+8}cqmin">`); q('.pond').appendChild(f);
+    const f=h(`<div class="catch pull" style="left:${ukiPos.x}%;top:${ukiPos.y+8}%"><img src="${IMG(fc.img)}" style="width:${fc.sz+8}cqmin"><b>${fc.pay}</b></div>`); q('.pond').appendChild(f); /* 食いついたたい焼きの絵と数字のまま引く */
     const step=()=>{
       if(!st.isConnected){ res('gone'); return; }
       const now=clock(), dt=Math.min(.05,(now-last)/1000); last=now; el+=dt;
