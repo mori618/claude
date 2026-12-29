@@ -34,7 +34,7 @@ body.p3full #stage{position:static;margin-top:0}
 .p3d .hit{position:absolute;z-index:3;transform:translate(-50%,-50%);font-family:"Dela Gothic One";font-size:40px;line-height:1;white-space:nowrap;color:#fff;-webkit-text-stroke:8px #c01838;paint-order:stroke fill;pointer-events:none;animation:p3hit 1.5s both}
 @keyframes p3hit{0%{transform:translate(-50%,-50%) scale(.3)}12%{transform:translate(-50%,-50%) scale(1.15)}20%,85%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(-50%,-50%);opacity:0}}
 .p3d .turn{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:14px;width:100%;height:118px;margin-bottom:6px}
-.p3d .dial{flex:none;height:100%;aspect-ratio:1;touch-action:none;cursor:grab}.p3d .dial:active{cursor:grabbing}
+.p3d .dial{position:relative;flex:none;height:100%;aspect-ratio:138/118;touch-action:none;cursor:grab}.p3d .dial::before{content:"";position:absolute;inset:-16px -12px -20px -8px}.p3d .dial:active{cursor:grabbing}
 .p3d .dial svg{display:block;width:100%;height:100%;overflow:visible}
 .p3d .go{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;height:74px;border:none;border-radius:16px;background:#ffb81f;color:#3a1400;font:400 20px/1 "Dela Gothic One","M PLUS Rounded 1c";touch-action:none}
 .p3d .go img{width:28px;margin-right:-6px}.p3d .go:active{background:#f0a400}.p3d .go:disabled{opacity:.5}
@@ -196,12 +196,12 @@ function add(o){
   const q=x=>st.querySelector(x);
   const save=()=>{ TI.S.last[key]=gm.state(); };
   const limit=()=>sim?sim.lim():4.67;
-  /* 発射口の向きのダイヤル。左右に TURN 度ずつ回り、回した分だけ落とす所が動く（右へ回すと右） */
-  const TURN=135;
+  /* 発射口の向きのダイヤル。左右に TURN 度ずつ回り、回した分だけ落とす所が動く（右へ回すと右）。上半分だけで端から端まで回せる */
+  const TURN=90, DW=138, DH=118, DY=65, TR=62;      // DW・DH は絵の大きさ、DY は上から中心まで、TR は矢印の線の半径
   function setAim(v){ aim=Math.max(-limit(),Math.min(limit(),v)); TI.S.last[key+'x']=Math.round(aim*100)/100; if(sim) sim.aim(aim); q('[data-knob]')?.setAttribute('transform',`rotate(${(aim/limit()*TURN).toFixed(1)})`); }
-  const arc=a=>[Math.sin(a*Math.PI/180)*54,-Math.cos(a*Math.PI/180)*54].map(n=>n.toFixed(1)).join(' '), tip=s=>`<path d="M-7 -6L0 0L-7 6" transform="translate(${arc(s*TURN)}) rotate(${s>0?TURN:180-TURN})"/>`;
-  const DIAL=`<svg viewBox="-60 -60 120 120"><g></g></svg>`.replace('<g></g>',()=>{ let d=''; for(let i=0;i<=96;i++){ const a=i/96*Math.PI*2, r=42+1.8*Math.cos(a*16); d+=(i?'L':'M')+(Math.sin(a)*r).toFixed(2)+' '+(-Math.cos(a)*r).toFixed(2); }
-    return `<g fill="none" stroke="#3fa8a0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" data-track><path d="M${arc(-TURN)}A54 54 0 1 1 ${arc(TURN)}"/>${tip(1)}${tip(-1)}</g><g data-knob><path d="${d}Z" fill="#d98f12"/><circle r="35" fill="#ffc23a"/><path d="M0 -31V-12" stroke="#6d3a00" stroke-width="8" stroke-linecap="round"/></g>`; });
+  const arc=a=>[Math.sin(a*Math.PI/180)*TR,-Math.cos(a*Math.PI/180)*TR].map(n=>n.toFixed(1)).join(' '), tip=s=>`<path d="M-7 -6L0 0L-7 6" transform="translate(${arc(s*TURN)}) rotate(${s>0?TURN:180-TURN})"/>`;
+  const DIAL=`<svg viewBox="${-DW/2} ${-DY} ${DW} ${DH}"><g></g></svg>`.replace('<g></g>',()=>{ let d=''; for(let i=0;i<=96;i++){ const a=i/96*Math.PI*2, r=49+2*Math.cos(a*16); d+=(i?'L':'M')+(Math.sin(a)*r).toFixed(2)+' '+(-Math.cos(a)*r).toFixed(2); }
+    return `<g fill="none" stroke="#3fa8a0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" data-track><path d="M${arc(-TURN)}A${TR} ${TR} 0 0 1 ${arc(TURN)}"/>${tip(1)}${tip(-1)}</g><g data-knob><path d="${d}Z" fill="#d98f12"/><circle r="41" fill="#ffc23a"/><path d="M0 -36V-14" stroke="#6d3a00" stroke-width="9" stroke-linecap="round"/></g>`; });
   const how=()=>howTo(o.name,`ダイヤルを回すと、発射口の向きが変わります。メダルは山なりに飛んで、上の段に落ちます。<br>上の段からあふれたメダルが、坂をすべります。開いている貝に入ると、スロットが1回まわります。貝は左から順番に開きます。<br>
       そろうと、その枚数のメダルが下の段に出ます。<br>手前に落ちたメダルは、1枚${COST}あんこになります。両端に落ちた分はもらえません。<br><br>バージョン ${VERSION}`);
   /* 手持ちの桁が増えても上の並びが画面に収まるように、先に左のすきま、足りなければ数字の大きさを詰める。桁の数か画面の幅が変わったときだけ測る */
@@ -219,10 +219,22 @@ function add(o){
     st.appendChild(m); go=q('[data-go]');
     if(!$('#p3how')){ const b=h('<button class="iconBtn" id="p3how" aria-label="あそびかた"><svg viewBox="0 0 24 24"><path d="M8.6 9a3.4 3.4 0 116 2.2c-1 1-2.6 1.6-2.6 3.3"/><path d="M12 18.6v.2"/></svg></button>'); $('#sndBtn').before(b); b.onclick=()=>{ Snd.click(); how(); }; }
     topO?.disconnect(); topO=new MutationObserver(fitTop); topO.observe($('#ankoV'),{childList:true,characterData:true,subtree:true}); addEventListener('resize',fitTop); document.fonts.ready.then(()=>{ if(topO) fitTop(true); }); fitTop(true);
-    // 指が中心のまわりを回った角度だけ、ダイヤルを回す。触れた所へ急に向くことはない
-    const a=q('.dial'); let at=0; const ang=e=>{ const r=a.getBoundingClientRect(), x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2; return Math.hypot(x,y)<8?null:Math.atan2(x,-y)*180/Math.PI; };
-    a.onpointerdown=e=>{ e.preventDefault(); Snd.init(); a.setPointerCapture(e.pointerId); at=ang(e); };
-    a.onpointermove=e=>{ if(!a.hasPointerCapture(e.pointerId)) return; const n=ang(e); if(n===null) return; if(at!==null) setAim(aim+((n-at+540)%360-180)/TURN*limit()); at=n; };
+    /* 向きの操作は2つ。くるっと回すと、指が中心のまわりを回った角度だけ回る。横へ滑らせると、どこから始めても滑らせた方へ回り、SW（絵の幅 DW に対する長さ）で端から端まで届く。触れた所へ急に向くことはない。
+       左右のふちを上下になぞり始めたら回す操作、それ以外は横スライドとして始める。下のふちの横スライドは回す操作と向きが逆なので、足し合わせずにどちらか一方だけを使う。
+       横スライドの途中で、指の進む向きが中心のまわりを回るように曲がったら、回す操作に切り替える */
+    const a=q('.dial'), SW=100, deg=v=>v*180/Math.PI, turn=(x,y,u,v)=>deg(Math.atan2(x*v-y*u,x*u+y*v));      // turn は (x,y) から (u,v) までの角度。右回りが＋
+    let id=null, k=1, ox=0, oy=0, cx=0, cy=0, px=0, py=0, mode=0, tr=[], h0=null;      // ox・oy はダイヤルの中心、cx・cy は回す中心、px・py は指の位置、mode は 0 まだ・1 横スライド・2 回す、tr は指の跡、h0 は滑らせ始めた向き
+    const grip=()=>{ if(Math.hypot(px-cx,py-cy)<20*k){ cx=px; cy=py+40*k; } };      // 中心の近くは少し動いただけで角度が大きく変わるので、ダイヤルの上側を持ったものとして扱う
+    a.onpointerdown=e=>{ e.preventDefault(); Snd.init(); a.setPointerCapture(e.pointerId); id=e.pointerId; const r=a.getBoundingClientRect(); k=r.width/DW; cx=ox=r.left+r.width/2; cy=oy=r.top+DY*k; px=e.clientX; py=e.clientY; mode=0; h0=null; tr=[[px,py]]; };
+    a.onpointermove=e=>{ if(e.pointerId!==id||!a.hasPointerCapture(id)) return; const dx=(e.clientX-px), dy=(e.clientY-py), n=Math.ceil(Math.hypot(dx,dy)/4); let d=0;
+      for(let i=0;i<n;i++){ const x=px-cx, y=py-cy; px+=dx/n; py+=dy/n;
+        if(!mode){ const [sx,sy]=tr[0], u=px-sx, v=py-sy, l=Math.hypot(u,v), r=Math.hypot(sx-ox,sy-oy); if(l<5) continue;
+          mode=r>20*k&&Math.abs(v)>Math.abs(u)*.84&&Math.abs((sx-ox)*v-(sy-oy)*u)>.7*l*r?2:1; tr=[[px,py]]; grip(); continue; }
+        if(mode===1){ d+=dx/n/(SW*k)*2*TURN; tr.push([px,py]); let j=tr.length-1; while(j&&Math.hypot(px-tr[j][0],py-tr[j][1])<14) j--; const u=px-tr[j][0], v=py-tr[j][1]; if(tr.length>12) tr.shift();
+          if(Math.hypot(u,v)>=14){ const c=h0?turn(...h0,u,v):180, X=px-ox, Y=py-oy, w=X*v-Y*u; if(Math.abs(c)>120) h0=[u,v]; else if(Math.abs(c)>25&&c*w>0&&Math.hypot(X,Y)>20*k&&Math.abs(w)>.7*Math.hypot(X,Y)*Math.hypot(u,v)){ mode=2; cx=ox; cy=oy; } } }
+        else d+=turn(x,y,px-cx,py-cy);
+        grip(); }
+      if(d) setAim(aim+d/TURN*limit()); };
     go.onpointerdown=e=>{ e.preventDefault(); Snd.init(); hold=1; tryDrop(); };
     for(const n of ['pointerup','pointercancel','pointerleave']) go.addEventListener(n,()=>hold=0);
     setAim(TI.S.last[key+'x']??0);
