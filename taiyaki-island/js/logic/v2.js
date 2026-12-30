@@ -26,22 +26,31 @@ const S11={PRICES:[50,100,150,200],TOL:[10,30,60,100],V:[4,5,6],DEC:2,DIST:18,NE
   pos(v,t,tb){ if(tb==null||t<=tb) return v*t; const dt=Math.min(t-tb,v/this.DEC); return v*tb+v*dt-this.DEC*dt*dt/2; },
 };
 
-/* S41 夕なぎ釣り堀。狙ったたい焼きは必ず食いつく。1秒以内に合わせ、6秒のうちに糸の張りを緑の中に決まった秒数保つと釣り上げ。
-   大きい数字ほど引きが強く（張りを大きく揺らす）、緑の中に長く保つ。入れたあんこが多いほど緑が広い。張りが端まで行くと糸が切れる */
+/* S41 夕なぎ釣り堀（2026-12-30 案1「桟橋から奥へ投げる」）。桟橋から長押しで距離を決めて投げ、落ちた所にいちばん近いたい焼きが必ず食いつく。
+   遠い列ほど大きい数字が泳ぐ。釣れたらその数字の分のあんこが戻る（入れた額では変わらない）。
+   右下のリールを回すと針（糸の張り）が上がり、回さないと下がる。たい焼きの引きが針を揺らす（大きい数字ほど強い）。
+   針が緑の中のときだけ巻けて、外れている間はたい焼きが沖へ戻る。食いついた所より ESC m 戻ると逃げる。針が右の端まで行くと糸が切れる。
+   入れたあんこ（100〜400）が多いほど緑が広い。強さは回ごとに 0.2〜1.5倍で変わり、巻き始めると針の揺れで見える */
 const S41={PAY:[250,500,1250],
   FISH:[50,100,200,400,800,2000],
-  PULL:[17,44,58,68,78,97],      // 引きの強さ（張りを1秒に動かす量のいちばん大きいところ）
-  NEED:[2,2.5,3,3.5,4,4.5],      // 緑の中に保つ秒数
-  ZONE:[9,11,13,15],             // 緑の帯の半分の幅（100・200・300・400）
-  HOOK:1,START:50,UP:40,DOWN:30,FIGHT:6,
   FISHN:[['アジ','t00'],['スズキ','t29'],['ヒラメ','t13'],['タイ','t07'],['ブリ','t30'],['マグロ','t03']],
-  zone(bet){ const w=this.ZONE[Math.max(0,Math.min(3,Math.round(bet/100)-1))]; return [50-w,50+w]; },
-  need(pay){ return this.NEED[Math.max(0,this.FISH.indexOf(pay))]; },
-  // この回の引き。回ごとに強さ（0.45〜1.35倍）と揺れの速さが変わる。張りに足す量（1秒あたり）を返す
-  puller(pay,rnd=Math.random){ const i=Math.max(0,this.FISH.indexOf(pay)), A=this.PULL[i]*(.45+.9*rnd()), w1=1.6+rnd(), w2=3.2+1.4*rnd(), p1=rnd()*6.3, p2=rnd()*6.3;
-    return t=>A*(.6*Math.sin(w1*t+p1)+.4*Math.sin(w2*t+p2)); },
-  // 張力を dt 秒すすめる（pull は魚の引き）
-  tension(x,held,dt,pull=0){ return Math.max(0,Math.min(100,x+((held?this.UP:-this.DOWN)+pull)*dt)); },
+  // 列（桟橋からの距離 m）と、その列を泳ぐ数字と出てくる重み
+  LANES:[{d:36,k:[[2000,1],[800,2]]},{d:27,k:[[400,2],[200,1]]},{d:17,k:[[200,1],[100,2]]},{d:8,k:[[100,1],[50,2]]}],
+  PULL:[8,14,27,36,56,88],   // 引きの強さ（針を1秒に動かす量のいちばん大きいところ、0〜100の目盛り）
+  ZONE:[6,8.5,12.5,15.5],    // 緑の半分の幅（100・200・300・400）
+  C:55, START:40, TURN:6, DOWN:28, REEL:.9, BACK:4, ESC:8, MAXD:40, MIND:3, CAST:1.4,
+  zone(bet){ const w=this.ZONE[Math.max(0,Math.min(3,Math.round(bet/100)-1))]; return [this.C-w,this.C+w]; },
+  // 長押しした秒数で決まる、落ちる距離（m）
+  castD(sec){ return Math.min(this.MAXD,this.MIND+(this.MAXD-this.MIND)*Math.max(0,sec)/this.CAST); },
+  // この回の引き。t 秒の時の、針を動かす量（1秒あたり、正で張る）を返す
+  puller(pay,rnd=Math.random){ const i=Math.max(0,this.FISH.indexOf(pay)), A=this.PULL[i]*(.2+1.3*rnd()), w1=1.4+rnd(), w2=3+1.4*rnd(), p1=rnd()*6.3, p2=rnd()*6.3;
+    return t=>A*(.65*Math.sin(w1*t+p1)+.35*Math.sin(w2*t+p2)+.25); },
+  // dt 秒すすめる。turn はその間にリールを回した角度（ラジアン、右回り）。s={x,d,d0,z}。st は 'snap' 'esc' 'ok' か null
+  step(s,turn,dt,pull=0){ const a=Math.max(0,turn);
+    const x=Math.max(0,Math.min(100,s.x+this.TURN*a-this.DOWN*dt+pull*dt));
+    let d=s.d; if(x>=s.z[0]&&x<=s.z[1]) d-=this.REEL*a; else d+=this.BACK*dt; d=Math.max(0,d);
+    const st=x>=100?'snap':d>=s.d0+this.ESC?'esc':d<=0?'ok':null;
+    return {...s,x,d,st}; },
   inZone(x,z){ return x>=z[0]&&x<=z[1]; },
 };
 
