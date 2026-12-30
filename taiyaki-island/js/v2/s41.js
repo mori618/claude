@@ -1,8 +1,8 @@
 /* S41 夕なぎ釣り堀（2026-12-30 作り直し、森さん「案1」= 桟橋から奥へ投げる。同日、森さん「この形に変える」で巻き方を作り直し）
    池を奥から見下ろす。遠い列ほど大きい数字のたい焼きが横に泳ぐ。
    「投げる」を長押しすると落ちる所が奥へのび、離すとそこへ餌が落ちる。いちばん近いたい焼きが寄ってきて必ず食いつく。
-   右下のリールを指で回す（横や縦に滑らせても同じ）と、回した分だけ手前へ寄る。止めている間は動かない。
-   たい焼きはときどき震えて（前ぶれ）から暴れ、暴れている間は沖へ戻る。暴れている間に回すと糸が赤くなって傷み、続けると切れる。
+   食いついたら「投げる」が「巻く」になり、押している間だけ手前へ寄る（森さん「リールをボタン式にして 回す意味ないわ」）。離している間は動かない。
+   たい焼きはときどき震えて（前ぶれ）から暴れ、暴れている間は沖へ戻る。暴れている間に押し続けると糸が赤くなって傷み、続けると切れる。
    食いついた所より 12m 戻ると逃げる。大きい数字ほど長く暴れる。泳ぎの揺れが大きいたい焼きほど元気で、暴れたときに強く戻る。
    入れたあんこが多いほど糸が太く、傷みにくい。もらえるあんこは釣れたたい焼きの数字だけ。数字のきまりは js/logic/v2.js の S41 */
 (function(){
@@ -10,7 +10,7 @@ const S=V2.S41, ID='S41';
 const KIND={50:{n:'アジ',img:'t00'},100:{n:'スズキ',img:'t29'},200:{n:'ヒラメ',img:'t13'},400:{n:'タイ',img:'t07'},800:{n:'ブリ',img:'t30'},2000:{n:'マグロ',img:'t03'}};
 const LSPD=[3.5,4.5,6,7.5]; // 列ごとの泳ぐ速さ（池の幅の%/秒、奥ほどおそく見える）
 const PIER=86;              // 桟橋の先（0m）の高さ（池の高さの%）
-let st,crs,busy=false,raf=0,phase='idle',fishes=[],acc=0,rot=0;
+let st,crs,busy=false,raf=0,phase='idle',fishes=[],holding=false;
 // 距離 d(m) の、池の上からの高さ(%)。奥ほど目盛りがつまる
 const yOf=d=>22.8+.772*(82-2.55*d+.0145*d*d);
 // 距離 d の、たい焼きの幅（池の幅の%）
@@ -42,8 +42,8 @@ v2css('s41Css',`
 @keyframes s41c{from{transform:translateY(-3%) rotate(-3deg)}to{transform:translateY(3%) rotate(3deg)}}
 .s41 .tf.hook.warn i{animation:s41q .07s linear infinite alternate}
 @keyframes s41q{from{transform:translateX(-7%) rotate(-7deg)}to{transform:translateX(7%) rotate(7deg)}}
-.s41 .tf.hook.thrash i{animation:s41t .16s ease-in-out infinite alternate}
-@keyframes s41t{from{transform:translateX(-14%) rotate(-24deg)}to{transform:translateX(14%) rotate(24deg)}}
+.s41 .tf.hook.thrash i{animation:s41t .2s ease-in-out infinite alternate}
+@keyframes s41t{0%{transform:translate(-18%,0) rotate(-32deg)}50%{transform:translate(0,-26%) rotate(0)}100%{transform:translate(18%,0) rotate(32deg)}}
 .s41 .tag{position:absolute;z-index:5;transform:translate(0,-50%);padding:2px 9px;border-radius:999px;background:#12325f;color:#fff;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(11px,3.6cqw,15px);white-space:nowrap;pointer-events:none}
 .s41 .land{position:absolute;z-index:3;width:13cqw;height:4.2cqw;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;pointer-events:none}
 .s41 .bait{position:absolute;z-index:4;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;background:#e8a060;box-shadow:0 0 0 2px #6d0a1e;pointer-events:none;transition:left .45s ease-out,top .45s cubic-bezier(.3,-.6,.6,1)}
@@ -53,7 +53,7 @@ v2css('s41Css',`
 @keyframes s41n{50%{transform:translate(-50%,-55%)}}
 .s41 .ring{position:absolute;z-index:2;width:14cqw;height:4.6cqw;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #ffffffaa;animation:s41r .9s ease-out forwards;pointer-events:none}
 @keyframes s41r{from{opacity:1;transform:translate(-50%,-50%) scale(.3)}to{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
-.s41 .say{position:absolute;left:0;right:0;bottom:30px;z-index:6;text-align:center;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;padding:0 8px}
+.s41 .say{position:absolute;left:0;right:0;top:44px;z-index:6;text-align:center;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;padding:0 8px}
 .s41 .say.hl{color:var(--gold)}
 .s41 .big{position:absolute;left:50%;top:52%;z-index:7;width:50%;transform:translate(-50%,-50%);pointer-events:none;animation:pop .35s}
 .s41 .big img{display:block;width:100%;filter:drop-shadow(0 6px 6px #0006)}
@@ -62,11 +62,6 @@ v2css('s41Css',`
 .s41 .catchCard small{display:block;margin-top:4px;font-weight:800;font-size:12px;color:#8a4b0f}
 .s41 .catchCard em{display:block;margin-top:6px;font-style:normal;font-family:"Dela Gothic One";font-size:13px;color:#c8102e}
 .s41 .ctl .go small{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:12px;margin-top:2px}
-.s41 .reel{position:relative;height:68px;touch-action:none;user-select:none;-webkit-user-select:none}
-.s41 .reel[hidden],.s41 .ctl .go[hidden]{display:none}
-.s41 .knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#5a3418;box-shadow:0 0 0 4px #ffb81c inset}
-.s41 .knob i{position:absolute;left:50%;top:50%;width:26px;height:4px;margin-top:-2px;background:#ffb81c;transform-origin:0 50%}
-.s41 .knob i::after{content:"";position:absolute;right:-9px;top:-7px;width:18px;height:18px;border-radius:50%;background:#ffe2a0}
 `);
 const q=s=>st.querySelector(s);
 function say(t,hl){ const m=q('[data-say]'); if(!m) return; m.textContent=t; m.classList.toggle('hl',!!hl); }
@@ -95,23 +90,15 @@ function render(){
   </div>`);
   pond.querySelector('[data-cr-slot]').replaceWith(crs.credit);
   m.append(pond,crs.ctl,crs.ctl2);
-  // リール（巻いている間だけ、投げるボタンの場所に出す）
-  const reel=h(`<div class="reel" data-reel hidden><div class="knob" data-k><i role="button" aria-label="リールの取っ手"></i></div></div>`);
-  crs.ctl.appendChild(reel);
   const go=crs.ctl.querySelector('[data-go]'); go.insertAdjacentHTML('beforeend','<small>長押しで遠くへ</small>');
-  const up=()=>{ if(phase==='aim') release(); }; go.onpointerup=up; go.onpointercancel=up; go.onlostpointercapture=up;
+  const up=()=>{ holding=false; if(phase==='aim') release(); }; go.onpointerup=up; go.onpointercancel=up; go.onlostpointercapture=up;
   st.appendChild(m); best();
-  // 指を動かした道のりを、回した量としてためる。くるっと回しても、横や縦に滑らせても同じだけ巻ける（22pxで1ラジアン）
-  let lp=null;
-  reel.onpointerdown=e=>{ e.preventDefault(); try{ reel.setPointerCapture(e.pointerId); }catch(_){} lp=[e.clientX,e.clientY]; };
-  reel.onpointermove=e=>{ if(!lp) return; const dA=Math.hypot(e.clientX-lp[0],e.clientY-lp[1])/22; lp=[e.clientX,e.clientY]; if(dA>0&&dA<3){ acc+=dA; rot+=dA; q('[data-k]').style.transform=`rotate(${rot}rad)`; } };
-  reel.onpointerup=reel.onpointercancel=()=>{ lp=null; };
   fishes=[]; S.LANES.forEach((l,i)=>{ const x0=10+Math.random()*30; fishes.push(spawn(i,x0)); fishes.push(spawn(i,x0+50+Math.random()*10)); });
   crs.draw();
   cancelAnimationFrame(raf); lastT=0; idle();
 }
 function how(){ howTo('夕なぎ釣り堀',`<b>投げる</b>を長押しすると、落ちる所が奥へのびます。離した所に餌が落ち、いちばん近いたい焼きが必ず食いつきます。奥ほど大きい数字が泳いでいます。<br>
-  食いついたら、右下のリールを指で回して巻きます（滑らせても巻けます）。回した分だけ手前へ寄ります。たい焼きが<b>震えたら手を止め</b>、暴れ終わったらまた回します。暴れている間に回すと糸が赤くなり、続けると切れます。暴れている間はたい焼きが沖へ戻り、戻りすぎると逃げられます。<br>
+  食いついたら、<b>巻く</b>を押している間だけ手前へ寄ります。たい焼きが<b>震えたら指を離し</b>、暴れ終わったらまた押します。暴れている間に押し続けると糸が赤くなり、続けると切れます。暴れている間はたい焼きが沖へ戻り、戻りすぎると逃げられます。<br>
   大きい数字ほど長く暴れます。泳ぎの揺れが大きいたい焼きは元気で、暴れたときに強く沖へ戻ります。入れたあんこが多いほど糸が太く、切れにくく戻されにくくなります。釣れたら、書かれた数字の分のあんこが戻ります。`); }
 let lastT=0;
 function idle(){ if(!st.isConnected) return; const now=clock(); const dt=lastT?Math.min(.05,(now-lastT)/1000):0; lastT=now;
@@ -137,6 +124,7 @@ function line(x1,y1,x2,y2,dash){ const p=q('[data-ln]'); p.setAttribute('d',x1==
 // 長押しの間、落ちる所を奥へのばす（遅くする確認用の ?slow に関係なく、ほんとうの時間で）
 let aimT=0, aimD=S.MIND;
 function onPress(e){
+  if(phase==='fight'){ holding=true; try{ e&&e.target.closest('[data-go]').setPointerCapture(e.pointerId); }catch(_){} return; }
   if(busy||phase!=='idle'||!(crs.get()>0)) return;
   try{ e&&e.target.closest('[data-go]').setPointerCapture(e.pointerId); }catch(_){}
   q('.big')?.remove(); q('.catchCard')?.remove();
@@ -170,7 +158,7 @@ async function cast(dl){
   const r=await fight(tgt,bet,dl);
   const ok=r==='ok';
   if(r==='snap'){ const p=q('[data-rod]'); p.setAttribute('stroke','#ff3a3a'); await sleep(300); }
-  q('[data-reel]').hidden=true; crs.ctl.querySelector('[data-go]').hidden=false; q('[data-tag]')?.remove();
+  holding=false; q('[data-tag]')?.remove();
   tgt.e.classList.remove('hook','warn','thrash');
   const i=fishes.indexOf(tgt);
   let pay=0;
@@ -186,29 +174,29 @@ async function cast(dl){
   if(ok) say(''); else say(r==='snap'?'糸が切れた':'逃げられた',true);
 }
 function ring(x,y){ const r=h(`<div class="ring" style="left:${x}%;top:${y}%"></div>`); q('[data-p]').appendChild(r); setTimeout(()=>r.remove(),900); }
-// 巻く。リールを回した量 acc を1こまごとに使う
+// 巻く。「巻く」を押している間だけ寄せる
 function fight(o,bet,d0){
   return new Promise(res=>{
     const pl=S.plan(o.pay);
-    let s={d:d0,d0,str:0,bet,pay:o.pay,m:o.m,st:null}, el=0, last=clock(), lastTick=0, lastK='calm', ringT=0; const ox=o.x; acc=0;
-    crs.ctl.querySelector('[data-go]').hidden=true; const reel=q('[data-reel]'); reel.hidden=false;
+    let s={d:d0,d0,str:0,bet,pay:o.pay,m:o.m,st:null}, el=0, last=clock(), lastTick=0, lastK='calm', ringT=0; const ox=o.x;
+    phase='fight'; holding=false; crs.go('巻く',false);
     const tag=h(`<div class="tag" data-tag></div>`); q('[data-p]').appendChild(tag);
-    say('回すと寄る。震えたら手を止める',true); q('[data-p]').classList.add('fighting');
+    say('押して巻く。震えたら離す',true); q('[data-p]').classList.add('fighting');
     const step=()=>{
       if(!st.isConnected){ res('gone'); return; }
       const now=clock(), dt=Math.min(.05,(now-last)/1000); last=now; el+=dt;
-      const seg=S.at(pl,el), k=seg.k, a=acc; acc=0;
+      const seg=S.at(pl,el), k=seg.k, a=holding?S.HOLD*dt:0;
       s=S.step(s,a,dt,k);
       if(k!==lastK){ o.e.classList.toggle('warn',k==='warn'); o.e.classList.toggle('thrash',k==='thrash'); if(k==='warn') Snd.tone(520,.05,'square',.03);
-        say(k==='thrash'?'暴れている。手を止める':'回すと寄る。震えたら手を止める',true); lastK=k; }
+        say(k==='thrash'?'暴れている。指を離す':'押して巻く。震えたら離す',true); lastK=k; }
       // 暴れている間は左右に振れ、しぶきの輪が出る
       const sway=k==='thrash'?Math.sin(el*9)*6:0;
       o.d=Math.max(.5,Math.min(S.MAXD+4,s.d)); o.x=Math.max(10,Math.min(90,ox+sway)); place(o);
       const y=yOf(o.d); rodLine(bet,o.x,y-1,s.str,k==='thrash');
-      if(k==='thrash'&&el-ringT>.3){ ringT=el; ring(o.x,y+2); }
+      if(k==='thrash'&&el-ringT>.18){ ringT=el; ring(o.x+(Math.random()-.5)*8,y+2); }
       tag.textContent='あと '+Math.ceil(s.d)+'m'; tag.style.left=`calc(${o.x}% + ${wOf(o.d,o.pay)/2}% - 4px)`; tag.style.top=(y-3)+'%';
       if(a>0&&el-lastTick>.12){ lastTick=el; Snd.tone(k==='thrash'?240:620,.03,'square',.02); }
-      if(s.st){ q('[data-p]').classList.remove('fighting'); res(s.st); return; }
+      if(s.st){ q('[data-p]').classList.remove('fighting'); phase='end'; crs.go('待つ',true); res(s.st); return; }
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
