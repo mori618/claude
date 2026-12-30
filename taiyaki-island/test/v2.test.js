@@ -10,10 +10,10 @@ for(const v of V.S11.V){ eq(V.S11.err(v,V.S11.ideal(v)),0); }
 eq(V.S11.tol(50),10); eq(V.S11.tol(200),100); assert(V.S11.ok(-30,100)); assert(!V.S11.ok(31,100));
 eq(V.S11.err(4,3.5+0.025),10); // 初速4で25ミリ秒遅れると10cm行きすぎ
 // S41：回すと針が上がり、回さないと下がる。緑の中だけ巻ける、外れると沖へ戻る、右の端で切れる
-{ const S=V.S41, z=S.zone(100), s0={x:S.C,d:10,d0:10,z};
+{ const S=V.S41, z=S.zone(100), s0={x:S.C,d:10,d0:10,z,t:5};
   eq(S.step(s0,0,1).x,S.C-S.DOWN); assert(Math.abs(S.step(s0,1,0).x-(S.C+S.TURN))<1e-9);
   assert(S.step(s0,1,0).d<10); assert(S.step({...s0,x:0},0,1).d>10); eq(S.step({...s0,x:99},2,0).st,'snap');
-  eq(S.step({...s0,x:0,d:17.9},0,1).st,'esc'); eq(S.step({...s0,d:.5},1,0).st,'ok'); eq(S.step(s0,-3,0).x,S.C); }
+  eq(S.step({...s0,x:0,d:17.9},0,1).st,'esc'); eq(S.step({...s0,d:.5},1,0).st,'ok'); eq(S.step(s0,-3,0).x,S.C); eq(S.step({...s0,x:0,t:0},0,.5).d,10); }
 { const z1=V.S41.zone(100), z4=V.S41.zone(400); assert(z1[1]-z1[0]<z4[1]-z4[0]); assert(V.S41.inZone(55,z1)&&!V.S41.inZone(z4[1]+1,z4)); }
 assert(V.S41.PULL.every((v,i,a)=>!i||v>a[i-1])); assert(V.S41.castD(0)===V.S41.MIND&&V.S41.castD(9)===V.S41.MAXD);
 // 遠い列ほど大きい数字

@@ -38,19 +38,20 @@ const S41={PAY:[250,500,1250],
   LANES:[{d:36,k:[[2000,1],[800,2]]},{d:27,k:[[400,2],[200,1]]},{d:17,k:[[200,1],[100,2]]},{d:8,k:[[100,1],[50,2]]}],
   PULL:[8,14,27,36,56,88],   // 引きの強さ（針を1秒に動かす量のいちばん大きいところ、0〜100の目盛り）
   ZONE:[6,8.5,12.5,15.5],    // 緑の半分の幅（100・200・300・400）
-  C:55, START:40, TURN:6, DOWN:28, REEL:.9, BACK:4, ESC:8, MAXD:40, MIND:3, CAST:1.4,
+  C:55, START:40, GRACE:1, TURN:6, DOWN:28, REEL:.9, BACK:4, ESC:8, MAXD:40, MIND:3, CAST:1.4,
   zone(bet){ const w=this.ZONE[Math.max(0,Math.min(3,Math.round(bet/100)-1))]; return [this.C-w,this.C+w]; },
   // 長押しした秒数で決まる、落ちる距離（m）
   castD(sec){ return Math.min(this.MAXD,this.MIND+(this.MAXD-this.MIND)*Math.max(0,sec)/this.CAST); },
   // この回の引き。t 秒の時の、針を動かす量（1秒あたり、正で張る）を返す
   puller(pay,rnd=Math.random){ const i=Math.max(0,this.FISH.indexOf(pay)), A=this.PULL[i]*(.2+1.3*rnd()), w1=1.4+rnd(), w2=3+1.4*rnd(), p1=rnd()*6.3, p2=rnd()*6.3;
     return t=>A*(.65*Math.sin(w1*t+p1)+.35*Math.sin(w2*t+p2)+.25); },
-  // dt 秒すすめる。turn はその間にリールを回した角度（ラジアン、右回り）。s={x,d,d0,z}。st は 'snap' 'esc' 'ok' か null
-  step(s,turn,dt,pull=0){ const a=Math.max(0,turn);
+  // dt 秒すすめる。turn はその間にリールを回した角度（ラジアン、右回り）。s={x,d,d0,z,t}。st は 'snap' 'esc' 'ok' か null
+  // 食いついてから GRACE 秒は、指をリールへ動かす間なので沖へ戻らない
+  step(s,turn,dt,pull=0){ const a=Math.max(0,turn), t=(s.t||0)+dt;
     const x=Math.max(0,Math.min(100,s.x+this.TURN*a-this.DOWN*dt+pull*dt));
-    let d=s.d; if(x>=s.z[0]&&x<=s.z[1]) d-=this.REEL*a; else d+=this.BACK*dt; d=Math.max(0,d);
+    let d=s.d; if(x>=s.z[0]&&x<=s.z[1]) d-=this.REEL*a; else if(t>this.GRACE) d+=this.BACK*dt; d=Math.max(0,d);
     const st=x>=100?'snap':d>=s.d0+this.ESC?'esc':d<=0?'ok':null;
-    return {...s,x,d,st}; },
+    return {...s,x,d,t,st}; },
   inZone(x,z){ return x>=z[0]&&x<=z[1]; },
 };
 

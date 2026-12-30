@@ -22,7 +22,7 @@ v2css('s41Css',`
 .s41 .hud .credit{width:auto;justify-content:flex-start;gap:6px}
 .s41 .hud small{font-weight:800;font-size:12px;color:#fff;text-shadow:0 1px 2px #6d2a0a}
 .s41 .hud b{font-family:"Dela Gothic One";font-weight:400;font-size:20px;color:var(--gold);text-shadow:0 2px 0 #6d2a0a}
-.s41 .best{display:flex;align-items:baseline;gap:6px}
+.s41 .best{display:flex;align-items:baseline;gap:6px}.s41 .best[hidden]{display:none}
 .s41 .mark{position:absolute;left:0;right:0;height:1px;background:#ffffff38;z-index:1}
 .s41 .mark span{position:absolute;right:6px;top:-15px;font-weight:800;font-size:10px;color:#ffffffb0}
 .s41 svg.pier{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none}
@@ -44,7 +44,7 @@ v2css('s41Css',`
 @keyframes s41n{50%{transform:translate(-50%,-55%)}}
 .s41 .ring{position:absolute;z-index:2;width:14cqw;height:4.6cqw;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #ffffffaa;animation:s41r .9s ease-out forwards;pointer-events:none}
 @keyframes s41r{from{opacity:1;transform:translate(-50%,-50%) scale(.3)}to{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
-.s41 .say{position:absolute;left:0;right:0;bottom:12px;z-index:6;text-align:center;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;padding:0 8px}
+.s41 .say{position:absolute;left:0;right:0;bottom:30px;z-index:6;text-align:center;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;padding:0 8px}
 .s41 .say.hl{color:var(--gold)}
 .s41 .big{position:absolute;left:50%;top:52%;z-index:7;width:50%;transform:translate(-50%,-50%);pointer-events:none;animation:pop .35s}
 .s41 .big img{display:block;width:100%;filter:drop-shadow(0 6px 6px #0006)}
@@ -90,7 +90,7 @@ function render(){
   const reel=h(`<div class="reel" data-reel hidden>
     <svg viewBox="-75 -84 150 96"><path d="M-66 0 A66 66 0 0 1 66 0" stroke="#3a1d4a" stroke-width="12" fill="none"/>
       <path data-g d="" stroke="#7fe0a6" stroke-width="12" fill="none"/><line data-n x1="0" y1="0" x2="-60" y2="0" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/></svg>
-    <div class="knob" data-k><i></i></div></div>`);
+    <div class="knob" data-k><i role="button" aria-label="リールの取っ手"></i></div></div>`);
   crs.ctl.appendChild(reel);
   const go=crs.ctl.querySelector('[data-go]'); go.insertAdjacentHTML('beforeend','<small>長押しで遠くへ</small>');
   const up=()=>{ if(phase==='aim') release(); }; go.onpointerup=up; go.onpointercancel=up; go.onlostpointercapture=up;
@@ -137,7 +137,7 @@ async function cast(dl){
   const bet=crs.take();
   if(!TI.begin(ID,bet)){ crs.after(bet); phase='idle'; say('あんこが足りないよ'); return; }
   crs.settle(); busy=true; crs.lock(true); const t0=Date.now();
-  crs.go('待つ',true);
+  crs.go('待つ',true); q('.ctl .go small').hidden=true;
   const yl=yOf(dl), pond=q('[data-p]');
   const bait=h(`<div class="bait" style="left:50%;top:${PIER}%"></div>`); pond.appendChild(bait); void bait.offsetWidth; bait.style.top=yl+'%';
   Snd.tone(600,.15,'triangle',.05,0,.4); say(Math.round(dl)+'mに投げた');
@@ -165,7 +165,7 @@ async function cast(dl){
     Snd.win(); if(pay>=800) party(1500);
   } else { tgt.busy=false; Snd.lose(); }
   TI.finish(ID,bet,pay,{skill:ok,sec:Math.round((Date.now()-t0)/1000)});
-  phase='idle'; busy=false; crs.lock(false); crs.go('投げる'); best(); crs.draw();
+  phase='idle'; busy=false; crs.lock(false); crs.go('投げる'); q('.ctl .go small').hidden=false; best(); crs.draw();
   if(ok) say(''); else say(r==='snap'?'糸が切れた':'逃げられた',true);
 }
 function ring(x,y){ const r=h(`<div class="ring" style="left:${x}%;top:${y}%"></div>`); q('[data-p]').appendChild(r); setTimeout(()=>r.remove(),900); }
@@ -187,7 +187,7 @@ function fight(o,bet,d0){
       s=S.step(s,a,dt,pw);
       const [nx,ny]=pt(s.x,60); const n=reel.querySelector('[data-n]'); n.setAttribute('x2',nx.toFixed(1)); n.setAttribute('y2',ny.toFixed(1));
       // たい焼きは距離のとおりに近づき、引くほうへ横に振れる
-      o.d=Math.max(.5,s.d); o.x=Math.max(10,Math.min(90,ox+pw*.08)); place(o);
+      o.d=Math.max(.5,Math.min(S.MAXD+1,s.d)); o.x=Math.max(10,Math.min(90,ox+pw*.08)); place(o);
       const y=yOf(o.d); line(82,100,o.x,y-1);
       tag.textContent='あと '+Math.ceil(s.d)+'m'; tag.style.left=`calc(${o.x}% + ${wOf(o.d,o.pay)/2}% - 4px)`; tag.style.top=(y-3)+'%';
       if(el-lastTick>.2){ lastTick=el; Snd.tone(S.inZone(s.x,z)?660:330,.04,'square',.02); }
