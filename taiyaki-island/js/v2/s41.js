@@ -53,8 +53,7 @@ v2css('s41Css',`
 @keyframes s41n{50%{transform:translate(-50%,-55%)}}
 .s41 .ring{position:absolute;z-index:2;width:14cqw;height:4.6cqw;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #ffffffaa;animation:s41r .9s ease-out forwards;pointer-events:none}
 @keyframes s41r{from{opacity:1;transform:translate(-50%,-50%) scale(.3)}to{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
-.s41 .say{position:absolute;left:0;right:0;top:44px;z-index:6;text-align:center;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;padding:0 8px}
-.s41 .say.hl{color:var(--gold)}
+.s41 .say{position:absolute;left:0;right:0;top:44px;z-index:6;text-align:center;font-weight:800;font-size:14px;color:#fff;text-shadow:0 1px 3px #6d2a0a,0 0 2px #6d2a0a;pointer-events:none;padding:0 8px}
 .s41 .big{position:absolute;left:50%;top:52%;z-index:7;width:50%;transform:translate(-50%,-50%);pointer-events:none;animation:pop .35s}
 .s41 .big img{display:block;width:100%;filter:drop-shadow(0 6px 6px #0006)}
 .s41 .catchCard{position:absolute;left:50%;top:80%;transform:translate(-50%,-50%);z-index:8;width:min(72cqw,280px);padding:12px 10px;border-radius:16px;text-align:center;background:#fff8ea;box-shadow:0 0 0 3px #8a4b0f,0 10px 20px #0006;animation:pop .35s;pointer-events:none}
