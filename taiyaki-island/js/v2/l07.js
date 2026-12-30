@@ -135,7 +135,7 @@ v2css('l07Css',`
 .m7pay .bd{overflow:auto;padding:14px 16px;-webkit-overflow-scrolling:touch}
 .m7pay h2{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-weight:400;color:var(--gold);text-align:center;font-size:22px;margin-bottom:6px}
 .m7pay .r{display:flex;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid #ffffff1c}
-.m7pay .r img{width:38px;height:38px;object-fit:contain}.m7pay .r i{display:flex}.m7pay .r i.j{gap:0}.m7pay .r span{flex:1;font-weight:800;font-size:14px;color:#fff}
+.m7pay .r img{width:38px;height:38px;object-fit:contain}.m7pay .r i{display:flex}.m7pay .r i.j img+img{margin-left:-1px}.m7pay .r span{flex:1;font-weight:800;font-size:14px;color:#fff}
 .m7pay .r b{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-weight:400;color:var(--gold);font-size:18px;white-space:nowrap}
 .m7pay p{font-size:14px;line-height:1.6;color:#ffd9c2;margin-top:10px}
 @media (max-width:360px){.m7 .deck{gap:4px}.m7 .bet{gap:3px}.m7 .bet button{width:54px}.m7 .bet div{width:74px}.m7 .lever{width:80px}.m7 .hd small,.m7 .fvr .ch{display:none}.m7 .pt{padding:0 9px}}
