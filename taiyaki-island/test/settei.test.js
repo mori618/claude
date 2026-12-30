@@ -1,4 +1,4 @@
-// 目押しスロット4台の設定。店員と店長の割合・来る回数・全体の戻り・店長の台だけ追ったときの戻り
+// ストップスロット4台の設定。店員と店長の割合・来る回数・全体の戻り・店長の台だけ追ったときの戻り
 const S=require('../js/logic/settei.js'), M=require('../js/logic/l07.js'), assert=require('assert');
 const P=require('./l07people.js'); let seed=11; const rnd=()=>((seed=(seed*48271)%2147483647)/2147483647);
 // 段階ごとの戻り

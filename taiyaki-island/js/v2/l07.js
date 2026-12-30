@@ -1,4 +1,4 @@
-/* L07 目押しスロット：レバーで回し、3つのSTOPで1本ずつ自分で止める（2026-12-14 の試作をもとに 12-28 島の台に）。
+/* L07 ストップスロット：レバーで回し、3つのSTOPで1本ずつ自分で止める（2026-12-14 の試作をもとに 12-28 島の台に）。
    ルールは js/logic/l07.js。絵の役割・倍率・フィーバー・見せ方は、公開中の「たい焼きスロット」（無印）に合わせる（2026-12-30 森さん「無印の時に色々こだわったポイント忘れないでほしい」。合わせた所は SPEC.md の L07）。
    4台あり、台ごとの設定（当たりやすさ）は js/logic/settei.js。座っている台は TI.S.seat7（1〜4）。連チャンとフィーバーの続きは台ごとに TI.S.l7 に残る。
    途中で閉じても、同じ当たり・止めたリールのまま続きから始まる（pend.mo）。 */
@@ -20,7 +20,7 @@ v2css('l07Css',`
 .m7 .ch img.on.pop{animation:m7pop .5s cubic-bezier(.2,1.8,.4,1),m7bob .5s .5s ease-in-out infinite}
 @keyframes m7bob{0%,100%{translate:0 0}50%{translate:0 -4px}}
 @keyframes m7pop{0%{transform:scale(.4)}60%{transform:scale(1.6)}100%{transform:scale(1)}}
-.m7 .fv{flex:1;min-width:0;text-align:center;font-family:var(--dg);font-size:14px;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #6d0a1e}
+.m7 .fv{flex:1;min-width:0;text-align:center;font-family:var(--dg);font-size:20px;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #6d0a1e}
 .m7 .pt{flex:none;height:32px;padding:0 12px;border:none;border-radius:16px;background:#3a0612;color:#ffe9b0;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:13px}
 .m7 .screen{flex:none;padding:7px;overflow:visible}
 .m7 .reels,.m7 .rbg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -317,13 +317,13 @@ function showWin(r){
 async function events(r,big){
   const tk=token, live=()=>tk===token&&root&&root.isConnected; tapSkip(true);
   if(r.w&&r.w.k!=='B') await wait(TIME[r.w.k==='J'?4:r.mult>=30?3:r.mult>=10?2:r.mult>=3?1:0]+(r.ev[0].e==='replay'?100:300)); if(!live()) return;
-  const reveal=()=>{ before=null; ui(); }; // 残り回数とランプは、演出が見せたところで変える
+  const reveal=()=>{ before=null; ui(); }; // 連チャンのランプは、演出が見せたところで変える
   for(const e of big){
-    if(e.e==='koge'){ SE.boom(); shake(false); flash('#ff9e1b'); cut('t23',`こげこげ延長！<br>+${e.n}回`); reveal(); await wait(1450); }
-    if(e.e==='more'){ SE.up(); cut('t39',`フィーバー<br>+${e.n}回`); reveal(); await wait(1450); }
+    if(e.e==='koge'){ SE.boom(); shake(false); flash('#ff9e1b'); cut('t23','こげこげ延長！'); reveal(); await wait(1450); }
+    if(e.e==='more'){ SE.up(); cut('t39','フィーバー延長！'); reveal(); await wait(1450); }
     if(e.e==='chance'){ SE.up(); const c=cut('t06',`${e.n}連チャン！`); await wait(1300); c.remove(); if(!live()) return; await roulette('フィーバーチャンス','t06',e.n,'突入！','まだまだ',e.ok); }
-    if(e.e==='cont'){ await wait(r.w?0:500); if(!live()) return; await roulette('継続チャレンジ','t08',Math.min(e.n,7),'継続！','終了',e.ok); if(!live()) return; if(e.ok){ SE.win(2); cut('t39',`フィーバー継続！<br>+${e.add}回`); rain(30); reveal(); await wait(1450); } }
-    if(e.e==='fever'){ clearMarks(); feverLook(true); reveal(); SE.boom(); SE.reach(true); flash('#ff2b8a'); shake(true); rain(40); const o=over(`<div class="bt t4 rb2">たい焼き<br>フィーバー</div><div class="am s">無料で${e.n}回、もらえるあんこ2倍</div>`); await wait(2000); o.remove(); }
+    if(e.e==='cont'){ await wait(r.w?0:500); if(!live()) return; await roulette('継続チャレンジ','t08',Math.min(e.n,7),'継続！','終了',e.ok); if(!live()) return; if(e.ok){ SE.win(2); cut('t39','フィーバー継続！'); rain(30); reveal(); await wait(1450); } }
+    if(e.e==='fever'){ clearMarks(); feverLook(true); reveal(); SE.boom(); SE.reach(true); flash('#ff2b8a'); shake(true); rain(40); const o=over(`<div class="bt t4 rb2">たい焼き<br>フィーバー</div><div class="am s">無料で回せて、もらえるあんこ2倍</div>`); await wait(2000); o.remove(); }
     if(e.e==='end'){ clearMarks(); feverLook(false); reveal(); SE.win(2); rain(24); const o=over(`<div class="bt t2">フィーバー終了</div><div class="am">合計 +${fmt(e.t)}</div>`); await wait(2000); o.remove(); }
     if(!live()) return;
   }
@@ -346,7 +346,7 @@ function peek(text){ const s=['l','r','l','r','b','t'][ri(6)], e=node('m7peek '+
 function payTable(){ if(document.querySelector('.m7pay')) return; const row=(k,v)=>`<div class="r"><i class="${k==='J'?'j':''}">${[0,1,2].map(c=>`<img src="${IMG(M.img(c,k))}">`).join('')}</i><span>${M.NAME[k]}</span><b>${v}</b></div>`;
   const p=h(`<div class="m7pay"><div class="p"><button class="x" aria-label="とじる">${X}</button><div class="bd"><h2>配当表</h2>${[...'JGHMCKS'].map(k=>row(k,'×'+M.PAY[k])).join('')}${row('T','リプレイ')}${row('B','—')}
     <p>線は横3本とななめ2本です。グラサンはWILDで、頭・胴・しっぽとこげのほかなら、どの絵の代わりにもなります。ジャンボは横一列だけです。</p>
-    <p>ジャンボでフィーバー10回、グラサンそろいで5回。3連チャンからもチャンスがあります。フィーバー中は無料で回せて、もらえるあんこは2倍。こげが3つそろうと2回のびます。</p>
+    <p>ジャンボかグラサンがそろうとフィーバー。3連チャンからもチャンスがあります。フィーバー中は無料で回せて、もらえるあんこは2倍。こげが3つそろうと長くなります。</p>
     <p>ふつうとにっこりは、どこで止めてもそろいます。ほかの絵は、窓に見えたら押してください。</p></div></div></div>`);
   const close=()=>{ Snd.click(); p.remove(); }; p.querySelector('.x').onclick=close; p.onclick=e=>{ if(e.target===p) close(); }; document.body.appendChild(p); }
 function feverLook(on){ document.body.classList.toggle('party',on); if(root) q('.cab').classList.toggle('fvr',on); BGM.set(on?'fever':'bgm'); }
@@ -359,14 +359,14 @@ function ui(pop){
   // 連チャンのランプは、当たりが決まった瞬間に点ける
   const won=result&&result.ev.find(e=>e.e==='chain'), n=state==='show'&&won?won.n:v.c, on=v.on||q('.cab').classList.contains('fvr');
   qa('.ch img').forEach((im,k)=>{ im.classList.toggle('on',on||k<n); im.classList.toggle('pop',!!pop&&k===Math.min(n,5)-1); });
-  q('.fv').textContent=on?`FEVER 残り${v.f}回`:''; q('.hd small').style.display=on?'none':'';
+  q('.fv').textContent=on?'FEVER':''; q('.hd small').style.display=on?'none':'';
   qa('.stop').forEach((b,c)=>b.classList.toggle('on',state==='spin'&&reels[c].mode==='spin'&&!!reels[c].ready));
   q('.lever').classList.toggle('off',state==='idle'&&!free&&TI.S.hand<bet);
 }
 const keys=e=>{ if(e.repeat||$('#ask').classList.contains('show')) return; const c={ArrowLeft:0,ArrowDown:1,ArrowRight:2}[e.key];
   if(e.key===' '){ e.preventDefault(); pull(); } else if(c!=null){ e.preventDefault(); press(c); } };
 const vis=()=>BGM.vol(), relayout=()=>layout();
-TI.add({id:ID,no:ID,area:'L',name:'目押しスロット',img:'t30',sec:5,kind:'skill',prices:BETS,maxPay:200*BETS[BETS.length-1],resume:true,
+TI.add({id:ID,no:ID,area:'L',name:'ストップスロット',img:'t30',sec:5,kind:'skill',prices:BETS,maxPay:200*BETS[BETS.length-1],resume:true,
   free:()=>M.free(seatState()),
   mount(s){ st=s; state='idle'; timers=[]; reaching=null; before=null; result=null; G=seatState(); bet=BETS.includes(TI.S.last[ID])?TI.S.last[ID]:100;
     const p=TI.S.pend, mo=p&&p.id===ID&&!p.res&&p.mo; if(mo||M.free(G)) bet=mo?mo.b:G.b;

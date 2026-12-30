@@ -21,7 +21,7 @@ for(const u of F.UNITS) ck(seen(F.front(u))>=2,u.key+' の前で、たい焼き�
 let n=0,hid=0; for(const k of D.keys()){ const [a,b]=k.split(',').map(v=>v*S); n++; if(!seen({x:a,z:b})) hid++; }
 // 台や壁に押しつけても、めりこまない
 let r=9; const rnd=()=>((r=(r*48271)%2147483647)/2147483647); const p={...F.START}; for(let i=0,a=0;i<60000;i++){ if(i%25===0) a=rnd()*7; F.step(p,Math.cos(a),Math.sin(a),1/30); if(F.hit(p.x,p.z,F.R-.02)){ ck(false,`めりこむ ${p.x.toFixed(2)},${p.z.toFixed(2)}`); break; } }
-// 店長と店員の道：見回りの場所どうし、入口、目押しスロットの前を行き来しても台にぶつからない
+// 店長と店員の道：見回りの場所どうし、入口、ストップスロットの前を行き来しても台にぶつからない
 { const L=F.UNITS.filter(u=>u.id==='L07').map(u=>F.wld(u,.62,u.d/2+.75)), P=F.PATROL.map(([x,z])=>({x,z})), A=[...L,...P,F.DOOR]; A.forEach((a,i)=>ck(!F.hit(a.x,a.z,.3),'店の人の場所 '+i)); for(const a of A) for(const b of A){ let q=a; for(const t of F.route(a,b)){ for(let i=0;i<=40;i++) if(F.hit(q.x+(t.x-q.x)*i/40,q.z+(t.z-q.z)*i/40,.25)){ ck(false,'店の人の道 '+JSON.stringify([a,b])); break; } q=t; } } }
 console.log('入口から（秒）',sec.map(([k,s])=>k+' '+s.toFixed(1)).join(' / ')); console.log('歩ける所のうち、たい焼きが全部隠れる所',(hid/n*100).toFixed(1)+'%');
 if(bad.length){ console.log([...new Set(bad)].join('\n')); process.exit(1); } console.log('floor ok');

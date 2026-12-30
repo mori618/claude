@@ -101,7 +101,7 @@ function pass(m){
   return mapArea==='all'||m.area===mapArea;
 }
 function priceTxt(m){ const p=m.prices||[]; if(!p.length) return ''; return p.length===1?fmt(p[0]):`${fmt(p[0])}〜${fmt(p[p.length-1])}`; }
-// 目押しスロットは4台。seat は台の番号で、開けた店の人も出す（3Dの店内が出せない端末でも選べるように）
+// ストップスロットは4台。seat は台の番号で、開けた店の人も出す（3Dの店内が出せない端末でも選べるように）
 function cards(m){ return m.id==='L07'?[1,2,3,4].map(n=>cardHTML(m,n)).join(''):cardHTML(m); }
 function cardHTML(m,seat){
   const fav=TI.S.fav.includes(m.id), pend=TI.S.pend?.id===m.id;
@@ -195,10 +195,10 @@ function openMachine(id,dir=0){
   document.querySelectorAll('.endFx').forEach(e=>e.remove()); // 前の台の札を次の台に残さない
   const st=$('#stage'); st.innerHTML=''; st.scrollTop=0; st.classList.remove('slideL','slideR'); void st.offsetWidth; if(dir) st.classList.add(dir>0?'slideL':'slideR');
   m.mount(st);
-  if(minPrice(m)>0&&!m.free?.()) checkBroke(); // あそび場の台はあんこ0でも遊べるので、開店準備を出さない。目押しスロットの無料の回が残っているときも同じ
+  if(minPrice(m)>0&&!m.free?.()) checkBroke(); // あそび場の台はあんこ0でも遊べるので、開店準備を出さない。ストップスロットの無料の回が残っているときも同じ
 }
 function step(d){ if(!TI.area||TI.cur?.busy?.()||TI.S.pend) return; const ms=areaMachines(TI.area);
-  // 目押しスロットは、1〜4の台を順に通ってからとなりの台へ
+  // ストップスロットは、1〜4の台を順に通ってからとなりの台へ
   const n=TI.seat7()+d; if(TI.cur.id==='L07'&&n>=1&&n<=4){ TI.S.seat7=n; openMachine('L07',d); return; }
   const i=(ms.indexOf(TI.cur)+d+ms.length)%ms.length; if(ms[i].id==='L07') TI.S.seat7=d>0?1:4; openMachine(ms[i].id,d); }
 
@@ -331,7 +331,7 @@ function boot(){
   document.addEventListener('pointerdown',()=>Snd.init(),{once:true});
   fxInit();
   // 精算前に閉じた台：結果を先に保存した台はその結果で、腕試しの途中なら不成功で1回だけ精算する
-  // 目押しスロットのように続きから遊べる台（resume）は、結果が決まる前なら精算せず、その台を開いて続ける
+  // ストップスロットのように続きから遊べる台（resume）は、結果が決まる前なら精算せず、その台を開いて続ける
   const cont=TI.S.pend&&!TI.S.pend.res&&TI.machines.find(x=>x.id===TI.S.pend.id&&x.resume);
   if(TI.S.pend&&!cont){ const p=TI.S.pend, m=TI.machines.find(x=>x.id===p.id);
     const r=p.res; if(r&&r.jpAfter!=null) TI.S.jp=r.jpAfter;

@@ -1,4 +1,4 @@
-// 目押しスロットを押す人の型。l07.test.js と settei.test.js で使う。sd は押すタイミングのずれ（コマ。1コマ＝約59ミリ秒）
+// ストップスロットを押す人の型。l07.test.js と settei.test.js で使う。sd は押すタイミングのずれ（コマ。1コマ＝約59ミリ秒）
 const M=require('../js/logic/l07.js'), {N,STRIPS,mod}=M;
 const SLOW=.6; // リーチのとき3本目がゆっくりになる倍率（js/v2/l07.js と同じ）
 module.exports=function(seed){

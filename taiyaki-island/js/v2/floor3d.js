@@ -4,7 +4,7 @@
 (function(){
 const BASE=document.currentScript.src.replace(/v2\/floor3d\.js.*$/,'vendor/');
 const ATLAS=['L01','L02','L07','L03','L04','L05','L06','S01','S02','S11','S12','S24','S31','S41','S42','S48','P01','P02','P03','P04','C04','C05','C06','C07','C08','C09','C21','J01','J08','J10','G01','G02'];
-const SIGN={L01:'たい焼きスロット',L02:'たい焼きスロット2',L07:'目押しスロット',S24:'空中配達',S42:'潮干狩り',S48:'ひとくち屋台',P02:'時計塔の落とし物',P03:'連結トロッコ',P04:'さくら橋',C04:'ハイ＆ロー',C05:'ブラックジャック',C06:'ポーカー',C07:'バカラ',C08:'チンチロ',C21:'たい焼きレース',J01:'大観覧車',J08:'雲海レース'};
+const SIGN={L01:'たい焼きスロット',L02:'たい焼きスロット2',L07:'ストップスロット',S24:'空中配達',S42:'潮干狩り',S48:'ひとくち屋台',P02:'時計塔の落とし物',P03:'連結トロッコ',P04:'さくら橋',C04:'ハイ＆ロー',C05:'ブラックジャック',C06:'ポーカー',C07:'バカラ',C08:'チンチロ',C21:'たい焼きレース',J01:'大観覧車',J08:'雲海レース'};
 const COL={L:0xd42a3c,S:0x2ea56a,P:0x2b8fb8,C:0x6a3aa8,J:0xe0a020,G:0xe8792b}, DARK={L:'#9c1428',S:'#176f45',P:'#175f7e',C:'#45207a',J:'#9a6206',G:'#a84c0e'}, INK=0x24140f;
 let libs=null; const load=()=>libs||(libs=import(BASE+'three.module.min.js').catch(e=>{ libs=null; throw e; }));
 const img=src=>new Promise((ok,ng)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=ng; i.src=src; });
