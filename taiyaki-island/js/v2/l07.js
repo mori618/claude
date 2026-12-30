@@ -143,7 +143,7 @@ v2css('l07Css',`
 .m7pay .r img{width:38px;height:38px;object-fit:contain}.m7pay .r i{display:flex}.m7pay .r i.j img+img{margin-left:-1px}.m7pay .r span{flex:1;font-weight:800;font-size:14px;color:#fff}
 .m7pay .r b{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-weight:400;color:var(--gold);font-size:18px;white-space:nowrap}
 .m7pay p{font-size:14px;line-height:1.6;color:#ffd9c2;margin-top:10px}
-@media (max-width:360px){.m7{--lw:50px;--lg:6px;--kn:46px}.m7 .bet{gap:4px}.m7 .bet button{width:48px}.m7 .bet div{width:104px}.m7 .bet b{font-size:22px}.m7 .stop{font-size:15px}.m7 .hd small,.m7 .fvr .ch{display:none}.m7 .pt{padding:0 9px}}
+@media (max-width:360px){.m7{--lw:50px;--lg:6px;--kn:46px}.m7 .bet{gap:4px}.m7 .bet button{width:48px}.m7 .bet div{width:104px}.m7 .bet b{font-size:22px}.m7 .stop{font-size:15px}.m7 .hd small,.m7 .fvr .ch{display:none}.m7 .pt{padding:0 9px}.m7pay .r img{width:30px;height:30px}.m7pay .r span{font-size:13px}}
 `);
 /* 音。無印の音と同じ作りの音を、島の音のしくみで鳴らす */
 function noise(d,vol,hp){ if(!Snd.on||!Snd.ctx) return; const c=Snd.ctx, t=c.currentTime, n=c.sampleRate*d|0;
