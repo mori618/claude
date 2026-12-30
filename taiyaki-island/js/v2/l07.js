@@ -86,7 +86,7 @@ v2css('l07Css',`
 .m7ov .t2{font-size:min(56px,13vw)}.m7ov .t3{font-size:min(56px,10.5vw)}.m7ov .t4{font-size:min(70px,16vw)}
 .m7ov .rb2{background:linear-gradient(90deg,#ff3b3b,#ffb21a,#fff23b,#4dff6a,#3bd6ff,#b23bff,#ff3b9a);-webkit-background-clip:text;background-clip:text;background-size:200% 100%;animation:m7big .5s cubic-bezier(.2,1.6,.4,1) both,m7move 1s linear infinite,m7wob .25s .5s ease-in-out infinite alternate}
 .m7ov .am{font-size:34px;color:#fff;margin-top:8px;-webkit-text-stroke:5px #6d0a1e;paint-order:stroke fill;animation:m7big .45s .12s both;white-space:nowrap}
-.m7ov .am.s{font-size:22px}
+.m7ov .am.s{font-size:min(21px,5.4vw)}
 .m7ov.out>*{animation:m7out .3s forwards!important}
 @keyframes m7big{0%{transform:scale(3) rotate(-10deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes m7out{to{opacity:0;transform:scale(1.3)}}
@@ -138,7 +138,7 @@ v2css('l07Css',`
 .m7pay .r img{width:38px;height:38px;object-fit:contain}.m7pay .r i{display:flex}.m7pay .r i.j img+img{margin-left:-1px}.m7pay .r span{flex:1;font-weight:800;font-size:14px;color:#fff}
 .m7pay .r b{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-weight:400;color:var(--gold);font-size:18px;white-space:nowrap}
 .m7pay p{font-size:14px;line-height:1.6;color:#ffd9c2;margin-top:10px}
-@media (max-width:360px){.m7 .deck{gap:4px}.m7 .bet{gap:3px}.m7 .bet button{width:54px}.m7 .bet div{width:74px}.m7 .lever{width:80px}.m7 .hd small,.m7 .fvr .ch{display:none}.m7 .pt{padding:0 9px}}
+@media (max-width:360px){.m7 .bet b{font-size:21px}.m7 .deck{gap:4px}.m7 .bet{gap:3px}.m7 .bet button{width:54px}.m7 .bet div{width:74px}.m7 .lever{width:80px}.m7 .hd small,.m7 .fvr .ch{display:none}.m7 .pt{padding:0 9px}}
 `);
 /* 音。無印の音と同じ作りの音を、島の音のしくみで鳴らす */
 function noise(d,vol,hp){ if(!Snd.on||!Snd.ctx) return; const c=Snd.ctx, t=c.currentTime, n=c.sampleRate*d|0;
