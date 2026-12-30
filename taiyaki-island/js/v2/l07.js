@@ -36,7 +36,7 @@ v2css('l07Css',`
 .m7 .cell{position:relative;height:var(--h);display:flex;align-items:center;justify-content:center;transition:opacity .15s}
 .m7 .cell img{width:94%;height:92%;object-fit:contain;pointer-events:none}
 /* 頭・胴・しっぽは、横にそろったとき1匹に見えるように、となりのリール側へ寄せる */
-.m7 .cell.J img{width:100%;height:100%;object-position:right}
+.m7 .cell.J img{width:100%;height:min(var(--h),var(--w,100px));object-position:right}
 .m7 .reel:nth-child(2) .cell.J img{object-fit:fill}.m7 .reel:nth-child(3) .cell.J img{object-position:left}
 .m7 .cell span{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-family:var(--dg);font-size:calc(var(--h)*.14);color:#fff;background:#111;border-radius:6px;padding:0 5px;letter-spacing:1px;line-height:1.35;white-space:nowrap}
 .m7 .cell.J span{background:var(--red,#c8102e)}
@@ -216,7 +216,7 @@ function leverPull(lv){
 /* コマの高さを画面に合わせる。整数にして、止まったときに絵がずれないようにする */
 function layout(){
   if(!root||!root.isConnected) return;
-  const w=q('.reel').clientWidth, full=w; if(!w) return;
+  const w=q('.reel').clientWidth, full=Math.floor(w*1.12); if(!w) return; root.style.setProperty('--w',w+'px');
   root.style.setProperty('--sh','68px'); root.style.setProperty('--h',full+'px');
   const lampRoom=14, used=q('.cab').offsetHeight+14+lampRoom, room=root.clientHeight-used;
   H=Math.max(44,Math.min(full,full+Math.floor(room/3))); root.style.setProperty('--h',H+'px');
