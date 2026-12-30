@@ -316,7 +316,7 @@ function showWin(r){
 /* 連チャンのあとの抽選・フィーバーの始まりと終わり。結果はもう保存してあり、ここは見せるだけ */
 async function events(r,big){
   const tk=token, live=()=>tk===token&&root&&root.isConnected; tapSkip(true);
-  if(r.w&&r.w.k!=='B') await wait(TIME[r.w.k==='J'?4:r.mult>=30?3:r.mult>=10?2:r.mult>=3?1:0]+(r.ev[0].e==='replay'?100:300)); if(!live()) return;
+  if(r.w&&r.w.k!=='B') await wait(TIME[r.w.k==='J'?4:r.mult>=30?3:r.mult>=10?2:r.mult>=3?1:0]+(r.ev[0].e==='replay'?100:300)); if(!live()) return; clearMarks();
   const reveal=()=>{ before=null; ui(); }; // 連チャンのランプは、演出が見せたところで変える
   for(const e of big){
     if(e.e==='koge'){ SE.boom(); shake(false); flash('#ff9e1b'); cut('t23','こげこげ延長！'); reveal(); await wait(1450); }
@@ -331,7 +331,7 @@ async function events(r,big){
 }
 const onTap=e=>{ if(!e.target.closest('.lever')&&state==='show'){ skip&&skip(); } };
 const tapSkip=on=>{ removeEventListener('pointerdown',onTap); if(on) addEventListener('pointerdown',onTap); };
-const clearMarks=()=>{ document.querySelectorAll('.m7ov').forEach(e=>e.remove()); };
+const clearMarks=()=>{ timers.forEach(clearTimeout); timers=[]; document.querySelectorAll('.m7ov,.m7jmb').forEach(e=>e.remove()); if(root){ q('.cab').classList.remove('hot'); q('.lever').classList.remove('down'); } }; // まだ出ていない当たりの文字も止める（すぐ押して進めたとき、次の文字に重なるため）
 const cut=(img,t)=>node('m7cut',`<img src="${IMG(img)}"><b>${t}</b>`,1450);
 // 「突入！」と「まだまだ」がたい焼きの顔といっしょに入れ替わり、だんだん遅くなって止まる（無印と同じ）
 async function roulette(title,icon,n,ok,ng,win){
