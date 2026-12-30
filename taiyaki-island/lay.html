@@ -5,42 +5,43 @@
 const q=new URLSearchParams(location.search), PH=+q.get('h')||664; document.body.style.setProperty('--ph',PH+'px');
 const NAME=['今','案1 横一列','案2 レバーを真ん中','案3 横長のレバー'];
 const CSS=`
-.m7 .bt1{display:flex;align-items:center;justify-content:center;gap:10px;height:48px}
-.m7.lay .bet button{width:52px;height:44px;border-radius:14px}
+.m7.lay .deck{height:0;overflow:hidden}
+.m7.lay>.cab{margin:auto 0 12px;padding-bottom:16px}
+.m7 .con{padding:0 7px;margin-top:12px}
+.m7.lay .bet button{width:48px;height:44px;border-radius:14px;font-size:0;background:#3a0612;box-shadow:0 4px 0 #1d0309}
 .m7.lay .bet button svg{width:22px;height:22px}
-.m7.lay .bet button{font-size:0}
-.m7.l1 .deck{display:block;padding:0 2px}
-.m7.l1 .deck .bet{height:50px;margin-bottom:10px}
-.m7.l1 .row{display:grid;grid-template-columns:92px 1fr 1fr 1fr;gap:8px;align-items:end}
-.m7.l1 .row .stop{height:92px}
-.m7.l1 .lever{width:92px;height:98px}.m7.l1 .lever .knob{width:72px;height:72px;margin-left:-36px}.m7.l1 .lever .slot{width:54px;margin-left:-27px}
-.m7.l2 .deck{display:grid;grid-template-columns:1fr 124px 1fr;gap:8px;align-items:center;padding:0 2px}
-.m7.l2 .bet{display:grid;grid-template-columns:52px 52px;gap:6px;justify-content:start}
-.m7.l2 .bet div{grid-column:1/3;grid-row:1;width:auto;display:flex;gap:6px;align-items:baseline;justify-content:center}
-.m7.l2 .lever{width:124px;height:104px}.m7.l2 .lever .knob{width:78px;height:78px;margin-left:-39px}.m7.l2 .lever .slot{width:58px;margin-left:-29px;border-radius:29px}
-.m7.l2 .deck .pt{justify-self:end;height:44px;border-radius:14px;background:#4a2a5a;color:#fff;box-shadow:0 4px 0 #1c0c26;font-size:14px}
-.m7.l3 .bet{justify-content:center;margin-top:10px}
-.m7.l3 .bet div{width:110px;display:flex;gap:8px;align-items:baseline;justify-content:center}
-.m7.l3 .deck{display:block;padding:0 2px}
-.m7.l3 .lever{width:100%;height:78px;display:block}
-.m7.l3 .lever .slot{left:0;right:0;top:12px;bottom:4px;width:auto;margin:0;border-radius:31px}
-.m7.l3 .lever .slot::after{left:18px;right:18px;top:25px;bottom:25px;width:auto;margin:0}
-.m7.l3 .lever .knob{width:74px;height:74px;margin-left:-37px;top:-2px}
-.m7.l3 .lever.down .knob{transform:translateY(10px)}`;
+.m7.lay .bet{justify-content:center;gap:8px}
+.m7.lay .bet div{width:auto;min-width:104px;display:flex;gap:8px;align-items:baseline;justify-content:center}
+.m7.l1 .row{display:grid;grid-template-columns:78px 1fr 1fr 1fr;gap:7px;align-items:end;margin-top:12px}
+.m7.l1 .row .stop{height:84px;font-size:17px;letter-spacing:0}
+.m7.l1 .lever{width:78px;height:92px}.m7.l1 .lever .knob{width:70px;height:70px;margin-left:-35px;top:-4px}.m7.l1 .lever .slot{width:52px;margin-left:-26px;border-radius:26px}
+.m7.l2 .con{display:grid;grid-template-columns:1fr 110px 1fr;gap:4px;align-items:end;margin-top:14px}
+.m7.l2 .bet{display:grid;grid-template-columns:50px 50px;gap:6px;justify-content:start}
+.m7.l2 .bet button{width:50px}
+.m7.l2 .bet div{grid-column:1/3;grid-row:1;min-width:0;gap:6px}
+.m7.l2 .lever{width:110px;height:100px}.m7.l2 .lever .knob{width:78px;height:78px;margin-left:-39px;top:-4px}.m7.l2 .lever .slot{width:58px;margin-left:-29px;border-radius:29px}
+.m7.l2 .con .pt{justify-self:end;height:44px;border-radius:14px;box-shadow:0 4px 0 #1d0309}
+.m7.l3 .lever{width:100%;height:72px;display:block;margin-top:12px}
+.m7.l3 .lever .slot{left:0;right:0;top:10px;bottom:2px;width:auto;margin:0;border-radius:30px}
+.m7.l3 .lever .slot::after{left:18px;right:18px;top:24px;bottom:24px;width:auto;margin:0}
+.m7.l3 .lever .knob{width:70px;height:70px;margin-left:-35px;top:-3px}
+.m7.l3 .stops{margin-top:12px}
+.m7.l3 .lever.down .knob{transform:translateY(8px)}`;
 const box=[...(q.get('v')||'123')].map(Number).map(v=>{ const d=document.createElement('div'); d.className='p'; d.innerHTML=`<h1>${NAME[v]}</h1><div class="b"><iframe src="index.html?m=L07&anko=9000"></iframe></div>`; document.body.appendChild(d); return {v,d,f:d.querySelector('iframe')}; });
 box.forEach(({v,d,f},n)=>f.addEventListener('load',()=>setTimeout(()=>{ const w=f.contentWindow, c=f.contentDocument, m=c.querySelector('.m7'), $=s=>m.querySelector(s);
   const s=c.createElement('style'); s.textContent=CSS; c.head.appendChild(s); if(v) m.classList.add('lay','l'+v);
   const deck=$('.deck'), bet=$('.bet'), lv=$('.lever'), stops=[...m.querySelectorAll('.stop')];
-  if(v===1){ const row=c.createElement('div'); row.className='row'; row.append(lv,...stops); $('.stops').remove(); deck.append(bet,row); }
-  if(v===2) deck.append(bet,lv,$('.pt'));
-  if(v===3) $('.stops').before(bet);
+  const el=x=>{ const e=c.createElement('div'); e.className=x; return e; }, sc=$('.screen'), st=$('.stops');
+  if(v===1){ const con=el('con'), row=el('row'); row.append(lv,...stops); st.remove(); con.append(bet,row); sc.after(con); }
+  if(v===2){ const con=el('con'); con.append(bet,lv,$('.pt')); st.after(con); }
+  if(v===3){ const a=el('con'), b=el('con'); a.append(bet); sc.after(a); b.append(lv); b.style.marginTop=0; st.after(b); }
   w.dispatchEvent(new w.Event('resize'));
   const G=()=>w.eval('TI.S.l7[TI.seat7()]');
   if(q.get('spin')) lv.dispatchEvent(new w.PointerEvent('pointerdown',{bubbles:true,cancelable:true}));
   setTimeout(()=>{ const C=e=>{ const r=e.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2,r]; }, L=C(lv), P=stops.map(C); if(v===3) L[0]=(P[0][0]+P[2][0])/2;
     const pt=[L,...P,L], len=pt.slice(1).map((p,i)=>Math.hypot(p[0]-pt[i][0],p[1]-pt[i][1])), sum=Math.round(len.reduce((a,b)=>a+b)); d.dataset.len=sum; document.title+=' '+v+':'+sum+'('+len.map(Math.round)+')';
-    if(!q.get('path')) return; const ln=pt.slice(1).map((p,i)=>{ const a=pt[i], k=26/len[i], x1=a[0]+(p[0]-a[0])*k, y1=a[1]+(p[1]-a[1])*k, x2=p[0]-(p[0]-a[0])*k*1.25, y2=p[1]-(p[1]-a[1])*k*1.25; const bow=v===1&&i===3?-1:v===0?0:0; return bow?`<path d="M${a[0]} ${a[1]+34} C${a[0]-40} ${a[1]+78} ${p[0]+40} ${p[1]+72} ${p[0]} ${p[1]+44}"/>`:`<path d="M${x1} ${y1}L${x2} ${y2}"/>`; }).join('');
+    if(!q.get('path')) return; const ln=pt.slice(1).map((p,i)=>{ const a=pt[i], k=26/len[i], x1=a[0]+(p[0]-a[0])*k, y1=a[1]+(p[1]-a[1])*k, x2=p[0]-(p[0]-a[0])*k*1.25, y2=p[1]-(p[1]-a[1])*k*1.25; const bow=v===1&&i===3?-1:v===0?0:0; return bow?`<path class="w" d="M${a[0]} ${a[1]-20} C${a[0]-20} ${a[1]-76} ${p[0]+30} ${p[1]-76} ${p[0]+4} ${p[1]-30}"/>`:`<path class="w" d="M${x1} ${y1}L${x2} ${y2}"/>`; }).join('');
     const no=[L,...P].map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="17"/><text x="${p[0]}" y="${p[1]+7}">${i+1}</text>`).join('');
-    d.querySelector('.b').insertAdjacentHTML('beforeend',`<svg><defs><marker id="a${v}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff" stroke="none"/></marker></defs><style>path{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;marker-end:url(#a${v});filter:drop-shadow(0 0 3px #000)}marker path{marker-end:none;filter:none}circle{fill:#fff;stroke:#000;stroke-width:2}text{font:800 20px sans-serif;text-anchor:middle;fill:#000}</style>${ln}${no}</svg>`); },q.get('spin')?700:200);
+    d.querySelector('.b').insertAdjacentHTML('beforeend',`<svg><defs><marker id="a${v}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff" stroke="none"/></marker></defs><style>path.w{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;marker-end:url(#a${v})}circle{fill:#fff;stroke:#000;stroke-width:2}text{font:800 20px sans-serif;text-anchor:middle;fill:#000}</style>${ln}${no}</svg>`); },q.get('spin')?700:200);
 },1200+n*250)));
 </script></body></html>
