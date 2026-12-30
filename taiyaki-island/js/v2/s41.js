@@ -1,9 +1,10 @@
-/* S41 夕なぎ釣り堀（2026-12-30 作り直し、森さん「案1」= 桟橋から奥へ投げる）
+/* S41 夕なぎ釣り堀（2026-12-30 作り直し、森さん「案1」= 桟橋から奥へ投げる。同日、森さん「この形に変える」で巻き方を作り直し）
    池を奥から見下ろす。遠い列ほど大きい数字のたい焼きが横に泳ぐ。
    「投げる」を長押しすると落ちる所が奥へのび、離すとそこへ餌が落ちる。いちばん近いたい焼きが寄ってきて必ず食いつく。
-   右下のリールを指で回して巻く。回すと針が上がり、回さないと下がる。針が緑の中の間だけ巻けて、外れるとたい焼きが沖へ戻る。
-   食いついた所より 8m 戻ると逃げる。針が右の端まで行くと糸が切れる。大きい数字ほど引きが強く針を揺らす。入れたあんこが多いほど緑が広い。
-   もらえるあんこは釣れたたい焼きの数字だけ（入れた額では変わらない）。数字のきまりは js/logic/v2.js の S41 */
+   右下のリールを指で回す（横や縦に滑らせても同じ）と、回した分だけ手前へ寄る。止めている間は動かない。
+   たい焼きはときどき震えて（前ぶれ）から暴れ、暴れている間は沖へ戻る。暴れている間に回すと糸が赤くなって傷み、続けると切れる。
+   食いついた所より 12m 戻ると逃げる。大きい数字ほど長く暴れる。泳ぎの揺れが大きいたい焼きほど元気で、暴れたときに強く戻る。
+   入れたあんこが多いほど糸が太く、傷みにくい。もらえるあんこは釣れたたい焼きの数字だけ。数字のきまりは js/logic/v2.js の S41 */
 (function(){
 const S=V2.S41, ID='S41';
 const KIND={50:{n:'アジ',img:'t00'},100:{n:'スズキ',img:'t29'},200:{n:'ヒラメ',img:'t13'},400:{n:'タイ',img:'t07'},800:{n:'ブリ',img:'t30'},2000:{n:'マグロ',img:'t03'}};
@@ -26,15 +27,23 @@ v2css('s41Css',`
 .s41 .mark{position:absolute;left:0;right:0;height:1px;background:#ffffff38;z-index:1}
 .s41 .mark span{position:absolute;right:6px;top:-15px;font-weight:800;font-size:10px;color:#ffffffb0}
 .s41 svg.pier{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.s41 svg.ln path[data-rod]{transition:stroke .15s}
 .s41 svg.ln{position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none}
 .s41 .tf{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);pointer-events:none}
+.s41 .tf i{display:block;width:100%;animation:s41sw var(--ws,1s) ease-in-out infinite alternate}
+@keyframes s41sw{from{transform:rotate(calc(var(--wg,4deg)*-1))}to{transform:rotate(var(--wg,4deg))}}
 .s41 .tf img{display:block;width:100%;filter:drop-shadow(0 3px 3px #0005)}
 .s41 .tf.r img{transform:scaleX(-1)}
 .s41 .tf b{margin-top:-4px;padding:0 8px;border:2px solid #ffffff60;border-radius:999px;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(11px,3.6cqw,15px);line-height:1.35;color:#fff;background:#12325fcc;white-space:nowrap}
 .s41 .tf.hook{z-index:3}
+.s41 .pond.fighting .tf:not(.hook){opacity:.5}
 .s41 .tf.hook b{background:#c8102e;border-color:#fff}
-.s41 .tf.hook.pull img{animation:s41p .2s ease-in-out infinite alternate}
-@keyframes s41p{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.s41 .tf.hook i{animation:s41c 1.2s ease-in-out infinite alternate}
+@keyframes s41c{from{transform:translateY(-3%) rotate(-3deg)}to{transform:translateY(3%) rotate(3deg)}}
+.s41 .tf.hook.warn i{animation:s41q .07s linear infinite alternate}
+@keyframes s41q{from{transform:translateX(-7%) rotate(-7deg)}to{transform:translateX(7%) rotate(7deg)}}
+.s41 .tf.hook.thrash i{animation:s41t .16s ease-in-out infinite alternate}
+@keyframes s41t{from{transform:translateX(-14%) rotate(-24deg)}to{transform:translateX(14%) rotate(24deg)}}
 .s41 .tag{position:absolute;z-index:5;transform:translate(0,-50%);padding:2px 9px;border-radius:999px;background:#12325f;color:#fff;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(11px,3.6cqw,15px);white-space:nowrap;pointer-events:none}
 .s41 .land{position:absolute;z-index:3;width:13cqw;height:4.2cqw;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;pointer-events:none}
 .s41 .bait{position:absolute;z-index:4;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;background:#e8a060;box-shadow:0 0 0 2px #6d0a1e;pointer-events:none;transition:left .45s ease-out,top .45s cubic-bezier(.3,-.6,.6,1)}
@@ -55,8 +64,7 @@ v2css('s41Css',`
 .s41 .ctl .go small{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:12px;margin-top:2px}
 .s41 .reel{position:relative;height:68px;touch-action:none;user-select:none;-webkit-user-select:none}
 .s41 .reel[hidden],.s41 .ctl .go[hidden]{display:none}
-.s41 .reel svg{position:absolute;left:50%;bottom:4px;width:150px;height:96px;transform:translateX(-50%);overflow:visible;pointer-events:none}
-.s41 .knob{position:absolute;left:50%;bottom:4px;width:60px;height:60px;margin-left:-30px;border-radius:50%;background:#5a3418;box-shadow:0 0 0 4px #ffb81c inset}
+.s41 .knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#5a3418;box-shadow:0 0 0 4px #ffb81c inset}
 .s41 .knob i{position:absolute;left:50%;top:50%;width:26px;height:4px;margin-top:-2px;background:#ffb81c;transform-origin:0 50%}
 .s41 .knob i::after{content:"";position:absolute;right:-9px;top:-7px;width:18px;height:18px;border-radius:50%;background:#ffe2a0}
 `);
@@ -64,49 +72,47 @@ const q=s=>st.querySelector(s);
 function say(t,hl){ const m=q('[data-say]'); if(!m) return; m.textContent=t; m.classList.toggle('hl',!!hl); }
 function pickKind(lane){ const k=S.LANES[lane].k; let x=Math.random()*k.reduce((a,c)=>a+c[1],0), i=0; while(x>=k[i][1]){ x-=k[i][1]; i++; } return k[i][0]; }
 // 列 lane に1匹。x を決めないときは、泳いでくる側の外に置く
-function spawn(lane,x){ const dir=lane%2?-1:1, pay=pickKind(lane), d=S.LANES[lane].d+(Math.random()-.5)*2;
+function spawn(lane,x){ const dir=lane%2?-1:1, pay=pickKind(lane), d=S.LANES[lane].d+(Math.random()-.5)*2, m=S.mOf();
   if(x==null){ const xs=fishes.filter(o=>o.lane===lane).map(o=>o.x); x=dir>0?Math.min(-14,...xs.map(v=>v-45)):Math.max(114,...xs.map(v=>v+45)); }
-  const e=h(`<div class="tf ${dir>0?'r':''}"><img src="${IMG(KIND[pay].img)}"><b>${pay}</b></div>`);
-  q('[data-p]').appendChild(e); const o={pay,e,lane,d,ld:d,x,v:dir*LSPD[lane],busy:false}; place(o); return o; }
+    // 元気なたい焼きほど泳ぎの揺れが大きく速い
+  const e=h(`<div class="tf ${dir>0?'r':''}" style="--wg:${(2+7*(m-S.M[0])/(S.M[1]-S.M[0])).toFixed(1)}deg;--ws:${(1.3/m).toFixed(2)}s"><i><img src="${IMG(KIND[pay].img)}"></i><b>${pay}</b></div>`);
+  q('[data-p]').appendChild(e); const o={pay,m,e,lane,d,ld:d,x,v:dir*LSPD[lane],busy:false}; place(o); return o; }
 function place(o){ o.e.style.left=o.x+'%'; o.e.style.top=yOf(o.d)+'%'; o.e.style.width=wOf(o.d,o.pay)+'%'; }
 function best(){ const v=rec(ID,'best'), e=q('[data-best]'); e.parentElement.hidden=!v; e.textContent=fmt(v); }
 function render(){
   st.innerHTML='';
   const m=h(`<div class="machine s41"></div>`);
   crs=creditCtl({id:ID,step:100,max:400,go:'投げる',onHow:how,onGo:onPress,
-    onDraw:v=>{ if(busy) return; say(v>0?'離した所に落ちる。遠いほど大きい数字':'あんこを入れてから投げる'); }});
+    onDraw:v=>{ if(busy) return; rodLine(Math.max(100,v)); say(v>0?'離した所に落ちる。遠いほど大きい数字':'あんこを入れてから投げる'); }});
   const marks=[10,20,30,40].map(d=>`<div class="mark" style="top:${yOf(d)}%"><span>${d}m</span></div>`).join('');
   const pond=h(`<div class="pond" data-p>
     <div class="hud"><span data-cr-slot></span><span class="best" hidden><small>さいこう</small><b data-best>0</b></span></div>
     ${marks}
     <svg class="pier" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="31,100 69,100 60,${PIER} 40,${PIER}" fill="#8a5a32"/>
       ${[89,92.5,96].map(y=>{ const t=(y-PIER)/(100-PIER), l=40-9*t, r=60+9*t; return `<line x1="${l}" y1="${y}" x2="${r}" y2="${y}" stroke="#5e3a1c" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`; }).join('')}</svg>
-    <svg class="ln" viewBox="0 0 100 100" preserveAspectRatio="none"><path data-ln d="" stroke="#fff" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke"/></svg>
+    <svg class="ln" viewBox="0 0 100 100" preserveAspectRatio="none"><path data-ln d="" stroke="#fff" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke"/><path data-rod d="" stroke="#fff" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>
     <div class="say" data-say></div>
   </div>`);
   pond.querySelector('[data-cr-slot]').replaceWith(crs.credit);
   m.append(pond,crs.ctl,crs.ctl2);
   // リール（巻いている間だけ、投げるボタンの場所に出す）
-  const reel=h(`<div class="reel" data-reel hidden>
-    <svg viewBox="-75 -84 150 96"><path d="M-66 0 A66 66 0 0 1 66 0" stroke="#3a1d4a" stroke-width="12" fill="none"/>
-      <path data-g d="" stroke="#7fe0a6" stroke-width="12" fill="none"/><line data-n x1="0" y1="0" x2="-60" y2="0" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/></svg>
-    <div class="knob" data-k><i role="button" aria-label="リールの取っ手"></i></div></div>`);
+  const reel=h(`<div class="reel" data-reel hidden><div class="knob" data-k><i role="button" aria-label="リールの取っ手"></i></div></div>`);
   crs.ctl.appendChild(reel);
   const go=crs.ctl.querySelector('[data-go]'); go.insertAdjacentHTML('beforeend','<small>長押しで遠くへ</small>');
   const up=()=>{ if(phase==='aim') release(); }; go.onpointerup=up; go.onpointercancel=up; go.onlostpointercapture=up;
   st.appendChild(m); best();
-  // 回した角度をためる（右回りだけ）。巻いている間の1こまごとに使う
-  let la=null; const ang=e=>{ const r=q('[data-k]').getBoundingClientRect(); return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2)); };
-  reel.onpointerdown=e=>{ e.preventDefault(); try{ reel.setPointerCapture(e.pointerId); }catch(_){} la=ang(e); };
-  reel.onpointermove=e=>{ if(la==null) return; const a=ang(e); let dA=a-la; if(dA>Math.PI) dA-=2*Math.PI; if(dA<-Math.PI) dA+=2*Math.PI; la=a; if(dA>0){ acc+=dA; rot+=dA; q('[data-k]').style.transform=`rotate(${rot}rad)`; } };
-  reel.onpointerup=reel.onpointercancel=()=>{ la=null; };
+  // 指を動かした道のりを、回した量としてためる。くるっと回しても、横や縦に滑らせても同じだけ巻ける（22pxで1ラジアン）
+  let lp=null;
+  reel.onpointerdown=e=>{ e.preventDefault(); try{ reel.setPointerCapture(e.pointerId); }catch(_){} lp=[e.clientX,e.clientY]; };
+  reel.onpointermove=e=>{ if(!lp) return; const dA=Math.hypot(e.clientX-lp[0],e.clientY-lp[1])/22; lp=[e.clientX,e.clientY]; if(dA>0&&dA<3){ acc+=dA; rot+=dA; q('[data-k]').style.transform=`rotate(${rot}rad)`; } };
+  reel.onpointerup=reel.onpointercancel=()=>{ lp=null; };
   fishes=[]; S.LANES.forEach((l,i)=>{ const x0=10+Math.random()*30; fishes.push(spawn(i,x0)); fishes.push(spawn(i,x0+50+Math.random()*10)); });
   crs.draw();
   cancelAnimationFrame(raf); lastT=0; idle();
 }
 function how(){ howTo('夕なぎ釣り堀',`<b>投げる</b>を長押しすると、落ちる所が奥へのびます。離した所に餌が落ち、いちばん近いたい焼きが必ず食いつきます。奥ほど大きい数字が泳いでいます。<br>
-  食いついたら、右下のリールを指で回して巻きます。回すと黄色の針が上がり、回さないと下がります。針が<b>緑の中</b>の間だけ巻けて、外れるとたい焼きが沖へ戻ります。戻りすぎると逃げられ、針が右の端まで行くと糸が切れます。<br>
-  大きい数字ほど引きが強く、針を揺らします。入れたあんこが多いほど緑が広くなります。釣れたら、書かれた数字の分のあんこが戻ります。`); }
+  食いついたら、右下のリールを指で回して巻きます（滑らせても巻けます）。回した分だけ手前へ寄ります。たい焼きが<b>震えたら手を止め</b>、暴れ終わったらまた回します。暴れている間に回すと糸が赤くなり、続けると切れます。暴れている間はたい焼きが沖へ戻り、戻りすぎると逃げられます。<br>
+  大きい数字ほど長く暴れます。泳ぎの揺れが大きいたい焼きは元気で、暴れたときに強く沖へ戻ります。入れたあんこが多いほど糸が太く、切れにくく戻されにくくなります。釣れたら、書かれた数字の分のあんこが戻ります。`); }
 let lastT=0;
 function idle(){ if(!st.isConnected) return; const now=clock(); const dt=lastT?Math.min(.05,(now-lastT)/1000):0; lastT=now;
   fishes.forEach(o=>{ if(o.busy) return;
@@ -117,6 +123,16 @@ function idle(){ if(!st.isConnected) return; const now=clock(); const dt=lastT?M
   // 泳ぎきったたい焼きは、反対側から新しいたい焼きと入れかえる
   fishes.forEach((o,i)=>{ if(!o.busy&&!o.goto&&(o.v>0?o.x>116:o.x<-16)){ o.e.remove(); fishes[i]=spawn(o.lane); } });
   raf=requestAnimationFrame(idle); }
+// 竿の先（右下）から出ている糸。太さは入れたあんこ、色は傷み（白→赤）。はりつめると真っすぐ
+const RODW=[1.4,2.2,3,3.8];
+function rodLine(bet,x,y,str=0,taut=false){ const p=q('[data-rod]'); if(!p) return; p.setAttribute('stroke-width',RODW[Math.max(0,Math.min(3,Math.round(bet/100)-1))]);
+  const c=Math.min(1,str/70); p.setAttribute('stroke',c<.02?'#fff':`rgb(255,${Math.round(255-215*c)},${Math.round(255-235*c)})`);
+  if(x==null){ p.setAttribute('d','M82 100 Q 80 93 73 91'); return; }
+  // 傷みが大きいと、糸がぎざぎざにふるえて今にも切れそうに見える
+  if(taut&&str>50){ const n=16, dx=x-82, dy=y-100, L=Math.hypot(dx,dy)||1, px=-dy/L, py=dx/L, amp=.3+1.4*(str-50)/50; let d='M82 100';
+    for(let i=1;i<n;i++){ const t=i/n, o=(i%2?1:-1)*amp*(.6+.4*Math.random()); d+=` L ${(82+dx*t+px*o).toFixed(2)} ${(100+dy*t+py*o).toFixed(2)}`; }
+    p.setAttribute('d',d+` L ${x} ${y}`); return; }
+  p.setAttribute('d',taut?`M82 100 L ${x} ${y}`:`M82 100 Q ${(82+x)/2+6} ${(100+y)/2+4} ${x} ${y}`); }
 function line(x1,y1,x2,y2,dash){ const p=q('[data-ln]'); p.setAttribute('d',x1==null?'':`M${x1} ${y1} Q ${(x1+x2)/2} ${Math.min(y1,y2)-6} ${x2} ${y2}`); p.setAttribute('stroke-dasharray',dash?'4 4':''); }
 // 長押しの間、落ちる所を奥へのばす（遅くする確認用の ?slow に関係なく、ほんとうの時間で）
 let aimT=0, aimD=S.MIND;
@@ -142,7 +158,7 @@ async function cast(dl){
   const bait=h(`<div class="bait" style="left:50%;top:${PIER}%"></div>`); pond.appendChild(bait); void bait.offsetWidth; bait.style.top=yl+'%';
   Snd.tone(600,.15,'triangle',.05,0,.4); say(Math.round(dl)+'mに投げた');
   await sleep(460); bait.remove();
-  const u=h(`<div class="uki" style="left:50%;top:${yl}%"></div>`); pond.appendChild(u); ring(50,yl); line(50,PIER,50,yl);
+  const u=h(`<div class="uki" style="left:50%;top:${yl}%"></div>`); pond.appendChild(u); ring(50,yl); rodLine(bet,50,yl);
   // 落ちた所にいちばん近いたい焼きが寄ってきて、必ず食いつく
   const near=o=>Math.hypot((o.x-50)*.35,o.d-dl);
   const tgt=fishes.filter(o=>!o.busy&&o.x>-6&&o.x<106).sort((a,b)=>near(a)-near(b))[0]||fishes.filter(o=>!o.busy).sort((a,b)=>near(a)-near(b))[0];
@@ -153,8 +169,9 @@ async function cast(dl){
   tgt.e.classList.add('hook'); Snd.tone(300,.12,'square',.07,0,.5); Snd.reach();
   const r=await fight(tgt,bet,dl);
   const ok=r==='ok';
-  line(); q('[data-reel]').hidden=true; crs.ctl.querySelector('[data-go]').hidden=false; q('[data-tag]')?.remove();
-  tgt.e.classList.remove('hook','pull');
+  if(r==='snap'){ const p=q('[data-rod]'); p.setAttribute('stroke','#ff3a3a'); await sleep(300); }
+  q('[data-reel]').hidden=true; crs.ctl.querySelector('[data-go]').hidden=false; q('[data-tag]')?.remove();
+  tgt.e.classList.remove('hook','warn','thrash');
   const i=fishes.indexOf(tgt);
   let pay=0;
   if(ok){ pay=tgt.pay; tgt.e.remove(); fishes[i]=spawn(tgt.lane);
@@ -165,33 +182,33 @@ async function cast(dl){
     Snd.win(); if(pay>=800) party(1500);
   } else { tgt.busy=false; Snd.lose(); }
   TI.finish(ID,bet,pay,{skill:ok,sec:Math.round((Date.now()-t0)/1000)});
-  phase='idle'; busy=false; crs.lock(false); crs.go('投げる'); q('.ctl .go small').hidden=false; best(); crs.draw();
+  phase='idle'; busy=false; crs.lock(false); crs.go('投げる'); q('.ctl .go small').hidden=false; best(); rodLine(100); crs.draw();
   if(ok) say(''); else say(r==='snap'?'糸が切れた':'逃げられた',true);
 }
 function ring(x,y){ const r=h(`<div class="ring" style="left:${x}%;top:${y}%"></div>`); q('[data-p]').appendChild(r); setTimeout(()=>r.remove(),900); }
-// 巻く。リールを回した角度 acc を1こまごとに使う
+// 巻く。リールを回した量 acc を1こまごとに使う
 function fight(o,bet,d0){
   return new Promise(res=>{
-    const z=S.zone(bet), pull=S.puller(o.pay);
-    let s={x:S.START,d:d0,d0,z,st:null}, el=0, last=clock(), lastTick=0; const ox=o.x; acc=0;
+    const pl=S.plan(o.pay);
+    let s={d:d0,d0,str:0,bet,pay:o.pay,m:o.m,st:null}, el=0, last=clock(), lastTick=0, lastK='calm', ringT=0; const ox=o.x; acc=0;
     crs.ctl.querySelector('[data-go]').hidden=true; const reel=q('[data-reel]'); reel.hidden=false;
-    // 緑の帯（針の目盛り 0〜100 を左から右の半円に）
-    const pt=(v,r)=>{ const a=Math.PI*(1-v/100); return [r*Math.cos(a),-r*Math.sin(a)]; };
-    { const [x1,y1]=pt(z[0],66), [x2,y2]=pt(z[1],66); reel.querySelector('[data-g]').setAttribute('d',`M${x1.toFixed(1)} ${y1.toFixed(1)} A66 66 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`); }
     const tag=h(`<div class="tag" data-tag></div>`); q('[data-p]').appendChild(tag);
-    o.e.classList.add('pull'); say('回して巻く。黄色の針を緑の中に',true);
+    say('回すと寄る。震えたら手を止める',true); q('[data-p]').classList.add('fighting');
     const step=()=>{
       if(!st.isConnected){ res('gone'); return; }
       const now=clock(), dt=Math.min(.05,(now-last)/1000); last=now; el+=dt;
-      const pw=pull(el), a=acc; acc=0;
-      s=S.step(s,a,dt,pw);
-      const [nx,ny]=pt(s.x,60); const n=reel.querySelector('[data-n]'); n.setAttribute('x2',nx.toFixed(1)); n.setAttribute('y2',ny.toFixed(1));
-      // たい焼きは距離のとおりに近づき、引くほうへ横に振れる
-      o.d=Math.max(.5,Math.min(S.MAXD+1,s.d)); o.x=Math.max(10,Math.min(90,ox+pw*.08)); place(o);
-      const y=yOf(o.d); line(82,100,o.x,y-1);
+      const seg=S.at(pl,el), k=seg.k, a=acc; acc=0;
+      s=S.step(s,a,dt,k);
+      if(k!==lastK){ o.e.classList.toggle('warn',k==='warn'); o.e.classList.toggle('thrash',k==='thrash'); if(k==='warn') Snd.tone(520,.05,'square',.03);
+        say(k==='thrash'?'暴れている。手を止める':'回すと寄る。震えたら手を止める',true); lastK=k; }
+      // 暴れている間は左右に振れ、しぶきの輪が出る
+      const sway=k==='thrash'?Math.sin(el*9)*6:0;
+      o.d=Math.max(.5,Math.min(S.MAXD+4,s.d)); o.x=Math.max(10,Math.min(90,ox+sway)); place(o);
+      const y=yOf(o.d); rodLine(bet,o.x,y-1,s.str,k==='thrash');
+      if(k==='thrash'&&el-ringT>.3){ ringT=el; ring(o.x,y+2); }
       tag.textContent='あと '+Math.ceil(s.d)+'m'; tag.style.left=`calc(${o.x}% + ${wOf(o.d,o.pay)/2}% - 4px)`; tag.style.top=(y-3)+'%';
-      if(el-lastTick>.2){ lastTick=el; Snd.tone(S.inZone(s.x,z)?660:330,.04,'square',.02); }
-      if(s.st){ o.e.classList.remove('pull'); res(s.st); return; }
+      if(a>0&&el-lastTick>.12){ lastTick=el; Snd.tone(k==='thrash'?240:620,.03,'square',.02); }
+      if(s.st){ q('[data-p]').classList.remove('fighting'); res(s.st); return; }
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);

@@ -26,33 +26,45 @@ const S11={PRICES:[50,100,150,200],TOL:[10,30,60,100],V:[4,5,6],DEC:2,DIST:18,NE
   pos(v,t,tb){ if(tb==null||t<=tb) return v*t; const dt=Math.min(t-tb,v/this.DEC); return v*tb+v*dt-this.DEC*dt*dt/2; },
 };
 
-/* S41 夕なぎ釣り堀（2026-12-30 案1「桟橋から奥へ投げる」）。桟橋から長押しで距離を決めて投げ、落ちた所にいちばん近いたい焼きが必ず食いつく。
-   遠い列ほど大きい数字が泳ぐ。釣れたらその数字の分のあんこが戻る（入れた額では変わらない）。
-   右下のリールを回すと針（糸の張り）が上がり、回さないと下がる。たい焼きの引きが針を揺らす（大きい数字ほど強い）。
-   針が緑の中のときだけ巻けて、外れている間はたい焼きが沖へ戻る。食いついた所より ESC m 戻ると逃げる。針が右の端まで行くと糸が切れる。
-   入れたあんこ（100〜400）が多いほど緑が広い。強さは回ごとに 0.2〜1.5倍で変わり、巻き始めると針の揺れで見える */
+/* S41 夕なぎ釣り堀（2026-12-30 案1「桟橋から奥へ投げる」、同日に巻き方を作り直し）。
+   桟橋から長押しで距離を決めて投げ、落ちた所にいちばん近いたい焼きが必ず食いつく。遠い列ほど大きい数字。
+   釣れたらその数字の分のあんこが戻る（入れた額では変わらない）。
+   リールを回した分だけたい焼きが手前へ寄る。止めている間は動かない。たい焼きはときどき前ぶれのあと暴れ、暴れている間は沖へ戻る。
+   暴れている間に回すと糸が傷み、100で切れる。傷みは落ち着いている間に戻る。食いついた所より ESC m 戻ると逃げる。
+   大きい数字ほど暴れる時間が長く、前ぶれが短く、強く戻る。たい焼きごとの元気さ（0.4〜1.6倍、泳ぎ方の揺れで見える）が戻る強さにかかる。
+   入れたあんこが多いほど糸が太く（画面の糸の太さで見える）、傷みにくく、戻されにくい */
 const S41={PAY:[250,500,1250],
   FISH:[50,100,200,400,800,2000],
   FISHN:[['アジ','t00'],['スズキ','t29'],['ヒラメ','t13'],['タイ','t07'],['ブリ','t30'],['マグロ','t03']],
   // 列（桟橋からの距離 m）と、その列を泳ぐ数字と出てくる重み
-  LANES:[{d:36,k:[[2000,1],[800,2]]},{d:27,k:[[400,2],[200,1]]},{d:17,k:[[200,1],[100,2]]},{d:8,k:[[100,1],[50,2]]}],
-  PULL:[8,14,27,36,56,88],   // 引きの強さ（針を1秒に動かす量のいちばん大きいところ、0〜100の目盛り）
-  ZONE:[6,8.5,12.5,15.5],    // 緑の半分の幅（100・200・300・400）
-  C:55, START:40, GRACE:1, TURN:6, DOWN:28, REEL:.9, BACK:4, ESC:8, MAXD:40, MIND:3, CAST:1.4,
-  zone(bet){ const w=this.ZONE[Math.max(0,Math.min(3,Math.round(bet/100)-1))]; return [this.C-w,this.C+w]; },
+  LANES:[{d:32,k:[[2000,1],[800,2]]},{d:25,k:[[400,2],[200,1]]},{d:18,k:[[200,1],[100,2]]},{d:11,k:[[100,1],[50,2]]}],
+  CALM:[[1.4,2.6],[1.3,2.4],[1.2,2.2],[1.1,2],[1,1.8],[.9,1.6]], // 落ち着いている秒（この間で回ごとに）
+  WARN:[.8,.72,.64,.58,.52,.46],   // 前ぶれの秒（回ごとに0.7〜1.3倍）
+  THRASH:[.6,.75,.9,1.05,1.2,1.35], // 暴れる秒（回ごとに0.7〜1.3倍）
+  RUN:[2,3.5,7.7,8.4,8.9,9.3],         // 暴れている間に沖へ戻る m/秒（元気さと糸の太さがかかる）
+  K:[30,32,34,36,38,40],           // 暴れている間に1ラジアン回したときの糸の傷み（糸の太さがかかる）
+  LINE:[1,.8,.68,.6],            // 糸の太さ（100・200・300・400）による、傷みと戻されの倍率
+  M:[.4,1.6],                      // 元気さの幅
+  HEAL:15, REEL:.45, ESC:12, MAXD:36, MIND:3, CAST:1.3,
+  ix(pay){ return Math.max(0,this.FISH.indexOf(pay)); },
+  line(bet){ return this.LINE[Math.max(0,Math.min(3,Math.round(bet/100)-1))]; },
   // 長押しした秒数で決まる、落ちる距離（m）
   castD(sec){ return Math.min(this.MAXD,this.MIND+(this.MAXD-this.MIND)*Math.max(0,sec)/this.CAST); },
-  // この回の引き。t 秒の時の、針を動かす量（1秒あたり、正で張る）を返す
-  puller(pay,rnd=Math.random){ const i=Math.max(0,this.FISH.indexOf(pay)), A=this.PULL[i]*(.2+1.3*rnd()), w1=1.4+rnd(), w2=3+1.4*rnd(), p1=rnd()*6.3, p2=rnd()*6.3;
-    return t=>A*(.65*Math.sin(w1*t+p1)+.35*Math.sin(w2*t+p2)+.25); },
-  // dt 秒すすめる。turn はその間にリールを回した角度（ラジアン、右回り）。s={x,d,d0,z,t}。st は 'snap' 'esc' 'ok' か null
-  // 食いついてから GRACE 秒は、指をリールへ動かす間なので沖へ戻らない
-  step(s,turn,dt,pull=0){ const a=Math.max(0,turn), t=(s.t||0)+dt;
-    const x=Math.max(0,Math.min(100,s.x+this.TURN*a-this.DOWN*dt+pull*dt));
-    let d=s.d; if(x>=s.z[0]&&x<=s.z[1]) d-=this.REEL*a; else if(t>this.GRACE) d+=this.BACK*dt; d=Math.max(0,d);
-    const st=x>=100?'snap':d>=s.d0+this.ESC?'esc':d<=0?'ok':null;
-    return {...s,x,d,t,st}; },
-  inZone(x,z){ return x>=z[0]&&x<=z[1]; },
+  mOf(rnd=Math.random){ return this.M[0]+(this.M[1]-this.M[0])*rnd(); },
+  // 暴れ方の予定。[{t0,t1,k}] k は 'calm'（落ち着いている）'warn'（前ぶれ）'thrash'（暴れる）。はじめは落ち着いている
+  plan(pay,rnd=Math.random){ const i=this.ix(pay), c=this.CALM[i]; const out=[]; let t=0;
+    while(t<300){ const a=c[0]+(c[1]-c[0])*rnd(); out.push({t0:t,t1:t+a,k:'calm'}); t+=a;
+      const w=this.WARN[i]*(.7+.6*rnd()); out.push({t0:t,t1:t+w,k:'warn'}); t+=w;
+      const b=this.THRASH[i]*(.7+.6*rnd()); out.push({t0:t,t1:t+b,k:'thrash'}); t+=b; }
+    return out; },
+  at(pl,t){ for(const p of pl) if(t<p.t1) return p; return pl[pl.length-1]; },
+  // dt 秒すすめる。turn はその間にリールを回した量（ラジアン）。s={d,d0,str,bet,pay,m}。ph は今の暴れ方。st は 'snap' 'esc' 'ok' か null
+  step(s,turn,dt,ph){ const a=Math.max(0,turn), i=this.ix(s.pay), ln=this.line(s.bet);
+    let d=s.d-this.REEL*a, str=s.str;
+    if(ph==='thrash'){ d+=this.RUN[i]*(s.m||1)*ln*dt; str+=this.K[i]*ln*a; } else str-=this.HEAL*dt;
+    str=Math.max(0,str); d=Math.max(0,d);
+    const st=str>=100?'snap':d>=s.d0+this.ESC?'esc':d<=0?'ok':null;
+    return {...s,d,str,st}; },
 };
 
 /* ===== スロット新作（第06章） L03 ===== */

@@ -9,13 +9,15 @@ eq(V.sPay(200,0,V.S41.PAY),250); eq(V.sPay(50,99,V.S41.PAY),1250);
 for(const v of V.S11.V){ eq(V.S11.err(v,V.S11.ideal(v)),0); }
 eq(V.S11.tol(50),10); eq(V.S11.tol(200),100); assert(V.S11.ok(-30,100)); assert(!V.S11.ok(31,100));
 eq(V.S11.err(4,3.5+0.025),10); // 初速4で25ミリ秒遅れると10cm行きすぎ
-// S41：回すと針が上がり、回さないと下がる。緑の中だけ巻ける、外れると沖へ戻る、右の端で切れる
-{ const S=V.S41, z=S.zone(100), s0={x:S.C,d:10,d0:10,z,t:5};
-  eq(S.step(s0,0,1).x,S.C-S.DOWN); assert(Math.abs(S.step(s0,1,0).x-(S.C+S.TURN))<1e-9);
-  assert(S.step(s0,1,0).d<10); assert(S.step({...s0,x:0},0,1).d>10); eq(S.step({...s0,x:99},2,0).st,'snap');
-  eq(S.step({...s0,x:0,d:17.9},0,1).st,'esc'); eq(S.step({...s0,d:.5},1,0).st,'ok'); eq(S.step(s0,-3,0).x,S.C); eq(S.step({...s0,x:0,t:0},0,.5).d,10); }
-{ const z1=V.S41.zone(100), z4=V.S41.zone(400); assert(z1[1]-z1[0]<z4[1]-z4[0]); assert(V.S41.inZone(55,z1)&&!V.S41.inZone(z4[1]+1,z4)); }
-assert(V.S41.PULL.every((v,i,a)=>!i||v>a[i-1])); assert(V.S41.castD(0)===V.S41.MIND&&V.S41.castD(9)===V.S41.MAXD);
+// S41：回した分だけ寄る。止めている間は動かない。暴れている間は沖へ戻り、回すと糸が傷んで100で切れる
+{ const S=V.S41, s0={d:10,d0:10,str:0,bet:100,pay:400,m:1};
+  assert(Math.abs(S.step(s0,1,0,'calm').d-(10-S.REEL))<1e-9); eq(S.step(s0,0,1,'calm').d,10); eq(S.step(s0,0,1,'warn').d,10);
+  assert(S.step(s0,0,1,'thrash').d>10); assert(S.step(s0,1,0,'thrash').str>0); eq(S.step(s0,1,0,'calm').str,0);
+  eq(S.step({...s0,str:99},1,0,'thrash').st,'snap'); eq(S.step({...s0,d:21.9},0,1,'thrash').st,'esc'); eq(S.step({...s0,d:.3},1,0,'calm').st,'ok');
+  assert(S.step(s0,1,0,'thrash').str>S.step({...s0,bet:400},1,0,'thrash').str); // 多く入れるほど糸が傷みにくい
+  const pl=S.plan(2000); eq(pl[0].k,'calm'); eq(S.at(pl,pl[1].t0+.01).k,'warn'); eq(S.at(pl,pl[2].t0+.01).k,'thrash'); }
+assert(V.S41.THRASH.every((v,i,a)=>!i||v>a[i-1])&&V.S41.RUN.every((v,i,a)=>!i||v>a[i-1])&&V.S41.WARN.every((v,i,a)=>!i||v<a[i-1]));
+assert(V.S41.castD(0)===V.S41.MIND&&V.S41.castD(9)===V.S41.MAXD);
 // 遠い列ほど大きい数字
 assert(V.S41.LANES.every((l,i,a)=>!i||(l.d<a[i-1].d&&Math.max(...l.k.map(k=>k[0]))<=Math.max(...a[i-1].k.map(k=>k[0])))));
 // L03：全設定で還元96%（リプレイ除く）
