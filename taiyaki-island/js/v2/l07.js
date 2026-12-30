@@ -9,7 +9,7 @@ const LINE_COL=['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b']; // 無印の
 const X='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const ARR=d=>`<svg viewBox="0 0 24 24"><path d="${d<0?'M12 5v14M6 13l6 6 6-6':'M12 19V5M6 11l6-6 6 6'}"/></svg>`;
 v2css('l07Css',`
-.m7{justify-content:flex-end;gap:0;--dg:"Dela Gothic One","M PLUS Rounded 1c"}
+.m7{justify-content:flex-end;gap:0;--lw:60px;--lg:8px;--lc:calc(var(--lw) + var(--lg));--kn:56px;--dg:"Dela Gothic One","M PLUS Rounded 1c"}
 .m7>.cab{flex:none;margin:auto 0 14px;padding:14px 10px 14px}
 .m7 .hd{display:flex;align-items:center;gap:6px;height:32px;margin-bottom:6px}
 .m7 .hd small{font-weight:800;font-size:12px;color:#ffd9c2;white-space:nowrap}
@@ -22,7 +22,8 @@ v2css('l07Css',`
 @keyframes m7pop{0%{transform:scale(.4)}60%{transform:scale(1.6)}100%{transform:scale(1)}}
 .m7 .fv{flex:1;min-width:0;text-align:center;font-family:var(--dg);font-size:20px;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #6d0a1e}
 .m7 .pt{flex:none;height:32px;padding:0 12px;border:none;border-radius:16px;background:#3a0612;color:#ffe9b0;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:13px}
-.m7 .screen{flex:none;padding:7px;overflow:visible}
+.m7 .main{flex:none;display:grid;grid-template-columns:minmax(0,1fr) var(--lw);gap:var(--lg)}
+.m7 .screen{display:block;padding:7px;overflow:visible}
 .m7 .reels,.m7 .rbg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .m7 .box3{position:relative}
 .m7 .rbg{position:absolute;inset:0;z-index:0}
@@ -33,7 +34,7 @@ v2css('l07Css',`
 .m7 .reel::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:10px;box-shadow:inset 0 14px 14px -8px rgba(60,20,0,.45),inset 0 -14px 14px -8px rgba(60,20,0,.45)}
 .m7 .strip{position:absolute;left:0;top:0;width:100%;will-change:transform}
 .m7 .cell{position:relative;height:var(--h);display:flex;align-items:center;justify-content:center;transition:opacity .15s}
-.m7 .cell img{width:88%;height:88%;object-fit:contain;pointer-events:none}
+.m7 .cell img{width:94%;height:92%;object-fit:contain;pointer-events:none}
 /* 頭・胴・しっぽは、横にそろったとき1匹に見えるように、となりのリール側へ寄せる */
 .m7 .cell.J img{width:100%;height:100%;object-position:right}
 .m7 .reel:nth-child(2) .cell.J img{object-fit:fill}.m7 .reel:nth-child(3) .cell.J img{object-position:left}
@@ -47,8 +48,8 @@ v2css('l07Css',`
 .m7 .cell.rg img{filter:drop-shadow(0 0 10px #ff2b2b) drop-shadow(0 0 4px #fff);animation:m7bob .4s infinite}
 .m7 svg.ln polyline{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14 8;animation:m7dash .5s linear infinite;filter:drop-shadow(0 0 4px #fff)}
 @keyframes m7dash{to{stroke-dashoffset:-22}}
-.m7 .rb{position:absolute;top:50%;z-index:6;pointer-events:none;transform:translate(-50%,-50%);font-family:var(--dg);font-size:42px;white-space:nowrap;color:#fff;opacity:0;-webkit-text-stroke:6px #c8102e;paint-order:stroke fill}
-.m7 .rb.j{color:var(--gold);-webkit-text-stroke-color:#6d0a1e;font-size:30px}
+.m7 .rb{position:absolute;top:50%;z-index:6;pointer-events:none;transform:translate(-50%,-50%);font-family:var(--dg);font-size:42px;line-height:1.1;text-align:center;white-space:nowrap;color:#fff;opacity:0;-webkit-text-stroke:6px #c8102e;paint-order:stroke fill}
+.m7 .rb.j{color:var(--gold);-webkit-text-stroke-color:#6d0a1e}
 .m7 .rb.on{animation:m7reach 1.2s ease-out forwards}
 @keyframes m7reach{0%{opacity:0;transform:translate(-50%,-50%) scale(3)}18%{opacity:1;transform:translate(-50%,-50%) scale(.9)}28%{transform:translate(-50%,-50%) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 .m7 .cab.rch{animation:m7rch .35s ease-in-out infinite alternate}
@@ -57,26 +58,30 @@ v2css('l07Css',`
 .m7 .cab.fvr{animation:m7fvr .5s ease-in-out infinite alternate}
 .m7 .cab.fvr .lamps img{animation:lamp .5s steps(1) infinite}
 @keyframes m7fvr{from{box-shadow:0 0 0 4px var(--gold),0 0 0 7px #8a4b0f,0 0 30px rgba(255,150,40,.6)}to{box-shadow:0 0 0 4px #fff,0 0 0 7px #ff2b8a,0 0 50px rgba(255,60,200,.9)}}
-.m7 .stops{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 7px;margin-top:10px}
-.m7 .stop{height:var(--sh,66px);border:none;border-radius:18px;font-family:var(--dg);font-size:19px;letter-spacing:1px;
+.m7 .stops{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px var(--lc) 0 0;padding:0 7px}
+.m7 .stop{height:var(--sh,66px);border:none;border-radius:18px;font-family:var(--dg);font-size:18px;letter-spacing:0;
   background:#4a1420;color:#a06a6a;box-shadow:0 6px 0 #24060c;touch-action:none}
 .m7 .stop.on{background:radial-gradient(circle at 50% 30%,#ffe58a,#ffb21a 60%,#e07a00);color:#6d0a1e;box-shadow:0 6px 0 #7a3b06}
 .m7 .stop.down{transform:translateY(5px);box-shadow:0 1px 0 #24060c}
-.m7 .deck{width:100%;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
-.m7 .bet{display:flex;align-items:center;gap:6px}
-.m7 .bet button{width:60px;height:56px;border:none;border-radius:16px;background:#4a2a5a;color:#fff;box-shadow:0 4px 0 #1c0c26;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-family:var(--dg);font-size:13px;line-height:1.1}
-.m7 .bet button svg{width:18px;height:18px;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.m7 .bet button:active{transform:translateY(3px);box-shadow:0 1px 0 #1c0c26}
+.m7 .bet{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px var(--lc) 0 0;padding-left:7px}
+.m7 .bet button{width:52px;height:44px;border:none;border-radius:14px;background:#3a0612;color:#ffe9b0;box-shadow:0 4px 0 #1d0309;display:flex;align-items:center;justify-content:center}
+.m7 .bet button svg{width:22px;height:22px;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.m7 .bet button:active{transform:translateY(3px);box-shadow:0 1px 0 #1d0309}
 .m7 .bet button:disabled{opacity:.35;pointer-events:none}
-.m7 .bet div{width:80px;text-align:center;line-height:1.1}
-.m7 .bet small{display:block;font-weight:800;font-size:12px;color:#e8c9b0}
-.m7 .bet b{font-family:var(--dg);font-weight:400;font-size:25px;color:var(--gold)}
-.m7 .lever{position:relative;flex:none;width:112px;height:92px;border:none;background:none;touch-action:none}
-.m7 .lever .slot{position:absolute;left:50%;top:6px;bottom:2px;width:46px;margin-left:-23px;border-radius:23px;background:linear-gradient(180deg,#8a4b0f,#5a2a08);box-shadow:inset 0 0 0 3px var(--gold)}
-.m7 .lever .slot::after{content:"";position:absolute;left:50%;top:14px;bottom:12px;width:12px;margin-left:-6px;border-radius:6px;background:#1a0608}
-.m7 .lever .knob{position:absolute;left:50%;top:0;width:62px;height:62px;margin-left:-31px;border-radius:50%;
-  background:radial-gradient(circle at 35% 28%,#ffc0b4 0 6%,#f0402e 34%,#b3121c 75%,#7a0812);box-shadow:0 5px 8px rgba(0,0,0,.55);transition:transform .26s cubic-bezier(.3,1.9,.5,1)}
-.m7 .lever.down .knob{transform:translateY(28px);transition:transform .05s ease-in}
+.m7 .bet div{width:118px;display:flex;align-items:baseline;justify-content:center;gap:6px}
+.m7 .bet small{font-weight:800;font-size:12px;color:#ffd9c2}
+.m7 .bet b{font-family:var(--dg);font-weight:400;font-size:25px;line-height:1;color:var(--gold)}
+/* レバー：リールの右どなり。たての溝を、赤い玉が下がる。--p は下げた量（0〜1） */
+.m7 .lever{--p:0;position:relative;width:100%;padding:0;border:none;background:none;touch-action:none}
+.m7 .lever .slot{position:absolute;inset:0;border-radius:16px;background:linear-gradient(180deg,#8a4b0f,#5a2a08);box-shadow:inset 0 0 0 3px var(--gold)}
+.m7 .lever .slot::after{content:"";position:absolute;left:50%;top:12%;bottom:12%;width:14px;margin-left:-7px;border-radius:7px;background:#1a0608}
+.m7 .lever .rod{position:absolute;left:50%;top:26%;height:24%;width:10px;margin-left:-5px;border-radius:5px;transform-origin:50% 100%;transform:scaleY(calc(1 - 2*var(--p)));background:linear-gradient(90deg,#8d8d95,#fff 45%,#77777f);transition:transform .26s cubic-bezier(.3,1.7,.5,1)}
+.m7 .lever .run{position:absolute;left:0;right:0;top:26%;height:48%;transform:translateY(calc(var(--p)*100%));pointer-events:none;transition:transform .26s cubic-bezier(.3,1.7,.5,1)}
+.m7 .lever .knob{position:absolute;left:50%;top:0;width:var(--kn);height:var(--kn);margin:calc(var(--kn)/-2) 0 0 calc(var(--kn)/-2);border-radius:50%;
+  background:radial-gradient(circle at 35% 28%,#ffc0b4 0 6%,#f0402e 34%,#b3121c 75%,#7a0812);box-shadow:0 5px 8px rgba(0,0,0,.55)}
+.m7 .lever.down{--p:1}
+.m7 .lever.down .rod,.m7 .lever.down .run{transition-duration:.07s;transition-timing-function:ease-in}
+.m7 .lever.hold .rod,.m7 .lever.hold .run{transition:none}
 .m7 .lever.off .knob{filter:brightness(.55) saturate(.7)}
 /* 当たりの文字・パカッ・帯・抽選（無印の見た目） */
 .m7fx{font-family:"Dela Gothic One","M PLUS Rounded 1c"}
@@ -138,7 +143,7 @@ v2css('l07Css',`
 .m7pay .r img{width:38px;height:38px;object-fit:contain}.m7pay .r i{display:flex}.m7pay .r i.j img+img{margin-left:-1px}.m7pay .r span{flex:1;font-weight:800;font-size:14px;color:#fff}
 .m7pay .r b{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-weight:400;color:var(--gold);font-size:18px;white-space:nowrap}
 .m7pay p{font-size:14px;line-height:1.6;color:#ffd9c2;margin-top:10px}
-@media (max-width:360px){.m7 .bet b{font-size:21px}.m7 .deck{gap:4px}.m7 .bet{gap:3px}.m7 .bet button{width:54px}.m7 .bet div{width:74px}.m7 .lever{width:80px}.m7 .hd small,.m7 .fvr .ch{display:none}.m7 .pt{padding:0 9px}}
+@media (max-width:360px){.m7{--lw:50px;--lg:6px;--kn:46px}.m7 .bet{gap:4px}.m7 .bet button{width:48px}.m7 .bet div{width:104px}.m7 .bet b{font-size:22px}.m7 .stop{font-size:15px}.m7 .hd small,.m7 .fvr .ch{display:none}.m7 .pt{padding:0 9px}}
 `);
 /* 音。無印の音と同じ作りの音を、島の音のしくみで鳴らす */
 function noise(d,vol,hp){ if(!Snd.on||!Snd.ctx) return; const c=Snd.ctx, t=c.currentTime, n=c.sampleRate*d|0;
@@ -188,27 +193,35 @@ function render(){
   st.innerHTML='';
   root=h(`<div class="machine m7">
     ${cabinet('',`<div class="hd"><small>連チャン</small><div class="ch">${`<img src="${IMG('t06')}" alt="">`.repeat(5)}</div><div class="fv"></div><button class="pt">配当表</button></div>
-      <div class="screen"><div class="box3"><div class="rbg"><i></i><i></i><i></i></div><svg class="ln"></svg><div class="reels">${[0,1,2].map(c=>`<div class="reel"><div class="strip">${cells(c)}</div></div>`).join('')}</div><div class="rb"></div></div></div>
-      <div class="stops">${[0,1,2].map(c=>`<button class="stop" data-c="${c}">STOP</button>`).join('')}</div>`)}
-    <div class="deck"><div class="bet"><button data-d="-1">${ARR(-1)}DOWN</button><div><small>BET</small><b data-b></b></div><button data-d="1">${ARR(1)}UP</button></div>
-      <button class="lever" aria-label="レバー"><span class="slot"></span><span class="knob"></span></button></div>
+      <div class="main"><div class="screen"><div class="box3"><div class="rbg"><i></i><i></i><i></i></div><svg class="ln"></svg><div class="reels">${[0,1,2].map(c=>`<div class="reel"><div class="strip">${cells(c)}</div></div>`).join('')}</div><div class="rb"></div></div></div>
+        <button class="lever" aria-label="レバー"><span class="slot"></span><span class="rod"></span><span class="run"><span class="knob"></span></span></button></div>
+      <div class="stops">${[0,1,2].map(c=>`<button class="stop" data-c="${c}">STOP</button>`).join('')}</div>
+      <div class="bet"><button data-d="-1" aria-label="BETを下げる">${ARR(-1)}</button><div><small>BET</small><b data-b></b></div><button data-d="1" aria-label="BETを上げる">${ARR(1)}</button></div>`)}
   </div>`);
   st.appendChild(root);
   reels=qa('.strip').map((el,c)=>({el,pos:TOPS()[c],mode:'stop'}));
-  q('.lever').addEventListener('pointerdown',e=>{ e.preventDefault(); pull(); });
+  leverPull(q('.lever'));
   qa('.stop').forEach((b,c)=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); press(c); }));
   qa('.bet button').forEach(b=>b.onclick=()=>changeBet(+b.dataset.d));
   q('.pt').onclick=()=>{ if(state==='spin') return; Snd.init(); Snd.click(); payTable(); };
 }
+/* レバーは、押して離しても、下へ引いても回る。引いている間は玉が指についてくる */
+function leverPull(lv){
+  let y0=null, done=false; const set=v=>v==null?lv.style.removeProperty('--p'):lv.style.setProperty('--p',v);
+  lv.addEventListener('pointerdown',e=>{ e.preventDefault(); if(y0!=null) return; Snd.init(); y0=e.clientY; done=false; try{ lv.setPointerCapture(e.pointerId); }catch(_){} lv.classList.add('hold'); set(.15); });
+  lv.addEventListener('pointermove',e=>{ if(y0==null) return; const d=e.clientY-y0; set(Math.max(.15,Math.min(1,.15+d/(lv.clientHeight*.48)))); if(!done&&d>=24){ done=true; pull(); } });
+  lv.addEventListener('pointerup',()=>{ if(y0==null) return; y0=null; lv.classList.remove('hold'); set(null); if(!done) pull(); });
+  lv.addEventListener('pointercancel',()=>{ y0=null; lv.classList.remove('hold'); set(null); });
+}
 /* コマの高さを画面に合わせる。整数にして、止まったときに絵がずれないようにする */
 function layout(){
   if(!root||!root.isConnected) return;
-  const w=q('.reel').clientWidth, full=Math.floor(w*.9); if(!w) return;
-  root.style.setProperty('--sh','66px'); root.style.setProperty('--h',full+'px');
-  const lampRoom=14, used=q('.cab').offsetHeight+14+lampRoom+q('.deck').offsetHeight, room=root.clientHeight-used;
+  const w=q('.reel').clientWidth, full=w; if(!w) return;
+  root.style.setProperty('--sh','68px'); root.style.setProperty('--h',full+'px');
+  const lampRoom=14, used=q('.cab').offsetHeight+14+lampRoom, room=root.clientHeight-used;
   H=Math.max(44,Math.min(full,full+Math.floor(room/3))); root.style.setProperty('--h',H+'px');
-  if(room>0) root.style.setProperty('--sh',Math.min(92,66+Math.floor(room*.5))+'px');
-  else if(H<70){ root.style.setProperty('--sh','56px'); H+=3; root.style.setProperty('--h',H+'px'); } // 背の低い画面はリールを優先
+  if(room>0) root.style.setProperty('--sh',Math.min(100,68+Math.floor(room*.4))+'px');
+  else if(H<62){ root.style.setProperty('--sh','56px'); H+=3; root.style.setProperty('--h',H+'px'); } // 背の低い画面はリールを優先
   draw();
 }
 const draw=()=>reels.forEach(r=>{ r.el.style.transform=`translate3d(0,${-M.mod(r.pos)*H}px,0)`; });
@@ -275,8 +288,8 @@ function landed(c){
 function showReach(list){
   if(!list.length||reaching) return; const j=list[0].k==='J'; reaching=list; q('.cab').classList.add('rch');
   list.forEach(x=>M.LINES[x.i].forEach((r,c)=>{ if(tops[c]!=null) mark(c,r,'rg'); }));
-  const on=[0,1,2].filter(c=>tops[c]!=null), w=q('.reel').clientWidth+6, rb=q('.rb'); rb.textContent=j?'ジャンボリーチ！':'リーチ！'; rb.className='rb'+(j?' j':'');
-  rb.style.left=(on[1]-on[0]===1?(on[0]+1)*w-3:on[0]*w+w/2)+'px'; if(on[1]-on[0]===2) rb.style.fontSize='24px'; else rb.style.fontSize=''; void rb.offsetWidth; rb.classList.add('on');
+  const on=[0,1,2].filter(c=>tops[c]!=null), w=q('.reel').clientWidth+6, rb=q('.rb'), side=on[1]-on[0]===1, fit=(side?w*2:w)-14; rb.innerHTML=j?(side?'ジャンボリーチ！':'ジャンボ<br>リーチ！'):'リーチ！'; rb.className='rb'+(j?' j':'');
+  rb.style.left=(on[1]-on[0]===1?(on[0]+1)*w-3:on[0]*w+w/2)+'px'; rb.style.fontSize=Math.min(42,Math.floor(fit/(j&&side?7.6:3.8)))+'px'; void rb.offsetWidth; rb.classList.add('on');
   SE.reach(j); flash(j?'#ffd23f':'#ff4040'); clearInterval(hb); hb=setInterval(()=>SE.heart(),520);
 }
 function endReach(){ clearInterval(hb); hb=0; if(!root) return; q('.cab').classList.remove('rch'); q('.rb').className='rb'; qa('.rg').forEach(e=>e.classList.remove('rg')); }
@@ -292,7 +305,7 @@ function settle(){
 function clearWin(){ timers.forEach(clearTimeout); timers=[]; token++; skip=null; document.querySelectorAll('.m7fx').forEach(e=>e.remove()); FX.parts.length=0; // 飛んでいるたい焼きが次のリールを隠さないように消す
   if(!root) return; endReach(); qa('.stop').forEach(b=>b.classList.remove('down')); q('.lever').classList.remove('down');
   q('.reels').classList.remove('dimmed'); q('.ln').innerHTML=''; q('.cab').classList.remove('hot'); qa('.hit').forEach(e=>e.classList.remove('hit')); }
-const over=html=>{ const b=q('.reels').getBoundingClientRect(), e=node('m7ov',html); Object.assign(e.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'}); return e; };
+const over=html=>{ const b=q('.reels').getBoundingClientRect(), w=q('.cab').getBoundingClientRect(), e=node('m7ov',html); Object.assign(e.style,{left:w.left+'px',top:b.top+'px',width:w.width+'px',height:b.height+'px'}); return e; };
 const fade=(e,ms)=>{ later(()=>e.classList.add('out'),ms); later(()=>e.remove(),ms+320); };
 /* 当たり：線はたい焼きの後ろ（背景の上）に引き、そろった絵を光らせ、ほかの絵は薄くする。次のレバーでいつでも切り上げられる */
 const TIME=[1100,1400,2300,3000,3600];
