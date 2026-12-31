@@ -32,7 +32,7 @@ function S11View(c,W,H,s,o){ // o={half:[m,m,m], img(名前)→絵, now(秒), re
     if(a>NEAR) poly([[X(-7.5,a),Y(a,0)],[X(PX,a),Y(a,0)],[X(PX,a),Y(a,1)],[X(-7.5,a),Y(a,1)]],'#a8926a',O,lw); }
   /* 遠いものから順に立てる */
   const things=[], add=(p,f,near=.6)=>{ const z=z0(p); if(z>NEAR*near&&z<130) things.push([z,f]); };
-  for(let k=Math.floor(s.x/13),i=0;i<9;i++,k++) add(k*13+5,z=>{ if(z>48) return; const x=X(3.3,z), t=Y(z,6.2), w=Math.max(1.5,26/z); c.strokeStyle='#5f6773'; c.lineWidth=w; c.beginPath(); c.moveTo(x,Y(z)); c.lineTo(x,t); c.moveTo(x,t+4*w/3); c.lineTo(X(-.2,z),t+4*w/3); c.stroke(); });
+  for(let k=Math.floor(s.x/13),i=0;i<9;i++,k++) add(k*13+9,z=>{ if(z>48) return; const x=X(3.3,z), t=Y(z,6.2), w=Math.max(1.5,26/z); c.strokeStyle='#5f6773'; c.lineWidth=w; c.beginPath(); c.moveTo(x,Y(z)); c.lineTo(x,t); c.moveTo(x,t+4*w/3); c.lineTo(X(-.2,z),t+4*w/3); c.stroke(); });
   for(let k=Math.floor(s.x/7),i=0;i<13;i++,k++){ const r=((k*7919)%97+97)%97/97, p=k*7+2, L=k%2===0&&(p<P0-3||p>P1+3), x=L?-(4.6+r*3):5.4+r*4.5; if(k%2===0&&!L) continue;
     add(p,z=>{ const u=kx/z*(.9+r*.35), cx=X(x,z), y=Y(z); c.fillStyle='#6b4a35'; c.fillRect(cx-u*.1,y-u*.8,u*.2,u*.8); c.beginPath(); c.arc(cx,y-u*1.35,u*.78,0,7); c.fillStyle='#5a9a48'; c.fill(); c.strokeStyle=O; c.lineWidth=Math.max(1,Math.min(3,22/z)); c.stroke(); }); }
   // 屋根と柱（ホームの奥側に寄せて、客と枠を隠さない）
