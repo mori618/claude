@@ -1,0 +1,68 @@
+/* S11 ぴたり駅長の画面（運転席から見た線路・ホームと、運転台）。canvas に1コマ描くだけで、きまりは js/logic/s11.js。
+   DOM を使わないので、node の canvas でも同じ絵が描ける。
+   ZM=窓の赤い線が指す所（運転席から何m先か）。止まる位置がいつも窓の中に見えるように、足元より先に置いてある */
+(function(root){
+const O='#2b1a10', CREAM='#fff1d2', RED='#d8392f', MARK='#c8102e', GRN='#39c07a', GRND='#0f5a34', ZM=3, EYE=2.5;
+const DG='"Dela Gothic One"';
+function S11View(c,W,H,s,o){ // o={half:[m,m,m], img(名前)→絵, now(秒), res(結果), aim(枠の印を出すか)}
+  const desk=Math.round(Math.max(98,Math.min(150,H*.29))), wx=8, wy=6, ww=W-16, wh=H-desk-wy, VX=W/2, VY=Math.round(wy+wh*.36), my=Math.round(wy+wh-Math.max(26,wh*.14)), kx=W*.8, ky=(my-VY)*ZM/EYE;
+  const X=(x,z)=>VX+x*kx/z, Y=(z,h=0)=>VY+(EYE-h)*ky/z, NEAR=(EYE*ky)/(wy+wh+40-VY), z0=p=>p-s.x+ZM; // 線路の p の所は、運転席から z0(p) 先
+  const poly=(p,f,st,w=2.5)=>{ c.beginPath(); p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.closePath(); if(f){ c.fillStyle=f; c.fill(); } if(st){ c.strokeStyle=st; c.lineWidth=w; c.stroke(); } };
+  const rr=(x,y,w,h,r,f,st,lw=3)=>{ c.beginPath(); c.roundRect(x,y,w,h,r); if(f){ c.fillStyle=f; c.fill(); } if(st){ c.strokeStyle=st; c.lineWidth=lw; c.stroke(); } };
+  const flat=(x0,x1,za,zb,h,f,st,w)=>{ za=Math.max(za,NEAR); if(zb<=za) return; poly([[X(x0,za),Y(za,h)],[X(x1,za),Y(za,h)],[X(x1,zb),Y(zb,h)],[X(x0,zb),Y(zb,h)]],f,st,w); };
+  const side=(x,za,zb,h0,h1,f,st,w)=>{ za=Math.max(za,NEAR); if(zb<=za) return; poly([[X(x,za),Y(za,h0)],[X(x,zb),Y(zb,h0)],[X(x,zb),Y(zb,h1)],[X(x,za),Y(za,h1)]],f,st,w); };
+  const text=(t,x,y,z,f,al='center',st,lw=4)=>{ c.font=`${z}px ${DG}`; c.textAlign=al; c.textBaseline='middle'; if(st){ c.strokeStyle=st; c.lineWidth=lw; c.strokeText(t,x,y); } c.fillStyle=f; c.fillText(t,x,y); };
+  c.lineJoin='round'; c.lineCap='round';
+  c.fillStyle='#3b4657'; c.fillRect(0,0,W,H);
+  /* 窓の外 */
+  c.save(); c.beginPath(); c.roundRect(wx,wy,ww,wh,12); c.clip();
+  let g=c.createLinearGradient(0,wy,0,VY); g.addColorStop(0,'#7cc8ec'); g.addColorStop(1,'#d9f1f7'); c.fillStyle=g; c.fillRect(0,0,W,VY+2);
+  c.fillStyle='#8cc56b'; c.beginPath(); c.moveTo(0,VY+2); const hh=wh*.11; for(const [a,b,k] of [[0,.4,.9],[.38,.82,1.1],[.78,1.15,.75]]){ c.lineTo(a*W,VY+2-hh*.15); c.quadraticCurveTo((a+b)/2*W,VY-hh*2*k,b*W,VY+2-hh*.15); } c.lineTo(W,VY+2); c.fill();
+  c.fillStyle='#7fb35f'; c.fillRect(0,VY,W,H);
+  // 畑のしま。流れて速さが見える
+  c.fillStyle='#77aa58'; for(let p=Math.floor((s.x)/8)*8,i=0;i<16;i++,p+=8){ const a=Math.max(NEAR,z0(p)), b=z0(p+4); if(b>a) c.fillRect(0,Y(b),W,Y(a)-Y(b)); }
+  flat(-1.75,1.75,NEAR,400,0,'#b9a68a');
+  for(let k=Math.floor(s.x/.75)-4,i=0;i<72;i++,k++){ const a=z0(k*.75); if(a+.26>NEAR) flat(-1.15,1.15,a,a+.26,0,'#7a5232'); }
+  const rail=(a,b,h)=>{ for(const x of [-.72,.72]) flat(x-.055,x+.055,a,b,h,'#5c5f6e'); }; rail(NEAR,400,0);
+  s.at.forEach((p,i)=>{ const a=z0(p-o.half[i]), b=z0(p+o.half[i]); if(b<=NEAR) return; const lw=Math.max(1.2,Math.min(3.5,24/a)); flat(-1.45,1.45,a,b,0,GRN,GRND,lw); });
+  /* ホーム */
+  const P0=s.at[0]-13, P1=s.end, a=z0(P0), b=z0(P1), PX=-1.85;
+  if(b>NEAR){ const lw=Math.max(1,Math.min(3,30/Math.max(a,NEAR)));
+    side(PX,a,b,0,1,'#c9b48d',O,lw); flat(-7.5,PX,a,b,1,'#e9dcc3',O,lw); flat(PX-.55,PX-.28,a,b,1,'#ffd23f');
+    if(a>NEAR) poly([[X(-7.5,a),Y(a,0)],[X(PX,a),Y(a,0)],[X(PX,a),Y(a,1)],[X(-7.5,a),Y(a,1)]],'#a8926a',O,lw); }
+  /* 遠いものから順に立てる */
+  const things=[], add=(p,f,near=.6)=>{ const z=z0(p); if(z>NEAR*near&&z<130) things.push([z,f]); };
+  for(let k=Math.floor(s.x/13),i=0;i<9;i++,k++) add(k*13+5,z=>{ if(z>48) return; const x=X(3.3,z), t=Y(z,6.2), w=Math.max(1.5,26/z); c.strokeStyle='#5f6773'; c.lineWidth=w; c.beginPath(); c.moveTo(x,Y(z)); c.lineTo(x,t); c.moveTo(x,t+4*w/3); c.lineTo(X(-.2,z),t+4*w/3); c.stroke(); });
+  for(let k=Math.floor(s.x/7),i=0;i<13;i++,k++){ const r=((k*7919)%97+97)%97/97, p=k*7+2, L=k%2===0&&(p<P0-3||p>P1+3), x=L?-(4.6+r*3):5.4+r*4.5; if(k%2===0&&!L) continue;
+    add(p,z=>{ const u=kx/z*(.9+r*.35), cx=X(x,z), y=Y(z); c.fillStyle='#6b4a35'; c.fillRect(cx-u*.1,y-u*.8,u*.2,u*.8); c.beginPath(); c.arc(cx,y-u*1.35,u*.78,0,7); c.fillStyle='#5a9a48'; c.fill(); c.strokeStyle=O; c.lineWidth=Math.max(1,Math.min(3,22/z)); c.stroke(); }); }
+  // 屋根と柱（ホームの奥側に寄せて、客と枠を隠さない）
+  const R0=P0+3, R1=P1-2, roof=()=>{ const ra=z0(R0), rb=z0(R1); if(rb<NEAR*1.5) return; const za=Math.max(ra,NEAR*1.5), lw=Math.max(1,Math.min(3,30/za)); poly([[X(-8.5,za),Y(za,4.3)],[X(-3,za),Y(za,4.3)],[X(-3,rb),Y(rb,4.3)],[X(-8.5,rb),Y(rb,4.3)]],'#5b3a22',O,lw); poly([[X(-3,za),Y(za,4.3)],[X(-3,rb),Y(rb,4.3)],[X(-3,rb),Y(rb,4.85)],[X(-3,za),Y(za,4.85)]],RED,O,lw); };
+  things.push([Math.max(z0(R1)+.01,NEAR),roof]);
+  for(let p=R0+2;p<R1;p+=6.5) add(p,z=>{ const x=X(-4.6,z); c.strokeStyle='#5b3a22'; c.lineWidth=Math.max(1.5,52/z); c.beginPath(); c.moveTo(x,Y(z,1)); c.lineTo(x,Y(z,4.3)); c.stroke(); },1.4);
+  // 枠ごとに待っているたい焼き。止まれたら跳ねる
+  const FACE=[['t29','t29'],['t07','t08'],['t00','t04']], r=o.res;
+  s.at.forEach((p,i)=>add(p+4.6,z=>{ const ok=r&&r.k===i, sad=r&&!r.past&&r.k<0&&r.near===i, im=o.img(sad?'t05':FACE[i][ok?1:0]); if(!im) return; const w=1.75*kx/z, h=w*im.height/im.width, up=ok?Math.abs(Math.sin(o.now*7))*h*.3:0, x=X(-3,z)-w/2, y=Y(z,1)-h*.93-up;
+    c.save(); c.translate(x+w,y); c.scale(-1,1); c.drawImage(im,0,0,w,h); c.restore(); },1.2));
+  things.sort((p,q)=>q[0]-p[0]).forEach(t=>t[1](t[0]));
+  // 数字の札。遠いほど高く、重なるときは上へ逃がす
+  const NUM=o.num; let last=null; s.at.forEach((p,i)=>{ const z=z0(p); if(z<NEAR*1.1) return; const q=Math.max(14,Math.min(34,150/z)), x=X(2.25,z), w=q*NUM[i].toString().length*.74+q*1; let y=Y(z,3+i*.7); if(last&&x+w/2>last.x-last.w/2-3) y=Math.min(y,last.y-last.h/2-q*.75-3); y=Math.max(y,wy+16);
+    c.strokeStyle=O; c.lineWidth=Math.max(1.5,Math.min(6,36/z)); c.beginPath(); c.moveTo(x,Y(z)); c.lineTo(x,y); c.stroke(); last={x,y,w,h:q*1.5}; things[i]=last; last.q=q; last.t=NUM[i]; last.on=r&&r.k===i; last.s=1; });
+  for(let i=2;i>=0;i--){ const l=things[i]; if(!l||!l.s) continue; rr(l.x-l.w/2,l.y-l.h/2,l.w,l.h,l.h/2,l.on?GRND:MARK,'#fff',2); text(l.t,l.x,l.y+l.q*.04,l.q,'#fff'); }
+  // 窓の赤い線。ここが枠に入った所で止める
+  const bx=X(1.45,ZM)-VX; c.strokeStyle=MARK; c.lineWidth=2.5; c.beginPath(); c.moveTo(VX-bx,my); c.lineTo(VX+bx,my); c.stroke();
+  for(const k of [-1,1]) poly([[VX+k*bx,my],[VX+k*(bx+19),my-12],[VX+k*(bx+19),my+12]],MARK,'#fff',2);
+  c.restore(); c.beginPath(); c.roundRect(wx,wy,ww,wh,12); c.strokeStyle=O; c.lineWidth=4; c.stroke();
+  /* 運転台 */
+  const dy=wy+wh+8; c.beginPath(); c.moveTo(-4,dy+7); c.quadraticCurveTo(W/2,dy-7,W+4,dy+7); c.lineTo(W+4,H+6); c.lineTo(-4,H+6); c.closePath(); c.fillStyle='#4c586b'; c.fill(); c.strokeStyle=O; c.lineWidth=3.5; c.stroke();
+  const dh=H-dy, R=Math.min(50,dh*.43), cx=16+R, cy=dy+dh*.53; c.beginPath(); c.arc(cx,cy,R,0,7); c.fillStyle='#fff8ea'; c.fill(); c.lineWidth=3.5; c.stroke();
+  const an=k=>(150+k*240)*Math.PI/180; for(let i=0;i<=8;i++){ const t=an(i/8); c.lineWidth=2; c.beginPath(); c.moveTo(cx+Math.cos(t)*(R-5),cy+Math.sin(t)*(R-5)); c.lineTo(cx+Math.cos(t)*(R-11),cy+Math.sin(t)*(R-11)); c.stroke(); }
+  const km=s.v*3.6, t=an(Math.min(1,km/80)); c.strokeStyle=MARK; c.lineWidth=4.5; c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.cos(t)*(R-13),cy+Math.sin(t)*(R-13)); c.stroke(); c.beginPath(); c.arc(cx,cy,5,0,7); c.fillStyle=O; c.fill(); text(Math.round(km),cx,cy+R*.62,R*.32,O);
+  // 路線の帯。緑の長さは、入れたあんこで広がる枠の長さ
+  const L=cx+R+22, RR=W-20, wL=RR-L, ly=dy+dh*.6, bar=7, at=p=>{ const A=[[0,0],[s.at[0],.2],[s.at[2],.9],[s.end,1]]; let v=1; for(let i=1;i<4;i++) if(p<=A[i][0]){ v=A[i-1][1]+(A[i][1]-A[i-1][1])*(p-A[i-1][0])/(A[i][0]-A[i-1][0]); break; } return L+wL*Math.max(0,Math.min(1,v)); };
+  rr(L-4,ly-bar,wL+8,bar*2,bar,'#262e3b');
+  s.at.forEach((p,i)=>{ const x=at(p), w=Math.max(1.6,o.half[i]*100*.165); rr(x-w,ly-bar-2,w*2,bar*2+4,Math.min(4,w),r&&r.k===i?'#ffd23f':GRN,O,1.5); const nx=Math.min(x,W-26); text(NUM[i],nx,ly+bar+13,15,'#fff'); });
+  const im=o.img('t03'), px=at(s.x); poly([[px-6,ly-bar-9],[px+6,ly-bar-9],[px,ly-bar-1]],MARK); if(im){ const w=Math.min(44,dh*.42), h=w*im.height/im.width; c.save(); c.translate(px+w/2,ly-bar-8-h*.92); c.scale(-1,1); c.drawImage(im,0,0,w,h); c.restore(); }
+}
+S11View.ZM=ZM;
+if(typeof module!=='undefined') module.exports=S11View; else root.S11View=S11View;
+})(this);
