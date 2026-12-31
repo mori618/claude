@@ -66,6 +66,7 @@ function loop(){ if(!st||!st.isConnected) return; const now=clock(), dt=last?Mat
     const j=Math.floor(g.x/6); if(j>clack){ clack=j; Snd.tone(150,.05,'triangle',.07); Snd.tone(130,.05,'triangle',.06,Math.min(.16,1.1/Math.max(4,g.v))); } // つなぎ目の音。おそくなるほど間があく
     if(hold&&g.v>.4&&g.t>squeal){ squeal=g.t+.09; Snd.tone(1500+g.v*70,.1,'triangle',.006+g.v*.0007); }
     if(g.over) end(); }
+  else if(ended&&g&&res&&res.past&&g.v>0){ g.v=Math.max(0,g.v-7*dt); g.x+=g.v*dt; } // 通りこしたあとは、駅の先まで走って止まる（答えはもう決まっている）
   if(W>0&&H>0){ const c=q('canvas').getContext('2d'); if(c) S11View(c,W,H,g,{half:half(),num:S.NUM,img,now:now/1000,res}); }
   raf=requestAnimationFrame(loop); }
 function end(){
@@ -75,7 +76,7 @@ function end(){
   busy=false; ended=true; q('[data-brk]').classList.remove('dn'); ui(); best(); crs.lock(false);
   if(pay){ if(res.k===2) Snd.big(); else Snd.win(); } else Snd.lose();
   setTimeout(()=>{ if(st!==me||g!==run||!ended) return; const cm=Math.abs(res.cm);
-    q('.view').appendChild(h(`<div class="card11"><b>${fmt(pay)}</b><small>${res.past?'ホームを通りこした':pay?(cm?`まん中から ${cm}cm`:'まん中ぴったり'):`${S.NUM[res.near]}の枠まで あと${dist(res.out)}`}</small>${nb?'<em>さいこう更新</em>':''}</div>`)); },350);
+    q('.view').appendChild(h(`<div class="card11"><b>${fmt(pay)}</b><small>${res.past?'ホームを通りこした':pay?(cm?`まん中から ${cm}cm`:'まん中ぴったり'):res.cm>0?`${S.NUM[res.near]}の枠を ${dist(res.out)}行きすぎた`:`${S.NUM[res.near]}の枠まで あと${dist(res.out)}`}</small>${nb?'<em>さいこう更新</em>':''}</div>`)); },350);
 }
 const dist=cm=>cm>=100?(cm/100).toFixed(1)+'m':Math.max(1,cm)+'cm';
 addEventListener('pointerup',up); addEventListener('pointercancel',up); addEventListener('blur',up);
