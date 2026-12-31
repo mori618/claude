@@ -17,8 +17,8 @@ v2css('s11Css',`
 .s11 .view{position:relative;flex:1 1 0;min-height:0}
 .s11 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .s11 .say{position:absolute;left:0;right:0;top:15px;text-align:center;font-weight:800;font-size:15px;color:#1d3550;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
-.s11 .card11{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;width:min(64cqw,240px);padding:7px 10px 8px;border-radius:16px;text-align:center;background:#fff8ea;box-shadow:0 0 0 3px #2b1a10,0 6px 0 #0003;pointer-events:none;animation:s11card .25s ease-out}
-@keyframes s11card{from{transform:translate(-50%,-14px);opacity:0}}
+.s11 .card11{position:absolute;right:16px;top:14px;z-index:5;width:min(62cqw,240px);padding:7px 10px 8px;border-radius:16px;text-align:center;background:#fff8ea;box-shadow:0 0 0 3px #2b1a10,0 6px 0 #0003;pointer-events:none;animation:s11card .25s ease-out}
+@keyframes s11card{from{transform:translateY(-14px);opacity:0}}
 .s11 .card11 b{display:block;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(30px,11cqw,42px);line-height:1.1;color:#6d0a1e}
 .s11 .card11 small{display:block;font-weight:800;font-size:14px;color:#6b3a12}
 .s11 .card11 em{display:block;font-style:normal;font-family:"Dela Gothic One";font-size:13px;color:#c8102e}
