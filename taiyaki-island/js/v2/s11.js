@@ -1,5 +1,5 @@
 /* S11 ぴたり駅長（2027-01-01、森さん「案2の見た目で、あん1の遊び」→「OKゾーン3つに別れてるの何？ 電車として変」）
-   運転席から線路を見て、窓の赤い線を、ホームの停止位置（白い枕木と「停」の標識）に合わせて止める。
+   運転席から線路を見て、窓の黒い線を、停止位置の色の帯（まん中から緑1000・黄300・赤100）のなるべく緑に合わせて止める。
    「ブレーキ」は押している間だけ効く。ずれが小さいほどもらえるあんこが大きい。ずれすぎか、ホームを通りこすと0。
    入れたあんこで変わるのは、許されるずれだけ。きまりと数字は js/logic/s11.js、絵は js/v2/s11view.js */
 (function(){
@@ -32,7 +32,7 @@ const say=x=>{ const e=q('[data-say]'); if(e&&e.textContent!==x) e.textContent=x
 const lim=()=>S.cm(busy||ended?bet:crs.get()||100);
 function render(){
   st.innerHTML=''; const m=h('<div class="machine s11"></div>');
-  crs=creditCtl({id:ID,step:100,max:400,go:'発車',onHow:how,onGo:start,onDraw:v=>{ if(busy) return; if(v>0&&ended) next(); if(!ended) say(v>0?'赤い線を、白い停止位置に合わせる':'あんこを入れて発車'); }});
+  crs=creditCtl({id:ID,step:100,max:400,go:'発車',onHow:how,onGo:start,onDraw:v=>{ if(busy) return; if(v>0&&ended) next(); if(!ended) say(v>0?'黒い線を、緑に合わせて止める':'あんこを入れて発車'); }});
   const cab=h(`<div class="s11cab"><div class="hud"><span data-put></span><span data-bw><small>さいこう</small><b data-best></b></span></div>
     <div class="view"><canvas></canvas><div class="say" data-say></div></div></div>`);
   cab.querySelector('[data-put]').appendChild(crs.credit);
@@ -44,9 +44,9 @@ function render(){
   cancelAnimationFrame(raf); last=0; loop();
 }
 function how(){ howTo('ぴたり駅長',`電車がホームへ入ります。<b>ブレーキ</b>を押している間だけ、おそくなります。<br>
-  窓の<b>赤い線</b>を、<b>白い停止位置</b>に合わせて止めます。ずれが小さいほど、もらえるあんこが大きくなります。<br>
-  ずれすぎるか、ホームを通りこすと0です。走る速さと停止位置までの長さは、毎回変わります。<br>
-  あんこを多く入れるほど、大きくずれても大丈夫になります。もらえる数字は同じです。`); }
+  窓の<b>黒い線</b>を、停止位置の色に合わせて止めます。<b>緑</b>は1000、<b>黄</b>は300、<b>赤</b>は100です。<br>
+  色の外で止まるか、ホームを通りこすと0です。走る速さと停止位置までの長さは、毎回変わります。<br>
+  あんこを多く入れるほど、色のはばが広くなります。もらえる数字は同じです。`); }
 function best(){ const v=TI.S.rec?.[ID]?.cm; q('[data-best]').textContent=v==null?'':v+'cm'; q('[data-bw]').style.visibility=v==null?'hidden':''; }
 function setBest(v){ TI.S.rec=TI.S.rec||{}; const r=TI.S.rec[ID]=TI.S.rec[ID]||{}; if(r.cm!=null&&v>=r.cm) return false; r.cm=v; TI.save(); return true; }
 function ui(){ crs.ctl.style.display=busy?'none':''; q('.brk').hidden=!busy; }
