@@ -26,7 +26,7 @@ function S11View(c,W,H,s,o){ // o={half:[m,m,m], img(名前)→絵, now(秒), re
   const rail=(a,b,h)=>{ for(const x of [-.72,.72]) flat(x-.055,x+.055,a,b,h,'#5c5f6e'); }; rail(NEAR,400,0);
   s.at.forEach((p,i)=>{ const a=z0(p-o.half[i]), b=z0(p+o.half[i]); if(b<=NEAR) return; const lw=Math.max(1.2,Math.min(3.5,24/a)); flat(-1.45,1.45,a,b,0,GRN,GRND,lw); });
   /* ホーム */
-  const P0=s.at[0]-13, P1=s.end, a=z0(P0), b=z0(P1), PX=-1.85;
+  const P0=s.at[0]-S11View.FRONT, P1=s.end, a=z0(P0), b=z0(P1), PX=-1.85;
   if(b>NEAR){ const lw=Math.max(1,Math.min(3,30/Math.max(a,NEAR)));
     side(PX,a,b,0,1,'#c9b48d',O,lw); flat(-7.5,PX,a,b,1,'#e9dcc3',O,lw); flat(PX-.55,PX-.28,a,b,1,'#ffd23f');
     if(a>NEAR) poly([[X(-7.5,a),Y(a,0)],[X(PX,a),Y(a,0)],[X(PX,a),Y(a,1)],[X(-7.5,a),Y(a,1)]],'#a8926a',O,lw); }
@@ -65,6 +65,6 @@ function S11View(c,W,H,s,o){ // o={half:[m,m,m], img(名前)→絵, now(秒), re
   s.at.forEach((p,i)=>{ const x=cc(p), w=hw(i); rr(x-w,ly-bar-2,w*2,bar*2+4,Math.min(4,w),r&&r.k===i?'#ffd23f':GRN,O,1.5); const nx=Math.min(x,W-26); text(NUM[i],nx,ly+bar+13,15,'#fff'); });
   const im=o.img('t03'), px=at(s.x); poly([[px-6,ly-bar-9],[px+6,ly-bar-9],[px,ly-bar-1]],MARK); if(im){ const w=Math.min(44,dh*.42), h=w*im.height/im.width; c.save(); c.translate(px+w/2,ly-bar-8-h*.92); c.scale(-1,1); c.drawImage(im,0,0,w,h); c.restore(); }
 }
-S11View.ZM=ZM;
+S11View.ZM=ZM; S11View.FRONT=13; // ホームの入口から最初の枠まで（js/logic/s11.js の FRONT と同じ）
 if(typeof module!=='undefined') module.exports=S11View; else root.S11View=S11View;
 })(this);
