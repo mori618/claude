@@ -76,7 +76,7 @@ function end(){
   busy=false; ended=true; q('[data-brk]').classList.remove('dn'); ui(); best(); crs.lock(false);
   if(pay){ if(res.k===2) Snd.big(); else Snd.win(); } else Snd.lose();
   setTimeout(()=>{ if(st!==me||g!==run||!ended) return; const cm=Math.abs(res.cm);
-    q('.view').appendChild(h(`<div class="card11"><b>${fmt(pay)}</b><small>${res.past?'ホームを通りこした':pay?(cm?`まん中から ${cm}cm`:'まん中ぴったり'):`${S.NUM[res.near]}の枠まで あと${dist(res.out)}`}</small>${nb?'<em>さいこう更新</em>':''}</div>`)); },350);
+    q('.view').appendChild(h(`<div class="card11"><b>${fmt(pay)}</b><small>${res.past?'ホームを通りこした':pay?(cm?`まん中から ${cm}cm`:'まん中ぴったり'):res.cm>0?`${S.NUM[res.near]}の枠を ${dist(res.out)}行きすぎた`:`${S.NUM[res.near]}の枠まで あと${dist(res.out)}`}</small>${nb?'<em>さいこう更新</em>':''}</div>`)); },350);
 }
 const dist=cm=>cm>=100?(cm/100).toFixed(1)+'m':Math.max(1,cm)+'cm';
 addEventListener('pointerup',up); addEventListener('pointercancel',up); addEventListener('blur',up);
