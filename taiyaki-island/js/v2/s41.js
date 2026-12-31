@@ -18,7 +18,12 @@ const wOf=(d,pay)=>(24-.3*d)*(pay>=2000?1.12:1);
 v2css('s41Css',`
 .machine.s41{gap:8px}
 .s41 .pond{position:relative;flex:1 1 auto;min-height:0;width:100%;border-radius:14px;overflow:hidden;touch-action:manipulation;container-type:size;
-  background:linear-gradient(180deg,#f6b37a 0 17.6%,#4f7a4a 17.6% 22.8%,#2f78b8 22.8%)}
+  background:linear-gradient(180deg,#f4a77a 0 22.8%,#2f78b8 22.8%)}
+/* 空が低い画面では、丘が文字にかからない大きさまで景色を縮め、雲は出さない */
+.s41 svg.sky{position:absolute;left:0;bottom:77.2%;width:100%;height:min(22.8cqh,calc((22.8cqh - 54px)*2.06));z-index:0;pointer-events:none}
+@container (max-height:570px){.s41 svg.sky .cl{display:none}.s41 .say{top:33px}}
+.s41 svg.wat path{vector-effect:non-scaling-stroke}
+.s41 svg.wat{position:absolute;left:0;top:22.8%;width:100%;height:77.2%;z-index:0;pointer-events:none}
 .s41 .hud{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;justify-content:space-between;align-items:baseline;padding:8px 12px 0;pointer-events:none}
 .s41 .hud .credit{width:auto;justify-content:flex-start;gap:6px}
 .s41 .hud small{font-weight:800;font-size:12px;color:#fff;text-shadow:0 1px 2px #6d2a0a}
@@ -80,6 +85,17 @@ function render(){
     onDraw:v=>{ if(busy) return; rodLine(Math.max(100,v)); say(v>0?'離した所に落ちる。遠いほど大きい数字':'あんこを入れてから投げる'); }});
   const marks=[10,20,30,40].map(d=>`<div class="mark" style="top:${yOf(d)}%"><span>${d}m</span></div>`).join('');
   const pond=h(`<div class="pond" data-p>
+    <svg class="sky" viewBox="0 0 370 136" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="s41sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4a77a"/><stop offset="1" stop-color="#ffd59a"/></linearGradient></defs>
+      <rect x="-200" y="-300" width="770" height="300" fill="#f4a77a"/><rect x="-200" width="770" height="104" fill="url(#s41sk)"/>
+      <g class="cl" fill="#fff3df" stroke="#7a3a1a" stroke-width="2.5"><path d="M10 76 q7-13 22-8 q9-10 22-2 q12 0 10 10z"/><path d="M290 72 q6-11 19-7 q8-9 19-1 q11 0 9 8z"/></g>
+      <circle cx="262" cy="100" r="28" fill="#ffe07a" stroke="#7a3a1a" stroke-width="3"/>
+      <path d="M-200 100 L0 104 Q30 84 60 96 Q90 78 122 94 Q150 82 178 96 Q214 80 246 94 Q280 84 310 96 Q340 82 370 92 L570 96 V136 H-200Z" fill="#5c8a4f" stroke="#3a2412" stroke-width="3" stroke-linejoin="round"/>
+      <g stroke="#3a2412" stroke-width="2.5"><circle cx="46" cy="94" r="14" fill="#3f6e3c"/><circle cx="64" cy="98" r="11" fill="#4b7d45"/><circle cx="318" cy="92" r="15" fill="#3f6e3c"/><circle cx="338" cy="98" r="10" fill="#4b7d45"/><circle cx="150" cy="96" r="10" fill="#4b7d45"/></g>
+      <g stroke="#3a2412" stroke-width="2.5" stroke-linejoin="round"><rect x="194" y="96" width="30" height="22" fill="#d9874a"/><path d="M188 98 L209 82 L230 98Z" fill="#c8402e"/><rect x="205" y="104" width="8" height="14" fill="#6b3a1c"/></g>
+      <rect x="-200" y="133" width="770" height="3" fill="#3a2412"/></svg>
+    <svg class="wat" viewBox="0 0 370 452" preserveAspectRatio="none"><rect width="370" height="22" fill="#4a90cc"/><rect y="22" width="370" height="26" fill="#3d86c4"/>
+      <g fill="#ffb46a"><rect x="248" y="4" width="28" height="4" rx="2"/><rect x="252" y="14" width="20" height="3" rx="1.5"/><rect x="244" y="25" width="34" height="3" rx="1.5"/><rect x="254" y="38" width="16" height="3" rx="1.5"/><rect x="250" y="54" width="22" height="3" rx="1.5"/></g>
+      <g stroke="#ffffff40" stroke-width="2.5" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"><path d="M30 72 h26"/><path d="M120 98 h34"/><path d="M290 88 h22"/><path d="M60 162 h40"/><path d="M220 180 h46"/><path d="M14 254 h30"/><path d="M300 238 h40"/><path d="M110 314 h54"/><path d="M250 332 h48"/><path d="M30 382 h40"/><path d="M300 402 h34"/></g></svg>
     <div class="hud"><span data-cr-slot></span><span class="best" hidden><small>さいこう</small><b data-best>0</b></span></div>
     ${marks}
     <svg class="pier" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="31,100 69,100 60,${PIER} 40,${PIER}" fill="#8a5a32"/>
