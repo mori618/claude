@@ -5,10 +5,6 @@ let seed=1; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
 eq(V.sPay(50,94),75); eq(V.sPay(50,95),150); eq(V.sPay(50,98),150); eq(V.sPay(50,99),375); eq(V.sPay(300,99),1525);
 eq(V.sPay(200,0,V.S41.PAY),250); eq(V.sPay(50,99,V.S41.PAY),1250);
 { let t=0; for(let d=0;d<100;d++) t+=V.sPay(50,d,V.S41.PAY); eq(t,27000); }
-// S11：理想の時刻で止めれば差0、許容誤差
-for(const v of V.S11.V){ eq(V.S11.err(v,V.S11.ideal(v)),0); }
-eq(V.S11.tol(50),10); eq(V.S11.tol(200),100); assert(V.S11.ok(-30,100)); assert(!V.S11.ok(31,100));
-eq(V.S11.err(4,3.5+0.025),10); // 初速4で25ミリ秒遅れると10cm行きすぎ
 // S41：回した分だけ寄る。止めている間は動かない。暴れている間は沖へ戻り、回すと糸が傷んで100で切れる
 { const S=V.S41, s0={d:10,d0:10,str:0,bet:100,pay:400,m:1};
   assert(Math.abs(S.step(s0,1,0,'calm').d-(10-S.REEL))<1e-9); eq(S.step(s0,0,1,'calm').d,10); eq(S.step(s0,0,1,'warn').d,10);

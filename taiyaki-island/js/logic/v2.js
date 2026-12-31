@@ -1,5 +1,5 @@
 /* たい焼きアイランド 統合仕様書2.3 の数字ときまり（画面を持たない。node でテストする）
-   S11 ぴたり駅長 / S41 夕なぎ釣り堀 / L03 海底探査艇 / C09 緑のゼロ / J10 メダル中央駅 */
+   S41 夕なぎ釣り堀 / L03 海底探査艇 / C09 緑のゼロ / J10 メダル中央駅 */
 (function(root){
 const R=Math.random;
 const ri=(n,rnd=R)=>Math.floor(rnd()*n);
@@ -10,21 +10,6 @@ const SPAY={50:[75,150,375],100:[130,260,650],150:[175,350,875],200:[220,440,110
 const grade=d=>d>=99?2:d>=95?1:0;
 const GRADE=['normal','silver','gold'];
 function sPay(price,d,fixed){ const t=fixed||SPAY[price]; return t[grade(d)]; }
-
-/* S11 ぴたり駅長。3駅、初速4・5・6m/s、毎秒2mずつ減速、18m手前から走る。2駅成功で払出 */
-const S11={PRICES:[50,100,150,200],TOL:[10,30,60,100],V:[4,5,6],DEC:2,DIST:18,NEED:2,
-  tol(price){ return this.TOL[this.PRICES.indexOf(price)]; },
-  // ブレーキを押した時刻 tb 秒で止まる位置（m）。押さなければ null
-  stopAt(v,tb){ return v*tb+v*v/(2*this.DEC); },
-  // 目標線との差（cm、プラスは行きすぎ）
-  err(v,tb){ return Math.round((this.stopAt(v,tb)-this.DIST)*100); },
-  ok(errCm,price){ return Math.abs(errCm)<=this.tol(price); },
-  ideal(v){ return (this.DIST-v*v/(2*this.DEC))/v; },
-  // ブレーキなしで目標を2m過ぎたら失敗（オーバーラン）
-  overrun(v){ return (this.DIST+2)/v; },
-  // 走行中・減速中の位置
-  pos(v,t,tb){ if(tb==null||t<=tb) return v*t; const dt=Math.min(t-tb,v/this.DEC); return v*tb+v*dt-this.DEC*dt*dt/2; },
-};
 
 /* S41 夕なぎ釣り堀（2026-12-30 案1「桟橋から奥へ投げる」、同日に巻き方を作り直し）。
    桟橋から長押しで距離を決めて投げ、落ちた所にいちばん近いたい焼きが必ず食いつく。遠い列ほど大きい数字。
@@ -123,6 +108,6 @@ const J={COST:10,JP0:500,
   J10ex(win){ return win?250:0; },
 };
 
-const api={SPAY,grade,GRADE,sPay,S11,S41,LSYM,LKEYS,LMUL,LTABLE,LPRICES,LINES,lDraw,lGrid,C09,J};
+const api={SPAY,grade,GRADE,sPay,S41,LSYM,LKEYS,LMUL,LTABLE,LPRICES,LINES,lDraw,lGrid,C09,J};
 if(typeof module!=='undefined') module.exports=api; else root.V2=api;
 })(this);
