@@ -6,7 +6,7 @@
 const ID='C07', CAP=10000, RIDE=80000, CHIPS=CT.CHIPS, MIN=CT.MIN;
 const NM={p:'プレイヤー',b:'バンカー',t:'同点'}, RATE={p:'2倍',b:'1.95倍',t:'10倍'};
 const HISTO={key:v=>v,cls:v=>v,tie:v=>v==='t'};
-const {noise,SE,chipHtml,pileEl,rectOf,fly,cheer}=CT; // チップ・音・チップの動きは ctable.js
+const {noise,SE,chipHtml,pileEl,rectOf,fly,cheer,peel,load}=CT; // チップ・音・チップの動き・めくる札は ctable.js
 v2css('c07Css',`
 .c07 .felt{gap:8px;padding:8px 6px 6px}
 .c07 .dealer{left:50%;right:auto;top:2px;width:44px;margin-left:-22px}
@@ -36,95 +36,9 @@ v2css('c07Css',`
 .c07 .spot .on1.long{gap:2px}.c07 .spot .on1.long b{letter-spacing:-.5px;font-size:clamp(11px,3.8cqw,14px);line-height:2}
 .c07 .spot.t .on1{gap:2px}.c07 .spot.t .on1 b{font-size:clamp(11px,3.8cqw,13px);line-height:2}
 .c07.busy .bcCtl{opacity:.35;pointer-events:none}
-/* 大きい札をめくる面 */
-.c07{position:relative}
-.bcPeel{position:absolute;left:-10px;right:-10px;bottom:-8px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 10px 0;touch-action:none;background:linear-gradient(#0a2417e6,#0a2417e6);border-radius:16px 16px 0 0;animation:endIn .12s}
-.bcPeel.hot{background:#07140eF7}
-.bcPeel .ttl{font-family:"Dela Gothic One";font-size:15px;line-height:1.2;color:#fff;flex:none}
-.bcPeel .cand{display:flex;gap:4px;justify-content:center;width:100%;flex:none}
-.bcPeel .cand i{flex:1;max-width:32px;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:"Dela Gothic One";font-size:15px;color:#ffffffb0;background:#ffffff1c;transition:opacity .12s,transform .12s}
-.bcPeel .cand i.w{background:var(--gold);color:#4a1a00}.bcPeel .cand i.t{background:#2fa86c;color:#fff}
-.bcPeel .cand i.out{opacity:.13;transform:scale(.72)}
-.bcPeel canvas{flex:none;transform-origin:0 0;will-change:transform}
-.bcPeel .tip{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:800;font-size:13px;color:#ffe9d6;pointer-events:none;text-shadow:0 1px 2px #000}
 @media (max-height:700px){.c07 .hist.runs{height:120px}.c07 .spot{height:74px}}
 @media (max-height:600px){.c07 .hist.runs{height:92px}.c07 .hcol i{width:17px;height:17px}.c07 .hcol em{font-size:13px}.c07 .felt{gap:5px;padding-top:5px}.c07 .spot{height:66px}}
 `);
-
-/* ===== 札の絵（めくる大きい札。隅に数字を書かず、たい焼きの数で見せる） ===== */
-const pic={}; const load=k=>pic[k]||(pic[k]=new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=IMG(k); }));
-const SC=['#d9730a','#d8456f','#5a8a12','#7a3b10'];
-const rr=(x,a,b,w,hh,r)=>x.roundRect?x.roundRect(a,b,w,hh,r):x.rect(a,b,w,hh); // 古いiPhoneには角丸の命令がない
-function sheet(W,H,d,f){ const c=document.createElement('canvas'); c.width=W*d; c.height=H*d; const x=c.getContext('2d'); x.scale(d,d); x.beginPath(); rr(x,0,0,W,H,W*.08); x.clip(); f(x); return c; }
-function put(x,im,cx,cy,w,hh){ if(!im) return; const k=Math.min(w/im.width,hh/im.height); x.drawImage(im,cx-im.width*k/2,cy-im.height*k/2,im.width*k,im.height*k); }
-async function sheets(card,W,H,d){
-  const pip=await load(SUITS[card.s].img), face=FACE_IMG[RANKS[card.r-1]], fi=face&&await load(face), t0=await load('t00');
-  const front=no=>sheet(W,H,d,x=>{ x.fillStyle=face?'#ffe9bd':'#fffaf0'; x.fillRect(0,0,W,H);
-    if(face){ x.strokeStyle=SC[card.s]; x.lineWidth=3; x.strokeRect(W*.1,H*.05,W*.8,H*.9); x.lineWidth=1.2; x.strokeRect(W*.135,H*.075,W*.73,H*.85); put(x,fi,W/2,H/2,W*.66,H*.6); put(x,pip,W*.24,H*.13,W*.17,W*.17); put(x,pip,W*.76,H*.87,W*.17,W*.17); }
-    else for(const [px,py] of BC.PIP[card.r]) put(x,pip,W*px,H*py,W*(card.r===1?.56:.27),H*(card.r===1?.5:.17));
-    x.strokeStyle='#d9b06a'; x.lineWidth=3; x.beginPath(); rr(x,0,0,W,H,W*.08); x.stroke();
-    if(no){ const t=RANKS[card.r-1]; const mid=card.r>1&&card.r<=10, ty=mid?H*.52:H*.17; x.font=`${W*(mid?.5:.34)}px "Dela Gothic One"`; x.textAlign='center'; x.textBaseline='middle'; x.lineWidth=W*(mid?.09:.055); x.lineJoin='round'; x.strokeStyle='#fffaf0'; x.fillStyle=SC[card.s]; x.strokeText(t,W/2,ty); x.fillText(t,W/2,ty); } });
-  const back=sheet(W,H,d,x=>{ const g=x.createLinearGradient(0,0,W*.4,H); g.addColorStop(0,'#e0263f'); g.addColorStop(1,'#7a0c22'); x.fillStyle=g; x.fillRect(0,0,W,H);
-    x.strokeStyle='#ffd23f'; x.lineWidth=5; x.beginPath(); rr(x,0,0,W,H,W*.08); x.stroke(); x.lineWidth=1.5; x.beginPath(); rr(x,W*.08,W*.08,W*.84,H-W*.16,W*.05); x.stroke(); put(x,t0,W/2,H/2,W*.54,H*.4); });
-  const sd=document.createElement('canvas'); sd.width=(W+28)*d; sd.height=(H+28)*d; const sx=sd.getContext('2d'); sx.scale(d,d); sx.shadowColor='#000a'; sx.shadowBlur=9*d; sx.shadowOffsetY=3*d; sx.fillStyle='#000'; sx.beginPath(); rr(sx,14,14,W,H,W*.08); sx.fill();
-  return {front:front(false),open:front(true),back,sd};
-}
-
-/* ===== めくる =====
-   下の端をつまんで上へ引くと、紙が丸まって裏の絵が上の行から見える。見えた所までで合わない数は、上の並びから消える */
-function peel(card,o){ return new Promise(async done=>{
-  const m=o.root, top=o.top, d=Math.min(3,devicePixelRatio||1);
-  const box=h(`<div class="bcPeel${o.hot?' hot':''}"><div class="ttl">${o.title}</div><div class="cand">${o.cand.map((c,v)=>`<i class="${c}">${v}</i>`).join('')}</div></div>`);
-  box.style.top=top-rectOf(m).top+'px'; m.appendChild(box);
-  const room=rectOf(box).height-12-18-8-rectOf(box.children[1]).height-8-34, H=Math.round(Math.min(330,room)), W=Math.round(H/1.42), R=Math.max(10,H*.06), P=14;
-  const cv=h(`<canvas width="${(W+P*2)*d}" height="${(H+P*2)*d}" style="width:${W+P*2}px;height:${H+P*2}px;margin-top:-6px"></canvas>`); box.appendChild(cv);
-  const learned=TI.S.last.bcPeel||0; if(learned<4) box.appendChild(h('<div class="tip">上へ引いてめくる</div>'));
-  const x=cv.getContext('2d'), S=await sheets(card,W,H,d).catch(()=>null); if(!box.isConnected) return done(false);
-  if(!S){ box.remove(); return done(true); } // 絵が作れなければ、めくらずに開く
-  // lift: つまんで持ち上げた長さ（0〜H）
-  let lift=0, shown=false, over=false;
-  function draw(L){
-    x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,W+P*2,H+P*2);
-    const c=H-L, flat=L-Math.PI*R, tip=c-flat, sh=flat>0&&tip<0?-tip:0;
-    x.translate(P,P+sh);
-    if(L<H*.5) x.drawImage(S.sd,0,0,S.sd.width,(c+14)*d,-14,-14,W+28,c+14); if(c>0) x.drawImage(S.back,0,0,W*d,c*d,0,0,W,c);
-    if(L<=0){ x.drawImage(S.sd,0,0,S.sd.width,S.sd.height,-14,-14,W+28,H+28); x.drawImage(S.back,0,0,W,H); return; }
-    // めくれた紙の影
-    const st=flat>0?tip:c-R*.2; if(st>0&&c>0){ const g=x.createLinearGradient(0,Math.max(0,st-16),0,st); g.addColorStop(0,'#0000'); g.addColorStop(1,'#0007'); x.fillStyle=g; x.fillRect(0,Math.max(0,st-16),W,Math.min(16,st)); }
-    const row=(im,sy,y,z,sd)=>{ const k=1+z*.0011, w=W*k; x.drawImage(im,0,Math.max(0,Math.min(H*d-d,sy*d)),W*d,d*1.2,(W-w)/2,y,w,1.8); if(sd>0){ x.fillStyle=`rgba(20,8,0,${sd})`; x.fillRect((W-w)/2,y,w,1.8); } };
-    for(let s=0;s<Math.min(L,Math.PI*R);s+=.8){ const a=s/R, y=c+R*Math.sin(a), z=R*(1-Math.cos(a)); if(a<Math.PI/2) row(S.back,c+s,y,z,.45*a/(Math.PI/2)); }
-    for(let s=Math.PI*R/2;s<Math.min(L,Math.PI*R);s+=.5){ const a=s/R, y=c+R*Math.sin(a), z=R*(1-Math.cos(a)); row(S.front,H-c-s,y,z,.42*Math.pow(1-(a-Math.PI/2)/(Math.PI/2),1.4)); }
-    if(flat>0){ const k=1+2*R*.0011, w=W*k; x.drawImage(S.front,0,0,W*d,flat*d,(W-w)/2,tip,w,flat+.6); }
-  }
-  const seen=()=>Math.max(0,(lift-Math.PI*R*.72)/H);
-  const cs=[...box.querySelectorAll('.cand i')]; let n=10, told=false;
-  function sync(){ const r=BC.rest(card.r,seen()); if(r.size===n) return; n=r.size; cs.forEach((e,i)=>e.classList.toggle('out',!r.has(i)));
-    Snd.tick(); if(!told&&o.hot){ const k=new Set([...r].map(v=>o.cand[v])); if(k.size===1){ told=true; if(k.has('w')) Snd.reach(); else if(k.has('l')) Snd.tone(196,.3,'triangle',.07,0,.7); } } }
-  const REST=R*.9;
-  const run=(to,ms)=>new Promise(r=>{ const a=lift,t0=performance.now(); (function f(){ const t=Math.min(1,(performance.now()-t0)/ms); lift=a+(to-a)*t; draw(lift); t<1&&box.isConnected?requestAnimationFrame(f):r(); })(); });
-  draw(0);
-  // 伏せた札を手札の場所から持ってくる
-  const A=rectOf(o.slot), B=rectOf(cv), k0=A.height/(H); o.slot.classList.add('gone');
-  await cv.animate([{transform:`translate(${A.left-B.left-P*k0}px,${A.top-B.top-P*k0}px) scale(${k0})`},{transform:'none'}],{duration:o.fast()?90:170,easing:'ease-out'}).finished.catch(()=>{});
-  if(!box.isConnected) return done(false);
-  await run(REST,90);
-  async function open(ms){ if(over) return; over=true; clearInterval(hb); box.querySelector('.tip')?.remove(); SE.turn();
-    cs.forEach((e,i)=>e.classList.toggle('out',i!==(card.r>=10?0:card.r)));
-    await run(H,ms); if(!box.isConnected) return done(false);
-    x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,W+P*2,H+P*2); x.drawImage(S.sd,P-14,P-14,W+28,H+28); x.drawImage(S.open,P,P,W,H);
-    await sleep(o.hot?300:130);
-    const C=rectOf(o.slot); box.style.background='none'; box.style.pointerEvents='none'; box.querySelector('.ttl').style.opacity=0; box.querySelector('.cand').style.opacity=0;
-    await cv.animate([{transform:'none'},{transform:`translate(${C.left-B.left-P*k0}px,${C.top-B.top-P*k0}px) scale(${k0})`}],{duration:170,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});
-    box.remove(); done(true); }
-  // 決め手の札だけ、めくっている間に鼓動を鳴らす。見えるほど速くなる
-  let down=null, moved=0, t0=0, lastS=0, beatAt=0;
-  const hb=setInterval(()=>{ if(!box.isConnected){ clearInterval(hb); return; } if(o.hot&&down!==null&&performance.now()-beatAt>760-seen()*600){ beatAt=performance.now(); SE.beat(); } },40);
-  box.onpointerdown=e=>{ e.preventDefault(); if(over) return; try{ box.setPointerCapture(e.pointerId); }catch(_){} down=e.clientY; moved=0; t0=performance.now(); };
-  box.onpointermove=e=>{ if(down===null||over) return; const dy=down-e.clientY; down=e.clientY; moved+=Math.abs(dy); lift=Math.max(REST,Math.min(H,lift+dy*1.35)); draw(lift); if(Math.abs(lift-lastS)>9){ lastS=lift; SE.peel(); } sync();
-    if(seen()>=.7){ TI.S.last.bcPeel=Math.min(9,(TI.S.last.bcPeel||0)+1); open(120); } };
-  box.onpointerup=()=>{ if(down===null) return; down=null; if(moved<8&&performance.now()-t0<350){ TI.S.last.bcPeel=(TI.S.last.bcPeel||0)+.25; open(240); } };
-  box.onpointercancel=()=>{ down=null; };
-}); }
 
 /* ===== 台 ===== */
 let st, busy=false, chip=MIN, side='p', last=0, won=0, base=0, quick=false, fx=null, tok=0;
