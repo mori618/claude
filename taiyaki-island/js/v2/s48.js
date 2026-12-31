@@ -112,7 +112,7 @@ function full(){ q('.fl').classList.toggle('full',!g.molds.includes(null)); }
 function give(i){ if(!busy||!g.molds[i]) return; const e=qa('.m')[i], r=g.give(i); if(!r){ cls(e,'no',260); Snd.tone(170,.07,'triangle',.05); return; }
   const o=q('[data-o]'), R=o.getBoundingClientRect(), a=e.querySelector('img').getBoundingClientRect(), ce=q(`[data-c="${r.to}"]`), ic=ce.querySelectorAll('.bub img')[r.k], b=ic.getBoundingClientRect();
   const f=h(`<img class="fly" src="${PIC(FL[r.f][0])}" style="left:${a.left-R.left}px;top:${a.top-R.top}px;width:${a.width}px">`); o.appendChild(f);
-  f.animate([{transform:'none'},{transform:`translate(${(b.left-a.left)*.6}px,${(b.top-a.top)*.75-14}px) scale(${(1+b.width/a.width)/2})`,offset:.55},{transform:`translate(${b.left-a.left+(b.width-a.width)/2}px,${b.top-a.top+(b.height-a.height)/2}px) scale(${b.width/a.width})`}],{duration:210,easing:'ease-out'}).onfinish=()=>f.remove();
+  f.animate([{transform:'none'},{transform:`translate(${(b.left-a.left)*.6}px,${(b.top-a.top)*.75-14}px) scale(${(1+b.width/a.width)/2})`,offset:.55},{transform:`translate(${b.left-a.left+(b.width-a.width)/2}px,${b.top-a.top+(b.height-a.height)/2}px) scale(${b.width/a.width})`}],{duration:210,easing:'ease-out',fill:'forwards'}); setTimeout(()=>f.remove(),220);
   e.className='m'; e.innerHTML=''; ic.classList.add('got'); full(); Snd.tone(700+r.k*110,.07,'square',.045);
   if(r.done){ ce.classList.remove('in','sel'); ce.classList.add('ok'); ce.querySelector('.who').src=PIC(face[r.to][1]); clearLater(ce);
     TI.S.pend.res={pay:g.sum}; TI.save(); const s=q('[data-sum]'); s.textContent=fmt(g.sum); cls(s,'up',300); if(r.c.n>=4) Snd.win(); else Snd.coin(); }
