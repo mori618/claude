@@ -1,6 +1,6 @@
 // 台選びの店内。どの台の前にも歩いて行けて、近づくとその台が選ばれ、たい焼きが背の高い台に隠れない
 const F=require('../js/logic/floor.js'), assert=require('assert');
-assert.strictEqual(F.UNITS.length,35); assert.strictEqual(new Set(F.UNITS.map(u=>u.key)).size,35);
+assert.strictEqual(F.UNITS.length,34); assert.strictEqual(new Set(F.UNITS.map(u=>u.key)).size,34);
 const bad=[], ck=(c,t)=>{ if(!c) bad.push(t); };
 // 台どうしが重ならない（斜めの箱どうし）
 const cor=u=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>F.wld(u,a*u.w/2,b*u.d/2)), sep=(a,b)=>{ let g=-9; for(const u of [a,b]) for(const [x,z] of [[u.c,-u.s],[u.s,u.c]]){ const r=c=>{ const v=c.map(p=>p.x*x+p.z*z); return [Math.min(...v),Math.max(...v)]; }, A=r(cor(a)),B=r(cor(b)); g=Math.max(g,A[0]-B[1],B[0]-A[1]); } return g; };
@@ -15,7 +15,7 @@ F.SPOT.forEach((s,i)=>ck(!F.hit(s.x,s.z)&&at(s)<1e9,'地図の行き先 '+i+s.a)
 // となりの台と取り違えない：正面から左右に台の幅の3割ずれても、その台のまま
 for(const u of F.UNITS) for(const s of [-1,1]){ const f=F.front(u), l=F.loc(u,f), p=F.wld(u,s*u.w*.3,l.z); ck(F.near(p)===u,u.key+' の横で '+F.near(p)?.key); }
 // カメラ（x*.95, 5.3, z+9）から、たい焼きの足・まん中・頭が見えるか。卓と平たい台は、上の細い名札を除いた高さで見る
-const LOW={C:1.15,S41:.95,S42:.8,S11:1.45,C21:1.1}, H=u=>LOW[u.id]||LOW[u.a]||u.h;
+const LOW={C:1.15,S41:.95,S11:1.45,C21:1.1}, H=u=>LOW[u.id]||LOW[u.a]||u.h;
 const seen=p=>[.2,.6,1].filter(y=>{ const c=[p.x*.95,5.3,p.z+9]; for(let i=1;i<50;i++){ const t=i/60, x=p.x+(c[0]-p.x)*t, Y=y+(c[1]-y)*t, z=p.z+(c[2]-p.z)*t; if(F.UNITS.some(u=>{ if(Y>=H(u)) return false; const l=F.loc(u,{x,z}); return Math.abs(l.x)<u.w/2&&Math.abs(l.z)<u.d/2; })) return false; } return true; }).length;
 for(const u of F.UNITS) ck(seen(F.front(u))>=2,u.key+' の前で、たい焼きが隠れる '+seen(F.front(u)));
 let n=0,hid=0; for(const k of D.keys()){ const [a,b]=k.split(',').map(v=>v*S); n++; if(!seen({x:a,z:b})) hid++; }

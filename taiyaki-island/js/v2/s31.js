@@ -83,7 +83,7 @@ const boss=n=>{ const e=q('[data-boss]'); if(e.dataset.n!==n){ e.dataset.n=n; e.
 // 待っている間は、1回目の袋の中身が見えている
 function wait(){ ended=false; clear(); g=null; demo=null; ph='idle'; boss('t28'); q('[data-boss]').style.visibility=''; kinds=S.deal(0).map((k,i)=>({k,s:i})); els=kinds.map(b=>bagEl(b.k)); }
 // あんこを入れると、入れた額の速さで1回だけ入れ替わって見せる
-function sample(v){ if(demo) land(); demo={m:S.move('one',Math.random,''),u:0,dur:S.DUR[S.lv(v)]}; }
+function sample(v){ if(demo) land(); const k=s=>kinds.find(b=>b.s===s).k; let m; do m=S.move('one',Math.random,''); while([0,1,2,3,4].some(s=>m[s]&&k(s)===k(m[s][0]))); demo={m,u:0,dur:S.DUR[S.lv(v)]}; } // 中身の違う2つを入れ替えて、動いたことが分かるように
 function land(){ kinds.forEach(b=>{ if(demo.m[b.s]) b.s=demo.m[b.s][0]; }); demo=null; }
 function start(){
   if(busy||ended||!(crs.get()>0)) return;
