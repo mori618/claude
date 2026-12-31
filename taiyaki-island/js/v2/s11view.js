@@ -63,11 +63,11 @@ function S11View(c,W,H,s,o){ // o={cm:[許されるずれ×3], num:[もらえる
   const L=cx+R+22, RR=W-20, wL=RR-L, ly=dy+dh*.44, at=p=>L+wL*Math.max(0,Math.min(1,p<=s.at?p/s.at*.88:.88+(p-s.at)/(s.end-s.at)*.12));
   rr(L-4,ly-5,wL+8,10,5,'#262e3b'); rr(at(P0),ly-5,RR+4-at(P0),10,5,'#e9dcc3');
   c.fillStyle='#fff'; c.strokeStyle=O; c.lineWidth=1.5; c.beginPath(); c.rect(at(s.at)-2.5,ly-9,5,18); c.fill(); c.stroke();
-  const im=o.img('t03'), px=at(s.x); poly([[px-6,ly-15],[px+6,ly-15],[px,ly-7]],MARK); if(im){ const w=Math.min(44,dh*.36), h=w*im.height/im.width; c.save(); c.translate(px+w/2,ly-14-h*.92); c.scale(-1,1); c.drawImage(im,0,0,w,h); c.restore(); }
+  const im=o.img('t03'), px=at(s.x); poly([[px-6,ly-15],[px+6,ly-15],[px,ly-7]],MARK); if(im){ const w=Math.min(44,dh*.32), h=w*im.height/im.width; c.save(); c.translate(px+w/2,ly-14-h*.92); c.scale(-1,1); c.drawImage(im,0,0,w,h); c.restore(); }
   // ずれの小ささと、もらえるあんこ。入れたあんこで変わるのは cm だけ
   const ty=dy+dh*.6, th=Math.min(48,dh*.35), g3=6, tw=(wL+8-g3*2)/3;
   o.num.forEach((n,i)=>{ const x=L-4+i*(tw+g3), on=r&&r.k===i; rr(x,ty,tw,th,8,on?'#ffd23f':'#2f3947',on?O:null,2); text(n,x+tw/2,ty+th*.34,Math.min(18,th*.46),on?O:'#fff');
-    c.font=`800 ${Math.min(13,Math.max(10.5,th*.33))}px "M PLUS Rounded 1c"`; c.fillStyle=on?O:'#ffd23f'; c.fillText(o.cm[i]+'cmまで',x+tw/2,ty+th*.76); });
+    const lb=o.cm[i]+'cmまで', f=z=>c.font=`800 ${z}px "M PLUS Rounded 1c"`, z=Math.min(13,Math.max(10.5,th*.33)); f(z); const lw=c.measureText(lb).width; if(lw>tw-8) f(z*(tw-8)/lw); c.fillStyle=on?O:'#ffd23f'; c.fillText(lb,x+tw/2,ty+th*.76); });
 }
 S11View.ZM=ZM; S11View.FRONT=22; // ホームの入口から停止位置まで（js/logic/s11.js の FRONT と同じ）
 if(typeof module!=='undefined') module.exports=S11View; else root.S11View=S11View;

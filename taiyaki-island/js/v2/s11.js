@@ -78,7 +78,7 @@ function end(){
   setTimeout(()=>{ if(st!==me||g!==run||!ended) return; const cm=Math.abs(res.cm);
     q('.view').appendChild(h(`<div class="card11"><b>${fmt(pay)}</b><small>${res.past?'ホームを通りこした':!cm?'ぴったり停車':res.cm>0?`${dist(cm)} 行きすぎ`:`${dist(cm)} 手前`}</small>${nb?'<em>さいこう更新</em>':''}</div>`)); },350);
 }
-const dist=cm=>cm>=100?(cm/100).toFixed(1)+'m':Math.max(1,cm)+'cm';
+const dist=cm=>cm>=200?(cm/100).toFixed(1)+'m':Math.max(1,cm)+'cm';
 addEventListener('pointerup',up); addEventListener('pointercancel',up); addEventListener('blur',up);
 TI.add({id:ID,no:'S11',area:'S',name:'ぴたり駅長',img:'t03',sec:10,kind:'skill',prices:[100,200,300,400],maxPay:S.NUM[2],
   mount(s){ st=s; busy=false; render(); },
