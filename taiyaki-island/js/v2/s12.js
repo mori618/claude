@@ -9,6 +9,7 @@ v2css('s12Css',`
 .machine.s12{gap:8px}
 .s12 .oven{position:relative;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%;border-radius:14px;overflow:hidden;container-type:size;background:#4d2618}
 .s12 .oven>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.s12 .head{position:relative;flex:none;z-index:6;padding-bottom:7px;background:#2b120c}
 .s12 .hud{position:relative;flex:none;z-index:6;display:flex;justify-content:space-between;align-items:baseline;padding:8px 12px 0;pointer-events:none}
 .s12 .hud .credit{width:auto;justify-content:flex-start;gap:6px}
 .s12 .hud small{font-weight:800;font-size:12px;color:#fff}
@@ -38,7 +39,7 @@ v2css('s12Css',`
 @keyframes s12p{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:.85}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-260%) scale(1.5)}}
 .s12 .fires{position:relative;flex:none;height:19%;margin:0 9%;padding:0 0 2.5%;display:flex;justify-content:space-between;align-items:flex-end;z-index:2}
 .s12 .fires svg{will-change:transform;display:block;width:13%;height:100%;overflow:visible;transform-origin:50% 100%}
-.s12 .say{position:relative;flex:none;z-index:6;min-height:21px;margin-top:6px;text-align:center;font-weight:800;font-size:14px;line-height:21px;color:#fff;text-shadow:0 1px 2px #2b120c;pointer-events:none}
+.s12 .say{position:relative;flex:none;z-index:6;min-height:21px;margin-top:3px;text-align:center;font-weight:800;font-size:14px;line-height:21px;color:#fff;pointer-events:none}
 .s12 .big{position:absolute;left:50%;top:48%;z-index:7;width:min(74cqw,50cqh);transform:translate(-50%,-50%) rotate(-6deg);pointer-events:none;animation:s12u .45s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes s12u{from{transform:translate(-50%,-30%) rotate(0) scale(.92)}}
 .s12 .big img{display:block;width:100%;filter:drop-shadow(0 8px 6px #0007)}
@@ -57,11 +58,11 @@ function render(){
   st.innerHTML=''; const m=h('<div class="machine s12"></div>');
   crs=creditCtl({id:ID,step:100,max:400,go:'焼く',onHow:how,onGo:start,onDraw:v=>{ if(!busy) say(v>0?`${S.looks(v)}回のぞける`:'あんこを入れてから焼く'); }});
   const oven=h(`<div class="oven" data-o>
-    <svg class="bg" viewBox="0 0 390 560" preserveAspectRatio="none">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*50-6}" width="48" height="560" fill="${i%2?'#532a1a':'#4d2618'}"/>`).join('')}<rect width="390" height="118" fill="#2b120c"/>
+    <svg class="bg" viewBox="0 0 390 560" preserveAspectRatio="none">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*50-6}" width="48" height="560" fill="${i%2?'#532a1a':'#4d2618'}"/>`).join('')}
       <path d="M0 452H390V560H0Z" fill="#6d6058"/><path d="M0 452H390V466H0Z" fill="#8d7e74"/><path d="M26 470H364V552H26Z" fill="#1b0f0d"/></svg>
-    <div class="hud"><span data-slot></span><span class="best" hidden><small>さいこう</small><b data-best>0</b></span></div>
+    <div class="head"><div class="hud"><span data-slot></span><span class="best" hidden><small>さいこう</small><b data-best>0</b></span></div>
     <div class="steps">${S.PAY.map((p,i)=>`<div data-s><img src="${PIC(S.IMG[i])}"><b>${p}</b></div>`).join('')}</div>
-    <div class="say" data-say></div>
+    <div class="say" data-say></div></div>
     <div class="area"><div class="mold" data-m><div class="base"></div><img class="in" data-in src="${PIC('t13')}"><div class="grip"></div><div class="lid"><img src="${PIC('lid')}"></div></div></div>
     <div class="fires">${FLAME.repeat(7)}</div>
   </div>`);
