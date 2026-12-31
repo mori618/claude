@@ -58,9 +58,11 @@ function S11View(c,W,H,s,o){ // o={half:[m,m,m], img(名前)→絵, now(秒), re
   const an=k=>(150+k*240)*Math.PI/180; for(let i=0;i<=8;i++){ const t=an(i/8); c.lineWidth=2; c.beginPath(); c.moveTo(cx+Math.cos(t)*(R-5),cy+Math.sin(t)*(R-5)); c.lineTo(cx+Math.cos(t)*(R-11),cy+Math.sin(t)*(R-11)); c.stroke(); }
   const km=s.v*3.6, t=an(Math.min(1,km/80)); c.strokeStyle=MARK; c.lineWidth=4.5; c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.cos(t)*(R-13),cy+Math.sin(t)*(R-13)); c.stroke(); c.beginPath(); c.arc(cx,cy,5,0,7); c.fillStyle=O; c.fill(); text(Math.round(km),cx,cy+R*.62,R*.32,O);
   // 路線の帯。緑の長さは、入れたあんこで広がる枠の長さ
-  const L=cx+R+22, RR=W-20, wL=RR-L, ly=dy+dh*.6, bar=7, at=p=>{ const A=[[0,0],[s.at[0],.2],[s.at[2],.9],[s.end,1]]; let v=1; for(let i=1;i<4;i++) if(p<=A[i][0]){ v=A[i-1][1]+(A[i][1]-A[i-1][1])*(p-A[i-1][0])/(A[i][0]-A[i-1][0]); break; } return L+wL*Math.max(0,Math.min(1,v)); };
+  // 帯の緑は見やすいように実際より長く描くので、印の位置も同じだけ引きのばす（印が緑の中＝枠の中）
+  const L=cx+R+22, RR=W-20, wL=RR-L, ly=dy+dh*.6, bar=7, cc=p=>L+wL*(.2+.7*(p-s.at[0])/(s.at[2]-s.at[0])), hw=i=>Math.max(1.6,o.half[i]*100*.165);
+  const at=p=>{ const A=[[0,L]]; s.at.forEach((q,i)=>A.push([q-o.half[i],cc(q)-hw(i)],[q+o.half[i],cc(q)+hw(i)])); A.push([s.end,L+wL]); for(let i=1;i<A.length;i++) if(p<=A[i][0]) return A[i-1][1]+(A[i][1]-A[i-1][1])*(p-A[i-1][0])/(A[i][0]-A[i-1][0]); return L+wL; };
   rr(L-4,ly-bar,wL+8,bar*2,bar,'#262e3b');
-  s.at.forEach((p,i)=>{ const x=at(p), w=Math.max(1.6,o.half[i]*100*.165); rr(x-w,ly-bar-2,w*2,bar*2+4,Math.min(4,w),r&&r.k===i?'#ffd23f':GRN,O,1.5); const nx=Math.min(x,W-26); text(NUM[i],nx,ly+bar+13,15,'#fff'); });
+  s.at.forEach((p,i)=>{ const x=cc(p), w=hw(i); rr(x-w,ly-bar-2,w*2,bar*2+4,Math.min(4,w),r&&r.k===i?'#ffd23f':GRN,O,1.5); const nx=Math.min(x,W-26); text(NUM[i],nx,ly+bar+13,15,'#fff'); });
   const im=o.img('t03'), px=at(s.x); poly([[px-6,ly-bar-9],[px+6,ly-bar-9],[px,ly-bar-1]],MARK); if(im){ const w=Math.min(44,dh*.42), h=w*im.height/im.width; c.save(); c.translate(px+w/2,ly-bar-8-h*.92); c.scale(-1,1); c.drawImage(im,0,0,w,h); c.restore(); }
 }
 S11View.ZM=ZM;

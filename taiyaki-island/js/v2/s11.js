@@ -51,7 +51,7 @@ function best(){ const v=TI.S.rec?.[ID]?.cm; q('[data-best]').textContent=v==nul
 function setBest(v){ TI.S.rec=TI.S.rec||{}; const r=TI.S.rec[ID]=TI.S.rec[ID]||{}; if(r.cm!=null&&v>=r.cm) return false; r.cm=v; TI.save(); return true; }
 function ui(){ crs.ctl.style.display=busy?'none':''; q('.brk').hidden=!busy; }
 function next(){ ended=false; res=null; q('.card11')?.remove(); g=S.make(); }
-function size(){ const c=st&&q('canvas'); if(!c) return; const v=q('.view'), k=Math.min(2.5,window.devicePixelRatio||1); W=v.clientWidth; H=v.clientHeight; const w=Math.round(W*k), hh=Math.round(H*k); if(c.width!==w||c.height!==hh){ c.width=w; c.height=hh; } c.getContext('2d')?.setTransform(k,0,0,k,0,0); }
+function size(){ const c=st&&q('canvas'); if(!c) return; const v=q('.view'), k=Math.min(2.5,window.devicePixelRatio||1); W=v.clientWidth; H=v.clientHeight; q('[data-say]').style.top=H<350?'36%':''; const w=Math.round(W*k), hh=Math.round(H*k); if(c.width!==w||c.height!==hh){ c.width=w; c.height=hh; } c.getContext('2d')?.setTransform(k,0,0,k,0,0); }
 function press(b){ if(!st||hold===(b&&busy)) return; hold=b&&busy; q('[data-brk]')?.classList.toggle('dn',hold); }
 const up=()=>press(false);
 function start(){
