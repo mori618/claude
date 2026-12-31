@@ -8,7 +8,7 @@ let st,crs,busy=false,ended=false,g=null,bet=0,hold=false,raf=0,last=0,t0=0,res=
 const PIC={}; const img=n=>{ const i=PIC[n]; return i&&i.complete&&i.naturalWidth?i:null; };
 v2css('s11Css',`
 .machine.s11{gap:8px;touch-action:none}
-.s11 .cab{position:relative;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%;border-radius:14px;overflow:hidden;background:#3b4657;container-type:inline-size}
+.s11 .s11cab{position:relative;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%;border-radius:14px;overflow:hidden;background:#3b4657;container-type:inline-size}
 .s11 .hud{position:relative;flex:none;display:flex;justify-content:space-between;align-items:baseline;padding:7px 14px 2px;line-height:1.1}
 .s11 .hud>span{display:flex;align-items:baseline;gap:6px}
 .s11 .hud .credit{width:auto;justify-content:flex-start;gap:6px}
@@ -33,7 +33,7 @@ const half=()=>[0,1,2].map(k=>S.half(busy||ended?bet:crs.get()||100,k));
 function render(){
   st.innerHTML=''; const m=h('<div class="machine s11"></div>');
   crs=creditCtl({id:ID,step:100,max:400,go:'発車',onHow:how,onGo:start,onDraw:v=>{ if(busy) return; if(v>0&&ended) next(); if(!ended) say(v>0?'赤い線を、緑の枠に止める':'あんこを入れて発車'); }});
-  const cab=h(`<div class="cab"><div class="hud"><span data-put></span><span data-bw><small>さいこう</small><b data-best></b></span></div>
+  const cab=h(`<div class="s11cab"><div class="hud"><span data-put></span><span data-bw><small>さいこう</small><b data-best></b></span></div>
     <div class="view"><canvas></canvas><div class="say" data-say></div></div></div>`);
   cab.querySelector('[data-put]').appendChild(crs.credit);
   const brk=h('<div class="ctl one brk" hidden><button data-brk>ブレーキ<small data-tip>押している間だけ、おそくなる</small></button></div>');
