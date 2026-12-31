@@ -1,61 +1,32 @@
-/* たい焼きポーカーのルール（画面なし）。ブラウザでは window.PK、node では module.exports
-   ジャックス・オア・ベター。5枚 → 残すカードを選ぶ → 1回だけ引きなおす。
-   suggest はよく知られた「かんたん戦略」で、画面のおすすめに使う。
-   勝ったあとはダブルアップ（次のカードがディーラーより上か下か。当たれば2倍、同じ数は引き分け） */
+/* 大将と1対1のドローポーカーのルール（画面なし）。ブラウザでは window.PK、node では module.exports
+   5枚ずつ配る → 1回だけ取りかえる → 勝負（同じ額を足す）か、おりる。
+   大将はワンペア以上なら勝負を受け、役なしならおりる。役の強さはふつうのポーカーと同じ */
 (function(root){
-const PAY=[['ロイヤルストレートフラッシュ',250],['ストレートフラッシュ',50],['フォーカード',25],['フルハウス',9],['フラッシュ',6],['ストレート',4],['スリーカード',3],['ツーペア',2],['ジャックス・オア・ベター',1]];
-const hi=r=>r===1||r>=11; // J・Q・K・A
-const rv=r=>r===1?14:r;   // Aを一番強く
-function counts(cs){ const c={}; cs.forEach(x=>c[x.r]=(c[x.r]||0)+1); return c; }
-function evalHand(cs){
-  const r=cs.map(c=>c.r).sort((a,b)=>a-b), s=new Set(cs.map(c=>c.s)).size===1;
-  const cnt=counts(cs); const v=Object.values(cnt).sort((a,b)=>b-a);
-  const uniq=Object.keys(cnt).length===5, royal=uniq&&r.join()==='1,10,11,12,13';
-  const str=uniq&&(r[4]-r[0]===4||royal);
-  if(s&&royal) return 0; if(s&&str) return 1; if(v[0]===4) return 2; if(v[0]===3&&v[1]===2) return 3;
-  if(s) return 4; if(str) return 5; if(v[0]===3) return 6; if(v[0]===2&&v[1]===2) return 7;
-  if(v[0]===2){ const p=+Object.keys(cnt).find(k=>cnt[k]===2); if(hi(p)) return 8; }
-  return -1;
+const NAME=['役なし','ワンペア','ツーペア','スリーカード','ストレート','フラッシュ','フルハウス','フォーカード','ストレートフラッシュ','ロイヤル'];
+const ALL=[0,1,2,3,4];
+const rv=r=>r===1?14:r; // Aを一番強く
+const face=v=>({14:'A',13:'K',12:'Q',11:'J'})[v]||String(v);
+// 役の番号 cat（NAME の順）と、同じ役どうしをくらべる数字の並び k（強い順）
+function rank(cs){
+  const c={}; cs.forEach(x=>{ const v=rv(x.r); c[v]=(c[v]||0)+1; });
+  const g=Object.keys(c).map(v=>[c[v],+v]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]); let k=g.map(x=>x[1]);
+  const flush=cs.every(x=>x.s===cs[0].s), a=g[0][0], b=g.length>1?g[1][0]:0;
+  const top=g.length<5?0:k[0]-k[4]===4?k[0]:k[0]===14&&k[1]===5?5:0; // ストレートの一番上。A-2-3-4-5 は5
+  const cat=top&&flush?(top===14?9:8):a===4?7:a===3&&b===2?6:flush?5:top?4:a===3?3:a===2&&b===2?2:a===2?1:0;
+  if(top) k=[top]; return {cat,k};
 }
-// 5枚のうち idx のカードが「同じマークでストレートになれる」か（足りない枚数 need で判定）
-function straightable(rs,need){ const vals=[...new Set(rs.map(rv))]; if(vals.length!==rs.length) return false;
-  const lows=vals.map(v=>v===14?1:v);
-  const ok=a=>Math.max(...a)-Math.min(...a)<=4; return ok(vals)||(vals.includes(14)&&ok(lows)); }
-function subsets(n,k){ const out=[]; const f=(s,a)=>{ if(a.length===k){ out.push(a); return; } for(let i=s;i<n;i++) f(i+1,[...a,i]); }; f(0,[]); return out; }
-function suggest(hand){
-  const r=evalHand(hand), cnt=counts(hand), H=i=>hand.map((_,j)=>i.includes(j));
-  const all=[0,1,2,3,4];
-  if(r>=0&&r<=2) return H(r===2?all.filter(i=>cnt[hand[i].r]===4):all);
-  const suitedRoyal=k=>subsets(5,k).find(ix=>new Set(ix.map(i=>hand[i].s)).size===1&&ix.every(i=>hand[i].r===1||hand[i].r>=10));
-  const sf=k=>subsets(5,k).find(ix=>new Set(ix.map(i=>hand[i].s)).size===1&&straightable(ix.map(i=>hand[i].r),5-k));
-  let x;
-  if((x=suitedRoyal(4))) return H(x);
-  if(r>=3&&r<=5) return H(all);
-  if(r===6) return H(all.filter(i=>cnt[hand[i].r]===3));
-  if((x=sf(4))) return H(x);
-  if(r===7) return H(all.filter(i=>cnt[hand[i].r]===2));
-  if(r===8) return H(all.filter(i=>cnt[hand[i].r]===2));
-  if((x=suitedRoyal(3))) return H(x);
-  const fl=[0,1,2,3].map(s=>all.filter(i=>hand[i].s===s)).find(a=>a.length===4); if(fl) return H(fl);
-  const lp=all.filter(i=>cnt[hand[i].r]===2); if(lp.length) return H(lp);
-  // 4枚の両側が開いたストレート
-  const out4=subsets(5,4).find(ix=>{ const v=ix.map(i=>rv(hand[i].r)).sort((a,b)=>a-b); return new Set(v).size===4&&v[3]-v[0]===3&&v[0]>=2&&v[3]<=13; });
-  if(out4) return H(out4);
-  const his=all.filter(i=>hi(hand[i].r));
-  const sh2=subsets(5,2).find(ix=>ix.every(i=>hi(hand[i].r))&&hand[ix[0]].s===hand[ix[1]].s); if(sh2) return H(sh2);
-  if((x=sf(3))) return H(x);
-  if(his.length>=2){ const two=his.slice().sort((a,b)=>rv(hand[a].r)-rv(hand[b].r)).slice(0,2); return H(two); }
-  const t=subsets(5,2).find(ix=>hand[ix[0]].s===hand[ix[1]].s&&ix.some(i=>hand[i].r===10)&&ix.some(i=>[11,12,13].includes(hand[i].r))); if(t) return H(t);
-  if(his.length===1) return H(his);
-  return H([]);
-}
-// あと1枚で何になるか（引く前のひとこと用）。なければ null
-function chase(hand,held){ const k=held.filter(Boolean).length; if(k!==4) return null; const c=hand.filter((_,i)=>held[i]);
-  if(new Set(c.map(x=>x.s)).size===1) return straightable(c.map(x=>x.r),1)?'ストレートフラッシュ':'フラッシュ';
-  if(straightable(c.map(x=>x.r),1)) return 'ストレート';
-  const v=Object.values(counts(c)); if(v.includes(3)) return 'フォーカード'; if(v.filter(x=>x===2).length===2) return 'フルハウス'; return null; }
-// ダブルアップ：dealer と next をくらべる。guess は 'hi' か 'lo'。'win' / 'lose' / 'push'
-function double(dealer,next,guess){ const a=rv(dealer.r), b=rv(next.r); if(a===b) return 'push'; return (b>a)===(guess==='hi')?'win':'lose'; }
-const api={PAY,hi,rv,evalHand,suggest,chase,double};
+// a が強ければ 1、弱ければ -1、同じなら 0。by は勝ち負けを決めた数字（役の差で決まったら 0）
+function compare(a,b){ const A=rank(a), B=rank(b); if(A.cat!==B.cat) return {w:A.cat>B.cat?1:-1,by:0};
+  for(let i=0;i<A.k.length;i++) if(A.k[i]!==B.k[i]) return {w:A.k[i]>B.k[i]?1:-1,by:Math.max(A.k[i],B.k[i])}; return {w:0,by:0}; }
+// 役を作っている札の位置
+function makers(cs){ const {cat}=rank(cs); if(!cat) return []; if(cat===4||cat===5||cat===6||cat>7) return ALL; return ALL.filter(i=>cs.filter(x=>x.r===cs[i].r).length>1); }
+// 残す札（true=残す）。よく知られた選び方で、大将はいつもこれで取りかえる
+function keep(cs){ const {cat}=rank(cs), v=cs.map(x=>rv(x.r)), H=a=>ALL.map(i=>a.includes(i));
+  if(cat) return H(makers(cs));
+  for(let s=0;s<4;s++){ const f=ALL.filter(i=>cs[i].s===s); if(f.length===4) return H(f); }
+  for(const o of ALL){ const a=ALL.filter(i=>i!==o), w=a.map(i=>v[i]).sort((x,y)=>x-y); if(w[3]-w[0]===3&&w[3]<14) return H(a); } // 両側が開いた4枚
+  return H([...ALL].sort((a,b)=>v[b]-v[a]).slice(0,2)); }
+const calls=cs=>rank(cs).cat>0;
+const api={NAME,rv,face,rank,compare,makers,keep,calls};
 if(typeof module!=='undefined') module.exports=api; else root.PK=api;
 })(this);

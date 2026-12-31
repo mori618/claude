@@ -35,9 +35,6 @@ function ccSet(rnd=R){ const tries=[]; for(let i=0;i<3;i++){ const d=[die(rnd),d
 // 子から見た pay10。勝ち19、同格10、負け0
 function ccPay10(me,boss){ return me>boss?19:me===boss?10:0; }
 
-/* ===== C06 ポーカーの役の名前（PK.PAY の順） ===== */
-const PKNAME=['ロイヤル','ストレートフラッシュ','フォーカード','フルハウス','フラッシュ','ストレート','スリーカード','ツーペア','Jより上のペア'];
-
-const api={payOf,HL,ccRank,ccName,ccSet,ccPay10,PKNAME};
+const api={payOf,HL,ccRank,ccName,ccSet,ccPay10};
 if(typeof module!=='undefined') module.exports=api; else root.V2C=api;
 })(this);

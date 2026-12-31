@@ -153,7 +153,7 @@ function peel(card,o){ return new Promise(async done=>{
 }); }
 
 /* ===== 台 =====
-   o={id,name,img,sec,maxPay,cap,ride,go,how,scene(),idle(g),round(g,bet)→{pay,said,win},spots,hist}
+   o={id,name,img,sec,maxPay,cap,ride,go,how,scene(),idle(g),round(g,bet)→{pay,said,win,big（祝い方の大きさ。なければ最初の額の何倍か）},spots,hist}
    spots がある台（ルーレット）は、選んだチップを [data-s] に何か所でも置ける。ない台は、チップを押すとそのまま置かれる
    spots の台の置いたチップの絵は pile(g,要素,額)。置いたあとは placed、終わったあとは done が呼ばれる
    bare は台の枠なしで場面を全面に出す。大将の顔は .dealer、払いが出てくる山は [data-bank]。win(g,払い,賭けた額) があれば、共通の札の代わりに台で見せる
@@ -243,7 +243,7 @@ function table(o){
     for(const k of L){ fly(o.spots?bets[k]:total,A(spot(k)),D,260); pile(k,0); }
     if(r.pay>0){ const s=spot(W[0]);
       if(up){ if(!r.piled){ await fly(r.pay-total,q('[data-bank]')||D,s,210); if(!here(t)) return; SE.chip(); pile(W[0],r.pay); }
-        cheer(r.pay/base,s); if(o.win) o.win(g,r.pay,total); else { fx=endFx(q('.screen'),r.pay); const f=fx; setTimeout(()=>{ f.remove(); if(fx===f) fx=null; },1300); } }
+        cheer(r.big||r.pay/base,s); if(o.win) o.win(g,r.pay,total); else { fx=endFx(q('.screen'),r.pay); const f=fx; setTimeout(()=>{ f.remove(); if(fx===f) fx=null; },1300); } }
       if(!await g.wait(up?260:160)) return; const a=A(s); for(const k of W) pile(k,0); fly(r.pay,a.isConnected?a:s,$('#ankoBox'),280); SE.chip(); won=up?r.pay:0; }
     else { SE.lose(); won=0; if(!await g.wait(170)) return; }
     TI.finish(ID,total,r.pay,{});
