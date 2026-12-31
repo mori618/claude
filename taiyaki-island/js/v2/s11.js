@@ -66,6 +66,7 @@ function loop(){ if(!st||!st.isConnected) return; const now=clock(), dt=last?Mat
     const j=Math.floor(g.x/6); if(j>clack){ clack=j; Snd.tone(150,.05,'triangle',.07); Snd.tone(130,.05,'triangle',.06,Math.min(.16,1.1/Math.max(4,g.v))); } // つなぎ目の音。おそくなるほど間があく
     if(hold&&g.v>.4&&g.t>squeal){ squeal=g.t+.09; Snd.tone(1500+g.v*70,.1,'triangle',.006+g.v*.0007); }
     if(g.over) end(); }
+  else if(ended&&g&&res&&res.past&&g.v>0){ g.v=Math.max(0,g.v-7*dt); g.x+=g.v*dt; } // 通りこしたあとは、駅の先まで走って止まる（答えはもう決まっている）
   if(W>0&&H>0){ const c=q('canvas').getContext('2d'); if(c) S11View(c,W,H,g,{half:half(),num:S.NUM,img,now:now/1000,res}); }
   raf=requestAnimationFrame(loop); }
 function end(){

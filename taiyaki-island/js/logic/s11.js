@@ -12,7 +12,7 @@ const S11={
   ACC:9,                  // 発車してから走り出しの速さになるまで
   BRAKE:6.2, UP:.45, DOWN:.3, // ブレーキの強さと、効き始め・抜けるまでの時間（秒）
   DRAG:.5, SLOW:2, LOW:3, // 何もしなくても遅くなる分。LOW より遅いと、さらに SLOW まで足される（のろのろ進み続けられない）
-  FIRST:[44,50], GAP:[14,18], TAIL:3,  // 最初の枠まで、枠と枠の間、最後の枠からホームの端まで
+  FIRST:[44,50], GAP:[14,18], TAIL:6.5,  // 最初の枠まで、枠と枠の間、最後の枠からホームの端まで
   lv(bet){ return Math.max(0,Math.min(3,Math.round(bet/100)-1)); },
   half(bet,k){ return this.HALF[this.lv(bet)][k]/100; },
   make(rnd=Math.random){ const T=this, r=([a,b])=>a+(b-a)*rnd(); const p0=r(T.FIRST), p1=p0+r(T.GAP), p2=p1+r(T.GAP);
