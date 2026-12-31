@@ -85,7 +85,7 @@ function start(){
   if(busy||!(crs.get()>0)) return;
   bet=crs.take(); if(!TI.begin(ID,bet)){ crs.after(bet); say('あんこが足りないよ'); return; }
   crs.settle(); busy=true; ended=false; crs.lock(true); t0=Date.now(); clear(); to=.5; drag=null; g=S.make(S.lv(bet)); q('[data-sum]').textContent='0'; count(); q('[data-end]').disabled=true; ui(); last=0;
-  say((TI.S.played[ID]||0)<3?'こげたのを受けると、袋の中はなくなる':''); Snd.tone(660,.1,'square',.05); Snd.tone(880,.16,'square',.05,.1);
+  const n=rec(ID,'n'); setRec(ID,'n',n+1); say(n<3?'こげたのを受けると、袋の中はなくなる':''); Snd.tone(660,.1,'square',.05); Snd.tone(880,.16,'square',.05,.1);
 }
 function count(){ q('[data-n]').textContent=g.good()+'個'; }
 function plus(t,ng){ q('.plus')?.remove(); const e=h(`<div class="plus${ng?' ng':''}">${t}</div>`); q('[data-man]').appendChild(e); if(!ng) setTimeout(()=>e.remove(),700); }

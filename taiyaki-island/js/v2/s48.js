@@ -102,10 +102,10 @@ function start(){
   if(busy||!(crs.get()>0)) return;
   bet=crs.take(); if(!TI.begin(ID,bet)){ crs.after(bet); say('あんこが足りないよ'); return; }
   crs.settle(); busy=true; crs.lock(true); t0=Date.now(); sec=S.TIME; if(!g||g.over) line(); g.n=S.molds(bet); molds(bet); g.molds=Array(g.n).fill(null);
-  q('[data-sum]').textContent='0'; q('[data-sec]').textContent=sec+'秒'; q('[data-time]').classList.remove('low'); ui(); last=0; tip(); Snd.tone(660,.1,'square',.05); Snd.tone(880,.16,'square',.05,.1);
+  q('[data-sum]').textContent='0'; q('[data-sec]').textContent=sec+'秒'; q('[data-time]').classList.remove('low'); ui(); last=0; setRec(ID,'n',rec(ID,'n')+1); tip(); Snd.tone(660,.1,'square',.05); Snd.tone(880,.16,'square',.05,.1);
 }
 // はじめの3回だけ、次にすることを1つずつ出す
-function tip(){ if((TI.S.played[ID]||0)>=3){ say(''); return; } say(g.sold?'先に渡す人は、タップで選べる':g.molds.some(m=>m&&m.ok)?'焼けたらタップで渡す':'注文を見て、味を選ぶ'); }
+function tip(){ if(rec(ID,'n')>3){ say(''); return; } say(g.sold?'先に渡す人は、タップで選べる':g.molds.some(m=>m&&m.ok)?'焼けたらタップで渡す':'注文を見て、味を選ぶ'); }
 function bake(f){ if(!busy) return; const i=g.bake(f); if(i<0){ Snd.tone(170,.07,'triangle',.05); return; } Snd.tone(300,.09,'triangle',.07,0,.7); Snd.tone(2600,.12,'triangle',.012,.06);
   const e=qa('.m')[i]; e.className='m'; e.innerHTML=`<img src="${PIC(FL[f][0])}"><svg viewBox="0 0 110 100"><rect x="2" y="2" width="106" height="96" rx="28" pathLength="100" stroke-dasharray="0 100"/></svg>`; full(); }
 function full(){ q('.fl').classList.toggle('full',!g.molds.includes(null)); }
