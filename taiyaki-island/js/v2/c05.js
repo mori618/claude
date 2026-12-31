@@ -16,10 +16,9 @@ v2css('c05Css',`
 .c05 .row{position:absolute;left:0;display:flex;align-items:center;justify-content:center;--k:1;--off:min(calc(var(--cw)*.6),calc((var(--av) - var(--cw))/var(--k)))}
 .c05 .row .hand{justify-content:flex-start;min-height:calc(var(--cw)*1.42);min-width:var(--cw)}
 .c05 .row .card{--w:var(--cw);transition:none}.c05 .row .card+.card{margin-left:calc(var(--off) - var(--cw))}
-.c05 .row.d{top:37.4cqh;right:112px;--cw:min(62px,11.7cqh,17cqw);--av:calc(100cqw - 182px)}
-.c05 .row.p{top:61cqh;right:0;padding-right:4cqw;--cw:min(118px,18.6cqh,27cqw);--av:calc(100cqw - 108px)}
-.c05 .row .tot{flex:none;text-align:right;padding-right:8px}
-.c05 .row.d .tot{width:58px;font-size:min(36px,7cqh)}.c05 .row.p .tot{width:84px;font-size:min(54px,10.4cqh)}
+.c05 .row.d{top:37.4cqh;right:112px;--cw:min(62px,11.7cqh,17cqw);--t:min(34px,7cqh,9.5cqw);--av:calc(100cqw - 116px - var(--t)*2)}
+.c05 .row.p{top:61cqh;right:0;padding-right:10px;--cw:min(118px,18.6cqh,27cqw);--t:min(54px,10.4cqh,13cqw);--av:calc(100cqw - 20px - var(--t)*2)}
+.c05 .row .tot{flex:none;width:calc(var(--t)*2);font-size:var(--t);text-align:right;padding-right:calc(var(--t)*.16)}
 .c05 .tot.won{color:var(--gold)}.c05 .tot.lost{opacity:.5}
 .c05 .hand.won .card{box-shadow:0 0 0 3px var(--gold),0 4px 8px rgba(0,0,0,.45)}.c05 .hand.lost{opacity:.5}
 .c05 .bank{position:absolute;right:10px;top:35.6cqh;width:102px;--c:min(29px,5cqh);text-align:right;white-space:nowrap}
