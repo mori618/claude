@@ -1,7 +1,7 @@
-/* S11 ぴたり駅長（2027-01-01 作り直し、森さん「案2の見た目で、あん1の遊び」）
-   運転席から線路を見て、ホームの3つの緑の枠（100・300・1000）のどれかに、窓の赤い線を合わせて止める。
-   「ブレーキ」は押している間だけ効く。止まった所の枠の数字がもらえるあんこ。枠の外か、ホームを通りこすと0。
-   入れたあんこで変わるのは枠の長さだけ。きまりと数字は js/logic/s11.js、絵は js/v2/s11view.js */
+/* S11 ぴたり駅長（2027-01-01、森さん「案2の見た目で、あん1の遊び」→「OKゾーン3つに別れてるの何？ 電車として変」）
+   運転席から線路を見て、窓の赤い線を、ホームの停止位置（白い枕木と「停」の標識）に合わせて止める。
+   「ブレーキ」は押している間だけ効く。ずれが小さいほどもらえるあんこが大きい。ずれすぎか、ホームを通りこすと0。
+   入れたあんこで変わるのは、許されるずれだけ。きまりと数字は js/logic/s11.js、絵は js/v2/s11view.js */
 (function(){
 const S=S11, ID='S11', PICS=['t00','t03','t04','t05','t07','t08','t29'];
 let st,crs,busy=false,ended=false,g=null,bet=0,hold=false,raf=0,last=0,t0=0,res=null,clack=0,squeal=0,ro=null,W=0,H=0;
@@ -29,10 +29,10 @@ v2css('s11Css',`
 `);
 const q=s=>st.querySelector(s);
 const say=x=>{ const e=q('[data-say]'); if(e&&e.textContent!==x) e.textContent=x; };
-const half=()=>[0,1,2].map(k=>S.half(busy||ended?bet:crs.get()||100,k));
+const lim=()=>S.cm(busy||ended?bet:crs.get()||100);
 function render(){
   st.innerHTML=''; const m=h('<div class="machine s11"></div>');
-  crs=creditCtl({id:ID,step:100,max:400,go:'発車',onHow:how,onGo:start,onDraw:v=>{ if(busy) return; if(v>0&&ended) next(); if(!ended) say(v>0?'赤い線を、緑の枠に止める':'あんこを入れて発車'); }});
+  crs=creditCtl({id:ID,step:100,max:400,go:'発車',onHow:how,onGo:start,onDraw:v=>{ if(busy) return; if(v>0&&ended) next(); if(!ended) say(v>0?'赤い線を、白い停止位置に合わせる':'あんこを入れて発車'); }});
   const cab=h(`<div class="s11cab"><div class="hud"><span data-put></span><span data-bw><small>さいこう</small><b data-best></b></span></div>
     <div class="view"><canvas></canvas><div class="say" data-say></div></div></div>`);
   cab.querySelector('[data-put]').appendChild(crs.credit);
@@ -44,9 +44,9 @@ function render(){
   cancelAnimationFrame(raf); last=0; loop();
 }
 function how(){ howTo('ぴたり駅長',`電車がホームへ入ります。<b>ブレーキ</b>を押している間だけ、おそくなります。<br>
-  止まったとき、窓の<b>赤い線</b>が<b>緑の枠</b>に入っていれば、その枠の数字があんこになります。奥の枠ほど大きく、せまくなります。<br>
-  枠の外で止まるか、ホームを通りこすと0です。走る速さと枠の場所は、毎回変わります。<br>
-  あんこを多く入れるほど、枠が長くなります。もらえる数字は同じです。`); }
+  窓の<b>赤い線</b>を、<b>白い停止位置</b>に合わせて止めます。ずれが小さいほど、もらえるあんこが大きくなります。<br>
+  ずれすぎるか、ホームを通りこすと0です。走る速さと停止位置までの長さは、毎回変わります。<br>
+  あんこを多く入れるほど、大きくずれても大丈夫になります。もらえる数字は同じです。`); }
 function best(){ const v=TI.S.rec?.[ID]?.cm; q('[data-best]').textContent=v==null?'':v+'cm'; q('[data-bw]').style.visibility=v==null?'hidden':''; }
 function setBest(v){ TI.S.rec=TI.S.rec||{}; const r=TI.S.rec[ID]=TI.S.rec[ID]||{}; if(r.cm!=null&&v>=r.cm) return false; r.cm=v; TI.save(); return true; }
 function ui(){ crs.ctl.style.display=busy?'none':''; q('.brk').hidden=!busy; }
@@ -67,7 +67,7 @@ function loop(){ if(!st||!st.isConnected) return; const now=clock(), dt=last?Mat
     if(hold&&g.v>.4&&g.t>squeal){ squeal=g.t+.09; Snd.tone(1500+g.v*70,.1,'triangle',.006+g.v*.0007); }
     if(g.over) end(); }
   else if(ended&&g&&res&&res.past&&g.v>0){ g.v=Math.max(0,g.v-7*dt); g.x+=g.v*dt; } // 通りこしたあとは、駅の先まで走って止まる（答えはもう決まっている）
-  if(W>0&&H>0){ const c=q('canvas').getContext('2d'); if(c) S11View(c,W,H,g,{half:half(),num:S.NUM,img,now:now/1000,res}); }
+  if(W>0&&H>0){ const c=q('canvas').getContext('2d'); if(c) S11View(c,W,H,g,{cm:lim(),num:S.NUM,img,now:now/1000,res}); }
   raf=requestAnimationFrame(loop); }
 function end(){
   res=S.judge(g,bet); const pay=res.pay, me=st, run=g; hold=false;
@@ -76,7 +76,7 @@ function end(){
   busy=false; ended=true; q('[data-brk]').classList.remove('dn'); ui(); best(); crs.lock(false);
   if(pay){ if(res.k===2) Snd.big(); else Snd.win(); } else Snd.lose();
   setTimeout(()=>{ if(st!==me||g!==run||!ended) return; const cm=Math.abs(res.cm);
-    q('.view').appendChild(h(`<div class="card11"><b>${fmt(pay)}</b><small>${res.past?'ホームを通りこした':pay?(cm?`まん中から ${cm}cm`:'まん中ぴったり'):res.cm>0?`${S.NUM[res.near]}の枠を ${dist(res.out)}行きすぎた`:`${S.NUM[res.near]}の枠まで あと${dist(res.out)}`}</small>${nb?'<em>さいこう更新</em>':''}</div>`)); },350);
+    q('.view').appendChild(h(`<div class="card11"><b>${fmt(pay)}</b><small>${res.past?'ホームを通りこした':!cm?'ぴったり停車':res.cm>0?`${dist(cm)} 行きすぎ`:`${dist(cm)} 手前`}</small>${nb?'<em>さいこう更新</em>':''}</div>`)); },350);
 }
 const dist=cm=>cm>=100?(cm/100).toFixed(1)+'m':Math.max(1,cm)+'cm';
 addEventListener('pointerup',up); addEventListener('pointercancel',up); addEventListener('blur',up);
