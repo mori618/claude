@@ -73,14 +73,14 @@ v2css('l07Css',`
 .m7 .bet b{font-family:var(--dg);font-weight:400;font-size:25px;line-height:1;color:var(--gold)}
 /* こげこげゲージ：レバーの下、STOPの右。外れるたびに、下から順にこげていく。5つで焼き上がり */
 .m7 .low{display:grid;grid-template-columns:minmax(0,1fr) var(--lw);gap:var(--lg);margin-top:12px}
-.m7 .kg{display:flex;flex-direction:column-reverse;justify-content:space-between;gap:2px;padding:6px 0;border-radius:16px;background:#3a0612;box-shadow:inset 0 0 0 2px #7a1426}
+.m7 .kg{display:flex;flex-direction:column-reverse;justify-content:space-between;gap:2px;padding:9px 0 7px;border-radius:16px;background:#2a040c;box-shadow:inset 0 0 0 3px #b8862e}
 .m7 .kg i{position:relative;flex:1;min-height:0;--k:0%}
-.m7 .kg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.m7 .kg img:first-child{filter:grayscale(1) brightness(.4)}
+.m7 .kg img{position:absolute;left:0;top:-7px;width:100%;height:calc(100% + 12px);object-fit:contain;pointer-events:none}
+.m7 .kg img:first-child{filter:grayscale(1) brightness(.62)}
 .m7 .kg img+img{clip-path:inset(calc(100% - var(--k)) 0 0 0);transition:clip-path .3s}
 .m7 .kg i.pop{animation:m7kg .4s cubic-bezier(.2,1.8,.4,1)}.m7 .kg.big i.pop{animation:m7pop .5s cubic-bezier(.2,1.8,.4,1)}
 @keyframes m7kg{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
-.m7 .kg.full{box-shadow:inset 0 0 0 2px var(--gold),0 0 18px #ff8a00}.m7 .kg.full i{animation:m7shv .1s linear infinite}
+.m7 .kg.full{box-shadow:inset 0 0 0 3px var(--gold),0 0 18px #ff8a00}.m7 .kg.full i{animation:m7shv .1s linear infinite}
 /* レバー：リールの右どなり。たての溝を、赤い玉が下がる。--p は下げた量（0〜1） */
 .m7 .lever{--p:0;position:relative;width:100%;padding:0;border:none;background:none;touch-action:none}
 .m7 .lever .slot{position:absolute;inset:0;border-radius:16px;background:linear-gradient(180deg,#8a4b0f,#5a2a08);box-shadow:inset 0 0 0 3px var(--gold)}
