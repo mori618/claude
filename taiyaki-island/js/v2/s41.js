@@ -7,7 +7,11 @@
    入れたあんこが多いほど糸が太く、傷みにくい。もらえるあんこは釣れたたい焼きの数字だけ。数字のきまりは js/logic/v2.js の S41 */
 (function(){
 const S=V2.S41, ID='S41';
-const KIND={50:{n:'アジ',img:'t00'},100:{n:'スズキ',img:'t29'},200:{n:'ヒラメ',img:'t13'},400:{n:'タイ',img:'t07'},800:{n:'ブリ',img:'t30'},2000:{n:'マグロ',img:'t03'}};
+// 数字ごとに顔と形のちがうたい焼き3種類（1-2 森さん「案1」）。数字と釣りやすさは種類によらない
+const KIND={50:[['アジ','t00'],['うとうとアジ','t02'],['のんびりアジ','t09']],100:[['スズキ','t29'],['はてなスズキ','t24'],['ぼんやりスズキ','t31']],
+  200:[['ヒラメ','t13'],['ひやあせヒラメ','t05'],['てれヒラメ','t12']],400:[['タイ','t07'],['ハートのタイ','t08'],['ぷくぷくタイ','t32']],
+  800:[['ブリ','t30'],['ふりむきブリ','t28'],['あしつきブリ','t38']],2000:[['マグロ','t03'],['ドリンクマグロ','t36'],['あしつきマグロ','t37']]};
+const AR={}; // 絵の縦横比。数字の札を絵のすぐ下に置くのに使う
 const LSPD=[3.5,4.5,6,7.5]; // 列ごとの泳ぐ速さ（池の幅の%/秒、奥ほどおそく見える）
 const PIER=86;              // 桟橋の先（0m）の高さ（池の高さの%）
 let st,crs,busy=false,raf=0,phase='idle',fishes=[],holding=false;
@@ -39,7 +43,7 @@ v2css('s41Css',`
 @keyframes s41sw{from{transform:rotate(calc(var(--wg,4deg)*-1))}to{transform:rotate(var(--wg,4deg))}}
 .s41 .tf img{display:block;width:100%;filter:drop-shadow(0 3px 3px #0005)}
 .s41 .tf.r img{transform:scaleX(-1)}
-.s41 .tf b{margin-top:-4px;padding:0 8px;border:2px solid #ffffff60;border-radius:999px;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(11px,3.6cqw,15px);line-height:1.35;color:#fff;background:#12325fcc;white-space:nowrap}
+.s41 .tfl{position:absolute;z-index:3;transform:translate(-50%,0);pointer-events:none;padding:0 8px;border:2px solid #ffffff60;border-radius:999px;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(11px,3.6cqw,15px);line-height:1.35;color:#fff;background:#12325fcc;white-space:nowrap}
 .s41 .gauge{position:absolute;right:6px;top:calc(22.8% + 44px);height:42%;width:16px;z-index:5;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .s41 .gauge img{width:28px;margin-bottom:4px;filter:drop-shadow(0 1px 2px #0006)}
 .s41 .gauge i{position:relative;flex:1;width:14px;border:2px solid #ffffffb0;border-radius:8px;background:#0b2c52b0;overflow:hidden}
@@ -48,8 +52,8 @@ v2css('s41Css',`
 .s41 .gauge s{position:absolute;left:0;right:0;bottom:60%;height:2px;background:#ffffffc0}
 .s41 .pond.fighting .mark span{right:28px}
 .s41 .tf.hook{z-index:3}
-.s41 .pond.fighting .tf:not(.hook){opacity:.5}
-.s41 .tf.hook b{background:#c8102e;border-color:#fff}
+.s41 .pond.fighting .tf:not(.hook),.s41 .pond.fighting .tfl:not(.hook){opacity:.5}
+.s41 .tfl.hook{z-index:4;background:#c8102e;border-color:#fff}
 .s41 .tf.hook i{animation:s41c 1.2s ease-in-out infinite alternate}
 @keyframes s41c{from{transform:translateY(-3%) rotate(-3deg)}to{transform:translateY(3%) rotate(3deg)}}
 .s41 .tf.hook.warn i{animation:s41q .07s linear infinite alternate}
@@ -78,12 +82,18 @@ const q=s=>st.querySelector(s);
 function say(t,hl){ const m=q('[data-say]'); if(!m) return; m.textContent=t; m.classList.toggle('hl',!!hl); }
 function pickKind(lane){ const k=S.LANES[lane].k; let x=Math.random()*k.reduce((a,c)=>a+c[1],0), i=0; while(x>=k[i][1]){ x-=k[i][1]; i++; } return k[i][0]; }
 // 列 lane に1匹。x を決めないときは、泳いでくる側の外に置く
-function spawn(lane,x){ const dir=lane%2?-1:1, pay=pickKind(lane), d=S.LANES[lane].d+(Math.random()-.5)*2, m=S.mOf();
+function spawn(lane,x){ const dir=lane%2?-1:1, pay=pickKind(lane), k=KIND[pay][Math.floor(Math.random()*KIND[pay].length)], d=S.LANES[lane].d+(Math.random()-.5)*2, m=S.mOf();
   if(x==null){ const xs=fishes.filter(o=>o.lane===lane).map(o=>o.x); x=dir>0?Math.min(-14,...xs.map(v=>v-45)):Math.max(114,...xs.map(v=>v+45)); }
     // 元気なたい焼きほど泳ぎの揺れが大きく速い
-  const e=h(`<div class="tf ${dir>0?'r':''}" style="--wg:${(2+7*(m-S.M[0])/(S.M[1]-S.M[0])).toFixed(1)}deg;--ws:${(1.3/m).toFixed(2)}s"><i><img src="${IMG(KIND[pay].img)}"></i><b>${pay}</b></div>`);
-  q('[data-p]').appendChild(e); const o={pay,m,e,lane,d,ld:d,x,v:dir*LSPD[lane],busy:false}; place(o); return o; }
-function place(o){ o.e.style.left=o.x+'%'; o.e.style.top=yOf(o.d)+'%'; o.e.style.width=wOf(o.d,o.pay)+'%'; }
+  const e=h(`<div class="tf ${dir>0?'r':''}" style="--wg:${(2+7*(m-S.M[0])/(S.M[1]-S.M[0])).toFixed(1)}deg;--ws:${(1.3/m).toFixed(2)}s"><i><img src="${IMG(k[1])}"></i></div>`);
+  /* 数字の札は、手前のたい焼きに隠れないよう、たい焼きとは別の重なりに置く */
+  const lb=h(`<b class="tfl">${pay}</b>`);
+  q('[data-p]').append(e,lb); const o={pay,k,m,e,lb,lane,d,ld:d,x,v:dir*LSPD[lane],busy:false}; place(o);
+  if(!AR[k[1]]){ const im=e.querySelector('img'); im.addEventListener('load',()=>{ AR[k[1]]=im.naturalHeight/im.naturalWidth; place(o); },{once:true}); }
+  return o; }
+function place(o){ const y=yOf(o.d), w=wOf(o.d,o.pay); o.e.style.left=o.x+'%'; o.e.style.top=y+'%'; o.e.style.width=w+'%';
+  o.lb.style.left=o.x+'%'; o.lb.style.top=`calc(${y}% + ${(w*(AR[o.k[1]]||.82)/2).toFixed(2)}cqw - 4px)`; }
+function drop(o){ o.e.remove(); o.lb.remove(); }
 function best(){ const v=rec(ID,'best'), e=q('[data-best]'); e.parentElement.hidden=!v; e.textContent=fmt(v); }
 function render(){
   st.innerHTML='';
@@ -130,7 +140,7 @@ function idle(){ if(!st.isConnected) return; const now=clock(); const dt=lastT?M
     else { o.x+=o.v*dt; if(Math.abs(o.d-o.ld)>.05) o.d+=Math.sign(o.ld-o.d)*Math.min(Math.abs(o.ld-o.d),8*dt); o.e.classList.toggle('r',o.v>0); }
     place(o); });
   // 泳ぎきったたい焼きは、反対側から新しいたい焼きと入れかえる
-  fishes.forEach((o,i)=>{ if(!o.busy&&!o.goto&&(o.v>0?o.x>116:o.x<-16)){ o.e.remove(); fishes[i]=spawn(o.lane); } });
+  fishes.forEach((o,i)=>{ if(!o.busy&&!o.goto&&(o.v>0?o.x>116:o.x<-16)){ drop(o); fishes[i]=spawn(o.lane); } });
   raf=requestAnimationFrame(idle); }
 // 竿の先（右下）から出ている糸。太さは入れたあんこ、色は傷み（白→赤）。はりつめると真っすぐ
 const RODW=[1.4,2.2,3,3.8];
@@ -176,19 +186,19 @@ async function cast(dl){
   const nibs=1+ri(2);
   for(let i=0;i<nibs;i++){ await sleep(250+Math.random()*350); u.classList.remove('nib'); void u.offsetWidth; u.classList.add('nib'); Snd.tone(900,.03,'square',.02); }
   await sleep(150+Math.random()*300); u.remove(); ring(tgt.x,yl);
-  tgt.e.classList.add('hook'); Snd.tone(300,.12,'square',.07,0,.5); Snd.reach();
+  tgt.e.classList.add('hook'); tgt.lb.classList.add('hook'); Snd.tone(300,.12,'square',.07,0,.5); Snd.reach();
   const r=await fight(tgt,bet,dl);
   const ok=r==='ok';
   if(r==='snap'){ const p=q('[data-rod]'); p.setAttribute('stroke','#ff3a3a'); await sleep(300); }
   holding=false; q('[data-tag]')?.remove();
-  tgt.e.classList.remove('hook','warn','thrash');
+  tgt.e.classList.remove('hook','warn','thrash'); tgt.lb.classList.remove('hook');
   const i=fishes.indexOf(tgt);
   let pay=0;
-  if(ok){ pay=tgt.pay; tgt.e.remove(); fishes[i]=spawn(tgt.lane);
+  if(ok){ pay=tgt.pay; const kd=tgt.k; drop(tgt); fishes[i]=spawn(tgt.lane);
     TI.S.pend.res={pay}; TI.save();
-    TI.S.zukan=TI.S.zukan||{}; const z=TI.S.zukan.S41=TI.S.zukan.S41||{}; const nm=KIND[pay].n; z[nm]=(z[nm]||0)+1; setRec(ID,'n',rec(ID,'n')+1);
+    TI.S.zukan=TI.S.zukan||{}; const z=TI.S.zukan.S41=TI.S.zukan.S41||{}; const nm=kd[0]; z[nm]=(z[nm]||0)+1; setRec(ID,'n',rec(ID,'n')+1);
     const nb=setRec(ID,'best',pay);
-    pond.insertAdjacentHTML('beforeend',`<div class="big"><img src="${IMG(KIND[pay].img)}"></div><div class="catchCard"><b>${fmt(pay)}</b><small>${Math.round(dl)}mから釣り上げた</small>${nb?'<em>さいこう更新</em>':''}</div>`);
+    pond.insertAdjacentHTML('beforeend',`<div class="big"><img src="${IMG(kd[1])}"></div><div class="catchCard"><b>${fmt(pay)}</b><small>${Math.round(dl)}mから釣り上げた</small>${nb?'<em>さいこう更新</em>':''}</div>`);
     Snd.win(); if(pay>=800) party(1500);
   } else { tgt.busy=false; Snd.lose(); }
   TI.finish(ID,bet,pay,{skill:ok,sec:Math.round((Date.now()-t0)/1000)});
@@ -204,7 +214,7 @@ function fight(o,bet,d0){
     phase='fight'; holding=false; crs.go('巻く',false);
     const tag=h(`<div class="tag" data-tag></div>`); q('[data-p]').appendChild(tag);
     /* 暴れゲージ: 落ち着いている間に線（6割）までたまり、震える間に満ち、暴れる間に減る。plan の区切りそのもの */
-    const gauge=h(`<div class="gauge" data-g><img src="${IMG(KIND[o.pay].img)}"><i><s></s><u></u></i></div>`); q('[data-p]').appendChild(gauge); const gu=gauge.querySelector('u');
+    const gauge=h(`<div class="gauge" data-g><img src="${IMG(o.k[1])}"><i><s></s><u></u></i></div>`); q('[data-p]').appendChild(gauge); const gu=gauge.querySelector('u');
     say('押して巻く。震えたら離す',true); q('[data-p]').classList.add('fighting');
     const step=()=>{
       if(!st.isConnected){ res('gone'); return; }
