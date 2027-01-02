@@ -21,6 +21,7 @@ v2css('l07Css',`
 @keyframes m7bob{0%,100%{translate:0 0}50%{translate:0 -4px}}
 @keyframes m7pop{0%{transform:scale(.4)}60%{transform:scale(1.6)}100%{transform:scale(1)}}
 .m7 .fv{flex:1;min-width:0;text-align:center;font-family:var(--dg);font-size:20px;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #6d0a1e}
+.m7 .fv.s{font-size:15px;color:var(--gold)}
 .m7 .pt{flex:none;height:32px;padding:0 12px;border:none;border-radius:16px;background:#3a0612;color:#ffe9b0;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:13px}
 .m7 .main{flex:none;display:grid;grid-template-columns:minmax(0,1fr) var(--lw);gap:var(--lg)}
 .m7 .screen{display:block;padding:7px;overflow:visible}
@@ -323,7 +324,7 @@ function koge(v){ const g=gfull?M.GMAX:M.gauge(v,bet), c=M.GMAX/5; qa('.kg i').f
 function kogePop(e){ const k=Math.min(4,Math.floor((e.g-1)/(M.GMAX/5))), x=qa('.kg i')[k]; q('.kg').classList.toggle('big',e.big); x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); }
 // あんこプレゼントは先に払って保存してあるので、絵が止まるまで手持ちの数字だけ前のままにしておく
 const holdHand=n=>{ setAnko.tok=(setAnko.tok||0)+1; $('#ankoV').textContent=fmt(TI.S.hand-n); $('#ankoBox').classList.remove('up','pop'); };
-const GIFTS={free:['t39','ただ焼き5回！','5回、無料で回せる'],anko:['t04','あんこプレゼント！',''],boost:['t06','あつあつタイム！','5回、当たりやすい'],fever:['t30','フィーバー突入！','']};
+const GIFTS={free:['t39','ただ焼き5回！','無料で回せる'],anko:['t04','あんこプレゼント！',''],boost:['t06','あつあつタイム！','5回、当たりやすい'],fever:['t30','フィーバー突入！','']};
 // ごほうびの絵と名前が入れ替わり、だんだん遅くなって止まる（無印と同じ）
 async function giftShow(e){
   const tk=token, K=Object.keys(GIFTS), p=node('m7ask',`<div class="d gf ok"><div class="tt">焼き上がり！</div><img class="f" alt=""><div class="ro"></div><div class="nt"></div></div>`), d=p.firstElementChild, set=k=>{ p.querySelector('.f').src=IMG(GIFTS[k][0]); p.querySelector('.ro').textContent=GIFTS[k][1]; };
@@ -375,7 +376,7 @@ async function events(r,big){
 }
 const onTap=e=>{ if(!e.target.closest('.lever')&&state==='show'){ skip&&skip(); } };
 const tapSkip=on=>{ removeEventListener('pointerdown',onTap); if(on) addEventListener('pointerdown',onTap); };
-const clearMarks=()=>{ timers.forEach(clearTimeout); timers=[]; document.querySelectorAll('.m7ov,.m7jmb').forEach(e=>e.remove()); if(root){ q('.cab').classList.remove('hot'); q('.lever').classList.remove('down'); } }; // まだ出ていない当たりの文字も止める（すぐ押して進めたとき、次の文字に重なるため）
+const clearMarks=()=>{ timers.forEach(clearTimeout); timers=[]; document.querySelectorAll('.m7ov,.m7jmb').forEach(e=>e.remove()); if(root){ q('.cab').classList.remove('hot'); q('.lever').classList.remove('down'); qa('.stop').forEach(b=>b.classList.remove('down')); } }; // まだ出ていない当たりの文字も止める（すぐ押して進めたとき、次の文字に重なるため）
 const cut=(img,t)=>node('m7cut',`<img src="${IMG(img)}"><b>${t}</b>`,1450);
 // 「突入！」と「まだまだ」がたい焼きの顔といっしょに入れ替わり、だんだん遅くなって止まる（無印と同じ）
 async function roulette(title,icon,n,ok,ng,win){
@@ -404,7 +405,7 @@ function ui(pop){
   // 連チャンのランプは、当たりが決まった瞬間に点ける
   const won=result&&result.ev.find(e=>e.e==='chain'), n=state==='show'&&won?won.n:v.c, on=v.on||q('.cab').classList.contains('fvr');
   qa('.ch img').forEach((im,k)=>{ im.classList.toggle('on',on||k<n); im.classList.toggle('pop',!!pop&&k===Math.min(n,5)-1); });
-  const mo=state==='spin'&&TI.S.pend&&TI.S.pend.mo; q('.fv').textContent=on?'FEVER':mo?mo.s||'':label(v); koge(v); q('.hd small').style.display=on?'none':'';
+  const mo=state==='spin'&&TI.S.pend&&TI.S.pend.mo; const fv=q('.fv'); fv.textContent=on?'FEVER':mo?mo.s||'':label(v); fv.classList.toggle('s',!on); koge(v); q('.hd small').style.display=on?'none':'';
   qa('.stop').forEach((b,c)=>b.classList.toggle('on',state==='spin'&&reels[c].mode==='spin'&&!!reels[c].ready));
   q('.lever').classList.toggle('off',state==='idle'&&!free&&TI.S.hand<bet);
 }
