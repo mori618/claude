@@ -176,7 +176,7 @@ function peel(card,o){ return new Promise(async done=>{
    ride は「そのまま賭ける」の上限（0なら出さない）。canRide(bets) で止めることもできる */
 function table(o){
   const ID=o.id, CAP=o.cap||10000;
-  let st, busy=false, chip=MIN, bets={}, last=null, won=0, base=0, quick=false, fx=null, tok=0, pick=null;
+  let st, busy=false, chip=MIN, bets={}, last=null, won=0, base=0, quick=false, fx=null, tok=0, pick=null, tap0=0, tap1=0;
   const q=s=>st.querySelector(s), sum=b=>b?Object.values(b).reduce((a,x)=>a+x,0):0;
   const here=t=>t===tok&&st&&st.isConnected;
   const g={ q, data:{}, get st(){ return st; }, get bets(){ return bets; }, get quick(){ return quick; }, get busy(){ return busy; }, get asking(){ return !!pick; },
@@ -186,10 +186,10 @@ function table(o){
     async wait(ms){ const t=tok, end=performance.now()+ms; while(performance.now()<end&&!(quick&&performance.now()>end-ms*.75)) await sleep(16); return here(t); },
     // f(0〜1) を毎コマ呼ぶ。タップで早送り。離れたら false
     run(ms,f){ const t=tok; return new Promise(r=>{ let k=0, p=performance.now(); (function s(){ if(!here(t)) return r(false); const n=performance.now(); k=Math.min(1,k+(n-p)/ms*(quick?3.5:1)); p=n; f(k); k<1?requestAnimationFrame(s):r(true); })(); }); },
-    // 下のボタンで選んでもらう。l=[{v,label,sub,cls,off}]
+    // 下のボタンで選んでもらう。l=[{v,label,sub,cls,off,calm}]。calm は連打の続きで押されても選ばない
     acts(l){ const c=q('[data-ctl]'); c.innerHTML=''; c.className='bcCtl n'+l.length; q('.machine').classList.add('asking'); const t=tok;
       return new Promise(res=>{ pick=v=>{ if(!pick||!here(t)) return; const b=l.find(x=>x.v===v); if(!b||b.off) return; pick=null; quick=false; q('.machine').classList.remove('asking'); res(v); };
-        for(const b of l){ const e=btn('big '+(b.cls||''),`${b.label}${b.sub?`<small>${b.sub}</small>`:''}`,()=>pick&&pick(b.v)); e.disabled=!!b.off; e.dataset.a=b.v; c.appendChild(e); } }); },
+        for(const b of l){ const e=btn('big '+(b.cls||''),`${b.label}${b.sub?`<small>${b.sub}</small>`:''}`,()=>{ if(b.calm&&tap1-tap0<300) return; pick&&pick(b.v); }); e.disabled=!!b.off; e.dataset.a=b.v; c.appendChild(e); } }); },
     end(){ pick=null; quick=false; q('.machine').classList.remove('asking'); }, // 盤の上で終わったとき、出したボタンを引っこめる
     choose(v){ if(pick){ pick(v); return !pick; } return false; }, // 盤の上の指の動きから選ぶとき
     label(v,t,sub){ const e=q(`[data-a="${v}"]`); if(e) e.innerHTML=t+(sub?`<small>${sub}</small>`:''); return e; },
@@ -212,7 +212,8 @@ function table(o){
     st.appendChild(m);
     q('[data-back]').onclick=()=>{ if(busy) return; Snd.click(); refundCredit(); bets={}; draw(); };
     q('[data-how]').onclick=()=>howTo(o.name,o.how);
-    m.addEventListener('pointerdown',()=>{ if(busy&&!pick) quick=true; });
+    m.addEventListener('pointerdown',()=>{ tap0=tap1; tap1=performance.now(); },true);
+    m.addEventListener('pointerdown',e=>{ if(busy&&(!pick||g.data.skip&&!e.target.closest('[data-ctl]'))) quick=true; });
     if(o.spots) m.addEventListener('click',e=>{ const b=e.target.closest('[data-s]'); if(b) place(b.dataset.s,chip); });
     TI.creditDraw=()=>{ if(m.isConnected&&!busy) draw(); };
     g.hist(); o.idle(g); draw(); if(!creditGet(ID)) g.msg(TI.S.hand<MIN?POOR():o.spots?'賭ける所をタップ':'チップを置いて 始める');

@@ -20,6 +20,9 @@ v2css('c04Css',`
 .c04 .sky .hlMark{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .c04 .sky .hlMark *{fill:none;stroke:#fff;stroke-width:13;stroke-linecap:round}
 .c04 .sky .ln{position:absolute;left:0;right:0;height:2px;margin-top:-1px;background:#ffffff66;pointer-events:none}
+.c04 .bcCtl.n3{grid-template-columns:1.5fr 1fr 1fr}
+.c04 .bcCtl.n3 .big.way{background:#fff6e2}
+.c04 .bcCtl.n3 .big:not(.way){font-size:clamp(17px,5.4vw,22px)}.c04 .bcCtl.n3 .big:not(.way) small{font-size:clamp(15px,4.6vw,18px)}
 .c04 .sky .ctSpot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 `);
 let g, tip=0;
@@ -33,7 +36,7 @@ function mark(k,x,y,D){ const s=D.c*1.5, X=Math.max(2,Math.min(D.W-s-2,x-s/2)), 
   return e; }
 const SPAN=9; // これより札が残っている側に賭けたら、ためずにすぐ見せる
 g=CT.table({id:'C04',name:'たい焼きハイ＆ロー',img:'t30',sec:12,maxPay:'100倍',ride:0,lose:'own',go:'配る',
-  how:`次の札が、いまの札より<b>上</b>か<b>下</b>かを当てます。いちばん下がA、いちばん上がK。同じ数は出ません。<br><br>当たると、ボタンに出ている額に増えます。札の少ない側ほど大きく増えます。続けるか、受け取るかは毎回選べます。外れると0。<br>10勝するか、最初の額の100倍の手前まで来たら、そこで受け取りです。<br><br>伏せた札を指で上か下へはじいても選べます。1回に賭けられるのは${fmt(10000)}まで。1あんこ未満は切り捨てです。`,
+  how:`次の札が、いまの札より<b>上</b>か<b>下</b>かを当てます。いちばん下がA、いちばん上がK。同じ数は出ません。<br><br>当たると、ボタンに出ている額に増えます。札の少ない側ほど大きく増えます。続けるか、受け取るかは毎回選べます。外れると0。<br>10勝するか、最初の額の100倍の手前まで来たら、そこで受け取りです。<br><br>伏せた札を指でつかんで、上か下へはじいても選べます。1回に賭けられるのは${fmt(10000)}まで。1あんこ未満は切り捨てです。`,
   scene:()=>`<div class="now" data-now hidden><i></i><b></b><span></span></div><div class="sky" data-sky><button class="ctSpot" data-s="x"></button></div>`,
   idle(g){ const s=sky(), sp=g.spot('x'); s.innerHTML=''; sp.hidden=false; s.appendChild(sp); now(null); },
   async round(g,bet){
@@ -47,17 +50,19 @@ g=CT.table({id:'C04',name:'たい焼きハイ＆ロー',img:'t30',sec:12,maxPay:
     g.from(chain[0],null,150); 
     const deal=()=>{ next=mk(0,true); put(next,D.x(2),D.top(base)); const e=next, x=e._x, y=e._y; e.animate([{transform:`translate(${D.W+10}px,${y}px)`},{transform:`translate(${x}px,${y}px)`}],{duration:150,easing:'ease-out'}); SE.card(); };
     if(!await g.wait(120)) return; deal();
+    // 受け取るは、いつも同じ場所。上と下はどちらも同じ見た目（続ける方を目立たせない）
+    const pays=(u,d)=>[{v:0,label:'受け取る',sub:wins?fmt(Math.floor(cur)):'',off:!wins},{v:1,label:'上 ▲',sub:u||'—',off:!u,cls:'way',calm:true},{v:-1,label:'下 ▼',sub:d||'—',off:!d,cls:'way',calm:true}];
     for(;;){
       const up=HL.can(cur,base,1,bet), dn=HL.can(cur,base,-1,bet);
       if(wins>=HL.MAXW||(!up&&!dn)){ g.msg(wins>=HL.MAXW?'10勝！ ここで受け取り':'100倍の手前。ここで受け取り',true); if(!await g.wait(500)) return; break; }
       const nx=d=>fmt(Math.floor(HL.next(cur,base,d)));
-      const l=[{v:1,label:'上 ▲',sub:up?nx(1):'—',off:!up},{v:-1,label:'下 ▼',sub:dn?nx(-1):'—',off:!dn}]; if(wins) l.unshift({v:0,label:'受け取る',sub:fmt(Math.floor(cur)),cls:'ride'});
+      const l=pays(up&&nx(1),dn&&nx(-1));
       if(!wins) g.msg(tip<2?'はじくか ボタンで':'');
       // 伏せた札を指で上下へ
       let y0=null; const e=next, ey=e._y;
-      S.onpointerdown=v=>{ if(!g.asking) return; v.preventDefault(); y0=v.clientY; try{ S.setPointerCapture(v.pointerId); }catch(_){} };
-      S.onpointermove=v=>{ if(y0===null||!g.asking) return; const dy=Math.max(-70,Math.min(70,v.clientY-y0)); put(e,e._x,ey+dy); shade(Math.abs(dy)>14?(dy<0?1:-1):0); };
-      S.onpointerup=S.onpointercancel=v=>{ if(y0===null) return; const dy=v.clientY-y0; y0=null; if(!(v.type==='pointerup'&&Math.abs(dy)>30&&g.choose(dy<0?1:-1))){ put(e,e._x,ey); shade(0); } };
+      S.onpointerdown=v=>{ if(!g.asking) return; v.preventDefault(); const r=e.getBoundingClientRect(), a=24; if(v.clientX<r.left-a||v.clientX>r.right+a||v.clientY<r.top-a||v.clientY>r.bottom+a) return; y0=v.clientY; try{ S.setPointerCapture(v.pointerId); }catch(_){} };
+      S.onpointermove=v=>{ if(y0===null||!g.asking) return; const dy=Math.max(-70,Math.min(70,v.clientY-y0)); put(e,e._x,ey+dy); shade(Math.abs(dy)>40?(dy<0?1:-1):0); };
+      S.onpointerup=S.onpointercancel=v=>{ if(y0===null) return; const dy=v.clientY-y0; y0=null; if(!(v.type==='pointerup'&&Math.abs(dy)>40&&g.choose(dy<0?1:-1))){ put(e,e._x,ey); shade(0); } };
       const shade=d=>{ zone.classList.toggle('on',!!d); if(d>0){ zone.style.top='0'; zone.style.height=mid(base)+'px'; } else if(d<0){ zone.style.top=mid(base)+'px'; zone.style.height=D.H-mid(base)+'px'; } };
       const dir=await g.acts(l); if(!S.isConnected) return; S.onpointerdown=S.onpointermove=S.onpointerup=S.onpointercancel=null;
       if(dir===0){ shade(0); ln.hidden=true; next.remove(); break; }
@@ -79,13 +84,15 @@ g=CT.table({id:'C04',name:'たい焼きハイ＆ロー',img:'t30',sec:12,maxPay:
       cur=to; wins++; f.classList.add('won'); now(cur,wins); Snd.tone(420+wins*70,.09,'triangle',.09); Snd.tone(630+wins*105,.12,'triangle',.07,.07); g.q('[data-now]').animate([{transform:'none'},{transform:'scale(1.5)',offset:.3},{transform:'scale(1.5)',offset:.7},{transform:'none'}],{duration:420,easing:'ease-out'});
       // 祝い方は、いまの額が最初の何倍かで大きくなる。いちばん派手なのは10倍をこえた1回だけ
       const x10=cur>=bet*10&&!big; if(x10) big=true; CT.cheer(x10?10:cur>=bet*3?3:1,g.q('[data-now]')); f.animate([{transform:`translate(${e._x}px,${ty}px)`},{transform:`translate(${e._x}px,${ty}px) scale(1.18)`,offset:.35},{transform:`translate(${e._x}px,${ty}px)`}],{duration:260,delay:100});
-      if(!await g.wait(430)) return; zone.classList.remove('on','ok'); m.remove();
+      // 当たった瞬間から受け取れる。上と下は次の札が来てから
+      let got=null; const last=wins>=HL.MAXW||!(HL.can(cur,v,1,bet)||HL.can(cur,v,-1,bet)), early=last?new Promise(()=>{}):g.acts(pays().map(b=>b.v?{...b,sub:''}:b)); g.data.skip=true; early.then(a=>got=a);
+      const on=await Promise.race([g.wait(430),early.then(()=>S.isConnected)]); if(!on) return; zone.classList.remove('on','ok'); m.remove(); if(got===0){ f.classList.remove('won'); ln.hidden=true; break; }
       // 列を左へ送り、当たった札が次の「いまの札」になる
       chain.push(f); base=v; const L=chain.slice(-3); if(chain.length>2){ L.forEach((c,i)=>{ const tx=D.x(i-(L.length-2)), a=c._x; c.animate([{transform:`translate(${a}px,${c._y}px)`},{transform:`translate(${tx}px,${c._y}px)`}],{duration:130,easing:'ease-out'}); put(c,tx,c._y); }); chain.slice(0,-3).forEach(c=>c.remove()); }
       else { L.forEach((c,i)=>{ const tx=D.x(i), a=c._x; c.animate([{transform:`translate(${a}px,${c._y}px)`},{transform:`translate(${tx}px,${c._y}px)`}],{duration:130,easing:'ease-out'}); put(c,tx,c._y); }); }
-      chain.forEach(c=>{ c.classList.remove('won'); c.classList.toggle('old',c!==f); }); line(base); if(!await g.wait(90)) return; deal();
+      chain.forEach(c=>{ c.classList.remove('won'); c.classList.toggle('old',c!==f); }); line(base); if(!await g.wait(90)) return; if(got===0){ ln.hidden=true; break; } g.data.skip=false; deal();
     }
-    const p=Math.floor(cur); now(null); sp.hidden=false; g.pile('x',p);
+    g.data.skip=false; g.end(); const p=Math.floor(cur); now(null); sp.hidden=false; g.pile('x',p);
     return {pay:p,said:`${wins}勝で受け取り`,piled:true};
   }});
 })();
