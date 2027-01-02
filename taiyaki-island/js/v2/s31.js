@@ -47,6 +47,8 @@ v2css('s31Css',`
 .s31 .ctl.pk{grid-template-columns:1fr 1fr}
 .s31 .ctl.pk.one{grid-template-columns:1fr}.s31 .ctl.pk.one [data-nx]{display:none}
 .s31 .ctl.pk [data-nx]{background:#53254b;color:#fff}
+.s31 .ctl.pk [data-end]{white-space:nowrap;font-size:min(22px,5.2vw)}
+.s31 .ctl.pk [data-nx] small{display:block;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:12px;line-height:1.3;color:#fff}
 `);
 const q=s=>st.querySelector(s);
 const say=x=>{ const e=q('[data-say]'); if(e&&e.textContent!==x) e.textContent=x; };
@@ -62,7 +64,7 @@ function render(){
   const shop=h(`<div class="shop" data-o><div class="head"><div class="hud"><span data-put></span><span data-in hidden><small>開けた分</small><b data-sum>0</b></span><span data-nw hidden><small>袋</small><b data-n></b></span><span data-bw><small>さいこう</small><b data-best>0</b></span></div><div class="say" data-say></div></div>
     <div class="room" data-room>${NOREN}<img class="boss" data-boss src="${PIC('t28')}"><svg class="tb" data-tb preserveAspectRatio="none" viewBox="0 0 390 100"></svg><div data-bs></div></div></div>`);
   shop.querySelector('[data-put]').appendChild(crs.credit);
-  const pk=h('<div class="ctl pk" hidden><button data-nx>次の袋へ</button><button class="go" data-end>もらう</button></div>');
+  const pk=h('<div class="ctl pk" hidden><button data-nx>次の袋へ<small data-lf></small></button><button class="go" data-end>もらう</button></div>');
   m.append(shop,crs.ctl,pk,crs.ctl2); st.appendChild(m);
   q('[data-bs]').onpointerdown=e=>{ const b=e.target.closest('.bg'); if(!b||!busy||ph!=='pick') return; e.preventDefault(); open(els.indexOf(b)); };
   q('[data-end]').onpointerdown=e=>{ e.preventDefault(); if(busy&&ph==='pick'&&g.take()) end(); };
@@ -72,11 +74,11 @@ function render(){
 }
 function how(){ howTo('どの袋に？',`5つの袋の中身を見て覚えます。口をしばった袋が入れ替わって止まったら、開けたい袋をタップします。<br>
   開けた分の額が足されます。いくつ開けてもかまいませんが、<b>こげを開けると、足した分がぜんぶなくなって</b>終わりです。こげは2つ入っています。<br>
-  1つでも開けたら、<b>もらう</b>で終わるか、<b>次の袋へ</b>で続けられます。袋は3回まで出て、あとの回ほど大きい額が入り、入れ替わる回数がふえます。<br>
+  1つでも開けたら、<b>もらう</b>で終わるか、<b>次の袋へ</b>で続けられます。袋は3回まで出て、あとの回ほど入れ替わる回数がふえます。いちばん大きい${S.VAL[3]}は3回目に入っています。<br>
   たい焼きは${S.VAL.join('・')}の4種類。あんこを多く入れるほど、入れ替わる動きがゆっくりになります。`); }
 function best(){ const v=rec(ID,'best'); q('[data-best]').textContent=fmt(v); q('[data-bw]').style.visibility=v?'':'hidden'; }
 function ui(){ crs.ctl.style.display=busy?'none':''; q('.pk').hidden=!busy; q('[data-put]').hidden=busy; q('[data-in]').hidden=q('[data-nw]').hidden=!busy; }
-function btns(){ const pk=busy&&ph==='pick', on=pk&&g.sum>0; q('.pk').classList.toggle('one',!g.more()); q('[data-nx]').disabled=!(pk&&g.opened()>0); const e=q('[data-end]'); e.disabled=!on; e.textContent=on?`${fmt(g.sum)}をもらう`:'もらう'; }
+function btns(){ const pk=busy&&ph==='pick', on=pk&&g.sum>0; q('.pk').classList.toggle('one',!g.more()); q('[data-lf]').textContent=`あと${S.KINDS.length-1-g.r}回`; q('[data-nx]').disabled=!(pk&&g.opened()>0); const e=q('[data-end]'); e.disabled=!on; e.textContent=on?`${fmt(g.sum)}をもらう`:'もらう'; }
 const bagEl=k=>{ const e=h(`<button class="bg open"><div class="bo">${SHUT}${BACK}<div class="in"><img src="${PIC(k<0?'t23':KIND[k])}"></div>${FRONT}<b>${k<0?'こげ':S.VAL[k]}</b></div></button>`); q('[data-bs]').appendChild(e); return e; };
 function clear(){ st.querySelectorAll('.big,.card31,.plus,.smoke').forEach(e=>e.remove()); q('[data-bs]').innerHTML=''; els=[]; }
 const boss=n=>{ const e=q('[data-boss]'); if(e.dataset.n!==n){ e.dataset.n=n; e.src=PIC(n); } };
@@ -100,7 +102,7 @@ function put(e,p){ const o=px(p), w=W*BW; e.style.transform=`translate(${(o.x-w/
 function plus(i,t){ const o=at(i), e=h(`<div class="plus" style="left:${o.x}px;top:${o.y-W*BW*1.02}px">${t}</div>`); q('[data-room]').appendChild(e); setTimeout(()=>e.remove(),800); }
 function pop(i,got){ const e=els[i]; e.classList.add('open','dn'); if(got) e.classList.add('got'); re(e,'sq'); void e.offsetWidth; setTimeout(()=>e.classList.remove('dn'),30); }
 function open(i){ const r=g.open(i); if(!r) return; const b=g.bags[i]; pop(i,r==='hit');
-  if(r==='hit'){ TI.S.pend.res={pay:g.sum}; TI.save(); plus(i,'+'+S.VAL[b.k]); const s=q('[data-sum]'); s.textContent=fmt(g.sum); re(s,'up'); say(''); boss('t03'); [()=>Snd.tone(780,.08,'square',.045),()=>{ Snd.tone(880,.07,'square',.045); Snd.tone(1170,.1,'square',.045,.06); },()=>Snd.coin(),()=>Snd.coin()][b.k](); btns(); if(g.over) end(); }
+  if(r==='hit'){ TI.S.pend.res={pay:g.sum}; TI.save(); plus(i,'+'+S.VAL[b.k]); const s=q('[data-sum]'); s.textContent=fmt(g.sum); re(s,'up'); say(!g.good()&&g.more()?'ぜんぶ当たり。次の袋でまだ増やせる':''); boss('t03'); [()=>Snd.tone(780,.08,'square',.045),()=>{ Snd.tone(880,.07,'square',.045); Snd.tone(1170,.1,'square',.045,.06); },()=>Snd.coin(),()=>Snd.coin()][b.k](); btns(); if(g.over) end(); }
   else { TI.S.pend.res={pay:0}; TI.save(); const o=at(i); for(let k=0;k<4;k++) q('[data-room]').appendChild(h(`<div class="smoke" style="left:${o.x}px;top:${o.y-W*BW*1.1}px;--dx:${k*45-68}%;animation-delay:${k*.07}s"></div>`)); end(); } }
 function size(){ const r=q('[data-room]'), w=r.clientWidth||W, H2=r.clientHeight||H; if(w===geo.w&&H2===geo.h) return; W=w; H=H2; const bh=W*BW*1.12; geo={w,h:H2}; geo.span=Math.min(W*.56,H*.4,(H-bh*.84-52)/1.3); geo.base=H-10-geo.span*S.BULGE/.42;
   const ty=geo.base-geo.span*(1+S.BULGE/.42)-bh*.3, th=H-ty; geo.ty=ty; const t=q('[data-tb]'); t.style.height=th+'px'; t.setAttribute('viewBox',`0 0 390 ${th*390/W}`); const v=th*390/W; t.innerHTML=`<rect y="-6" width="390" height="16" fill="#3a1a10"/><path d="M30 0H360L440 ${v+8}H-50Z" fill="#b3202c" ${K}/><path d="M30 0H360L364 14H26Z" fill="#ffd23f" ${K}/>`;
