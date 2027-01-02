@@ -40,6 +40,13 @@ v2css('s41Css',`
 .s41 .tf img{display:block;width:100%;filter:drop-shadow(0 3px 3px #0005)}
 .s41 .tf.r img{transform:scaleX(-1)}
 .s41 .tf b{margin-top:-4px;padding:0 8px;border:2px solid #ffffff60;border-radius:999px;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(11px,3.6cqw,15px);line-height:1.35;color:#fff;background:#12325fcc;white-space:nowrap}
+.s41 .gauge{position:absolute;right:6px;top:calc(22.8% + 44px);height:42%;width:16px;z-index:5;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.s41 .gauge img{width:28px;margin-bottom:4px;filter:drop-shadow(0 1px 2px #0006)}
+.s41 .gauge i{position:relative;flex:1;width:14px;border:2px solid #ffffffb0;border-radius:8px;background:#0b2c52b0;overflow:hidden}
+.s41 .gauge u{position:absolute;left:0;right:0;bottom:0;height:0;background:#bfe6ff}
+.s41 .gauge.warn u{background:#ffcf3a}.s41 .gauge.thrash u{background:#ff7a2f}
+.s41 .gauge s{position:absolute;left:0;right:0;bottom:60%;height:2px;background:#ffffffc0}
+.s41 .pond.fighting .mark span{right:28px}
 .s41 .tf.hook{z-index:3}
 .s41 .pond.fighting .tf:not(.hook){opacity:.5}
 .s41 .tf.hook b{background:#c8102e;border-color:#fff}
@@ -196,13 +203,16 @@ function fight(o,bet,d0){
     let s={d:d0,d0,str:0,bet,pay:o.pay,m:o.m,st:null}, el=0, last=clock(), lastTick=0, lastK='calm', ringT=0; const ox=o.x;
     phase='fight'; holding=false; crs.go('巻く',false);
     const tag=h(`<div class="tag" data-tag></div>`); q('[data-p]').appendChild(tag);
+    /* 暴れゲージ: 落ち着いている間に線（6割）までたまり、震える間に満ち、暴れる間に減る。plan の区切りそのもの */
+    const gauge=h(`<div class="gauge" data-g><img src="${IMG(KIND[o.pay].img)}"><i><s></s><u></u></i></div>`); q('[data-p]').appendChild(gauge); const gu=gauge.querySelector('u');
     say('押して巻く。震えたら離す',true); q('[data-p]').classList.add('fighting');
     const step=()=>{
       if(!st.isConnected){ res('gone'); return; }
       const now=clock(), dt=Math.min(.05,(now-last)/1000); last=now; el+=dt;
-      const seg=S.at(pl,el), k=seg.k, a=holding?S.HOLD*dt:0;
+      const seg=S.at(pl,el), k=seg.k, a=holding?S.HOLD*dt:0, f=Math.min(1,Math.max(0,(el-seg.t0)/(seg.t1-seg.t0)));
+      gu.style.height=(100*(k==='calm'?.6*f:k==='warn'?.6+.4*f:1-f)).toFixed(1)+'%';
       s=S.step(s,a,dt,k);
-      if(k!==lastK){ o.e.classList.toggle('warn',k==='warn'); o.e.classList.toggle('thrash',k==='thrash'); if(k==='warn') Snd.tone(520,.05,'square',.03);
+      if(k!==lastK){ o.e.classList.toggle('warn',k==='warn'); o.e.classList.toggle('thrash',k==='thrash'); gauge.classList.toggle('warn',k==='warn'); gauge.classList.toggle('thrash',k==='thrash'); if(k==='warn') Snd.tone(520,.05,'square',.03);
         say(k==='thrash'?'暴れている。指を離す':'押して巻く。震えたら離す',true); lastK=k; }
       // 暴れている間は左右に振れ、しぶきの輪が出る
       const sway=k==='thrash'?Math.sin(el*9)*6:0;
@@ -211,7 +221,7 @@ function fight(o,bet,d0){
       if(k==='thrash'&&el-ringT>.18){ ringT=el; ring(o.x+(Math.random()-.5)*8,y+2); }
       tag.textContent='あと '+Math.ceil(s.d)+'m'; tag.style.left=`calc(${o.x}% + ${wOf(o.d,o.pay)/2}% - 4px)`; tag.style.top=(y-3)+'%';
       if(a>0&&el-lastTick>.12){ lastTick=el; Snd.tone(k==='thrash'?240:620,.03,'square',.02); }
-      if(s.st){ q('[data-p]').classList.remove('fighting'); phase='end'; crs.go('待つ',true); res(s.st); return; }
+      if(s.st){ gauge.remove(); q('[data-p]').classList.remove('fighting'); phase='end'; crs.go('待つ',true); res(s.st); return; }
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
