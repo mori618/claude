@@ -15,16 +15,23 @@ const STRIPS=['CTHKSTMTBSKTCSBTJKGMS','BJSKTMTSKCTSKBMTSHGCT','TBTSHJMGKCSTBKMST
 /* 連チャンとフィーバー。形は無印と同じで、長さは無印の2倍（2026-12-31 森さん「フィーバー短いね 長く」）。
    長くした分、突入のしやすさ・フィーバー中の当たりやすさ・ふだんの当たりを少し下げて、戻りを前とほぼ同じにしてある */
 const BOOST=[1,1.25,1.5,1.75,2], FEVER_BOOST=1.3, FEVER_MULT=2, CHAIN_START=3, CHANCE=c=>c>=5?1:c===4?.3:.15, CONT=h=>Math.min(.7,.3+.05*h), SPINS={J:20,G:10,chance:10,cont:10,koge:2};
-/* 設定（低・中・高）ごとの当たりやすさ。10,000回のうち何回か。リーチはずれ（FAKE）と、フィーバー中のこげ（KOGE）は設定で変わらない */
+/* こげこげゲージ（2027-01-02 森さん「こげこげゲージのような、外れたら溜まるやつつけて」）。しくみとごほうびは無印の焼き加減ゲージと同じ、見た目はスロット2と同じこげ5つ。
+   外れるたびに 1〜3（ときどき5〜8）たまり、GMAX で焼き上がり（平均で約37回のはずれ。無印は60で約28回）。フィーバー中はたまらない。BETごとに別々にためるので、小さいBETでためて大きいBETで受け取ることはできない */
+const GMAX=80, GBIG=.08, GIFT={free:40,anko:30,boost:20,fever:10}, TADA=5, ATSU=5, ATSU_BOOST=2, BOOST_MAX=3, ANKO=[5,15];
+const gauge=(st,bet)=>(st.g&&st.g[bet])||0;
+const gstep=u=>u<GBIG?5+Math.floor(u/GBIG*4):1+Math.floor((u-GBIG)/(1-GBIG)*3);
+function gift(u){ let r=u*100; for(const k in GIFT){ if(r<GIFT[k]) return {k,v:k==='anko'?ANKO[0]+Math.floor(r/GIFT[k]*(ANKO[1]-ANKO[0]+1)):0}; r-=GIFT[k]; } return {k:'free',v:0}; }
+/* 設定（低・中・高）ごとの当たりやすさ。10,000回のうち何回か。リーチはずれ（FAKE）と、フィーバー中のこげ（KOGE）は設定で変わらない。
+   ゲージのごほうびの分、にっこりだけを下げて（中で 1095→850）、戻りをゲージを付ける前とほぼ同じにしてある */
 const F=(S,K,C,M,H,G,J)=>({T:1500,S,K,C,M,H,G,J});
-const FLAGS=[F(1060,122,47,17,5,5,5),F(1095,131,50,18,6,5,6),F(1140,142,54,19,6,6,6)], FAKE=400, KOGE=500;
+const FLAGS=[F(815,122,47,17,5,5,5),F(850,131,50,18,6,5,6),F(890,142,54,19,6,6,6)], FAKE=400, KOGE=500;
 
 const mod=n=>((n%N)+N)%N;
 const at=(c,top,row)=>STRIPS[c][mod(top+row)];
-const newState=()=>({c:0,on:false,f:0,h:0,t:0,r:false,b:0});
-const free=st=>st.on||st.r;
+const newState=()=>({c:0,on:false,f:0,h:0,t:0,r:false,b:0,g:{},n:0,a:0}); // g ゲージ（BETごと）、n ただ焼きの残り、a あつあつタイムの残り
+const free=st=>st.on||st.r||st.n>0;
 /* 抽選。rnd は 0以上1未満。返す f は決まった絵（null=はずれ、'X'=リーチはずれ） */
-function draw(st,set,rnd){ const m=st.on?FEVER_BOOST:BOOST[Math.min(st.c,4)], P=FLAGS[set]||FLAGS[1]; let r=rnd*10000;
+function draw(st,set,rnd){ const m=st.on?FEVER_BOOST:Math.min(BOOST_MAX,BOOST[Math.min(st.c,4)]*(st.a>0?ATSU_BOOST:1)), P=FLAGS[set]||FLAGS[1]; let r=rnd*10000;
   for(const k in P){ r-=P[k]*m; if(r<0) return k; }
   if(st.on){ r-=KOGE; if(r<0) return 'B'; }
   return r<FAKE?'X':null; }
@@ -70,8 +77,8 @@ function stop(tops,c,base,flag){
   return best;
 }
 
-/* ===== 精算。st を進めて、払う額と起きたことを返す。u は抽選のときに引いて保存しておいた乱数2つ（開き直しても引き直せない） ===== */
-function lever(st){ if(st.on) st.f--; else if(st.r) st.r=false; }
+/* ===== 精算。st を進めて、払う額と起きたことを返す。u は抽選のときに引いて保存しておいた乱数4つ（突入・継続・ゲージ・ごほうび）（開き直しても引き直せない） ===== */
+function lever(st){ if(st.on){ st.f--; return; } if(st.r) st.r=false; else if(st.n>0) st.n--; if(st.a>0) st.a--; }
 function settle(st,tops,bet,u){ const w=lines(tops)[0]||null, was=st.on, ev=[]; let pay=0, mult=0;
   const start=n=>{ if(!st.on){ st.on=true; st.h=0; st.t=0; st.f=0; st.b=bet; } st.f+=n; };
   if(w&&w.k!=='B'){ mult=PAY[w.k];
@@ -80,10 +87,11 @@ function settle(st,tops,bet,u){ const w=lines(tops)[0]||null, was=st.on, ev=[]; 
     if(w.k==='J'||w.k==='G'){ st.c=0; start(SPINS[w.k]); ev.push({e:was?'more':'fever',n:SPINS[w.k]}); }
     else if(!was&&st.c>=CHAIN_START){ const n=st.c, ok=u[0]<CHANCE(n); if(ok){ st.c=0; start(SPINS.chance); } ev.push({e:'chance',n,ok}); if(ok) ev.push({e:'fever',n:SPINS.chance}); }
   } else if(w&&was){ st.f+=SPINS.koge; ev.push({e:'koge',n:SPINS.koge}); }
-  else if(!was) st.c=0;
+  else if(!was){ st.c=0; const v=gstep(u[2]??.5), g=Math.min(GMAX,gauge(st,bet)+v), full=g>=GMAX; st.g={...st.g,[bet]:full?0:g}; ev.push({e:'gauge',v,g,big:v>3});
+    if(full){ const x=gift(u[3]??.5); if(x.k==='anko') pay=x.v*bet; if(x.k==='free'){ st.n+=TADA; st.b=bet; } if(x.k==='boost'){ st.a=ATSU; st.b=bet; } ev.push({e:'yaki',k:x.k,pay}); if(x.k==='fever'){ start(SPINS.chance); ev.push({e:'fever',n:SPINS.chance}); } } }
   if(was&&st.f<=0){ const n=st.h, ok=u[1]<CONT(n); if(ok){ st.f+=SPINS.cont; st.h=0; } ev.push({e:'cont',n,ok,add:SPINS.cont}); if(!ok){ ev.push({e:'end',t:st.t}); st.on=false; st.f=st.h=st.t=0; } }
   return {w,mult,pay,ev,fever:was}; }
 
-const api={N,SLIP,SYM,JUMBO,img,NAME,PAY,FLAGS,FAKE,KOGE,STRIPS,LINES,SPINS,CHAIN_START,mod,at,newState,free,draw,lines,alive,reach,stop,lever,settle};
+const api={GMAX,GIFT,TADA,ATSU,gauge,gstep,gift,N,SLIP,SYM,JUMBO,img,NAME,PAY,FLAGS,FAKE,KOGE,STRIPS,LINES,SPINS,CHAIN_START,mod,at,newState,free,draw,lines,alive,reach,stop,lever,settle};
 if(typeof module!=='undefined') module.exports=api; else root.L07=api;
 })(this);

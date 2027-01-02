@@ -343,7 +343,7 @@ function boot(){
   // 確認用ページだけ：?anko=N で手持ちを置きかえて試せる（本番のドメインでは効かない）
   if(q.get('anko')&&/^(preview-|localhost)/.test(location.hostname)){ const n=+q.get('anko'); if(n>=0&&n<=1e7){ TI.S.hand=Math.floor(n); TI.save(); setAnko(TI.S.hand,false); } }
   // 確認用ページだけ：?lk=x100 などで新作スロットの次の結果を決めて演出を試せる
-  TI.DEV=/^(preview-|localhost)/.test(location.hostname)?{lk:q.get('lk')}:{};
+  TI.DEV=/^(preview-|localhost)/.test(location.hostname)?{lk:q.get('lk'),kg:q.get('kg')}:{};
   // 確認用ページだけ：?hist=clear で結果の並びを空に、バカラは ?hist=pbbt…（古い順）、数字の台は ?hist=12,0,5、ほかは JSON の配列（どれも古い順）で並びを試せる
   if(q.get('hist')!=null&&q.get('m')&&/^(preview-|localhost)/.test(location.hostname)){ const v=q.get('hist'), id=q.get('m');
     let a=[]; try{ a=v==='clear'?[]:v[0]==='['?JSON.parse(v):id==='C07'?v.split('').filter(c=>'pbt'.includes(c)):v.split(',').map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<100); }catch(e){}

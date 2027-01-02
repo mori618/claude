@@ -5,7 +5,7 @@
 const O='#2b1a10', CREAM='#fff1d2', RED='#d8392f', MARK='#c8102e', ZONE=['#e23b30','#ffd21f','#22b45c'], ZM=3, EYE=2.5;
 const DG='"Dela Gothic One"';
 function S11View(c,W,H,s,o){ // o={cm:[許されるずれ×3], num:[もらえるあんこ×3], img(名前)→絵, now(秒), res(結果)}
-  const desk=Math.round(Math.max(98,Math.min(150,H*.29))), wx=8, wy=6, ww=W-16, wh=H-desk-wy, VX=W/2, VY=Math.round(wy+wh*.36), my=Math.round(wy+wh-Math.max(26,wh*.14)), kx=W*.8, ky=(my-VY)*ZM/EYE;
+  const desk=Math.round(Math.max(98,Math.min(150,H*.29))), wx=8, wy=6, ww=W-16, wh=H-desk-wy, VX=W/2, VY=Math.round(wy+wh*.3), my=Math.round(wy+wh-Math.max(40,wh*.22)), kx=W*.8, ky=(my-VY)*ZM/EYE;
   const X=(x,z)=>VX+x*kx/z, Y=(z,h=0)=>VY+(EYE-h)*ky/z, NEAR=(EYE*ky)/(wy+wh+40-VY), z0=p=>p-s.x+ZM; // 線路の p の所は、運転席から z0(p) 先
   const poly=(p,f,st,w=2.5)=>{ c.beginPath(); p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.closePath(); if(f){ c.fillStyle=f; c.fill(); } if(st){ c.strokeStyle=st; c.lineWidth=w; c.stroke(); } };
   const rr=(x,y,w,h,r,f,st,lw=3)=>{ c.beginPath(); c.roundRect(x,y,w,h,r); if(f){ c.fillStyle=f; c.fill(); } if(st){ c.strokeStyle=st; c.lineWidth=lw; c.stroke(); } };
@@ -23,11 +23,11 @@ function S11View(c,W,H,s,o){ // o={cm:[許されるずれ×3], num:[もらえる
   c.fillStyle='#77aa58'; for(let p=Math.floor((s.x)/8)*8,i=0;i<16;i++,p+=8){ const a=Math.max(NEAR,z0(p)), b=z0(p+4); if(b>a) c.fillRect(0,Y(b),W,Y(a)-Y(b)); }
   flat(-1.75,1.75,NEAR,400,0,'#b9a68a');
   for(let k=Math.floor((s.x-s.at)/.75)-4,i=0;i<72;i++,k++){ const a=z0(s.at+k*.75-.13); if(k&&a+.26>NEAR) flat(-1.15,1.15,a,a+.26,0,'#7a5232'); }
-  // 停止位置の帯。まん中から緑・黄・赤で、色の境目は許されるずれ（o.cm）と同じ。遠くて細すぎるときだけ、見分けられる太さに太らせる
-  const zc=z0(s.at), yc=zc>NEAR*.6?Y(zc):1e4, zMin=[4.2,2.6,1.1], zEdge=o.cm.map((v,i)=>{ const f=zc-v/100, b=zc+v/100; return b<=NEAR?null:[f<=NEAR?Y(NEAR):Math.max(Y(f),yc+zMin[i]),Math.max(VY+.6,Math.min(Y(b),yc-zMin[i]))]; });
-  const yx=(x,y)=>VX+x*kx*(y-VY)/(EYE*ky), zoned=zEdge[0]&&zEdge[0][0]>=my&&zEdge[0][1]<=my, BW=1.35;
-  if(zEdge[0]) { zEdge.forEach((e,i)=>{ if(e) poly([[yx(-BW,e[0]),e[0]],[yx(BW,e[0]),e[0]],[yx(BW,e[1]),e[1]],[yx(-BW,e[1]),e[1]]],ZONE[i]); });
-    const e=zEdge[0]; if(e[0]-e[1]>9) poly([[yx(-BW,e[0]),e[0]],[yx(BW,e[0]),e[0]],[yx(BW,e[1]),e[1]],[yx(-BW,e[1]),e[1]]],null,O,Math.min(2,(e[0]-e[1]-9)*.3)); }
+  // 停止位置の帯。まん中から緑・黄・赤で、色の境目は許されるずれ（o.cm）と同じ。
+  // 遠近のとおりだと遠くでは細すぎて見えないので、遠い間だけ、帯の長さと幅の比を保って描く（近づくほど必ず大きくなり、細って見えない）。黒い線が帯にかかる前から実際の長さになる
+  const zc=z0(s.at), far=Math.max(1,zc/(ZM+o.cm[0]/100+.2)), BW=1.35, zEdge=o.cm.map(v=>{ const d=v/100*far, b=zc+d; return b<=NEAR?null:[Y(Math.max(NEAR,zc-d)),Y(b)]; });
+  const yx=(x,y)=>VX+x*kx*(y-VY)/(EYE*ky), zoned=zEdge[0]&&zEdge[0][0]>=my&&zEdge[0][1]<=my, band=(e,f,st,w)=>poly([[yx(-BW,e[0]),e[0]],[yx(BW,e[0]),e[0]],[yx(BW,e[1]),e[1]],[yx(-BW,e[1]),e[1]]],f,st,w);
+  zEdge.forEach((e,i)=>{ if(e) band(e,ZONE[i]); }); if(zEdge[0]) band(zEdge[0],null,O,Math.min(2,(zEdge[0][0]-zEdge[0][1])*.06));
   const rail=(a,b,h)=>{ for(const x of [-.72,.72]) flat(x-.055,x+.055,a,b,h,'#5c5f6e'); }; rail(NEAR,400,0);
   /* ホーム */
   const P0=s.at-S11View.FRONT, P1=s.end, a=z0(P0), b=z0(P1), PX=-1.85;
@@ -63,7 +63,7 @@ function S11View(c,W,H,s,o){ // o={cm:[許されるずれ×3], num:[もらえる
   const km=s.v*3.6, t=an(Math.min(1,km/80)); c.strokeStyle=MARK; c.lineWidth=4.5; c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.cos(t)*(R-13),cy+Math.sin(t)*(R-13)); c.stroke(); c.beginPath(); c.arc(cx,cy,5,0,7); c.fillStyle=O; c.fill(); text(Math.round(km),cx,cy+R*.62,R*.32,O);
   // 停止位置までの帯
   // 色の帯は見やすいように実際より長く描き、印の位置も同じだけ引きのばす（印の下の色と、線路の帯の色はいつも同じ）
-  const L=cx+R+22, RR=W-20, wL=RR-L, ly=dy+dh*.44, mid=L+wL*.76, px3=o.cm.map(v=>Math.max(2,v*wL*.0015+1)), hw=[Math.max(px3[0],px3[1]+3.5),Math.max(px3[1],px3[2]+2.5),px3[2]];
+  const L=cx+R+22, RR=W-20, wL=RR-L, ly=dy+dh*.44, mid=L+wL*.76, px3=o.cm.map(v=>Math.max(2,v*wL*.0011+1)), hw=[Math.max(px3[0],px3[1]+3.5),Math.max(px3[1],px3[2]+2.5),px3[2]];
   const A=[[0,L],...o.cm.map((v,i)=>[s.at-v/100,mid-hw[i]]),...o.cm.map((v,i)=>[s.at+v/100,mid+hw[i]]).reverse(),[s.end,RR]], at=p=>{ for(let i=1;i<A.length;i++) if(p<=A[i][0]) return A[i-1][1]+(A[i][1]-A[i-1][1])*(p-A[i-1][0])/(A[i][0]-A[i-1][0]); return RR; };
   rr(L-4,ly-5,wL+8,10,5,'#262e3b'); rr(at(P0),ly-5,RR+4-at(P0),10,5,'#e9dcc3');
   hw.forEach((w,i)=>{ c.fillStyle=ZONE[i]; c.fillRect(mid-w,ly-9,w*2,18); }); c.strokeStyle=O; c.lineWidth=1.5; c.strokeRect(mid-hw[0],ly-9,hw[0]*2,18);

@@ -11,6 +11,6 @@ module.exports=function(seed){
     T[0]=M.stop(T,0,near(0,'G',sd),f); let k='G'; for(const r of [2,1,0]){ const v=M.at(0,T[0],r); if('JGHMCK'.includes(v)){ k=v; break; } }
     T[1]=M.stop(T,1,near(1,k,sd),f); const R=M.reach(T); T[2]=M.stop(T,2,near(2,R.length?R[0].k:'K',sd*(R.length?SLOW:1)),f); return T; }
   // 1回分。st は続けて使う。返り値は入れた額・もらった額（BET 1）
-  function spin(st,set,sd){ const fr=M.free(st), f=M.draw(st,set,rnd()); M.lever(st); const T=stops(f,sd), r=M.settle(st,T,1,[rnd(),rnd()]); return {in:fr?0:1,out:r.pay,f,r}; }
+  function spin(st,set,sd){ const fr=M.free(st), f=M.draw(st,set,rnd()); M.lever(st); const T=stops(f,sd), r=M.settle(st,T,1,[rnd(),rnd(),rnd(),rnd()]); return {in:fr?0:1,out:r.pay,f,r}; }
   return {rnd,stops,spin};
 };
