@@ -13,9 +13,12 @@ v2css('c04Css',`
 .c04 .sky .card{position:absolute;left:0;top:0;--w:min(19cqw,25cqh);margin:0;will-change:transform}
 .c04 .sky .card.old{filter:brightness(.6)}
 .c04 .sky .card.won{box-shadow:0 0 0 3px var(--gold),0 4px 8px rgba(0,0,0,.45)}
-.c04 .sky .card.lost{filter:grayscale(.8) brightness(.6)}
-.c04 .sky .side{position:absolute;left:0;right:0;pointer-events:none;background:#ffd23f;opacity:0;transition:opacity .12s}
-.c04 .sky .side.on{opacity:.2}
+.c04 .sky .side{position:absolute;left:0;right:0;pointer-events:none;background:#ffd23f;opacity:0}
+.c04 .sky .side.on{opacity:.2;transition:opacity .12s}
+.c04 .sky .side.ok{opacity:.85}.c04 .sky .side.ng{background:#c01c34;opacity:.9}
+.c04 .sky .cry{position:absolute;pointer-events:none}
+.c04 .sky .hlMark{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.c04 .sky .hlMark *{fill:none;stroke:#fff;stroke-width:13;stroke-linecap:round}
 .c04 .sky .ln{position:absolute;left:0;right:0;height:2px;margin-top:-1px;background:#ffffff66;pointer-events:none}
 .c04 .sky .ctSpot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 `);
@@ -24,13 +27,17 @@ const sky=()=>g.q('[data-sky]');
 const dim=()=>{ const r=sky().getBoundingClientRect(), w=Math.min(r.width*.19,r.height*.25), c=w*1.42; return {W:r.width,H:r.height,w,c,top:v=>4+(r.height-c-8)*(13-v)/12,x:i=>6+i*(r.width-w-12)/3}; };
 const put=(e,x,y)=>{ e._x=x; e._y=y; e.style.transform=`translate(${x}px,${y}px)`; };
 const now=(v,w)=>{ const e=g.q('[data-now]'); e.hidden=v==null; if(v==null) return; e.querySelector('i').replaceChildren(...(v>0?[CT.pileEl(v,5)]:[])); e.querySelector('b').textContent=fmt(Math.floor(v)); e.querySelector('span').textContent=w?`${w}勝`:''; e.classList.toggle('up',w>0); e.classList.toggle('long',v>=10000); };
+// 当たりは○、外れは×。札のうしろに大きく出す（札の数字は隠さない）
+const MARK={ok:'<circle cx="50" cy="50" r="43"/>',ng:'<path d="M9 9L91 91M91 9L9 91"/>'};
+function mark(k,x,y,D){ const s=D.c*1.5, X=Math.max(2,Math.min(D.W-s-2,x-s/2)), Y=Math.max(6,Math.min(D.H-s-6,y-s/2)), e=h(`<svg class="hlMark" viewBox="0 0 100 100" style="width:${s}px;height:${s}px;left:${X}px;top:${Y}px">${MARK[k]}</svg>`);
+  return e; }
 const SPAN=9; // これより札が残っている側に賭けたら、ためずにすぐ見せる
-g=CT.table({id:'C04',name:'たい焼きハイ＆ロー',img:'t30',sec:12,maxPay:'100倍',ride:0,go:'配る',
+g=CT.table({id:'C04',name:'たい焼きハイ＆ロー',img:'t30',sec:12,maxPay:'100倍',ride:0,lose:'own',go:'配る',
   how:`次の札が、いまの札より<b>上</b>か<b>下</b>かを当てます。いちばん下がA、いちばん上がK。同じ数は出ません。<br><br>当たると、ボタンに出ている額に増えます。札の少ない側ほど大きく増えます。続けるか、受け取るかは毎回選べます。外れると0。<br>10勝するか、最初の額の100倍の手前まで来たら、そこで受け取りです。<br><br>伏せた札を指で上か下へはじいても選べます。1回に賭けられるのは${fmt(10000)}まで。1あんこ未満は切り捨てです。`,
   scene:()=>`<div class="now" data-now hidden><i></i><b></b><span></span></div><div class="sky" data-sky><button class="ctSpot" data-s="x"></button></div>`,
   idle(g){ const s=sky(), sp=g.spot('x'); s.innerHTML=''; sp.hidden=false; s.appendChild(sp); now(null); },
   async round(g,bet){
-    const S=sky(), sp=g.spot('x'); let D=dim(), base=HL.base(), cur=bet, wins=0;
+    const S=sky(), sp=g.spot('x'); let D=dim(), base=HL.base(), cur=bet, wins=0, big=false;
     g.hold(bet); // 選ぶ前に離れたら、賭けた分はそのまま戻る
     const mk=(v,back)=>{ const e=cardEl(back?null:{s:ri(4),r:v},{back}); S.appendChild(e); return e; };
     const zone=h('<div class="side"></div>'), ln=h('<div class="ln"></div>'); S.append(zone,ln);
@@ -63,10 +70,16 @@ g=CT.table({id:'C04',name:'たい焼きハイ＆ロー',img:'t30',sec:12,maxPay:
       if(!await g.run(ms,k=>{ const c=D.top(base), a=Math.sin(k*Math.PI*2*W)*amp*Math.min(1,k*2.2)*(1-Math.max(0,k-.86)/.14); put(e,e._x,sy+(c-sy)*Math.min(1,k*3)+a*(dir>0?-1:1)); if(hot&&k*3.2>=bt){ bt++; SE.beat(); } })) return;
       const y1=e._y, dist=Math.abs(ty-y1); SE.card();
       if(!await g.run(hot?330:Math.min(230,110+dist*.5),k=>put(e,e._x,y1+(ty-y1)*(1-Math.pow(1-k,2.4))))) return;
-      const f=cardEl({s:ri(4),r:v}); put(f,e._x,ty); e.replaceWith(f); f.animate([{transform:`translate(${e._x}px,${ty}px) rotateY(80deg)`},{transform:`translate(${e._x}px,${ty}px)`}],{duration:120}); SE.turn(); next=f;
-      if(!ok){ f.classList.add('lost'); zone.classList.remove('on'); now(0,0); if(!await g.wait(380)) return; return {pay:0,said:wins?`${wins}勝で終わり`:'はずれ'}; }
-      cur=to; wins++; f.classList.add('won'); now(cur,wins); Snd.tone(420+wins*70,.09,'triangle',.09); Snd.tone(630+wins*105,.12,'triangle',.07,.07); g.q('[data-now]').animate([{transform:'scale(1.18)'},{transform:'none'}],{duration:160});
-      if(!await g.wait(170)) return; zone.classList.remove('on');
+      const f=cardEl({s:ri(4),r:v}); put(f,e._x,ty); const m=mark(ok?'ok':'ng',e._x+D.w/2,ty+D.c/2,D), hi=v>base; S.insertBefore(m,ln); m.animate([{transform:ok?'scale(.5)':'scale(1.5)',opacity:0},{transform:ok?'scale(1.12)':'scale(.94)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:170,easing:'ease-out'}); e.replaceWith(f);
+      zone.style.top=hi?'0':mid(base)+'px'; zone.style.height=(hi?mid(base):D.H-mid(base))+'px'; zone.classList.add(ok?'ok':'ng'); f.animate([{transform:`translate(${e._x}px,${ty}px) rotateY(80deg)`},{transform:`translate(${e._x}px,${ty}px)`}],{duration:120}); SE.turn(); next=f;
+      if(!ok){ // ブブーと鳴って画面がゆれ、額が0になる
+        Snd.tone(155,.13,'square',.07); Snd.tone(155,.3,'square',.07,.17); shake(); now(0,0); g.q('[data-now]').animate([{transform:'translateY(-16px)'},{transform:'none'}],{duration:150,easing:'ease-in'});
+        const cry=h(`<img class="cry" src="${IMG('t15')}">`), cw=Math.min(D.W*.25,D.H*.3); Object.assign(cry.style,{width:cw+'px',left:D.W-cw-4+'px',top:Math.max(0,Math.min(D.H-cw,ty+D.c/2-cw/2))+'px'}); S.appendChild(cry); cry.animate([{transform:`translateY(${-D.H}px)`},{transform:'none',offset:.6},{transform:'translateY(-10px) rotate(-5deg)',offset:.78},{transform:'none'}],{duration:420,easing:'ease-in'});
+        f.animate([0,-9,8,-6,4,0].map(a=>({transform:`translate(${e._x+a}px,${ty}px)`})),{duration:300}); if(!await g.wait(620)) return; return {pay:0,said:wins?`${wins}勝で終わり`:'はずれ'}; }
+      cur=to; wins++; f.classList.add('won'); now(cur,wins); Snd.tone(420+wins*70,.09,'triangle',.09); Snd.tone(630+wins*105,.12,'triangle',.07,.07); g.q('[data-now]').animate([{transform:'none'},{transform:'scale(1.5)',offset:.3},{transform:'scale(1.5)',offset:.7},{transform:'none'}],{duration:420,easing:'ease-out'});
+      // 祝い方は、いまの額が最初の何倍かで大きくなる。いちばん派手なのは10倍をこえた1回だけ
+      const x10=cur>=bet*10&&!big; if(x10) big=true; CT.cheer(x10?10:cur>=bet*3?3:1,g.q('[data-now]')); f.animate([{transform:`translate(${e._x}px,${ty}px)`},{transform:`translate(${e._x}px,${ty}px) scale(1.18)`,offset:.35},{transform:`translate(${e._x}px,${ty}px)`}],{duration:260,delay:100});
+      if(!await g.wait(430)) return; zone.classList.remove('on','ok'); m.remove();
       // 列を左へ送り、当たった札が次の「いまの札」になる
       chain.push(f); base=v; const L=chain.slice(-3); if(chain.length>2){ L.forEach((c,i)=>{ const tx=D.x(i-(L.length-2)), a=c._x; c.animate([{transform:`translate(${a}px,${c._y}px)`},{transform:`translate(${tx}px,${c._y}px)`}],{duration:130,easing:'ease-out'}); put(c,tx,c._y); }); chain.slice(0,-3).forEach(c=>c.remove()); }
       else { L.forEach((c,i)=>{ const tx=D.x(i), a=c._x; c.animate([{transform:`translate(${a}px,${c._y}px)`},{transform:`translate(${tx}px,${c._y}px)`}],{duration:130,easing:'ease-out'}); put(c,tx,c._y); }); }

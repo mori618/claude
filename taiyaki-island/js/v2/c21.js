@@ -153,7 +153,7 @@ async function race(){
   if(!here(k)||TI.S.pend!==p) return;
   const w=res.order[0], pay=rc.pay, bet=p.bet, row=q(`[data-r="${w}"]`); msg(`1着　${w+1}番 ${card.L[w].name}　${od[w].toFixed(1)}倍`,pay>bet);
   if(pay>bet){ CT.cheer(pay/bet,q('.screen')); fx=endFx(q('.screen'),pay); const f=fx; setTimeout(()=>{ f.remove(); if(fx===f) fx=null; },1300); }
-  if(pay>0){ CT.fly(pay,row,$('#ankoBox'),280); SE.chip(); } else SE.lose();
+  if(pay>0){ CT.fly(pay,row,$('#ankoBox'),280); SE.chip(); if(pay<=bet) fx=CT.back(st,pay); } else fx=CT.lose(st,{soft:true});
   TI.finish(ID,bet,pay,{sec:Math.round(all)}); phase='end'; draw();
   nextCard=prep(TI.S.last.c21.seed);
   if(TI.S.hand<MIN) checkBroke();

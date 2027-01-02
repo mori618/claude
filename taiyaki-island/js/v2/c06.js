@@ -7,6 +7,7 @@ v2css('c06Css',`
 .c06 .pkS{position:relative;width:100%;flex:1;min-height:0;border-radius:16px;overflow:hidden;background:#5b1020;color:#fff;container-type:size;font-family:"Dela Gothic One";font-weight:400}
 .c06 .pkS .dealer{--f:min(33cqw,23cqh);position:absolute;left:10px;right:auto;top:calc(22cqh - var(--f)*.92);width:var(--f);filter:none;z-index:0}
 .c06 .pkS .tbl{position:absolute;left:0;right:0;top:21cqh;bottom:0;background:#17704a;border-top:2.2cqh solid #8a4a1c}
+.c06 .pkS .dealer{transform-origin:30% 100%}
 .c06 .say{position:absolute;left:calc(min(33cqw,23cqh) + 26px);top:10.5cqh;transform:translateY(-50%);padding:0 18px;height:min(54px,11cqh);display:flex;align-items:center;border-radius:14px;background:#fff6e2;color:#4a1a00;font-size:min(20px,4.4cqh);white-space:nowrap}
 .c06 .say:empty{display:none}
 .c06 .bh{position:absolute;left:50%;top:26cqh;transform:translateX(-50%);display:flex;gap:4px;--cw:min(62px,12cqh,17cqw);height:calc(var(--cw)*1.42)}
@@ -24,6 +25,7 @@ v2css('c06Css',`
 .c06 .pkS.play .ctSpot .bcPile{width:34px;height:34px}.c06 .pkS.play .ctSpot .bcChip{--c:34px}
 .c06 .pkS.paid .ctSpot{visibility:hidden}
 .c06 .gain{position:absolute;left:50%;top:53.6cqh;transform:translate(-50%,-50%);font-size:min(40px,7.6cqh);line-height:1;color:var(--gold);white-space:nowrap}
+.c06 .gain.even{color:#fff;font-size:min(24px,5cqh)}
 .c06>.msg{font-size:15px;height:20px;line-height:20px;min-height:0;flex:none}
 `);
 const DECK=[]; for(let s=0;s<4;s++) for(let r=1;r<=13;r++) DECK.push({s,r});
@@ -33,11 +35,14 @@ function say(g,t){ const e=g.q('[data-say]'); e.textContent=t; if(t) e.animate([
 const LIST=[['ロイヤル','同じ種類の 10・J・Q・K・A'],['ストレートフラッシュ','同じ種類で続く'],['フォーカード','同じ数字が4枚'],['フルハウス','スリーカードとワンペア'],['フラッシュ','5枚とも同じ種類'],['ストレート','数字が5つ続く'],['スリーカード','同じ数字が3枚'],['ツーペア','ペアが2つ'],['ワンペア','同じ数字が2枚']];
 
 CT.table({id:'C06',name:'たい焼きポーカー',img:'t03',sec:15,maxPay:'2倍',ride:40000,go:'配る',bare:true,
+  // 負けたら大将が笑う。自分でおりたときは笑わない
+  lose(g,r){ if(r.fold) return; g.q('.dealer').animate([{transform:'none'},{transform:'scale(1.28)',offset:.16},{transform:'scale(1.16) rotate(-7deg)',offset:.34},{transform:'scale(1.28) rotate(6deg)',offset:.52},{transform:'scale(1.16) rotate(-5deg)',offset:.7},{transform:'none'}],{duration:800,easing:'ease-out'}); g.q('[data-mh]').animate([{transform:'none'},{transform:'translateY(14px) rotate(1.2deg)',offset:.3},{transform:'none'}],{duration:420,easing:'ease-in'}); },
   how:`5枚の札で、大将と役の強さをくらべます。<br><br>1. いらない札を、1回だけ取りかえます。<br>2. 大将が何枚かえたかを見ます。<br>3. <b>勝負</b>は、同じ額を足して見せ合います。<b>おりる</b>と、最初の額だけなくなります。<br><br>勝てば置いた分が全部2倍、同じ強さなら戻ります。大将は役がなければおります。そのときは最初の額だけ2倍で、足した分は戻ります。<br><br><b>役の強い順</b><br>${LIST.map(([n,t])=>`${n}：${t}`).join('<br>')}<br>同じ役なら、数字の大きいほうが勝ち（Aが一番上）<br><br>1回に${fmt(10000)}まで。勝ったら、もらった分を全部置けます（${fmt(40000)}まで）。`,
   scene:()=>`<div class="pkS"><img class="dealer" src="${IMG(FACE.calm)}"><div class="tbl"></div><div class="say" data-say></div>
     <div class="bh" data-bh></div><div class="bn" data-bn></div><div class="ctSpot" data-s="x"></div><div class="gain" data-gain></div><div class="mn" data-mn></div><div class="mh" data-mh></div></div>`,
-  idle(g){ for(const k of ['bh','mh','bn','mn','gain','say']){ const e=g.q(`[data-${k}]`); e.innerHTML=''; e.classList.remove('won1','lost'); } g.q('.pkS').classList.remove('play','paid'); face(g,'calm'); Object.values(FACE).forEach(CT.load); },
-  win(g,pay){ g.q('.pkS').classList.add('paid'); g.q('[data-gain]').textContent='+'+fmt(pay); },
+  idle(g){ for(const k of ['bh','mh','bn','mn','gain','say']){ const e=g.q(`[data-${k}]`); e.innerHTML=''; e.classList.remove('won1','lost','even'); } g.q('.pkS').classList.remove('play','paid'); face(g,'calm'); Object.values(FACE).forEach(CT.load); },
+  back(g,pay){ g.q('.pkS').classList.add('paid'); const e=g.q('[data-gain]'); e.textContent=`${fmt(pay)} もどる`; e.classList.add('even'); },
+  win(g,pay){ g.q('.pkS').classList.add('paid'); g.q('[data-gain]').textContent='+'+fmt(pay); g.q('.dealer').animate([0,-7,7,-6,6,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:520}); g.q('[data-gain]').animate([{transform:'translate(-50%,-50%) scale(.6)'},{transform:'translate(-50%,-50%) scale(1.5)',offset:.35},{transform:'translate(-50%,-50%) scale(1.5)',offset:.65},{transform:'translate(-50%,-50%)'}],{duration:620,easing:'ease-out'}); },
   async round(g,bet){
     const deck=newDeck(1), S=g.q('.pkS'), MH=g.q('[data-mh]'), BH=g.q('[data-bh]'), MN=g.q('[data-mn]'), BN=g.q('[data-bn]'), me=[], boss=[]; let total=bet;
     for(let i=0;i<5;i++){ me.push(deck.pop()); boss.push(deck.pop()); }
@@ -70,7 +75,7 @@ CT.table({id:'C06',name:'たい焼きポーカー',img:'t03',sec:15,maxPay:'2倍
     const add=Math.min(bet,TI.S.hand), a=await g.acts([{v:'fold',label:'おりる',cls:'ride'},{v:'go',label:'勝負',sub:add?`+${fmt(add)}`:''}]); if(!alive()) return;
     const order=[0,1,2,3,4].sort((x,y)=>(kp[y]-kp[x])||x-y), turn=(i,ms=130)=>{ const f=cardEl(boss[i]), e=BH.children[i]; if(e.classList.contains('new')) f.classList.add('new'); e.replaceWith(f); f.animate([{transform:'rotateY(85deg)'},{transform:f.classList.contains('new')?'translateY(-1.8cqh)':'none'}],{duration:ms}); SE.turn(); };
     const bossName=()=>{ BN.textContent=nameOf(boss); };
-    if(a==='fold'){ g.hold(0); say(g,''); MH.classList.add('lost'); MN.classList.add('lost'); for(const i of order) turn(i); bossName(); face(g,'win'); return {pay:0,said:'おりた'}; }
+    if(a==='fold'){ g.hold(0); say(g,''); MH.classList.add('lost'); MN.classList.add('lost'); for(const i of order) turn(i); bossName(); face(g,'win'); return {pay:0,fold:true,said:'おりた'}; }
     if(add&&g.more(add)){ total+=add; }
     // 足す分がそろわない勝負では、大将もおりない
     const calls=PK.calls(boss)||total<bet*2, r=PK.compare(me,boss), pay=calls?payNow():total+bet; g.hold(pay);

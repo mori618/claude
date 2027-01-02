@@ -42,7 +42,7 @@ let pos=0; // いま真上にある区画（0〜37、小数あり）
 const setPos=(g,x)=>{ pos=x; g.q('[data-wh]').style.transform=`rotate(${-(x*SEG)}deg)`; };
 const marks=g=>g.q('[data-wh]').querySelectorAll('.mk').forEach(e=>e.classList.toggle('on',(g.bets[e.dataset.m]||0)>0));
 const total=b=>Object.values(b).reduce((a,x)=>a+x,0);
-CT.table({id:'C09',name:'緑のゼロ',img:'t30',sec:10,maxPay:'36倍',cap:CAP,ride:80000,go:'回す',spots:true,canRide:b=>Object.keys(b).length===1&&isCol(Object.keys(b)[0]),
+CT.table({id:'C09',name:'緑のゼロ',img:'t30',sec:10,maxPay:'36倍',cap:CAP,ride:80000,lose:'soft',mid:.36,go:'回す',spots:true,canRide:b=>Object.keys(b).length===1&&isCol(Object.keys(b)[0]),
   hist:{key:n=>C.col(n),cls:n=>C.col(n),cell:n=>n},
   how:`円盤がどの数字で止まるかに賭けます。下でチップを選んで、数字や赤・黒をタップすると置けます。何か所に置いてもかまいません。<br><br><b>赤・黒</b>は2倍、<b>数字</b>は36倍。0は緑で、赤にも黒にも入りません。<br><br>「回す」か、円盤を指で横にはじくと回ります。止まる数字は回す前に決まっていて、回し方では変わりません。<br>1回に賭けられるのは合計${fmt(CAP)}まで。赤か黒だけに賭けて勝ったら、もらった分を同じ色に全部賭けられます（${fmt(80000)}まで）。`,
   scene:()=>`<div class="rl"><div class="wbox" data-wb>${wheel()}<div class="ball" data-ball><img src="${IMG('t00')}"></div></div>${HIST({})}<div class="mat">${[0,...Array.from({length:36},(_,i)=>i+1)].map(n=>`<button class="${C.col(n)}" data-s="${n}">${n}<span class="on1"></span></button>`).join('')}</div><div class="cols"><button class="r" data-s="r">赤<small>2倍</small><span class="on1"></span></button><button class="k" data-s="k">黒<small>2倍</small><span class="on1"></span></button></div></div>`,
@@ -64,7 +64,7 @@ CT.table({id:'C09',name:'緑のゼロ',img:'t30',sec:10,maxPay:'36倍',cap:CAP,r
     setPos(g,idx); ball.style.transform='none'; SE.turn(); g.q(`[data-p="${n}"]`).classList.add('hit');
     for(const k of [n,C.col(n)]) g.spot(k)?.classList.add('won');
     if(!await g.wait(260)) return;
-    return {pay,win,said:`${n}　${{r:'赤',k:'黒',g:'緑'}[C.col(n)]}${pay>0&&pay<=bet?`　${fmt(pay)}戻る`:''}`};
+    return {pay,win,said:`${n}　${{r:'赤',k:'黒',g:'緑'}[C.col(n)]}`};
   }});
 function ready(g){ g.st.querySelectorAll('.mat .won,.cols .won').forEach(e=>e.classList.remove('won')); const w=g.q('[data-wb]'); let x0=null;
   w.onpointerdown=e=>{ if(g.busy) return; x0=e.clientX; }; w.onpointerup=e=>{ if(x0===null) return; const d=e.clientX-x0; x0=null; if(Math.abs(d)>28) g.go(); }; w.onpointercancel=()=>{ x0=null; }; }

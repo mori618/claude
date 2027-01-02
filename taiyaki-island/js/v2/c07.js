@@ -140,8 +140,8 @@ async function play(n,ride){
     cheer(pay/base,spotEl(side)); fx=endFx(q('.screen'),pay); const f=fx; setTimeout(()=>{ f.remove(); if(fx===f) fx=null; },1300);
     if(!await wait(260)) return; pile(side,0); fly(pay,spotEl(side),$('#ankoBox'),300);
     won=pay;
-  } else if(pay>0){ if(!await wait(200)) return; pile(side,0); SE.chip(); fly(pay,spotEl(side),$('#ankoBox'),260); won=0; }
-  else { Snd.tone(196,.16,'triangle',.06,0,.8); pile(side,0); fly(bet,spotEl(side),q('.dealer'),260); won=0; if(!await wait(150)) return; }
+  } else if(pay>0){ fx=CT.back(st,pay); if(!await wait(200)) return; pile(side,0); SE.chip(); fly(pay,spotEl(side),$('#ankoBox'),260); won=0; }
+  else { fx=CT.lose(st); pile(side,0); fly(bet,spotEl(side),q('.dealer'),260); won=0; if(!await wait(150)) return; }
   TI.finish(ID,bet,pay,{});
   busy=false; draw();
   if(TI.S.hand<MIN){ setTimeout(()=>{ if(here(t)&&!busy&&!creditGet(ID)) msg(CT.POOR()); },1400); checkBroke(); }

@@ -13,6 +13,10 @@ v2css('ctableCss',`
 .bcChip::before{content:"";position:absolute;inset:14%;border-radius:50%;background:#fff6e2;box-shadow:0 0 0 1px #0004}
 .bcChip img{position:relative;width:58%}
 .bcFly{position:fixed;z-index:39;pointer-events:none;margin:0}
+.endFx.lose.soft{background:none}.endFx.lose.soft img{width:25%}
+.endFx.lose.ctLose img{animation:ctDrop .42s ease-in}
+@keyframes ctDrop{0%{transform:translateY(-130%);opacity:0}55%{transform:none;opacity:1}72%{transform:translateY(-14%) rotate(-5deg)}100%{transform:none}}
+.endFx.back b{font-family:"Dela Gothic One";font-weight:400;font-size:24px;line-height:1;padding:12px 18px;border-radius:14px;background:#2a1a3ce8;color:#fff;animation:endIn .15s}
 .bcCtl{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none;margin-top:auto;height:68px}
 .bcCtl .tray{display:flex;align-items:center;justify-content:space-between;gap:2px}
 .bcCtl .tray button{position:relative;flex:1;height:100%;border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:"Dela Gothic One";font-size:clamp(10px,2.95vw,12px);letter-spacing:-.3px;line-height:1;color:#e8c9b0}
@@ -60,7 +64,7 @@ function noise(d,f,vol,q=1,when=0){ if(!Snd.on||!Snd.ctx) return; const c=Snd.ct
   for(let i=0;i<n;i++) a[i]=(Math.random()*2-1)*(1-i/n); const s=c.createBufferSource(),l=c.createBiquadFilter(),g=c.createGain(); s.buffer=b; l.type='bandpass'; l.frequency.value=f; l.Q.value=q; g.gain.value=vol; s.connect(l).connect(g).connect(c.destination); s.start(t); }
 const SE={ chip(){ noise(.03,4200,.5,2); noise(.04,3100,.35,2,.035); }, card(){ noise(.09,2200,.22,.7); }, turn(){ noise(.05,1500,.4,.8); Snd.tone(210,.05,'triangle',.05); },
   peel(){ noise(.05,3200,.1,.6); }, beat(){ Snd.tone(74,.11,'sine',.22); Snd.tone(62,.12,'sine',.16,.13); }, dice(v=.4){ noise(.025,2600,v,1.4); noise(.03,900,v*.6,1); },
-  lose(){ Snd.tone(196,.16,'triangle',.06,0,.8); } };
+  lose(soft){ (soft?[262,208]:[294,247,185]).forEach((f,i,a)=>Snd.tone(f,i<a.length-1?.12:.3,'triangle',soft?.05:.08,i*.13)); } };
 /* ===== チップ ===== */
 const chipHtml=v=>`<i class="bcChip c${v}"><img src="${IMG(CHIP[v])}"></i>`;
 function pileEl(n,max=12){ const a=[]; let r=n; for(const v of [50000,10000,5000,1000]) while(r>=v&&a.length<max){ a.push(v); r-=v; } if(!a.length) a.push(MIN);
@@ -75,6 +79,18 @@ function cheer(m,el){ const c=centerOf(el);
   if(m>=10){ Snd.big(); flash('#ffd23f'); shake(true); party(2500); burst(c.x,c.y,26); rain(50); }
   else if(m>=3){ Snd.win(); flash(); shake(); burst(c.x,c.y,16); }
   else { Snd.coin(); burst(c.x,c.y,7); } }
+
+/* ===== 結果の見せ方（2027-01-02 森さん「カジノ台全部勝利演出と、ハズレ演出見直して」）=====
+   勝ち: 「あんこ +額」の札と、飛び出すたい焼き。最初の額の3倍からは光ってゆれ、10倍からはたい焼きが降る（endFx と cheer）
+   外れ: 泣くたい焼きが台に落ちてきて、音が下がる。大将のいる台は、大将が笑う。soft は小さく、台も暗くしない
+   戻るだけ（引き分け、一部だけ当たって増えなかったとき）: 額の小さい札だけ。勝ちにも外れにも見せない
+   どれも次の1回のボタンを待たせない。次を始めたら消える */
+const scrOf=st=>st.querySelector('.screen,.bjS,.pkS');
+function gone(f,ms){ setTimeout(()=>f.remove(),ms); return f; }
+// mid: 台のどの高さを真ん中にして出すか（数字の台などを隠さないとき）
+const low=(f,mid)=>{ if(mid){ f.style.boxSizing='border-box'; f.style[mid>.5?'paddingTop':'paddingBottom']=parseFloat(f.style.height)*Math.abs(mid*2-1)+'px'; } return f; };
+function lose(st,o={}){ SE.lose(o.soft); const f=low(endFx(scrOf(st),0),o.mid); f.classList.add('ctLose'); if(o.soft) f.classList.add('soft'); if(o.img) f.firstElementChild.src=IMG(o.img); return gone(f,1100); }
+function back(st,pay,o={}){ const f=low(endFx(scrOf(st),0),o.mid); f.className='endFx back'; f.innerHTML=`<b>${fmt(pay)} もどる</b>`; return gone(f,1100); }
 
 /* ===== 札の絵（めくる大きい札。隅に数字を書かず、たい焼きの数で見せる） ===== */
 const pic={}; const load=k=>pic[k]||(pic[k]=new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=IMG(k); }));
@@ -243,9 +259,10 @@ function table(o){
     for(const k of L){ fly(o.spots?bets[k]:total,A(spot(k)),D,260); pile(k,0); }
     if(r.pay>0){ const s=spot(W[0]);
       if(up){ if(!r.piled){ await fly(r.pay-total,q('[data-bank]')||D,s,210); if(!here(t)) return; SE.chip(); pile(W[0],r.pay); }
-        cheer(r.big||r.pay/base,s); if(o.win) o.win(g,r.pay,total); else { fx=endFx(q('.screen'),r.pay); const f=fx; setTimeout(()=>{ f.remove(); if(fx===f) fx=null; },1300); } }
+        cheer(r.big||r.pay/base,o.bare?D:s); if(o.win) o.win(g,r.pay,total); else { fx=low(endFx(q('.screen'),r.pay),o.mid); const f=fx; setTimeout(()=>{ f.remove(); if(fx===f) fx=null; },1300); } }
+      else if(o.back) o.back(g,r.pay); else fx=back(st,r.pay,{mid:o.mid});
       if(!await g.wait(up?260:160)) return; const a=A(s); for(const k of W) pile(k,0); fly(r.pay,a.isConnected?a:s,$('#ankoBox'),280); SE.chip(); won=up?r.pay:0; }
-    else { SE.lose(); won=0; if(!await g.wait(170)) return; }
+    else { won=0; if(typeof o.lose==='function'){ SE.lose(); o.lose(g,r); } else if(o.lose!=='own') fx=lose(st,{soft:o.lose==='soft',img:o.loseImg,mid:o.mid}); if(!await g.wait(170)) return; }
     TI.finish(ID,total,r.pay,{});
     busy=false; draw(); o.done&&o.done(g);
     if(TI.S.hand<MIN){ setTimeout(()=>{ if(here(t)&&!busy&&!creditGet(ID)) g.msg(POOR()); },1400); checkBroke(); }
@@ -257,5 +274,5 @@ function table(o){
   });
   return g;
 }
-return {CHIPS,CHIP,MIN,POOR,noise,SE,chipHtml,pileEl,rectOf,fly,cheer,load,peel,table};
+return {CHIPS,CHIP,MIN,POOR,noise,SE,chipHtml,pileEl,rectOf,fly,cheer,lose,back,load,peel,table};
 })();

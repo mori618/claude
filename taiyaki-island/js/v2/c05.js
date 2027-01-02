@@ -32,6 +32,8 @@ v2css('c05Css',`
 .c05 .bjS.play .ctSpot .bcPile{width:34px;height:34px}.c05 .bjS.play .ctSpot .bcChip{--c:34px}
 .c05 .bjS.paid .ctSpot{transform:translate(calc(-50% - 96px),-50%);transition:none}.c05 .bjS.paid .ctSpot b{display:none}
 .c05 .gain{position:absolute;left:50%;top:94cqh;transform:translate(-50%,-50%);font-size:min(30px,6cqh);line-height:1;color:var(--gold);white-space:nowrap}
+.c05 .bjS .dealer{transform-origin:50% 100%}
+.c05 .gain.even{color:#fff;font-size:min(22px,4.6cqh)}
 .c05 .gain:empty{display:none}
 .c05 .slip{position:absolute;left:50%;top:44cqh;transform:translate(-50%,-50%);width:min(340px,95cqw);padding:14px 10px 12px;border-radius:16px;background:#fff6e2;border:3px solid #7a3b10;color:#4a1a00;text-align:center;font-size:17px;line-height:1.3;z-index:5}
 .c05 .slip b{display:block;font-weight:400;font-size:44px;line-height:1.15}.c05 .slip em{font-style:normal;color:#b01c34;font-size:16px}
@@ -59,6 +61,8 @@ function drawRound(g){ const b=bank(), n=g.q('[data-n]'), t=TI.S.last.bjBest; n.
 function face(g,k){ const e=g.q('.dealer'), src=IMG(FACE[k]); if(e.getAttribute('src')===src) return; e.src=src; e.animate([{transform:'translateY(6px)'},{transform:'none'}],{duration:140,easing:'ease-out'}); }
 
 CT.table({id:'C05',name:'大将のブラックジャック',img:'t03',sec:12,maxPay:'2.5倍',ride:40000,go:'配る',bare:true,
+  // 負けたら大将が笑う
+  lose(g){ g.q('.dealer').animate([{transform:'none'},{transform:'scale(1.28)',offset:.16},{transform:'scale(1.16) rotate(-7deg)',offset:.34},{transform:'scale(1.28) rotate(6deg)',offset:.52},{transform:'scale(1.16) rotate(-5deg)',offset:.7},{transform:'none'}],{duration:800,easing:'ease-out'}); g.q('.row.p').animate([{transform:'none'},{transform:'translateY(14px) rotate(1.2deg)',offset:.3},{transform:'none'}],{duration:420,easing:'ease-in'}); },
   how:`札の合計を<b>21</b>に近づけて、大将と勝負します。21をこえたら負け。J・Q・Kは10、Aは1か11の都合のいいほう。<br><br><b>もう1枚</b>で引き、<b>勝負</b>で止めます。<b>倍にして1枚</b>は、最初の2枚のときだけ、同じ額を足して1枚だけ引きます。大将は17以上になるまで引きます。<br><br>札は上へ引くと少しずつ、タップするとすぐめくれます。上の丸は、その札で決まること。金は勝ち（自分の札なら21）、緑は引き分け、赤は負け。めくり方で札は変わりません。<br><br>最初の2枚で21なら2.5倍、ふつうの勝ちは2倍、引き分けは戻ります。<br>1回に賭けられるのは${fmt(10000)}まで。勝ったら、もらった分を全部賭けられます（${fmt(40000)}まで）。<br><br>勝った分だけ大将の山がへります。負けても山は増えません。空にするまでの回数が少ないほど、いい記録です。`,
   scene:()=>`<div class="bjS"><img class="dealer" src="${IMG(FACE.calm)}">
     <div class="noren">${'<i></i>'.repeat(5)}</div>
@@ -70,11 +74,12 @@ CT.table({id:'C05',name:'大将のブラックジャック',img:'t03',sec:12,max
     <div class="ctSpot" data-s="x"></div><div class="gain" data-gain></div></div>`,
   idle(g){
     for(const k of ['d','p']){ const e=g.q(`[data-${k}h]`), t=g.q(`[data-${k}t]`); e.innerHTML=''; e.className='hand'; t.textContent=''; t.className='tot'; }
-    g.q('.bjS').classList.remove('play','paid'); g.q('[data-gain]').textContent=''; g.q('.slip')?.remove(); g.q('.row.p').style.visibility='';
+    g.q('.bjS').classList.remove('play','paid'); g.q('[data-gain]').textContent=''; g.q('[data-gain]').classList.remove('even'); g.q('.slip')?.remove(); g.q('.row.p').style.visibility='';
     face(g,'calm'); drawBank(g,bank().left); drawRound(g); Object.values(FACE).forEach(CT.load);
   },
+  back(g,pay){ g.q('.bjS').classList.add('paid'); const e=g.q('[data-gain]'); e.textContent=`${fmt(pay)} もどる`; e.classList.add('even'); },
   win(g,pay,total){
-    g.q('.bjS').classList.add('paid'); g.q('[data-gain]').textContent='+'+fmt(pay);
+    g.q('.bjS').classList.add('paid'); g.q('[data-gain]').textContent='+'+fmt(pay); g.q('.dealer').animate([0,-7,7,-6,6,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:520}); g.q('[data-gain]').animate([{transform:'translate(-50%,-50%) scale(.6)'},{transform:'translate(-50%,-50%) scale(1.5)',offset:.35},{transform:'translate(-50%,-50%) scale(1.5)',offset:.65},{transform:'translate(-50%,-50%)'}],{duration:620,easing:'ease-out'});
     const b=bank(); b.left=Math.max(0,b.left-(pay-total)); drawBank(g,b.left);
     if(b.left===0){ const n=b.n, t=TI.S.last.bjBest, up=!t||n<t; if(up) TI.S.last.bjBest=n; TI.S.last.bjBank={left:FULL,n:0}; face(g,'out');
       g.q('.bjS').appendChild(h(`<div class="slip">大将の山を空にした<b>${n}回</b>${up?'<em>さいこう更新</em>':`さいこう ${t}回`}</div>`)); Snd.big(); }
