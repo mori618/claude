@@ -9,7 +9,7 @@ const LINE_COL=['#ffd23f','#ff5a8a','#5ad6ff','#7dff6a','#ff9a3b']; // 無印の
 const X='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const ARR=d=>`<svg viewBox="0 0 24 24"><path d="${d<0?'M12 5v14M6 13l6 6 6-6':'M12 19V5M6 11l6-6 6 6'}"/></svg>`;
 v2css('l07Css',`
-.m7{justify-content:flex-end;gap:0;--lw:60px;--lg:8px;--lc:calc(var(--lw) + var(--lg));--kn:56px;--dg:"Dela Gothic One","M PLUS Rounded 1c"}
+.m7{justify-content:flex-end;gap:0;--lw:60px;--lg:8px;--kn:56px;--dg:"Dela Gothic One","M PLUS Rounded 1c"}
 .m7>.cab{flex:none;margin:auto 0 14px;padding:14px 10px 14px}
 .m7 .hd{display:flex;align-items:center;gap:6px;height:32px;margin-bottom:6px}
 .m7 .hd small{font-weight:800;font-size:12px;color:#ffd9c2;white-space:nowrap}
@@ -58,12 +58,12 @@ v2css('l07Css',`
 .m7 .cab.fvr{animation:m7fvr .5s ease-in-out infinite alternate}
 .m7 .cab.fvr .lamps img{animation:lamp .5s steps(1) infinite}
 @keyframes m7fvr{from{box-shadow:0 0 0 4px var(--gold),0 0 0 7px #8a4b0f,0 0 30px rgba(255,150,40,.6)}to{box-shadow:0 0 0 4px #fff,0 0 0 7px #ff2b8a,0 0 50px rgba(255,60,200,.9)}}
-.m7 .stops{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px var(--lc) 0 0;padding:0 7px}
+.m7 .stops{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 7px}
 .m7 .stop{height:var(--sh,66px);border:none;border-radius:18px;font-family:var(--dg);font-size:18px;letter-spacing:0;
   background:#4a1420;color:#a06a6a;box-shadow:0 6px 0 #24060c;touch-action:none}
 .m7 .stop.on{background:radial-gradient(circle at 50% 30%,#ffe58a,#ffb21a 60%,#e07a00);color:#6d0a1e;box-shadow:0 6px 0 #7a3b06}
 .m7 .stop.down{transform:translateY(5px);box-shadow:0 1px 0 #24060c}
-.m7 .bet{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px var(--lc) 0 0;padding-left:7px}
+.m7 .bet{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;padding-left:7px}
 .m7 .bet button{width:52px;height:44px;border:none;border-radius:14px;background:#3a0612;color:#ffe9b0;box-shadow:0 4px 0 #1d0309;display:flex;align-items:center;justify-content:center}
 .m7 .bet button svg{width:22px;height:22px;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .m7 .bet button:active{transform:translateY(3px);box-shadow:0 1px 0 #1d0309}
@@ -71,6 +71,16 @@ v2css('l07Css',`
 .m7 .bet div{width:118px;display:flex;align-items:baseline;justify-content:center;gap:6px}
 .m7 .bet small{font-weight:800;font-size:12px;color:#ffd9c2}
 .m7 .bet b{font-family:var(--dg);font-weight:400;font-size:25px;line-height:1;color:var(--gold)}
+/* こげこげゲージ：レバーの下、STOPの右。外れるたびに、下から順にこげていく。5つで焼き上がり */
+.m7 .low{display:grid;grid-template-columns:minmax(0,1fr) var(--lw);gap:var(--lg);margin-top:12px}
+.m7 .kg{display:flex;flex-direction:column-reverse;justify-content:space-between;gap:2px;padding:6px 0;border-radius:16px;background:#3a0612;box-shadow:inset 0 0 0 2px #7a1426}
+.m7 .kg i{position:relative;flex:1;min-height:0;--k:0%}
+.m7 .kg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.m7 .kg img:first-child{filter:grayscale(1) brightness(.4)}
+.m7 .kg img+img{clip-path:inset(calc(100% - var(--k)) 0 0 0);transition:clip-path .3s}
+.m7 .kg i.pop{animation:m7kg .4s cubic-bezier(.2,1.8,.4,1)}.m7 .kg.big i.pop{animation:m7pop .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes m7kg{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.m7 .kg.full{box-shadow:inset 0 0 0 2px var(--gold),0 0 18px #ff8a00}.m7 .kg.full i{animation:m7shv .1s linear infinite}
 /* レバー：リールの右どなり。たての溝を、赤い玉が下がる。--p は下げた量（0〜1） */
 .m7 .lever{--p:0;position:relative;width:100%;padding:0;border:none;background:none;touch-action:none}
 .m7 .lever .slot{position:absolute;inset:0;border-radius:16px;background:linear-gradient(180deg,#8a4b0f,#5a2a08);box-shadow:inset 0 0 0 3px var(--gold)}
@@ -143,6 +153,7 @@ v2css('l07Css',`
 .m7pay .r img{width:38px;height:38px;object-fit:contain}.m7pay .r i{display:flex}.m7pay .r i.j img+img{margin-left:-1px}.m7pay .r span{flex:1;font-weight:800;font-size:14px;color:#fff}
 .m7pay .r b{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-weight:400;color:var(--gold);font-size:18px;white-space:nowrap}
 .m7pay p{font-size:14px;line-height:1.6;color:#ffd9c2;margin-top:10px}
+.m7ask .gf .ro{font-size:min(36px,8.6vw);color:var(--gold)}.m7ask .nt{min-height:27px;margin-top:6px;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:18px;line-height:1.5;color:#fff}.m7ask .nt.y{font-family:"Dela Gothic One","M PLUS Rounded 1c";font-weight:400;font-size:26px;line-height:27px}
 @media (max-width:360px){.m7{--lw:50px;--lg:6px;--kn:46px}.m7 .bet{gap:4px}.m7 .bet button{width:48px}.m7 .bet div{width:104px}.m7 .bet b{font-size:22px}.m7 .stop{font-size:15px}.m7 .hd small,.m7 .fvr .ch{display:none}.m7 .pt{padding:0 9px}.m7pay .r img{width:30px;height:30px}.m7pay .r span{font-size:13px}}
 `);
 /* 音。無印の音と同じ作りの音を、島の音のしくみで鳴らす */
@@ -181,7 +192,7 @@ let st=null, root=null, H=80, bet=100, state='idle', flag=null, us=[0,0], tops=[
 const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
 const TOPS=()=>TI.S.last.L07pos||(TI.S.last.L07pos=[13,14,3]); // 前に止まった位置（開き直しても同じ絵で待つ）
-const seatState=()=>{ const a=TI.S.l7||(TI.S.l7={}), k=TI.seat7(); return a[k]||(a[k]=M.newState()); }; // 連チャンとフィーバーの続き（台ごと）
+const seatState=()=>{ const a=TI.S.l7||(TI.S.l7={}), k=TI.seat7(); if(!a[k]||a[k].g==null) a[k]={...M.newState(),...a[k]}; return a[k]; }; // 前の保存にゲージがなければ足す // 連チャンとフィーバーの続き（台ごと）
 const stake=()=>M.free(G)?G.b:bet;
 const node=(cls,html,ms)=>{ const e=h(`<div class="m7fx ${cls}">${html}</div>`); document.body.appendChild(e); if(ms) setTimeout(()=>e.remove(),ms); return e; };
 // 待つ。レバーか画面をもう一度押すと、待ちを切り上げて次へ進む
@@ -195,8 +206,9 @@ function render(){
     ${cabinet('',`<div class="hd"><small>連チャン</small><div class="ch">${`<img src="${IMG('t06')}" alt="">`.repeat(5)}</div><div class="fv"></div><button class="pt">配当表</button></div>
       <div class="main"><div class="screen"><div class="box3"><div class="rbg"><i></i><i></i><i></i></div><svg class="ln"></svg><div class="reels">${[0,1,2].map(c=>`<div class="reel"><div class="strip">${cells(c)}</div></div>`).join('')}</div><div class="rb"></div></div></div>
         <button class="lever" aria-label="レバー"><span class="slot"></span><span class="rod"></span><span class="run"><span class="knob"></span></span></button></div>
-      <div class="stops">${[0,1,2].map(c=>`<button class="stop" data-c="${c}">STOP</button>`).join('')}</div>
-      <div class="bet"><button data-d="-1" aria-label="BETを下げる">${ARR(-1)}</button><div><small>BET</small><b data-b></b></div><button data-d="1" aria-label="BETを上げる">${ARR(1)}</button></div>`)}
+      <div class="low"><div><div class="stops">${[0,1,2].map(c=>`<button class="stop" data-c="${c}">STOP</button>`).join('')}</div>
+      <div class="bet"><button data-d="-1" aria-label="BETを下げる">${ARR(-1)}</button><div><small>BET</small><b data-b></b></div><button data-d="1" aria-label="BETを上げる">${ARR(1)}</button></div></div>
+        <div class="kg">${`<i><img src="${IMG('t23')}" alt=""><img src="${IMG('t23')}" alt=""></i>`.repeat(5)}</div></div>`)}
   </div>`);
   st.appendChild(root);
   reels=qa('.strip').map((el,c)=>({el,pos:TOPS()[c],mode:'stop'}));
@@ -255,14 +267,16 @@ function pull(){
   if(!free&&TI.S.hand<b){ checkBroke(); return; }
   if(TI.S.pend) return;
   state='spin'; clearWin();
-  flag=M.draw(G,TI.set7().m[TI.seat7()-1].s,Math.random()); us=[Math.random(),Math.random()];
+  flag=M.draw(G,TI.set7().m[TI.seat7()-1].s,Math.random()); us=[0,0,0,0].map(Math.random); const look=label(G);
   const dev=TI.DEV&&TI.DEV.lk; if(dev&&(dev in M.PAY||dev==='X')) flag=dev;
+  const kg=TI.DEV&&TI.DEV.kg; if(kg&&!G.on){ flag=null; G.g={...G.g,[b]:M.GMAX-1}; us[3]={free:.2,anko:.55,boost:.8,fever:.95}[kg]??us[3]; } // 確認用だけ：?kg=anko などで、次のはずれで焼き上がる
   if(!TI.begin(ID,free?0:b)){ state='idle'; return; }
   M.lever(G);
-  tops=[null,null,null]; TI.S.pend.mo={f:flag,u:us,b,t:tops}; TI.save();
+  tops=[null,null,null]; TI.S.pend.mo={f:flag,u:us,b,t:tops,s:look}; TI.save();
   const lv=q('.lever'); lv.classList.add('down'); later(()=>lv.classList.remove('down'),140); SE.lever();
   reels.forEach(spinUp); ui(); run();
 }
+const label=g=>g.on?'':g.a>0?'あつあつ':g.n>0&&!g.r?'ただ焼き':''; // 上に出す、いまの回の種類
 const spinUp=r=>{ r.mode='spin'; r.t=0; r.k=1; r.ready=false; r.queued=false; r.fire=false; };
 function press(c){
   const r=reels[c], b=qa('.stop')[c]; if(state!=='spin'||r.mode!=='spin') return;
@@ -297,10 +311,26 @@ const mark=(c,row,cls)=>reels[c].el.querySelectorAll(`[data-k="${M.mod(tops[c]+r
 function settle(){
   if(state!=='spin'||!root.isConnected) return;
   const p=TI.S.pend, r=result, missed=reaching&&!r.w; reaching=null;
-  const big=r.ev.filter(e=>!['replay','chain'].includes(e.e)); state=big.length?'show':'idle'; if(!big.length) before=null;
+  const big=r.ev.filter(e=>!['replay','chain','gauge'].includes(e.e)); state=big.length?'show':'idle'; if(!big.length) before=null;
   TI.finish(ID,p.bet,r.pay,{});
+  const gift=r.ev.find(e=>e.e==='yaki'); if(gift&&gift.pay) holdHand(gift.pay);
   if(r.w){ if(r.pay) setRec(ID,'max',r.mult*(r.fever?2:1)); showWin(r); } else if(missed) peek('おしい…');
-  ui(r.ev.some(e=>e.e==='chain')); if(big.length) events(r,big); else if(!r.w&&!M.free(G)) checkBroke();
+  const gz=r.ev.find(e=>e.e==='gauge'); ui(r.ev.some(e=>e.e==='chain')); if(gz) kogePop(gz); if(big.length) events(r,big); else if(!r.w&&!M.free(G)) checkBroke();
+}
+/* こげこげゲージ。満タンの回は、ごほうびを見せ終わるまで5つそろった絵のまま（gfull） */
+let gfull=false;
+function koge(v){ const g=gfull?M.GMAX:M.gauge(v,bet), c=M.GMAX/5; qa('.kg i').forEach((e,k)=>e.style.setProperty('--k',Math.max(0,Math.min(1,(g-k*c)/c))*100+'%')); q('.kg').classList.toggle('full',gfull); }
+function kogePop(e){ const k=Math.min(4,Math.floor((e.g-1)/(M.GMAX/5))), x=qa('.kg i')[k]; q('.kg').classList.toggle('big',e.big); x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); }
+// あんこプレゼントは先に払って保存してあるので、絵が止まるまで手持ちの数字だけ前のままにしておく
+const holdHand=n=>{ setAnko.tok=(setAnko.tok||0)+1; $('#ankoV').textContent=fmt(TI.S.hand-n); $('#ankoBox').classList.remove('up','pop'); };
+const GIFTS={free:['t39','ただ焼き5回！','5回、無料で回せる'],anko:['t04','あんこプレゼント！',''],boost:['t06','あつあつタイム！','5回、当たりやすい'],fever:['t30','フィーバー突入！','']};
+// ごほうびの絵と名前が入れ替わり、だんだん遅くなって止まる（無印と同じ）
+async function giftShow(e){
+  const tk=token, K=Object.keys(GIFTS), p=node('m7ask',`<div class="d gf ok"><div class="tt">焼き上がり！</div><img class="f" alt=""><div class="ro"></div><div class="nt"></div></div>`), d=p.firstElementChild, set=k=>{ p.querySelector('.f').src=IMG(GIFTS[k][0]); p.querySelector('.ro').textContent=GIFTS[k][1]; };
+  let iv=70, i=0, sum=0; while(sum<1900){ set(K[i++%4]); SE.tick(); const t0=performance.now(); await wait(iv); if(tk!==token) break; if(performance.now()-t0<iv*.6) break; sum+=iv; iv*=1.15; }
+  if(e.pay){ const v=TI.S.hand; TI.S.hand-=e.pay; setAnko(v); } if(tk!==token) return;
+  set(e.k); d.classList.add('fin'); const nt=p.querySelector('.nt'); nt.textContent=e.pay?'+'+fmt(e.pay):GIFTS[e.k][2]; nt.classList.toggle('y',!!e.pay); SE.win(2); flash('#ffd23f'); burst(innerWidth/2,innerHeight/2,14);
+  await wait(1700); p.remove();
 }
 function clearWin(){ timers.forEach(clearTimeout); timers=[]; token++; skip=null; document.querySelectorAll('.m7fx').forEach(e=>e.remove()); FX.parts.length=0; // 飛んでいるたい焼きが次のリールを隠さないように消す
   if(!root) return; endReach(); qa('.stop').forEach(b=>b.classList.remove('down')); q('.lever').classList.remove('down');
@@ -332,6 +362,7 @@ async function events(r,big){
   if(r.w&&r.w.k!=='B') await wait(TIME[r.w.k==='J'?4:r.mult>=30?3:r.mult>=10?2:r.mult>=3?1:0]+(r.ev[0].e==='replay'?100:300)); if(!live()) return; clearMarks();
   const reveal=()=>{ before=null; ui(); }; // 連チャンのランプは、演出が見せたところで変える
   for(const e of big){
+    if(e.e==='yaki'){ gfull=true; ui(); await wait(350); if(live()){ SE.up(); flash('#ffd23f'); cut('t23','焼き上がり！'); await wait(1300); } await giftShow(e); gfull=false; if(!live()) return; reveal(); await wait(150); }
     if(e.e==='koge'){ SE.boom(); shake(false); flash('#ff9e1b'); cut('t23','こげこげ延長！'); reveal(); await wait(1450); }
     if(e.e==='more'){ SE.up(); cut('t39','フィーバー延長！'); reveal(); await wait(1450); }
     if(e.e==='chance'){ SE.up(); const c=cut('t06',`${e.n}連チャン！`); await wait(1300); c.remove(); if(!live()) return; await roulette('フィーバーチャンス','t06',e.n,'突入！','まだまだ',e.ok); }
@@ -360,19 +391,20 @@ function payTable(){ if(document.querySelector('.m7pay')) return; const row=(k,v
   const p=h(`<div class="m7pay"><div class="p"><button class="x" aria-label="とじる">${X}</button><div class="bd"><h2>配当表</h2>${[...'JGHMCKS'].map(k=>row(k,'×'+M.PAY[k])).join('')}${row('T','リプレイ')}${row('B','—')}
     <p>線は横3本とななめ2本です。グラサンはWILDで、頭・胴・しっぽとこげのほかなら、どの絵の代わりにもなります。ジャンボは横一列だけです。</p>
     <p>ジャンボかグラサンがそろうとフィーバー。3連チャンからもチャンスがあります。フィーバー中は無料で回せて、もらえるあんこは2倍。こげが3つそろうと長くなります。</p>
+    <p>外れるたびに、右下のこげがたまります。5つたまると焼き上がりで、ごほうびがもらえます。BETを変えると、そのBETでためた分に切りかわります。</p>
     <p>ふつうとにっこりは、どこで止めてもそろいます。ほかの絵は、窓に見えたら押してください。</p></div></div></div>`);
   const close=()=>{ Snd.click(); p.remove(); }; p.querySelector('.x').onclick=close; p.onclick=e=>{ if(e.target===p) close(); }; document.body.appendChild(p); }
 function feverLook(on){ document.body.classList.toggle('party',on); if(root) q('.cab').classList.toggle('fvr',on); BGM.set(on?'fever':'bgm'); }
-function changeBet(d){ if(state!=='idle'||M.free(G)) return; const i=BETS.indexOf(bet)+d; if(!(BETS[i]<=Math.max(TI.S.hand,BETS[0]))) return; bet=BETS[i]; G.c=0; TI.S.last[ID]=bet; TI.save(); Snd.init(); Snd.click(); ui(); } // 小さいBETでためた連チャンを、大きいBETのフィーバーに使えないように、変えたら0から
+function changeBet(d){ if(state!=='idle'||M.free(G)||G.a>0) return; const i=BETS.indexOf(bet)+d; if(!(BETS[i]<=Math.max(TI.S.hand,BETS[0]))) return; bet=BETS[i]; G.c=0; TI.S.last[ID]=bet; TI.save(); Snd.init(); Snd.click(); ui(); } // 小さいBETでためた連チャンを、大きいBETのフィーバーに使えないように、変えたら0から
 function ui(pop){
   if(!root||!root.isConnected) return; const free=M.free(G), v=before||G;
   if(state==='idle'&&!free) while(bet>TI.S.hand&&bet>BETS[0]) bet=BETS[BETS.indexOf(bet)-1];
-  const i=BETS.indexOf(bet), bs=qa('.bet button'), lock=state!=='idle'||free, now=state==='spin'?TI.S.pend&&!TI.S.pend.bet:free;
+  const i=BETS.indexOf(bet), bs=qa('.bet button'), lock=state!=='idle'||free||G.a>0, now=state==='spin'?TI.S.pend&&!TI.S.pend.bet:free;
   q('[data-b]').textContent=now?'FREE':fmt(bet); bs[0].disabled=lock||i<=0; bs[1].disabled=lock||!(BETS[i+1]<=TI.S.hand);
   // 連チャンのランプは、当たりが決まった瞬間に点ける
   const won=result&&result.ev.find(e=>e.e==='chain'), n=state==='show'&&won?won.n:v.c, on=v.on||q('.cab').classList.contains('fvr');
   qa('.ch img').forEach((im,k)=>{ im.classList.toggle('on',on||k<n); im.classList.toggle('pop',!!pop&&k===Math.min(n,5)-1); });
-  q('.fv').textContent=on?'FEVER':''; q('.hd small').style.display=on?'none':'';
+  const mo=state==='spin'&&TI.S.pend&&TI.S.pend.mo; q('.fv').textContent=on?'FEVER':mo?mo.s||'':label(v); koge(v); q('.hd small').style.display=on?'none':'';
   qa('.stop').forEach((b,c)=>b.classList.toggle('on',state==='spin'&&reels[c].mode==='spin'&&!!reels[c].ready));
   q('.lever').classList.toggle('off',state==='idle'&&!free&&TI.S.hand<bet);
 }
@@ -382,7 +414,7 @@ const vis=()=>BGM.vol(), relayout=()=>layout();
 TI.add({id:ID,no:ID,area:'L',name:'ストップスロット',img:'t30',sec:5,kind:'skill',prices:BETS,maxPay:200*BETS[BETS.length-1],resume:true,
   free:()=>M.free(seatState()),
   mount(s){ st=s; state='idle'; timers=[]; reaching=null; before=null; result=null; G=seatState(); bet=BETS.includes(TI.S.last[ID])?TI.S.last[ID]:100;
-    const p=TI.S.pend, mo=p&&p.id===ID&&!p.res&&p.mo; if(mo||M.free(G)) bet=mo?mo.b:G.b;
+    const p=TI.S.pend, mo=p&&p.id===ID&&!p.res&&p.mo; if(mo||M.free(G)||G.a>0) bet=mo?mo.b:G.b; gfull=false;
     render(); addEventListener('keydown',keys); addEventListener('resize',relayout); document.addEventListener('visibilitychange',vis); $('#sndBtn').addEventListener('click',vis);
     TI.creditDraw=()=>ui(); // 開店準備や銀行で手持ちが変わったとき
     later(()=>{ for(const f of 'TS') for(let c=0;c<3;c++) for(let i=0;i<M.N;i++) M.stop([null,null,null],c,i,f); },60); // 止まり方の計算を先に済ませ、最初のSTOPで引っかからないようにする

@@ -17,7 +17,7 @@ if(q.get('auto')) f.addEventListener('load',()=>{ const w=f.contentWindow, d=f.c
   (async()=>{ await wait(1500);
     if(S().pend){ for(const b of d.querySelectorAll('.m7 .stop')) tap(b); while(S().pend) await raf(); await wait(400); }
     for(let g=0;g<N;g++){ const lv=d.querySelector('.m7 .lever'); while(!S().pend){ if(+q.get('hold')&&d.querySelector('.m7ask,.m7cut,.m7ov')){ await wait(100); continue; }
-        const g0=G(); r.st={on:g0.on,r:g0.r,b:g0.b}; r.h0=S().hand; tap(lv); if(!S().pend) await wait(60); }
+        const g0=G(); r.st={on:g0.on,r:g0.r||g0.n>0,b:g0.b}; r.h0=S().hand; tap(lv); if(!S().pend) await wait(60); }
       const s0=r.st, before=r.h0, fr=s0.on||s0.r, bet=fr?s0.b:before-S().hand; if(fr&&before!==S().hand) r.wrong++; r.inn+=before-S().hand; if(fr) r.free++; if(s0.on) r.fever++;
       let last=performance.now();
       for(let c=0;c<3;c++){ const b=d.querySelectorAll('.m7 .stop')[c]; while(!b.classList.contains('on')) await raf();
@@ -30,7 +30,7 @@ if(q.get('auto')) f.addEventListener('load',()=>{ const w=f.contentWindow, d=f.c
       const h=H(); [0,1,2].forEach(c=>{ const v=y(c)/h; if(Math.abs(v-Math.round(v))>.01) r.off++; });
       const box=d.querySelector('.m7 .reels').getBoundingClientRect(), see=[0,1,2].map(row=>[0,1,2].map(c=>[...d.querySelectorAll('.m7 .strip')[c].children].find(e=>Math.abs(e.offsetTop-y(c)-row*h)<2)?.querySelector('img').getAttribute('src').slice(4,7)));
       let m=0; M.LINES.forEach((L,i)=>{ const v=line(L.map((row,c)=>see[row][c]),i); m+=v===1&&!s0.on?0:v; });
-      if(got!==m*bet*(s0.on?2:1)) { r.wrong++; r.bad=[got,m,bet,see.join('/')].join(' '); } r.spins++; r.pay+=got; if(m) r.wins++;
+      if(!m&&!s0.on&&got>=bet*5&&got<=bet*15&&got%bet===0&&!(G().g||{})[bet]) r.gift=(r.gift||0)+1; else if(got!==m*bet*(s0.on?2:1)) { r.wrong++; r.bad=[got,m,bet,see.join('/')].join(' '); } r.spins++; r.pay+=got; if(m) r.wins++;
       // 当たりの線は、たい焼きより後ろにあるか
       if(d.querySelector('.m7 .ln polyline')){ const zi=e=>+w.getComputedStyle(d.querySelector(e)).zIndex; if(zi('.m7 svg.ln')<zi('.m7 .reels')&&zi('.m7 .rbg')<zi('.m7 svg.ln')) r.behind++; }
       delete r.st; delete r.h0; out.textContent=JSON.stringify(r,null,1); await wait(m?+q.get('hold')||500:120); }
